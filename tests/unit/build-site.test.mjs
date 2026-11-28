@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { footprint, validateStory, model, render, partsHtml, startsHtml, flagsHtml, momentsHtml } from '../../owner/build-site.mjs';
+import { footprint, validateStory, model, render, partsHtml, startsHtml, flagsHtml, momentsHtml, SKIP } from '../../owner/build-site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -86,7 +86,7 @@ test('validateStory accepts a correct story and names each mistake', () => {
 
 test('model on the real repo: one part per catalog file, unique ids, consistent stats', async () => {
   const ids = fs.readdirSync(path.join(ROOT, 'catalog')).filter((n) => n.endsWith('.json'))
-    .map((n) => JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', n), 'utf8')).id).filter((id) => id !== 'sync-engine');
+    .map((n) => JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', n), 'utf8')).id).filter((id) => !SKIP.has(id));
   const m = await model(ROOT);
   assert.deepEqual(m.parts.map((p) => p.id).sort(), ids.sort());
   assert.equal(new Set(m.parts.map((p) => p.id)).size, m.parts.length);

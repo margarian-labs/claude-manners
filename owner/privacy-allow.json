@@ -25,7 +25,7 @@
   ],
   "paths": [
     {
-      "glob": "payload/skills/hallmark/scripts/photos.json",
+      "glob": "payload/skills/real-design/scripts/photos.json",
       "rules": [
         "word",
         "entropy"
@@ -33,7 +33,7 @@
       "why": "Vendored Wikimedia photo list: long image URLs and photographer credits trip the entropy and word-list rules; no personal data."
     },
     {
-      "glob": "payload/skills/hallmark/scripts/fixtures/**",
+      "glob": "payload/skills/real-design/scripts/fixtures/**",
       "rules": [
         "word",
         "entropy"

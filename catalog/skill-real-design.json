@@ -1,0 +1,52 @@
+{
+  "id": "skill-real-design",
+  "title": "Real Design",
+  "group": "skills",
+  "level": "recommended",
+  "summary": "Makes websites and landing pages look made, not generated; can also redesign or audit an existing page.",
+  "benefit": "Websites and landing pages get a distinct, finished look.",
+  "solves": "Generated websites that all look the same: purple gradients, cards in cards, invented numbers.",
+  "use_cases": [
+    "\"Build a landing page for X\": Claude suggests /real-design and runs it only after your yes.",
+    "\"/real-design redesign <path>\": a full redesign that keeps your content and wiring.",
+    "\"/real-design audit <path>\": a report on an existing page.",
+    "It asks once for your material, audience, goal and tone, and never invents a number, quote or logo.",
+    "\"--fast\", or \"quick\" or \"prototype\" in the prompt: a faster, rougher run."
+  ],
+  "details": "When you ask to build or design a new website or landing page, Claude suggests /real-design first (about 4-6 minutes per page) and only runs it after you say yes; it also supports /real-design redesign <path> and audit <path>. It makes generated pages look made rather than templated, with a hard floor of rules and a sloplint script run when Node is available. It is a renamed, modified copy of nutlope/hallmark (MIT). It adds a skill folder plus a rule file, loads only when used, and runs local scripts when used.",
+  "use": "auto",
+  "trigger": "",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/real-design",
+      "dest": "skills/real-design",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "rules": [
+    "payload/rules/claude-manners--real-design.md"
+  ],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [
+    "For the checks that look at the built page: npm i -g puppeteer-core. They also need Chrome or Chromium (set CHROME_PATH when it is not in a usual place). Without them Real Design runs only its checks on the code."
+  ],
+  "verify": [],
+  "tokens_always_on": {
+    "value": 216,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": 7129,
+    "how": "estimated chars/2.6"
+  },
+  "cost_note": "About 4-6 minutes per page.",
+  "quality": "tried",
+  "risk": "Instructions only; loads when used. No code runs on its own.",
+  "ask_alone": false,
+  "license": "MIT"
+}

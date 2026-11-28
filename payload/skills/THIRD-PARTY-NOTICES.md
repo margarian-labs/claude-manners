@@ -307,7 +307,7 @@ SOFTWARE.
 
 ## nutlope/hallmark (MIT)
 
-Used in: hallmark
+Used in: real-design (a renamed, modified copy of hallmark)
 
 ```
 MIT License
