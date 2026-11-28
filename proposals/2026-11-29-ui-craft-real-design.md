@@ -23,10 +23,10 @@ ask_alone: false
 
 Four short rules join the ui-craft skill, and its pointer for marketing websites now names `/real-design` instead of `/hallmark`:
 
-- **Premium dark:** one deep tinted base, surfaces a step or two lighter with no borders, and one metal or pale tone only on the main action, the active nav marker, the chart line, the progress ring and switches that are on.
+- **Premium dark:** one deep tinted base, surfaces a step or two lighter instead of hairlines, and a metal or pale tone in the accent's place: the main action, the active nav marker, the chart line, the progress ring and switches that are on.
 - **Charts:** the main trend line may carry a faint fade of its own colour, with the last point marked and no gridlines when the axis labels carry the scale. One key percentage can be a ring.
 - **Captions:** a short plain sentence under a gauge or key figure (about 8 hours left) instead of a bare label.
-- **Navigation:** the active nav item gets a thin edge bar and a full-contrast icon. The others are dimmed but stay at 3:1.
+- **Navigation:** the active nav item gets a thin edge bar and a full-contrast icon. The others are dimmed, with labels near 4.5:1 and icons at least 3:1.
 
 ## Why
 

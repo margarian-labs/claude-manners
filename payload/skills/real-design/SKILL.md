@@ -79,7 +79,7 @@ Then design the page: its shape, how it opens, each section's content and compos
 
 **Signature.** The one thing a visitor would remember: the prompt's strongest real thing shown at its best (the photograph that is the place, the product doing its one job, a price set huge because it is the offer, a control to try). Make it in the theme's material (on a custom run, in its own look), show it on the first screen, name it in the Picks block and the stamp. A number drawn as marks is a device, not a signature (82).
 
-**Avoid.** Name the two or three images, colours or words this category always reaches for (a savings app: coins, piggy banks, bank blue); the page uses none of them.
+**Avoid.** Name the two or three images, colours or words this category always reaches for (a savings app: coins, piggy banks, bank blue); the page uses none of them, unless the brand or the user's own material is one.
 
 Hold all of it; it is said once, at Step 5.
 

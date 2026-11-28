@@ -21,12 +21,13 @@ ask_alone: false
 
 ## What changes
 
-The website design skill Hallmark comes back as Real Design (version 2.1.0): `/real-design`, `/real-design redesign <path>` and `/real-design audit <path>`. Inside, the project folder is now `.real-design/`, the CSS stamp starts with `Real Design ·`, and the env vars are `REAL_DESIGN_*`. Accept this card together with "Hallmark - removed, it is now called Real Design".
+The website design skill Hallmark comes back as Real Design (version 2.1.0): `/real-design`, `/real-design redesign <path>` and `/real-design audit <path>`. Inside, the project folder is now `.real-design/`, the CSS stamp starts with `Real Design ·`, and the env vars are `REAL_DESIGN_*`. Accept this card together with "Hallmark - removed, it is now called Real Design". If you skip or postpone this card after removing Hallmark, it does not come back: add Real Design from the parts list.
 
 It also adds eight design lessons:
 
 - **60-30-10:** the Committed colour posture can now be read as a 60-30-10 split.
-- **The signal:** it may also mark the price, the chosen option and progress, and it is taken from a real colour on the product.
+- **The signal:** it may also mark the price, the chosen option and progress.
+- **The signal from the product:** it is taken from a real colour on the product, whose photo stays untreated.
 - **The main button:** it carries the price when you gave one.
 - **Specs:** a row of real specs replaces a features grid.
 - **Parts of a product:** a new section, built only from your own exploded image.

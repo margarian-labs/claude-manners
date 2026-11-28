@@ -21,7 +21,7 @@ ask_alone: false
 
 ## What changes
 
-The Hallmark skill (`skills/hallmark/`) and its rule file (`rules/claude-manners--hallmark.md`) are removed. They come back under the new name in the card "Real Design - Hallmark under its new name". Accept both cards together.
+The Hallmark skill (`skills/hallmark/`) and its rule file (`rules/claude-manners--hallmark.md`) are removed. They come back under the new name in the card "Real Design - Hallmark under its new name". Accept both cards together. If you accept this one and skip or postpone Real Design, its card does not come back: add Real Design later from the parts list.
 
 ## Why
 

@@ -9,10 +9,12 @@
   "use_cases": [
     "On a PC with Hallmark: accept the Hallmark removal card and the Real Design card together."
   ],
-  "details": "Hallmark is now called Real Design. On a PC that has Hallmark, sync shows two cards: remove Hallmark and add Real Design. Accept both. This entry installs nothing and will be deleted in a later release.",
+  "details": "Hallmark is now called Real Design. On a PC that has Hallmark, sync shows two cards: remove Hallmark and add Real Design. Accept both. This entry installs nothing, is hidden from the parts list, and stays until every PC has moved over.",
   "use": "auto",
   "trigger": "",
-  "needs": [],
+  "needs": [
+    "cmd:renamed-to-real-design"
+  ],
   "files": [],
   "settings": [],
   "rules": [],

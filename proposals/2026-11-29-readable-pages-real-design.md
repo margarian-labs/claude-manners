@@ -6,7 +6,7 @@ level: recommended
 part: core-rules
 touches:
   - skills/readable-pages/SKILL.md
-tokens_always_on: "+1"
+tokens_always_on: 0
 tokens_how: estimated chars/2.6
 quality: tried
 risk: Text only - one line of the skill; no code runs, no network.

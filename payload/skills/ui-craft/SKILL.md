@@ -23,7 +23,7 @@ Before anything else, look for an existing design system: a component library (A
 - No hue-to-hue gradients on surfaces, gradient text, coloured glows or shadows, radial washes, blobs or neon borders. A gradient is allowed only as a small tone shift inside one neutral, or as a faint fade of the main chart line's own colour below it (section 6).
 - Semantic colours (success, warning, error) carry meaning only, toned down. Status chips and tags can be ink tints instead of the accent.
 - Hairline borders are the text colour at 6-10% opacity. Dark theme: depth from surface steps plus hairlines, not shadows. Light theme: soft neutral shadows on floating things only, never the same grey shadow under every card.
-- Premium dark: one deep tinted base (never pure black), surfaces one or two lightness steps up with no borders, and one second colour (a metal or a pale tint) only on the primary action, the active nav marker, the chart line, the progress ring and switches that are on. Status colours stay separate and toned down.
+- Premium dark: one deep tinted base (never pure black) and surfaces one or two lightness steps up, told apart by those steps instead of hairlines. A metal or a pale tint takes the accent's place and its jobs: the primary action, the active nav marker, the chart line, the progress ring and switches that are on. Status colours stay separate and toned down.
 
 ## 3. Spacing and layout
 
@@ -49,7 +49,7 @@ Before anything else, look for an existing design system: a component library (A
 - Radius by size (tag 4-6, input and button 8-10, card 12-16). Nested radius = outer radius minus the padding, never below 4. Not everything is a pill.
 - Icons: the project's one set, one size and stroke, in a text-role colour. No emoji as icons; drop icons that add nothing.
 - Every interactive element has hover, visible keyboard focus and active states inside the palette. Only clickable things react to the pointer.
-- The active nav item gets a thin bar on its edge and a full-contrast icon; the others are dimmed but stay at 3:1.
+- The active nav item gets a thin bar on its edge and a full-contrast icon; the others are dimmed, with labels near 4.5:1 and icons at least 3:1.
 - Forms: a visible label above every field (a placeholder is not a label); the error sits under its field and says what to type; a failed submit keeps what was typed.
 - Counts and meta as quiet muted text; shortcuts as keycaps. A logo is the product name plus a simple flat mark, never a gradient wordmark or sparkle tile.
 
