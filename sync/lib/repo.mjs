@@ -64,6 +64,8 @@ export function diffNames(repo, from, to) {
 export function fetchAndUpdate(repo) {
   const from = headCommit(repo);
   git(['fetch', '--tags'], repo);
-  git(['merge', '--ff-only'], repo);
+  let upstream = true;
+  try { git(['rev-parse', '--verify', '--quiet', '@{u}'], repo); } catch { upstream = false; }
+  git(upstream ? ['merge', '--ff-only'] : ['merge', '--ff-only', `origin/${git(['rev-parse', '--abbrev-ref', 'HEAD'], repo).trim()}`], repo);
   return { from, to: headCommit(repo) };
 }

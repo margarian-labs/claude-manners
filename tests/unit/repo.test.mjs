@@ -94,3 +94,13 @@ test('fetchAndUpdate fast-forwards a clone and reports from and to', () => {
   assert.equal(listTags(clone)[0].tag, 'v3');
   assert.deepEqual(fetchAndUpdate(clone), { from: c4, to: c4 });
 });
+
+test('fetchAndUpdate fast-forwards a clone whose branch has no upstream', () => {
+  const clone = path.join(root, 'clone-no-upstream');
+  git(['clone', '-q', repo, clone], root);
+  git(['branch', '--unset-upstream'], clone);
+  const from = headCommit(clone);
+  fs.writeFileSync(path.join(repo, 'later2.txt'), 'm');
+  const c5 = commit('five');
+  assert.deepEqual(fetchAndUpdate(clone), { from, to: c5 });
+});

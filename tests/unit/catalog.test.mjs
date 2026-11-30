@@ -190,3 +190,13 @@ test('a part with hooks is checked by running them, not only by node --check', (
     assert.ok(e.verify.some((c) => !c.startsWith('node --check ')), `${id} has hooks but no verify command that runs one`);
   }
 });
+
+test('lessons: each MEMORY line links its own note file, and the step skips a line whose file is already linked', () => {
+  const entry = JSON.parse(fs.readFileSync(path.join(repo, 'catalog', 'lessons.json'), 'utf8'));
+  assert.match(entry.machine_steps[1], /same note file name/);
+  const dir = path.join(repo, 'payload', 'lessons');
+  const links = fs.readFileSync(path.join(dir, 'MEMORY-lines.md'), 'utf8').split(/\r?\n/).filter(Boolean).map((l) => (l.match(/\]\(([^)]+\.md)\)/) || [])[1]);
+  assert.ok(links.length > 0 && links.every(Boolean));
+  assert.equal(new Set(links).size, links.length);
+  for (const f of links) assert.ok(fs.existsSync(path.join(dir, f)), f);
+});

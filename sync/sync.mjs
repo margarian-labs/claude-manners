@@ -17,7 +17,7 @@ import { findCrashedRun, finishRun, load, newRun, runDirOf, save } from './lib/s
 
 const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 const ENGINE = 'sync-engine';
-const ENGINE_VERSION = '2.0.0';
+const ENGINE_VERSION = '2.1.0';
 const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
 const PACKS = {
   'pack-2026-11-21': {
@@ -130,8 +130,11 @@ function loadCat(b, commit) {
   const cat = new Map();
   for (const [id, e] of raw) {
     const errs = validateEntry(e, ids);
-    if (errs.length) warnings.push(`catalog part ${id} skipped: ${errs[0]}`);
-    else cat.set(id, e);
+    if (errs.length && !errs.every((x) => x.startsWith('unknown keys: '))) warnings.push(`catalog part ${id} skipped: ${errs[0]}`);
+    else {
+      if (errs.length) warnings.push(`catalog part ${id}: ${errs.join('; ')} (loaded anyway)`);
+      cat.set(id, e);
+    }
   }
   return { cat, warnings };
 }
@@ -291,6 +294,7 @@ function planRemovalItem(b, entry) {
     problems: rp.problems.filter((p) => mine(p.dest)),
   };
   const ops = [];
+  rem.ops = rem.ops.map((o) => (o.why === 'restore-original' && o.hash === b.state.files[o.dest].hash ? { ...o, kind: o.expect === null ? 'untrack' : 'delete', why: 'same-as-part', hash: null, bytesFrom: undefined } : o));
   for (const o of rem.ops) {
     if (o.kind === 'put') ops.push({ kind: 'file', dest: o.dest, bytes: o.bytes ?? fs.readFileSync(o.bytesFrom) });
     else if (o.kind === 'delete') ops.push({ kind: 'file', dest: o.dest, action: 'remove' });
@@ -362,6 +366,7 @@ function newRes(run) {
 }
 
 function execMcp(b, plan, res) {
+  const existed = [];
   for (const m of plan.mcp) {
     if (m.action !== 'add') continue;
     const cmd = `claude mcp add-json ${m.name} '${JSON.stringify(m.config)}' -s user`;
@@ -372,6 +377,7 @@ function execMcp(b, plan, res) {
     }
     if (got.status === 0 && !/No MCP server found/i.test(`${got.stdout}${got.stderr}`)) {
       res.warnings.push(`MCP server ${m.name} already exists; left as it is (its old settings cannot be restored, so sync does not touch it).`);
+      existed.push(m.name);
       continue;
     }
     b.state.mcp[m.name] = { part: m.part, prev: { $absent: true } };
@@ -384,6 +390,7 @@ function execMcp(b, plan, res) {
     res.mcp.push({ name: m.name, action: 'added' });
     save(b.state, b.cfg);
   }
+  return existed;
 }
 
 function execMcpRollback(b, plan, res, config) {
@@ -484,8 +491,10 @@ function execute(b, head, items, x, { kind = 'apply', proposals = [], answers = 
     res.settings_written.push(...r.settings.written);
     res.settings_skipped.push(...r.settings.skipped);
     res.warnings.push(...r.warnings);
-    execMcp(b, it.plan, res);
-    res.steps.push(...stepsOf(b, it.entry, it.plan, x.values));
+    const existed = execMcp(b, it.plan, res);
+    const adds = it.plan.mcp.filter((m) => m.action === 'add');
+    const allExisted = adds.length > 0 && adds.every((m) => existed.includes(m.name));
+    res.steps.push(...stepsOf(b, it.entry, it.plan, x.values).filter((s) => !(allExisted && s.kind === 'user')));
     if (it.entry.id === ENGINE) {
       state.engine = { version: ENGINE_VERSION, sha256: hashFile(path.join(cfg, 'tools', 'claude-manners', 'sync')) };
       save(state, cfg);
@@ -637,7 +646,7 @@ function cmdApply(b, dryFlag) {
   const targets = new Map();
   for (const it of items) {
     const id = it.entry.id;
-    if (targets.has(id) && targets.get(id).remove !== !!it.remove) throw new Error(`conflicting proposals for part ${id} (change and remove)`);
+    if (targets.has(id) && !!targets.get(id).remove !== !!it.remove) throw new Error(`conflicting proposals for part ${id} (change and remove)`);
     if (!targets.has(id)) targets.set(id, it);
   }
   if (questions.length) return ask(questions);

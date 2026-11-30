@@ -9,10 +9,11 @@ You drive a command line tool. The tool changes files, you talk to the person. N
 
 ## The tool
 
-Run it with Bash. Resolve the path on every call (shell state does not persist):
+Run it with Bash. Resolve the path on every call (shell state does not persist). In a second-profile session (`CLAUDE_CONFIG_DIR` set to another folder) the tool is not there, so the second line falls back to the main `~/.claude` and unsets the variable for this call:
 
 ```
 SYNC="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/tools/claude-manners/sync/sync.mjs"
+[ -f "$SYNC" ] || { unset CLAUDE_CONFIG_DIR; SYNC="$HOME/.claude/tools/claude-manners/sync/sync.mjs"; }
 node "$SYNC" <command> --json
 ```
 

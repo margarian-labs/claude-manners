@@ -898,3 +898,123 @@ test('verify notes a hook that is not in settings.json, without failing', () => 
   assert.equal(j.notes.length, 1);
   assert.match(j.notes[0], /^\[eta\] the Stop hook is not in settings\.json: ~\/\.claude\/hooks\/eta\.sh\. /);
 });
+
+const syncUser = () => {
+  git(['fetch', '-q', '--tags'], user);
+  git(['merge', '-q', '--ff-only'], user);
+};
+
+test('two change proposals for one installed part are applied together without a false conflict', () => {
+  write('payload/theta/a.txt', 'theta a v1\n', owner);
+  putEntry(entry('theta', { group: 'tools', files: [{ src: 'payload/theta/a.txt', dest: 'tools/theta-a.txt', mode: 'managed' }] }));
+  release('Version seven', 'v7');
+  syncUser();
+  const cfgT = path.join(root, 'config-twochange');
+  write('settings.json', '{}\n', cfgT);
+  const opts = { dir: cfgT };
+  ok(cli(['bootstrap', '--repo', user], opts));
+  ok(cli(['install', '--parts', 'theta', '--repo', user], opts));
+  assert.equal(read('tools/theta-a.txt', cfgT), 'theta a v1\n');
+  write('payload/theta/a.txt', 'theta a v2\n', owner);
+  proposal('p-theta-one', { title: 'Theta one', kind: 'change', part: 'theta', touches: ['tools/theta-a.txt'] });
+  proposal('p-theta-two', { title: 'Theta two', kind: 'change', part: 'theta', touches: ['tools/theta-a.txt'] });
+  release('Version eight', 'v8');
+  const j = ok(cli(['apply', '--proposals', 'p-theta-one,p-theta-two'], opts));
+  assert.deepEqual(j.accepted.sort(), ['p-theta-one', 'p-theta-two']);
+  assert.equal(read('tools/theta-a.txt', cfgT), 'theta a v2\n');
+  const s = stateOf(cfgT);
+  assert.equal(s.answers['p-theta-one'].answer, 'accept');
+  assert.equal(s.answers['p-theta-two'].answer, 'accept');
+});
+
+test('a catalog part with only unknown keys is loaded with a warning; one with another error is still skipped', () => {
+  putEntry({ ...entry('iota', { group: 'tools' }), future_key: 1 });
+  const { summary, ...noSummary } = entry('kappa', { group: 'tools' });
+  putEntry({ ...noSummary, future_key: 1 });
+  release('Version nine', 'v9');
+  syncUser();
+  const cfgK = path.join(root, 'config-unknownkeys');
+  write('settings.json', '{}\n', cfgK);
+  const j = ok(cli(['catalog', '--repo', user], { dir: cfgK }));
+  const ids = j.groups.flatMap((g) => g.parts.map((p) => p.id));
+  assert.ok(ids.includes('iota'));
+  assert.ok(!ids.includes('kappa'));
+  assert.ok(j.warnings.some((w) => /^catalog part iota: unknown keys: future_key \(loaded anyway\)$/.test(w)), j.warnings.join('\n'));
+  assert.ok(j.warnings.some((w) => /^catalog part kappa skipped: /.test(w)), j.warnings.join('\n'));
+});
+
+test('MCP: user steps are dropped only when every MCP server of the part already existed', () => {
+  const run = (name, mcp) => {
+    const dir = path.join(root, `config-${name}`);
+    write('settings.json', '{}\n', dir);
+    const opts = { dir };
+    ok(cli(['bootstrap', '--repo', user], opts));
+    fakeSet({ mcp, mcpFail: false });
+    return ok(cli(['install', '--parts', 'gamma', '--confirm-risky', 'gamma', '--repo', user], opts));
+  };
+  const had = run('mcp-user-had', { 'gamma-mcp': { command: 'mine' } });
+  assert.match(had.result.warnings.join('\n'), /already exists/);
+  assert.deepEqual(had.result.steps.filter((s) => s.kind === 'user'), []);
+  assert.equal(had.result.steps.filter((s) => s.kind === 'machine').length, 1);
+  const fresh = run('mcp-user-new', {});
+  assert.deepEqual(fresh.result.steps.filter((s) => s.kind === 'user').map((s) => s.text), ['Make a gamma account.']);
+});
+
+const sameFiles = { 'tools/lambda/one.txt': 'lambda one\n', 'tools/lambda/two.txt': 'lambda two\n' };
+
+test('remove: files that were already identical to the part are deleted, not "restored", and rollback brings them back', () => {
+  for (const [dest, text] of Object.entries(sameFiles)) write(dest.replace('tools/', 'payload/'), text, owner);
+  putEntry(entry('lambda', { group: 'tools', files: Object.keys(sameFiles).map((dest) => ({ src: dest.replace('tools/', 'payload/'), dest, mode: 'managed' })) }));
+  release('Version ten', 'v10');
+  syncUser();
+  const lambdaDir = (name, files) => {
+    const dir = path.join(root, `config-${name}`);
+    write('settings.json', '{}\n', dir);
+    for (const [dest, text] of Object.entries(files)) write(dest, text, dir);
+    ok(cli(['bootstrap', '--repo', user], { dir }));
+    ok(cli(['install', '--parts', 'lambda', '--repo', user], { dir }));
+    return dir;
+  };
+  const cfgL = lambdaDir('removesame', sameFiles);
+  lambdaDir('removediff', { 'tools/lambda/one.txt': 'my older one\n' });
+  const cfgE = lambdaDir('removeedit', sameFiles);
+  write('tools/lambda/one.txt', 'edited by me\n', cfgE);
+  const opts = { dir: cfgL };
+  for (const dest of Object.keys(sameFiles)) assert.equal(stateOf(cfgL).files[dest].existed_before, true);
+  const before = snap(cfgL);
+  proposal('p-remove-lambda', { title: 'Remove lambda', kind: 'remove', part: 'lambda', touches: Object.keys(sameFiles) });
+  release('Version eleven', 'v11');
+  const j = ok(cli(['apply', '--proposals', 'p-remove-lambda'], opts));
+  assert.deepEqual(j.result.removed.sort(), Object.keys(sameFiles));
+  assert.deepEqual(j.result.restored, []);
+  for (const dest of Object.keys(sameFiles)) {
+    assert.equal(exists(dest, cfgL), false);
+    assert.equal(stateOf(cfgL).files[dest], undefined);
+  }
+  assert.equal(stateOf(cfgL).parts.lambda, undefined);
+  ok(cli(['rollback', '--last'], opts));
+  assert.deepEqual(snap(cfgL), before);
+  assert.equal(stateOf(cfgL).parts.lambda.installed, true);
+});
+
+test('remove: a pre-existing file that differed from the part is still restored', () => {
+  const cfgD = path.join(root, 'config-removediff');
+  const opts = { dir: cfgD };
+  assert.equal(read('tools/lambda/one.txt', cfgD), 'lambda one\n');
+  const j = ok(cli(['apply', '--proposals', 'p-remove-lambda'], opts));
+  assert.deepEqual(j.result.restored, ['tools/lambda/one.txt']);
+  assert.deepEqual(j.result.removed, ['tools/lambda/two.txt']);
+  assert.equal(read('tools/lambda/one.txt', cfgD), 'my older one\n');
+  assert.equal(exists('tools/lambda/two.txt', cfgD), false);
+});
+
+test('remove: an edited file that was identical to the part still raises the local-edit question', () => {
+  const cfgE = path.join(root, 'config-removeedit');
+  const opts = { dir: cfgE };
+  const q = needsAnswer(cli(['apply', '--proposals', 'p-remove-lambda'], opts));
+  assert.deepEqual(q.map((x) => [x.kind, x.dest]), [['local-edit-remove', 'tools/lambda/one.txt']]);
+  const j = ok(cli(['apply', '--proposals', 'p-remove-lambda', '--answers', 'tools/lambda/one.txt=keep'], opts));
+  assert.deepEqual(j.result.kept, ['tools/lambda/one.txt']);
+  assert.equal(read('tools/lambda/one.txt', cfgE), 'edited by me\n');
+  assert.equal(exists('tools/lambda/two.txt', cfgE), false);
+});

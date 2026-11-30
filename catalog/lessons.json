@@ -26,7 +26,7 @@
   "user_steps": [],
   "machine_steps": [
     "Copy the 7 notes from payload/lessons into the file-memory folder of the home folder: ~/.claude/projects/<encoded home>/memory/ (create it if missing). The encoded home is the home path with every character that is not a letter or digit replaced by \"-\", for example C:\\Users\\name becomes C--Users-name. Never overwrite a note that already exists there.",
-    "Add the lines of MEMORY-lines.md to MEMORY.md in that folder (create it if missing; skip lines already present).",
+    "Add the lines of MEMORY-lines.md to MEMORY.md in that folder (create it if missing). Skip a line when MEMORY.md already has a line that links the same note file name, for example (feedback_tg_notif.md), whatever its title or wording.",
     "Tell the person this memory loads only in sessions started in the home folder. Alternatives: write the 7 notes (without their frontmatter) into one rules file ~/.claude/rules/lessons.md so they load everywhere, or store them in the memory system the person already uses."
   ],
   "verify": [],
