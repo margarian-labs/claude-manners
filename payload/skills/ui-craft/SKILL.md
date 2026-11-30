@@ -67,7 +67,8 @@ Before anything else, look for an existing design system: a component library (A
 
 - Motion needs a purpose: it shows what changed after a user action. The page works without it and under `prefers-reduced-motion`.
 - Animate only opacity, transform and colours; never width, height, top, left or margins; no `transition: all`.
-- One easing curve (`cubic-bezier(0.22, 1, 0.36, 1)`); hover and press 120-180ms, menus 160-220ms; hover-out faster than hover-in; no bounce or overshoot.
+- One ease-out curve (`cubic-bezier(0.22, 1, 0.36, 1)`) for enters and exits, never ease-in; hover and press 120-180ms, menus 160-220ms, all UI motion under 300ms (a hero entrance or a scroll sequence may run longer); exits shorter than enters; no bounce or overshoot.
+- Press feedback is `scale(0.97)` on `:active`. State changes are CSS transitions, which can be interrupted, not keyframes; entry without JS uses `@starting-style`. A menu grows from its trigger; a modal stays centred.
 - No looping motion on things that are not live (pulse, shimmer, floating), no reveal-on-scroll for every section, no auto-advancing carousel. At most one entrance on load.
 
 ## 8. Words on screen

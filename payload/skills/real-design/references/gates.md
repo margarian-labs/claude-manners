@@ -15,6 +15,8 @@ Every gate carries a **tier**, which says whether you may disagree with it:
 
 **Grades:** `FAIL` (Floor, nothing ships) · `REFLEX` (an unanswered Reflex: fix or waive) · `WAIVED` (guard satisfied, visible) · `WARN` (suspected: confirm or dismiss; a dismissal reports as `DISMISSED`) · `ANSWERED` (a Finish finding with a recorded reason) · `NOTE` (bookkeeping). `FAIL` and `REFLEX` report separately, so "0 FAIL" stays a true statement about the Floor. A finding marked `kept` comes from a redesign's record of what the page had (`redesign.md` § After) and binds like the Floor.
 
+**Severity** orders judged findings in the two reviews and the audit, and fixes follow it: `P0` a visitor cannot do the page's one action, or a Floor gate is open · `P1` the page reads as broken or machine-made at a glance · `P2` a detail a careful visitor notices · `P3` polish.
+
 **Retired numbers stay retired:** 5, 13, 14, 21, 31, 35, 36, 43, 45, 51, 52, 57, 60 and 61 are never reused, so an older stamp still reads.
 
 ## 2. Waivers and answers
@@ -60,15 +62,16 @@ One line each. `a`/`b` clauses share a number and carry their own tier. Genre no
 | 7b | Reflex | M | A surface token that resolves to a pure absolute. Guard: stamp says `surface: absolute`, 40 and 41 pass. **mm** allows `#fff` paper | tint the paper |
 | 22 | Reflex | M | Zero-chroma neutrals on a page with an anchor hue. **mm** exempt | chroma 0.005 or more |
 | 23 | Reflex | M/R | Accent past ~5% of any viewport without a declared posture; the render tier fails past 8% (**at** 30%). A declared surface colour under a stated posture is not accent | retreat, or declare the posture in the stamp |
-| 29 | Reflex | M/J | Glow and wash: aurora or mesh blobs behind text, floating blurred orbs, a chromatic radial halo or spotlight, a coloured zero-offset glow shadow on dark. **at** allows two fixed radial blooms, each 20 to 30% of the canvas, never animated | a solid or grained surface; elevation by lightness, shadows with offset and blur |
+| 29 | Reflex | M/J | Glow and wash: aurora or mesh blobs behind text, floating blurred orbs, a chromatic radial halo or spotlight, a coloured zero-offset glow shadow on dark, a glass panel (a card on `backdrop-filter` blur over a translucent fill) used as decoration. **at** allows two fixed radial blooms, each 20 to 30% of the canvas, never animated, and the nav pill on a blur; a theme whose material is glass keeps it | a solid or grained surface; elevation by lightness, shadows with offset and blur |
 | 65 | Reflex | M/J | The named look on a custom or unthemed build: cream paper (L 90 or over, hue 55 to 105), a high-contrast serif display and a terracotta or clay accent (hue 15 to 55). A catalog theme carrying it is dealt only on its keywords. Guard: the prompt pins it | move one axis: the accent first, the paper second, the display last |
 | 74 | Reflex | M | The stock swatch: a framework's default palette (Tailwind's indigo-500, violet-600, slate-900 and kin) as a token or utility. Guard: the pre-flight found it in the project | a colour mixed for the page in OKLCH |
+| 86 | Reflex | J | The hard offset shadow: a solid shadow with an offset and no blur (`box-shadow: 4px 4px 0`) under cards or controls. Guard: the theme's material names it, or the prompt asks for a neobrutalist look | depth by a lightness step or a hairline, or a shadow with offset and blur |
 
 ### Type
 
 | Gate | Tier | Class | The tell | The fix |
 | --- | --- | --- | --- | --- |
-| 1 | Reflex | M | Inter, Roboto, Open Sans, Poppins, Lato or a system face as the display | a display face from the theme or `fonts.md` |
+| 1 | Reflex | M/J | Inter, Roboto, Open Sans, Poppins, Lato or a system face as the display. Judged, on a custom or unthemed build: another first-answer face as the display (Cormorant, Crimson, DM Sans, DM Serif, Fraunces, IBM Plex, Instrument Sans, Lora, Newsreader, Outfit, Playfair Display, Plus Jakarta Sans, Space Grotesk, Space Mono, Syne). Guard: the user asked for it, or the pre-flight found it in the project | a display face from the theme or `fonts.md` |
 | 25 | Reflex | M/R | Running prose `max-width` outside 45 to 75ch, or rendered lines of about 88 characters or more over three lines; a lede or caption of two sentences or fewer may sit from 28ch | `max-width: 65ch` |
 | 37 | Reflex | M | More than three font families. Guard: a font slot (`craft.md` § 8) with its stand-in waived on the record | display, body, one outlier |
 | 38i | Floor | M | One italic word inside an otherwise roman heading | a line break, or the whole head set one way |
@@ -122,7 +125,7 @@ One line each. `a`/`b` clauses share a number and carry their own tier. Genre no
 | 20 | Floor | M | The Real Design stamp missing from the first lines of CSS (build form or checked form) | write it |
 | 42 | Reflex | M | Chrome by reflex: the AI nav (wordmark left, inline links, button right, hairline under) or the AI footer (four link columns, social row, copyright) without the stamp naming it | decide it and name it (`nav:`, `footer:`), or build another shape |
 | 46a | Floor | M | An invented metric, testimonial, logo wall or case-study count | the user's number, a text slot (`craft.md` § 8), or nothing |
-| 46b | Reflex | J | A bare figure as the hero's only headline. Guard: user-supplied and labelled | pair it with the line that says what it means |
+| 46b | Reflex | J | A bare figure as the hero's only headline, or the hero-metric template: a hero made of a big figure, a small label under it and a row of supporting stats. Guard: user-supplied and labelled; for the template, a Stat-Led shape whose figure sits with a worded headline | pair it with the line that says what it means; move the supporting stats to the section that proves them |
 | 47a | Floor | M | A hand-drawn browser bar (traffic lights, URL pill) or OS window title bar | a real screenshot in a `<figure>`, or no chrome |
 | 47b | Reflex | M | A phone, laptop, terminal or editor frame. Guard: one frame, real content inside | one frame or none |
 | 47c | Reflex | J | Imitation material: a hero "product UI" of styled divs outside a `data-slot`, a many-vertex `clip-path` standing in for a photo's edge, CSS bevels or embossing faking a physical object, a decorative grid or stripe background with nothing under it. Guard: the theme's material is geometry and the drawn thing is geometry, not a picture | the product built inside a slot, a real asset, or nothing |
@@ -182,6 +185,8 @@ F1 straight quotes in prose · F2 `...` for an ellipsis · F3 no `text-wrap: bal
 
 The gates above that a script cannot settle, with enough to judge them well.
 
+**1, the first-answer faces.** The longer list is good type that every model picks first, so on a custom or unthemed build it reads as unchosen. A catalog theme that sets one was vetted as a material and is not a finding. Keeping one needs a reason from this page; that the subject suggests it (a serif for books, a mono for code) is not one.
+
 **6b, the hero shape.** A hero built around one centred object is a composition; four things stacked on the centre line is a default. Prefer at most two centred elements with one breaking alignment (margin-aligned, right-flush, numeral-anchored). A hero with a stamped posture fills its screen (`layout.md` § 6); an unstamped one stops short of 92dvh.
 
 **8 and 32, repetition.** Read `.real-design/log.json` newest first. The page's shape must differ from the last three; the six structural axes in `macrostructures.md` § The fingerprint are the ruler, and the log's `fingerprint` field is what you compare against, never memory. The same composition twice in a row on one page is the template; across pages, a different order or a different lead composition is enough.
@@ -194,13 +199,13 @@ The gates above that a script cannot settle, with enough to judge them well.
 
 **23, footprint by eye.** Count solid fills, large accent headings and full-bleed accent bands against the 1280 x 800 fold. A declared Committed, Full-palette or Drenched posture moves the colour into surface tokens; undeclared sprawl still fails.
 
-**29, glow and wash.** The bloom is the tell whether it is drawn with a shadow or a gradient. Atmospheric earns two fixed blooms because the canvas is the design; everywhere else the surface is paper or ground, and depth comes from lightness steps and shadows with offset and blur.
+**29, glow and wash.** The bloom is the tell whether it is drawn with a shadow or a gradient. Atmospheric earns two fixed blooms because the canvas is the design; everywhere else the surface is paper or ground, and depth comes from lightness steps and shadows with offset and blur. Blur behind a card is the same tell in another material: it decorates unless it does a job (a nav over moving content) or glass is the theme's material.
 
 **38iii, the accented word.** One word in the accent colour, in bold or on a highlighter band: after the eyebrow, the most common machine-made head. A head is one weight, one style and one colour. Three themes carry an accented word as their signature (Manifesto's red word, Lumen's coloured verb, Riso's misregistered word); they stamp the waiver and place it once, in the hero.
 
 **44, the fold.** Three widths, one question each: at 1280 x 800 is everything the hero has to say inside the screen; at 1440 x 900 is the hero exactly one screen, its content centred in it, with its visual beside the text; at 1920 x 1080 does the container hold and the hero still fit. A custom hero answers the first and the last. Fill a short hero with the visual or the headline, never with more copy.
 
-**46b, the bare number.** A figure is a headline only when the page is built around it and it carries its unit and its source.
+**46b, the bare number.** A figure is a headline only when the page is built around it and it carries its unit and its source. A big figure, a small label and a row of stats is the same reflex as a whole hero: it fits any product, so it says nothing about this one.
 
 **47c, imitation material.** The question is whether the thing pretends. A sample of the product inside a `data-slot`, its values reading as samples and named in the handoff, does not pretend; a styled-div dashboard with invented figures standing as proof does. Geometry that is geometry (a diagram, a chart, an animated line) is a first-class medium; geometry pretending to be a picture is the tell. Grids and stripes need a canvas, a map or a measuring tool under them.
 
@@ -233,6 +238,8 @@ The gates above that a script cannot settle, with enough to judge them well.
 **84, the fake product.** Ask where the product is before building one. A prompt that names an app, a site or a tool that exists, a folder holding its code, or a URL means the page shows captures of it: the main screen, a detail, a second screen, the phone view. A built mock is right only for a product not built yet, and its handoff names the screens to capture later.
 
 **85 and the stock anatomy.** The close is the visible part of a deeper habit: hero beside a picture, a figure row, three steps, a split, a showcase, an email band. Judge the whole page against `anatomy.md`: is the job's action where real sites in the category put it, are the category's own sections here (the menu, the lineup, the issues, the record), and could this exact sequence of sections sit under a different business's name? If it could, the page has no anatomy of its own yet.
+
+**86, the hard offset shadow.** A solid shadow with no blur belongs to one look, neobrutalism. Where the theme or the prompt chose that look it is the material; anywhere else it is a borrowed style and shows no depth.
 
 ## 6. The reviews, in fresh context
 

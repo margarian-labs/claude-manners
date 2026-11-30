@@ -69,7 +69,7 @@ Skipped fields are opt-outs: infer them, state the inferences in one line at the
 
 ### 2. Shape
 
-**Material first.** The inventory, one line: *real* (every concrete thing the prompt and the project supply: name, claim, numbers, places, dates, images), *pictures* (what the page shows and where each comes from: the user's, screenshots of the real product, the product built, the library), *absent* (every proof it will not have: logos, quotes, metrics nobody gave). The shape follows it: a page with pictures leads with them (`imagery.md` § 1); a page about words carries type and facts (Long Document, Letter, Index-First, Manifesto).
+**Material first.** The inventory, one line: *real* (every concrete thing the prompt and the project supply: name, claim, features, numbers, places, dates, images, asks; each one lands on the page), *pictures* (what the page shows and where each comes from: the user's, screenshots of the real product, the product built, the library), *absent* (every proof it will not have: logos, quotes, metrics nobody gave). The shape follows it: a page with pictures leads with them (`imagery.md` § 1); a page about words carries type and facts (Long Document, Letter, Index-First, Manifesto).
 
 **The job.** Name what a visitor comes to do (subscribe, book, visit, attend, buy, try, sign up, hire, join, listen) and read that job in [`references/anatomy.md`](references/anatomy.md): where real sites in the category put the action, the sections they are built around (the menu, the lineup, the issues, the record), and how they end. The page is built from that anatomy, never from a default run of figures, steps and an email band (85).
 
@@ -148,7 +148,7 @@ A custom run's rows are in `direction.md`. Then one quiet line, skipped in compo
 4. Close with the material ask: every slot, its size and what belongs there, then the one piece of material that would most improve the page.
 5. Update the Picks block: any row the build changed, and the last row with the outcome (`Floor 0 FAIL · Reflex 2 (1 waived: 47b) · finish-review: subagent, 3 resolved`). A fabricated pass is itself slop.
 
-Verification is budgeted: one batched inspection, one fix batch, at most one confirming round; each review adds one fix batch and its recapture.
+Verification is budgeted: once sloplint is clean, look at the full-page shots at 1440 and 375 section by section, read the `[320px]` findings, and check that every *real* item is on the page. Fix the top three problems and look again, three rounds at most; each review adds one fix batch and its recapture.
 
 ## Branches
 

@@ -12,6 +12,8 @@ Distilled from archify's authoring rules (see SOURCES.md), without its renderer.
 - Parts and boundaries = architecture. Process with gates and owners = workflow. Calls and returns over time = sequence. Pipeline or lineage = data flow. States and transitions = lifecycle. Tables and keys = ERD. Types and inheritance = class. Containment only = tree (never for calls or data movement). When = timeline. Where the time went = waterfall.
 - Options compared on criteria = a table. Ordered actions = numbered steps. One number against a limit = a metric. Not a diagram.
 - A diagram replaces the paragraph that would describe it. Show one mechanism. Crowded (more than about 12 nodes or 8 spokes) means split it or use a list.
+- Delete first: for each node, arrow and label ask if the reader would still understand without it, and remove it if so. This removes what adds nothing; it never removes a label to fix spacing (section 4).
+- Before drawing, state the plan in one line: the type, the size (node count, canvas) and what is left out.
 
 ## 2. Content and accuracy
 
@@ -28,7 +30,8 @@ Distilled from archify's authoring rules (see SOURCES.md), without its renderer.
 - Place nodes by their connections before choosing coordinates. Classify every edge: main path, branch or store, return, second entrance, fan-out.
 - Main path: neighbours adjacent in reading order, and each neighbouring pair has the relationship being explained.
 - A branch or store sits directly above or below its owner, centred, so its edge is one straight segment. Keep a row's branches on one side; return edges run along the empty side.
-- Before placing, trace every non-main edge: its straight or one-bend path must not pass another node or cross another edge. If it would, move the endpoint.
+- Connectors run horizontal or vertical with right-angle bends, never diagonal. Exceptions: lifecycle arcs, the spokes of a hub, and Mermaid, which routes its own lines.
+- Before placing, trace every non-main edge: its straight or one-bend right-angle path must not pass another node or cross another edge. If it would, move the endpoint.
 - Never draw an edge through an unrelated box, along another edge or along a container border. An unavoidable crossing gets a small gap in the lower line.
 - Leave room for labels: the gap between boxes (edge to edge, not centre to centre) must fit the label plus breathing room.
 - Per type:
@@ -41,27 +44,30 @@ Distilled from archify's authoring rules (see SOURCES.md), without its renderer.
 
 ## 4. Labels and density
 
-- Labels carry meaning: never delete one to fix spacing. Repair order: move the label, re-route or re-space, then shorten the wording.
+- Labels carry meaning: never delete one to fix spacing (the remove test in section 1 drops only a label that adds nothing). Repair order: move the label, re-route or re-space, then shorten the wording.
 - Node label: a few words (about 4). Edge label: one or two words. Detail goes into a note or the text beside the diagram.
+- An edge label sits beside its line on an opaque mask (a rectangle in the background colour), with a 6-10px gap between the mask and the stroke; the mask never covers a node.
 - Never shrink text to make it fit, and never truncate text in a box: widen the box or grow the canvas (taller is fine). After scaling, diagram text is no smaller than the page's caption text.
 
 ## 5. Colour and theme
 
 - Colour encodes kind or state only. One accent for the path that matters, red only for errors, dashed lines for async or optional.
-- Use CSS variables or classes, not literal inline colours, so light and dark themes both work; lines and text keep their contrast in both.
-- A legend lists only kinds that are actually drawn.
+- Use CSS variables or classes, not literal inline colours, so light and dark themes both work; in both, text keeps at least 4.5:1 and lines and other marks at least 3:1.
+- A legend lists only kinds that are actually drawn, and sits as a strip under the diagram, never inside it.
+- No shadows on any element; borders separate boxes.
 
 ## 6. Text around the diagram
 
-Lead with the conclusion in one sentence. The text adds the reason or the exception, not what the diagram already shows. Steps written beside a diagram use the node labels as their names.
+Lead with the conclusion in one sentence. The text adds the reason or the exception, not what the diagram already shows. Steps written beside a diagram use the node labels as their names. An inline SVG carries `role="img"` and `aria-labelledby` naming its `<title>` and `<desc>`.
 
 ## 7. Check on a render before delivery
 
 1. Rendered in light and dark, at desktop and phone width.
 2. Main path traced start to end; every secondary chain traced.
-3. No line through an unrelated node or along another line; crossings low without bending the meaning.
+3. No line through an unrelated node or along another line; no diagonal connectors; crossings low without bending the meaning.
 4. Every label beside its own line, clear of nodes and other labels; no clipped text; no horizontal overflow.
 5. Every requested part, direction and condition is present; boundaries hold only their members.
 6. Numbers recomputed and labelled; unknowns stated.
+7. Text contrast at least 4.5:1, marks 3:1; an inline SVG has `role="img"`, a `<title>` and a `<desc>`.
 
 Say honestly whether the render was checked. At most two focused repair tries per problem, then report what is left.

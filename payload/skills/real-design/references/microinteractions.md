@@ -1,6 +1,6 @@
 # Microinteractions
 
-Loaded when the page has stateful UI. `craft.md` § 5 owns the durations, the three easings and the bans; `gates.md` owns the tells (10, 11, 12, 15, 16, 17, 18, 26, 27, 62); the theme's Motion section decides how much moves. This file owns the recipes, and repeats none of them.
+Loaded when the page has stateful UI. `craft.md` § 5 owns the durations, the easings and the bans; `gates.md` owns the tells (10, 11, 12, 15, 16, 17, 18, 26, 27, 62); the theme's Motion section decides how much moves. This file owns the recipes, and repeats none of them.
 
 ## Principles
 
@@ -8,15 +8,15 @@ Loaded when the page has stateful UI. `craft.md` § 5 owns the durations, the th
 - **Silent success.** When the user can see the result, no toast. Toasts are for failures and for effects the page cannot show.
 - **Optimism with rollback.** Update the interface at once, send the request behind it, and roll back with a way to retry when it fails.
 - **Reduced motion is a state, not an afterthought.** Every recipe below names it: spatial motion collapses to a 150ms opacity crossfade, functional state still changes.
-- **Grow from the trigger.** A popover or menu grows from scale 0.95, never 0, with its `transform-origin` at the control that opened it; under reduced motion it only fades.
+- **Grow from the trigger.** A popover or menu grows from scale 0.95, never 0, with its `transform-origin` at the control that opened it; a modal is anchored to nothing, so it scales from its own centre; under reduced motion both only fade.
 - **Keyboard first.** Every hover affordance has a focus equivalent; nothing is hover-only.
 - **Three primitives at most per page** (a reveal, a hover signal, one functional loop such as a marquee or a counter count as three). A theme whose character is still runs none beyond functional state changes.
 
 ## Recipes
 
-Durations are `--dur-micro` 120ms, `--dur-short` 220ms and `--dur-long` 420ms; enters `--ease-out`, exits `--ease-in` at 60 to 75% of the enter, toggles `--ease-in-out`. A spring appears only under a declared spring posture on a playful theme, on the primary control and one character moment (12).
+Durations are `--dur-micro` 120ms, `--dur-short` 220ms and `--dur-long` 420ms; enters and exits `--ease-out`, the exit at 60 to 75% of the enter, toggles `--ease-in-out`; never `--ease-in`. State changes are transitions, which can be interrupted; keyframes are for what runs by itself. A spring appears only under a declared spring posture on a playful theme, on the primary control and one character moment (12).
 
-**Button press.** Hover is one signal, a colour change; press is a 1px drop, released on pointer up. The focus ring never animates.
+**Button press.** Hover is one signal, a colour change; press is a 1px drop or `scale(0.97)`, one of the two across the page, released on pointer up. The focus ring never animates.
 
 ```css
 .btn { transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
@@ -30,9 +30,9 @@ Durations are `--dur-micro` 120ms, `--dur-short` 220ms and `--dur-long` 420ms; e
 
 **Toast.** Failures and invisible effects only (16). One corner, newest pushes the stack one way, nothing else repositions. In over `--dur-long`, 4 to 6s dwell, out at 65%; auto-dismiss pauses on hover and focus; an error toast carries one retry action and does not leave on its own.
 
-**Modal.** A `<dialog>` opened with `showModal()`, `inert` on the page behind it. Backdrop fades and the panel scales 0.96 to 1 over `--dur-long` `--ease-out`; it closes at about 65% with `--ease-in`. First focus goes to the first interactive element, not the close button. Reduced motion: the 150ms crossfade.
+**Modal.** A `<dialog>` opened with `showModal()`, `inert` on the page behind it. Backdrop fades and the panel scales 0.96 to 1 over `--dur-long` `--ease-out`; it closes at about 65% with `--ease-out`, and it stays centred (`transform-origin: center`), never grown from the control that opened it. First focus goes to the first interactive element, not the close button. Reduced motion: the 150ms crossfade.
 
-**Menu.** The Popover API (light-dismiss, Escape and stacking for free), CSS anchor positioning that flips within 16px of an edge. Opens over `--dur-short` `--ease-out`, closes at 65% with `--ease-in`; items may stagger 30ms when there are eight or fewer.
+**Menu.** The Popover API (light-dismiss, Escape and stacking for free), CSS anchor positioning that flips within 16px of an edge. Opens over `--dur-short` `--ease-out`, with `@starting-style` for the entry (no script), closes at 65% with `--ease-out`; items may stagger 30ms when there are eight or fewer.
 
 **Tooltip.** Hover delay 800 to 1000ms, focus delay 0 (17); opacity over `--dur-micro`. It stays while the pointer moves onto it and leaves on Escape (WCAG 1.4.13).
 

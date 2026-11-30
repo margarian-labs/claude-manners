@@ -41,7 +41,7 @@ It prints the findings grouped by gate and writes them to `.real-design/before.t
 
 3. Look at the screenshots before you weigh the findings, so the linter does not write the verdict, then give the read in four lines: what the page is for (the audience, the one action); what works and stays (at least one thing); what reads as generated (the worst tells, by gate); what is broken.
 
-**`audit <target>` stops here.** It loads `gates.md` § 1, § 4 and § 5, walks the judged gates from the screenshots, and reports the findings by tier with `file:line`, the read, the lightest depth that settles them and what only a deeper one would. It changes none of the project's files.
+**`audit <target>` stops here.** It loads `gates.md` § 1, § 4 and § 5, walks the judged gates from the screenshots, and reports the findings by tier, each with `file:line` and a severity (`P0` to `P3`, `gates.md` § 1), the read, the lightest depth that settles them and what only a deeper one would. It changes none of the project's files.
 
 ## The ask
 

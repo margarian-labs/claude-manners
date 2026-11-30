@@ -9,7 +9,7 @@ Loaded for forms and stateful controls. `craft.md` § 9 and gate 39a own the inp
 | Default | At rest | Base styling |
 | Hover | Pointer over, inside `@media (hover: hover)` | One signal: a colour step, a 1px lift or a border step (11) |
 | Focus | Keyboard or programmatic focus | The ring, at once (15, 26a) |
-| Active | During press | A 1px drop or one step darker |
+| Active | During press | A 1px drop, `scale(0.97)` or one step darker |
 | Disabled | Not interactive | Three channels together: `opacity: 0.55`, `cursor: not-allowed` and the native `disabled` attribute, or `aria-disabled="true"` where the control must stay focusable (39a) |
 | Loading | Processing | Inline progress; the label stays readable and the width does not jump |
 | Error | Failed | `--color-error` on the border, the message, `aria-invalid`; never colour alone |

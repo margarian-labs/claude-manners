@@ -8,4 +8,6 @@ Written for this setup on 2026-11-20 by condensing and rewording rules from:
 
 Added on 2026-11-29, in our own words, from watching public design shorts by @quanovaai (YouTube and Instagram): the premium dark recipe, the chart line with a faint fade, plain-sentence captions under gauges and the edge bar on the active nav item. The 60-30-10 colour split follows Nielsen Norman Group, https://www.nngroup.com/articles/color-enhance-design/.
 
+Added on 2026-11-30, in our own words, from **skills** by Emil Kowalski, https://github.com/emilkowalski/skills, commit cdc447a, MIT: exits on ease-out and no ease-in, UI motion under 300ms, `scale(0.97)` press feedback, transitions for state changes, `@starting-style`, centred modals.
+
 No code, scripts or assets from these projects are included.
