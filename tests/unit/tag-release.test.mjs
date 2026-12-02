@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { nextTag, release, versionTags, previousTag } from '../../owner/tag-release.mjs';
-import { untouchedPayload } from '../../owner/check.mjs';
+import { droppedDeclared, missingSrc, untouchedPayload } from '../../owner/check.mjs';
 
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../owner/tag-release.mjs');
 const today = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
@@ -119,5 +119,36 @@ test('CLI --dry-run prints the tag and creates nothing', () => {
   const r2 = spawnSync(process.execPath, [SCRIPT, '--repo', dir], { encoding: 'utf8' });
   assert.equal(r2.status, 0, r2.stderr);
   assert.equal(git(dir, 'tag', '--list'), `v${today}.1`);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('dropped settings: a fragment a part used to merge stays listed under settings or drop_settings; a dropped hook must not be added again by a current fragment', () => {
+  const dir = makeRepo();
+  const frag = (cmd) => JSON.stringify({ hooks: { Stop: [{ matcher: '', hooks: [{ type: 'command', command: cmd }] }] } });
+  const part = (id, extra) => ({ id, files: [], settings: [], rules: [], ...extra });
+  commit(dir, {
+    'catalog/alpha.json': JSON.stringify(part('alpha', { settings: ['payload/settings/a.json', 'payload/settings/b.json'] })),
+    'catalog/gone.json': JSON.stringify(part('gone', { settings: ['payload/settings/g.json'] })),
+    'payload/settings/a.json': frag('~/a.sh'),
+    'payload/settings/b.json': frag('~/b.sh'),
+    'payload/settings/g.json': frag('~/g.sh'),
+    'payload/settings/o.json': frag('~/b.sh'),
+  });
+  git(dir, 'tag', '-a', 'v2026.01.01.1', '-m', 'one');
+  const prev = 'v2026.01.01.1';
+  const good = part('alpha', { settings: ['payload/settings/a.json'], drop_settings: ['payload/settings/b.json'] });
+  assert.deepEqual(droppedDeclared([good], dir, prev), []);
+  assert.deepEqual(droppedDeclared([part('alpha', { settings: ['payload/settings/b.json', 'payload/settings/a.json'] })], dir, prev), []);
+  assert.deepEqual(droppedDeclared([part('alpha', { settings: ['payload/settings/a.json'] })], dir, prev), ['alpha: payload/settings/b.json was in settings at v2026.01.01.1 and is in neither settings nor drop_settings now']);
+  const again = part('other', { settings: ['payload/settings/o.json'] });
+  assert.deepEqual(droppedDeclared([good, again], dir, prev), ['alpha: payload/settings/b.json drops the hook ~/b.sh, but a current settings fragment still adds it']);
+  assert.deepEqual(droppedDeclared([part('alpha', { settings: ['payload/settings/a.json'] })], dir, null), []);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('catalog src check also covers drop_settings paths', () => {
+  const dir = makeRepo();
+  commit(dir, { 'payload/a.json': '{}' });
+  assert.deepEqual(missingSrc([{ id: 'x', files: [], settings: ['payload/a.json'], drop_settings: ['payload/a.json', 'payload/gone.json'], rules: [] }], dir), ['x: missing payload/gone.json']);
   fs.rmSync(dir, { recursive: true, force: true });
 });

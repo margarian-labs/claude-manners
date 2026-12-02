@@ -224,6 +224,49 @@ export function planPart(entry, ctx) {
   return plan;
 }
 
+export function planDropped(entry, ctx) {
+  const { repo, commit, state } = ctx;
+  const cfg = ctx.configDir ?? configDir();
+  const home = ctx.home ?? os.homedir();
+  const out = { ops: [], asks: [], entries: [] };
+  const now = new Set(expandFiles(entry, repo, commit, { home }).map((i) => i.dest));
+  const gone = Object.entries(state.files).filter(([dest, f]) => f.part === entry.id && f.mode !== 'seed' && !now.has(dest));
+  if (gone.length) {
+    const others = new Set();
+    for (const o of ctx.catalog.values()) if (o.id !== entry.id) for (const i of expandFiles(o, repo, commit, { home, lenient: true })) others.add(i.dest);
+    for (const [dest, tr] of gone) {
+      if (others.has(dest)) continue;
+      const cur = hashFile(absOf(cfg, dest));
+      if (cur === null) {
+        out.ops.push({ kind: 'untrack', dest, expect: null, why: 'dropped' });
+        continue;
+      }
+      const ask = cur !== tr.hash || !!tr.held;
+      out.ops.push({ kind: 'delete', dest, expect: cur, ...(ask && { ask: true }), why: 'dropped' });
+      if (ask) out.asks.push({ dest, reason: 'local-edit', action: 'dropped', current: cur, installed: tr.hash, options: ['keep', 'revert'] });
+    }
+  }
+  if ((entry.drop_settings || []).length) {
+    const merge = ctx.merge ?? defaultMerge;
+    if (!merge) throw new Error('settings-merge.mjs is not available');
+    const cur = readJson(path.join(cfg, 'settings.json'), {});
+    const values = mergedValues(entry, ctx.values ?? state.values);
+    for (const src of entry.drop_settings) {
+      const frag = deepRender(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), values);
+      for (const o of merge.planMerge(cur, frag)) {
+        if (o.op !== 'keep') continue;
+        const key = settingKey(o);
+        const tr = Object.hasOwn(state.settings, key) ? state.settings[key] : null;
+        const e = { pointer: o.pointer, value: o.prev, prev: tr ? tr.prev : { $absent: true } };
+        if (o.match) Object.assign(e, { match: o.match, created: [o.pointer.split('/').slice(0, 4).join('/')] });
+        else if (tr?.created) e.created = tr.created;
+        out.entries.push({ key, entry: e });
+      }
+    }
+  }
+  return out;
+}
+
 function applyFileOp(op, ctx, runDir, result) {
   const { state, commit } = ctx;
   const cfg = ctx.configDir ?? configDir();

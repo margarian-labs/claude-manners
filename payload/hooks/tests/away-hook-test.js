@@ -112,12 +112,10 @@ check('stopped: question denied with the stop reason', tool('g1', 'AskUserQuesti
 check('stopped: -back ends it', prompt('g1', '-back').startsWith('Away mode OFF') && tool('g1', 'Bash') === '');
 
 const ASK = { questions: [{ header: 'Pick', question: 'Which one?' }] };
-const HANDOFF = { questions: [{ header: 'Handoff', question: 'Which session gets the handoff? Fresh session: open a new terminal' }] };
 usage(10); prompt('q1', '-away go');
 check('ask: first dialog allowed and latched', tool('q1', 'AskUserQuestion', ASK) === '' && !!state('q1').asked);
 check('ask: second denied', denied(tool('q1', 'AskUserQuestion', ASK)) && tool('q1', 'AskUserQuestion', ASK).includes('recommended'));
 check('ask: other tools still allowed', tool('q1', 'Bash') === '' && tool('q1', 'ExitPlanMode') === '');
-check('ask: handoff dialog passes', tool('q1', 'AskUserQuestion', HANDOFF) === '');
 check('ask: sub-agent passes', tool('q1', 'AskUserQuestion', ASK, { agent_id: 'a1' }) === '');
 prompt('q1', 'how is it going?');
 check('ask: still denied after a plain message', denied(tool('q1', 'AskUserQuestion', ASK)));
@@ -125,8 +123,6 @@ prompt('q1', '-away go on');
 check('ask: allowed once again after a new -away', tool('q1', 'AskUserQuestion', ASK) === '' && denied(tool('q1', 'AskUserQuestion', ASK)));
 prompt('q1', '-back');
 check('ask: allowed after -back', tool('q1', 'AskUserQuestion', ASK) === '');
-prompt('q2', '-away go');
-check('ask: handoff dialog does not use the allowance', tool('q2', 'AskUserQuestion', HANDOFF) === '' && !state('q2').asked);
 const aged = (min) => fs.writeFileSync(path.join(dir, 'q3.json'), JSON.stringify({ since: new Date(Date.now() - min * 60e3).toISOString(), cwd: '', cap: null }));
 aged(29); check('ask: first dialog at 29 min allowed', tool('q3', 'AskUserQuestion', ASK) === '');
 aged(31); check('ask: first dialog at 31 min denied', denied(tool('q3', 'AskUserQuestion', ASK)));

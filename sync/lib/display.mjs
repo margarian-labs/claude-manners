@@ -113,7 +113,7 @@ function installedBytes(installed, dest) {
 export function riskyPointers(plan) {
   const out = [];
   for (const o of settingsOps(plan)) {
-    if (o.op !== 'keep' && RISKY_POINTER.test(o.pointer)) out.push(o.pointer);
+    if (o.op !== 'keep' && o.value !== '(removed)' && RISKY_POINTER.test(o.pointer)) out.push(o.pointer);
   }
   for (const o of plan.ops || []) {
     if ((o.kind || o.type) === 'mcp') out.push(`/mcpServers/${o.name}`);

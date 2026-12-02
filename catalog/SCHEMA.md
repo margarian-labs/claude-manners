@@ -56,6 +56,7 @@ One JSON file per part: `catalog/<id>.json`. The sync engine reads these; the RE
   - `rendered`: managed, but `values` are filled in on install.
   - `seed`: written once if absent, then it belongs to the person; never updated or rolled back.
 - `settings`: settings fragment files merged into `settings.json`.
+- `drop_settings`: optional, right after `settings`: fragment files the part used to merge into `settings.json` and no longer does. When the part is next updated, sync removes their entries from `settings.json` on PCs that still have them. Keep the path in the catalog for good, so PCs that skip versions still get it. A path cannot be in both `settings` and `drop_settings`. Never on `sync-engine`: older sync tools reject unknown keys and must still read that entry.
 - `rules`: rule files installed flat as `~/.claude/rules/<file name>`.
 - `mcp`: objects `{ "name": "...", "config": { ... } }`; secrets only as `${ENV_VAR}`.
 - `plugins`: objects `{ "name": "...", "marketplace": "owner/repo" }`; installed from their marketplace, nothing shipped.

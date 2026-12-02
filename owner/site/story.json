@@ -184,10 +184,6 @@
           "does": "If a usage limit was hit and no wake-up timer runs, tells Claude to start one that waits for the reset."
         },
         {
-          "id": "handoff",
-          "does": "After 2 or more compactions, at 80% of the compact window, has Claude ask you about a handoff."
-        },
-        {
           "id": "notifications-telegram",
           "does": "Sends \"Claude Responded\" and the last answer to your Telegram chat, at most once per 20 seconds."
         }

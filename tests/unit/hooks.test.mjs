@@ -13,7 +13,7 @@ const fwd = (p) => p.replace(/\\/g, '/');
 const gitBashDir = () => (process.env.PATH || '').split(path.delimiter).find((d) => d && !/system32/i.test(d) && fs.existsSync(path.join(d, 'bash.exe')));
 const SKIP = process.platform !== 'win32' || !gitBashDir() ? 'needs Windows and Git Bash' : false;
 
-const DROPPED = new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_VOICE', 'HOOK_BG', 'CLAUDE_TITLE_GEN', 'CLAUDE_CODE_SESSION_ID', 'HANDOFF_PROMPT_PCT', 'HANDOFF_PROMPT_ANY_ENTRYPOINT', 'CLAUDE_CODE_AUTO_COMPACT_WINDOW', 'HOME', 'USERPROFILE']);
+const DROPPED = new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_VOICE', 'HOOK_BG', 'CLAUDE_TITLE_GEN', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_AUTO_COMPACT_WINDOW', 'HOME', 'USERPROFILE']);
 
 function setEnv(env, key, value) {
   for (const k of Object.keys(env)) if (k.toUpperCase() === key.toUpperCase()) delete env[k];
@@ -113,14 +113,14 @@ const HOOK_EXPECTATIONS = [
   { match: /session-id\.sh/, stdout: 'Session ID: t1' },
   { match: /auto-approve-shell\.sh/, stdout: '"behavior":"allow"' },
   { match: /compact-recovery\.sh/, stdout: 'Context was just compacted' },
-  { match: /handoff-prompt\.sh/, stdout: 'Handoff check', env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '100000', HANDOFF_PROMPT_PCT: '0.8' } },
   { match: /compact-instructions\.md/, nonEmpty: true },
   { match: /session-namer\.sh/, env: () => ({ SESSION_NAMER_SYNC: '1', SESSION_NAMER_CLAUDE_CMD: stub }) },
 ];
 
 t('every registered hook command runs', () => {
   const home = makeHome('hooks');
-  const fragments = fs.readdirSync(path.join(REPO, 'payload', 'settings', 'fragments')).filter((f) => /^hooks-.*\.json$/.test(f)).sort();
+  const dropped = new Set(fs.readdirSync(path.join(REPO, 'catalog')).filter((n) => n.endsWith('.json')).flatMap((n) => JSON.parse(fs.readFileSync(path.join(REPO, 'catalog', n), 'utf8')).drop_settings ?? []).map((p) => path.basename(p)));
+  const fragments = fs.readdirSync(path.join(REPO, 'payload', 'settings', 'fragments')).filter((f) => /^hooks-.*\.json$/.test(f) && !dropped.has(f)).sort();
   assert.ok(fragments.length > 0);
   const covered = new Set();
   const failures = [];
@@ -189,7 +189,6 @@ const DEAD_HOOKS = {
   'session-id': 'session-id.js',
   'bypass-mode': 'auto-approve-shell.js',
   'compact-recovery': 'compact-recovery.js',
-  handoff: 'handoff-prompt.js',
   'notifications-telegram': 'telegram-process.js',
   'session-namer': 'session-namer.js',
   'update-check': 'update-check.js',

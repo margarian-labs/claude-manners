@@ -1266,3 +1266,179 @@ test('apply with nothing to look at records the new version as synced; apply --p
   assert.deepEqual([stateOf(dir).repo.commit, stateOf(dir).repo.tag], [head, 'v-nothing']);
   assert.equal(ok(cli(['status'], opts)).repo.tag, 'v-nothing');
 });
+
+const omegaHook = { type: 'command', command: '~/.claude/hooks/omega.sh', timeout: 10 };
+const omegaFiles = { 'hooks/omega.sh': 'echo omega\n', 'hooks/omega.js': 'console.log("omega");\n' };
+const omegaPart = (dropped) => {
+  const e = entry('omega', {
+    group: 'hooks',
+    files: [{ src: 'payload/omega/skill/SKILL.md', dest: 'skills/omega/SKILL.md', mode: 'managed' }, ...(dropped ? [] : Object.keys(omegaFiles).map((dest) => ({ src: dest.replace('hooks/', 'payload/omega/hooks/'), dest, mode: 'managed' })))],
+    settings: dropped ? [] : ['payload/settings/omega.json'],
+  });
+  return dropped ? Object.fromEntries(Object.entries(e).flatMap(([k, v]) => (k === 'settings' ? [[k, v], ['drop_settings', ['payload/settings/omega.json']]] : [[k, v]]))) : e;
+};
+const stopGroups = [
+  { matcher: '', hooks: [{ type: 'command', command: '~/.claude/hooks/tg-stop.sh' }] },
+  { matcher: '', hooks: [omegaHook] },
+  { matcher: '', hooks: [{ type: 'command', command: '~/.claude/hooks/away-stop.sh' }] },
+];
+function omegaDir(name, { work = false } = {}) {
+  const dir = path.join(root, `config-${name}`);
+  write('settings.json', JSON.stringify(work ? { theme: 'dark', hooks: { Stop: stopGroups } } : { theme: 'dark' }, null, 2) + '\n', dir);
+  if (work) for (const [dest, text] of Object.entries(omegaFiles)) write(dest, text, dir);
+  ok(cli(['bootstrap', '--repo', user], { dir }));
+  ok(cli(['install', '--parts', 'omega', '--repo', user, '--confirm-risky', 'omega'], { dir }));
+  return dir;
+}
+const omegaSettingKeys = (dir) => Object.keys(stateOf(dir).settings).filter((k) => k.includes('omega.sh'));
+
+test('dropped: a part that stops shipping a hook is pruned on update (work PC shape): files, settings entry and group go, neighbours stay, rollback restores the exact bytes', () => {
+  write('payload/omega/skill/SKILL.md', 'omega skill\n', owner);
+  for (const [dest, text] of Object.entries(omegaFiles)) write(dest.replace('hooks/', 'payload/omega/hooks/'), text, owner);
+  write('payload/settings/omega.json', JSON.stringify({ hooks: { Stop: [{ matcher: '', hooks: [omegaHook] }] } }), owner);
+  putEntry(omegaPart(false));
+  release('Version twelve', 'v12');
+  syncUser();
+  const cfgD = omegaDir('omega-work', { work: true });
+  omegaDir('omega-keep');
+  omegaDir('omega-revert');
+  omegaDir('omega-install');
+  omegaDir('omega-adopt');
+  const installed = stateOf(cfgD);
+  for (const dest of Object.keys(omegaFiles)) {
+    assert.equal(installed.files[dest].existed_before, true);
+    assert.ok(installed.files[dest].backup);
+    assert.equal(installed.files[dest].part, 'omega');
+  }
+  assert.deepEqual(omegaSettingKeys(cfgD), []);
+  assert.ok(omegaSettingKeys(path.join(root, 'config-omega-keep')).length === 1);
+
+  putEntry(omegaPart(true));
+  proposal('p-omega-drop', { title: 'Omega without its hook', kind: 'change', part: 'omega', touches: [...Object.keys(omegaFiles), '/hooks/Stop'] });
+  release('Version thirteen', 'v13');
+  const opts = { dir: cfgD };
+  const before = snap(cfgD);
+  const settingsBefore = read('settings.json', cfgD);
+
+  const plan = ok(cli(['apply', '--cards'], opts));
+  const item = plan.pending.find((p) => p.id === 'p-omega-drop');
+  assert.equal(item.noop, false);
+  assert.deepEqual(item.files.map((f) => [f.dest, f.action, f.why]).sort(), [['hooks/omega.js', 'delete', 'dropped'], ['hooks/omega.sh', 'delete', 'dropped']]);
+  assert.deepEqual(item.questions, []);
+  assert.deepEqual(item.risky, []);
+  assert.match(item.card, /hooks\/omega\.sh \(removed\)/);
+  assert.match(item.card, /hooks\/omega\.js \(removed\)/);
+  assert.match(item.card, /~ \/hooks\/Stop\/1\/hooks\/0: .*omega\.sh.* -> "\(removed\)"/);
+  assert.deepEqual(snap(cfgD), before);
+
+  const j = ok(cli(['apply', '--proposals', 'p-omega-drop'], opts));
+  assert.deepEqual(j.result.removed.sort(), ['hooks/omega.js', 'hooks/omega.sh']);
+  assert.deepEqual(j.result.restored, []);
+  assert.deepEqual(j.result.settings_reverted, ['/hooks/Stop/1/hooks/0']);
+  assert.deepEqual(j.result.settings_conflicts, []);
+  for (const dest of Object.keys(omegaFiles)) assert.equal(exists(dest, cfgD), false);
+  const doc = JSON.parse(read('settings.json', cfgD));
+  assert.deepEqual(doc.hooks.Stop, [stopGroups[0], stopGroups[2]]);
+  assert.equal(doc.theme, 'dark');
+  assert.equal(read('skills/omega/SKILL.md', cfgD), 'omega skill\n');
+  const after = stateOf(cfgD);
+  for (const dest of Object.keys(omegaFiles)) assert.equal(after.files[dest], undefined);
+  assert.equal(after.files['skills/omega/SKILL.md'].part, 'omega');
+  assert.equal(after.parts.omega.at_commit, git(['rev-parse', 'HEAD'], user));
+  assert.equal(after.answers['p-omega-drop'].answer, 'accept');
+
+  const again = ok(cli(['plan', '--parts', 'omega', '--repo', user], opts));
+  assert.deepEqual(again.parts[0].files, []);
+  assert.deepEqual(again.parts[0].questions, []);
+  assert.equal(read('settings.json', cfgD), JSON.stringify(doc, null, 2) + '\n');
+
+  ok(cli(['rollback', '--last'], opts));
+  assert.deepEqual(snap(cfgD), before);
+  assert.equal(read('settings.json', cfgD), settingsBefore);
+  assert.equal(stateOf(cfgD).files['hooks/omega.sh'].existed_before, true);
+  assert.equal(stateOf(cfgD).answers['p-omega-drop'], undefined);
+});
+
+test('dropped: an edited file raises the local-edit question; keep leaves it and stops managing it, revert deletes it and rollback gives your edit back', () => {
+  const run = (name, answer) => {
+    const dir = path.join(root, `config-omega-${name}`);
+    const opts = { dir };
+    write('hooks/omega.js', 'edited by me\n', dir);
+    const before = snap(dir);
+    const q = needsAnswer(cli(['apply', '--proposals', 'p-omega-drop'], opts));
+    assert.deepEqual(q.map((x) => [x.kind, x.dest]), [['local-edit-remove', 'hooks/omega.js']]);
+    assert.deepEqual(snap(dir), before);
+    const card = ok(cli(['apply', '--cards'], opts)).pending.find((p) => p.id === 'p-omega-drop');
+    assert.deepEqual(card.questions.map((x) => x.dest), ['hooks/omega.js']);
+    const j = ok(cli(['apply', '--proposals', 'p-omega-drop', '--answers', `hooks/omega.js=${answer}`], opts));
+    assert.deepEqual(j.result.settings_reverted.length, 1);
+    assert.equal(exists('hooks/omega.sh', dir), false);
+    assert.equal(stateOf(dir).files['hooks/omega.js'], undefined);
+    assert.equal(stateOf(dir).files['hooks/omega.sh'], undefined);
+    assert.deepEqual(omegaSettingKeys(dir), []);
+    assert.ok(!read('settings.json', dir).includes('omega.sh'));
+    return { dir, j, before };
+  };
+  const kept = run('keep', 'keep');
+  assert.deepEqual(kept.j.result.removed, ['hooks/omega.sh']);
+  assert.deepEqual(kept.j.result.kept, ['hooks/omega.js']);
+  assert.equal(read('hooks/omega.js', kept.dir), 'edited by me\n');
+  ok(cli(['rollback', '--last'], { dir: kept.dir }));
+  assert.deepEqual(snap(kept.dir), kept.before);
+
+  const reverted = run('revert', 'revert');
+  assert.deepEqual(reverted.j.result.removed.sort(), ['hooks/omega.js', 'hooks/omega.sh']);
+  assert.deepEqual(reverted.j.result.kept, []);
+  assert.equal(exists('hooks/omega.js', reverted.dir), false);
+  ok(cli(['rollback', '--last'], { dir: reverted.dir }));
+  assert.deepEqual(snap(reverted.dir), reverted.before);
+  assert.equal(read('hooks/omega.js', reverted.dir), 'edited by me\n');
+});
+
+test('dropped: install --parts prunes and takes --answers; adopt and repair do not prune; the engine part is never pruned', () => {
+  syncUser();
+  const dir = path.join(root, 'config-omega-install');
+  const opts = { dir };
+  write('hooks/omega.js', 'edited by me\n', dir);
+  const plan = ok(cli(['plan', '--parts', 'omega', '--cards', '--repo', user], opts));
+  assert.deepEqual(plan.parts[0].files.map((f) => [f.dest, f.action, f.why]).sort(), [['hooks/omega.js', 'delete', 'dropped'], ['hooks/omega.sh', 'delete', 'dropped']]);
+  assert.match(plan.parts[0].card, /hooks\/omega\.sh \(removed\)/);
+  const q = needsAnswer(cli(['install', '--parts', 'omega', '--repo', user], opts));
+  assert.deepEqual(q.map((x) => [x.kind, x.dest]), [['local-edit-remove', 'hooks/omega.js']]);
+  const j = ok(cli(['install', '--parts', 'omega', '--repo', user, '--answers', 'hooks/omega.js=keep'], opts));
+  assert.deepEqual(j.result.removed, ['hooks/omega.sh']);
+  assert.deepEqual(j.result.kept, ['hooks/omega.js']);
+  assert.equal(read('hooks/omega.js', dir), 'edited by me\n');
+  assert.ok(!read('settings.json', dir).includes('omega.sh'));
+  assert.equal(stateOf(dir).files['hooks/omega.sh'], undefined);
+
+  const stale = 'tools/claude-manners/sync/zz-stale.txt';
+  const st = load(dir);
+  write(stale, 'stale\n', dir);
+  st.files[stale] = { hash: sha('stale\n'), commit: st.repo.commit, part: 'sync-engine', mode: 'managed', existed_before: false, backup: null, held: false };
+  save(st, dir);
+  const eng = ok(cli(['install', '--parts', 'sync-engine', '--repo', user], opts));
+  assert.ok(!eng.result.removed.includes(stale));
+  assert.equal(read(stale, dir), 'stale\n');
+  assert.ok(stateOf(dir).files[stale]);
+
+  const dirA = path.join(root, 'config-omega-adopt');
+  const hookFiles = Object.keys(omegaFiles);
+  const mig = [{ pack: '05-skills/omega/SKILL.md', repo: 'payload/omega/skill/SKILL.md', installed_at: 'skills/omega/SKILL.md', sha256: sha('omega skill\n'), sha256_lf: sha('omega skill\n') }];
+  write('migrations/pack-drop.json', JSON.stringify(mig, null, 2), owner);
+  git(['add', '-A'], owner);
+  git(['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'Add the drop migration map'], owner);
+  git(['push', '-q', 'origin', 'main'], owner);
+  syncUser();
+  const settingsA = read('settings.json', dirA);
+  const adopt = ok(cli(['adopt', '--from', 'pack-drop', '--repo', user], { dir: dirA }));
+  assert.deepEqual(adopt.report.already, ['skills/omega/SKILL.md']);
+  assert.equal(stateOf(dirA).parts.omega.at_commit, git(['rev-parse', 'HEAD'], user));
+  ok(cli(['repair'], { dir: dirA }));
+  for (const dest of hookFiles) {
+    assert.equal(read(dest, dirA), omegaFiles[dest]);
+    assert.equal(stateOf(dirA).files[dest].part, 'omega');
+  }
+  assert.equal(read('settings.json', dirA), settingsA);
+  assert.equal(omegaSettingKeys(dirA).length, 1);
+});

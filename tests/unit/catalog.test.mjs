@@ -151,7 +151,7 @@ test('benefit: optional, right after summary, short; every part but the sync eng
 });
 
 test('solves, use_cases, tokens_on_use and cost_note: optional, in order, bounded; every part but the sync engine has the first three', () => {
-  const NEW = ['solves', 'use_cases', 'tokens_on_use', 'cost_note'];
+  const NEW = ['solves', 'use_cases', 'tokens_on_use', 'cost_note', 'drop_settings'];
   const b0 = Object.fromEntries(Object.entries(base()).filter(([k]) => !NEW.includes(k)));
   const put = (e, after, key, value) => Object.fromEntries(Object.entries(e).flatMap(([k, v]) => (k === after ? [[k, v], [key, value]] : [[k, v]])));
   assert.deepEqual(validateEntry(b0, ids), []);
@@ -188,6 +188,18 @@ test('solves, use_cases, tokens_on_use and cost_note: optional, in order, bounde
     assert.ok(Array.isArray(e.use_cases) && e.use_cases.length > 0, `${id} has no use_cases`);
     assert.ok(e.tokens_on_use && 'value' in e.tokens_on_use, `${id} has no tokens_on_use`);
   }
+});
+
+test('drop_settings: optional, right after settings, a list of paths, never also in settings', () => {
+  const withDrop = (v, extra = {}) => Object.fromEntries(Object.entries({ ...base(), ...extra }).flatMap(([k, x]) => (k === 'settings' ? [[k, x], ['drop_settings', v]] : [[k, x]])));
+  assert.deepEqual(validateEntry(base(), ids), []);
+  assert.deepEqual(validateEntry(withDrop(['payload/settings/fragments/x.json']), ids), []);
+  assert.deepEqual(validateEntry(withDrop([]), ids), []);
+  assert.ok(has(validateEntry(withDrop('x'), ids), 'drop_settings: must be an array'));
+  assert.ok(has(validateEntry(withDrop(['']), ids), 'drop_settings[0]'));
+  assert.ok(has(validateEntry({ ...base(), drop_settings: [] }, ids), 'out of order'));
+  assert.ok(has(validateEntry(withDrop(['payload/a.json', 'payload/b.json'], { settings: ['payload/b.json'] }), ids), 'drop_settings: "payload/b.json" is also in settings'));
+  assert.deepEqual(validateEntry(withDrop(['payload/a.json'], { settings: ['payload/b.json'] }), ids), []);
 });
 
 test('a part with hooks is checked by running them, not only by node --check', () => {

@@ -424,7 +424,7 @@ t('9. a fresh bootstrap by the new engine on an empty config has the new layout 
   fails(cli(['status'], { dir: lone, exe: oldExe(lone) }), /moved to tools\/claude-manners\/sync and is missing there/);
 });
 
-t('10. the old catalog check accepts every catalog entry of this project', async () => {
+t('10. the old catalog check accepts every catalog entry of this project, except a drop_settings key outside sync-engine', async () => {
   const dir = fs.mkdtempSync(path.join(root, 'oldcat-'));
   const src = oldTree.find(([n]) => n === 'sync/lib/catalog.mjs')[1];
   assert.equal(/from '\.\//.test(src.toString()), false, 'the old catalog check imports a sibling file');
@@ -433,5 +433,6 @@ t('10. the old catalog check accepts every catalog entry of this project', async
   const entries = fs.readdirSync(path.join(PROJECT, 'catalog')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(PROJECT, 'catalog', f), 'utf8')));
   assert.ok(entries.length > 40);
   const ids = new Set(entries.map((e) => e.id));
-  assert.deepEqual(entries.map((e) => [e.id, validateEntry(e, ids)]).filter(([, errs]) => errs.length), []);
+  const tolerated = (id, m) => id !== 'sync-engine' && m === 'unknown keys: drop_settings';
+  assert.deepEqual(entries.map((e) => [e.id, validateEntry(e, ids).filter((m) => !tolerated(e.id, m))]).filter(([, errs]) => errs.length), []);
 });

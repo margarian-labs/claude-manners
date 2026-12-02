@@ -98,6 +98,7 @@ test('warning b: risky settings pointers need typed confirmation, hooks get a wa
   ]);
   assert.deepEqual(riskyPointers(plan), ['/env/A', '/permissions/allow', '/apiKeyHelper', '/mcpServers/m']);
   assert.deepEqual(riskyPointers({ ops: [{ kind: 'mcp', name: 'srv' }] }), ['/mcpServers/srv']);
+  assert.deepEqual(riskyPointers({ ops: [set('change', '/hooks/Stop/1/hooks/0', '(removed)')] }), []);
 });
 
 test('warning c: code patterns not covered by risk text', () => {

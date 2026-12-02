@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import * as merge from '../../sync/lib/settings-merge.mjs';
-import { applyPlan, destKey, expandFiles, planPart, render, setConstLine, setFrontmatter } from '../../sync/lib/install.mjs';
+import { applyPlan, destKey, expandFiles, planDropped, planPart, render, setConstLine, setFrontmatter } from '../../sync/lib/install.mjs';
 import { git, headCommit } from '../../sync/lib/repo.mjs';
 import { catalogAt } from '../../sync/lib/rollback.mjs';
 import { finishRun, newRun, runDirOf, save } from '../../sync/lib/state.mjs';
@@ -319,4 +319,88 @@ test('test-mode guard: applyPlan refuses a config dir outside the test root and 
   } finally {
     fs.rmSync(outside, { recursive: true, force: true });
   }
+});
+
+const DROP_HOOK = { type: 'command', command: '~/.claude/hooks/drp.sh', timeout: 10 };
+const DROP_FRAG = { env: { DRP_KEY: '1' }, hooks: { Stop: [{ matcher: '', hooks: [DROP_HOOK] }] } };
+const DROP_USER = { theme: 'dark', hooks: { Stop: [{ matcher: '', hooks: [{ type: 'command', command: '~/.claude/hooks/other.sh' }] }] } };
+const dropDest = (f) => `tools/drp/${f}.txt`;
+const dropFile = (f, mode = 'managed') => ({ src: `payload/drp/${f}.txt`, dest: dropDest(f), mode });
+let drop;
+
+function dropFixture(name) {
+  if (!drop) {
+    for (const f of ['keep', 'old1', 'old2', 'old3', 'shared', 'seed']) write(`payload/drp/${f}.txt`, `${f} v1\n`);
+    write('payload/oth/shared.txt', 'oth shared\n');
+    write('payload/drp/frag.json', JSON.stringify(DROP_FRAG));
+    const v1 = entry('drp', { files: ['keep', 'old1', 'old2', 'old3', 'shared'].map((f) => dropFile(f)).concat(dropFile('seed', 'seed')), settings: ['payload/drp/frag.json'] });
+    putEntry(v1);
+    putEntry(entry('oth'));
+    const cA = commit('drop v1');
+    const v2 = entry('drp', { files: [dropFile('keep')], drop_settings: ['payload/drp/frag.json'] });
+    const oth = entry('oth', { files: [{ src: 'payload/oth/shared.txt', dest: dropDest('shared'), mode: 'managed' }] });
+    putEntry(v2);
+    putEntry(oth);
+    drop = { v1, v2, oth, cA, cB: commit('drop v2') };
+  }
+  const c = path.join(root, `config-drop-${name}`);
+  write('settings.json', JSON.stringify(DROP_USER, null, 2) + '\n', c);
+  const st = emptyState();
+  const run = newRun(st, 'apply', null, drop.cA, c);
+  save(st, c);
+  const ctxA = { repo, commit: drop.cA, configDir: c, state: st, runDir: runDirOf(run, c), home: HOME, merge };
+  applyPlan(planPart(drop.v1, ctxA), ctxA);
+  finishRun(st, run);
+  const ctx = { repo, commit: drop.cB, configDir: c, state: st, home: HOME, merge, catalog: new Map([['drp', drop.v2], ['oth', drop.oth]]) };
+  return { c, st, ctx, sp: path.join(c, 'settings.json') };
+}
+
+test('planDropped files: a dropped file is deleted, a missing one untracked, an edited or held one asks; seeds and files another part ships are left', () => {
+  const { c, st, ctx } = dropFixture('files');
+  for (const f of ['keep', 'old1', 'old2', 'old3', 'shared', 'seed']) assert.ok(st.files[dropDest(f)], f);
+  assert.equal(st.files[dropDest('seed')].mode, 'seed');
+  fs.rmSync(path.join(c, dropDest('old2')));
+  fs.writeFileSync(path.join(c, dropDest('old3')), 'edited\n');
+  const d = planDropped(drop.v2, ctx);
+  const by = Object.fromEntries(d.ops.map((o) => [o.dest, o]));
+  assert.deepEqual(Object.keys(by).sort(), [dropDest('old1'), dropDest('old2'), dropDest('old3')]);
+  assert.deepEqual(by[dropDest('old1')], { kind: 'delete', dest: dropDest('old1'), expect: st.files[dropDest('old1')].hash, why: 'dropped' });
+  assert.deepEqual(by[dropDest('old2')], { kind: 'untrack', dest: dropDest('old2'), expect: null, why: 'dropped' });
+  assert.deepEqual([by[dropDest('old3')].kind, by[dropDest('old3')].ask, by[dropDest('old3')].expect], ['delete', true, raw(path.join(c, dropDest('old3')))]);
+  assert.deepEqual(d.asks.map((a) => [a.dest, a.reason, a.options]), [[dropDest('old3'), 'local-edit', ['keep', 'revert']]]);
+
+  st.files[dropDest('old1')].held = true;
+  assert.equal(planDropped(drop.v2, ctx).ops.find((o) => o.dest === dropDest('old1')).ask, true);
+  st.files[dropDest('old1')].held = false;
+
+  const alone = planDropped(drop.v2, { ...ctx, catalog: new Map([['drp', drop.v2]]) });
+  assert.ok(alone.ops.some((o) => o.dest === dropDest('shared') && o.kind === 'delete'));
+  assert.ok(!alone.ops.some((o) => o.dest === dropDest('seed') || o.dest === dropDest('keep')));
+  assert.deepEqual(planDropped(drop.v1, ctx), { ops: [], asks: [], entries: [] });
+});
+
+test('planDropped settings: entries come from the present fragment hooks and values; a tracked entry brings its recorded prev and created', () => {
+  const { st, ctx, sp } = dropFixture('settings');
+  const hookKey = '/hooks/Stop/0/hooks/1#~/.claude/hooks/drp.sh';
+  assert.ok(st.settings[hookKey] && st.settings['/env/DRP_KEY']);
+  const d = planDropped(drop.v2, ctx);
+  assert.equal(d.ops.length, 3);
+  assert.deepEqual(d.entries, [
+    { key: '/env/DRP_KEY', entry: { pointer: '/env/DRP_KEY', value: '1', prev: { $absent: true }, created: ['/env'] } },
+    { key: hookKey, entry: { pointer: '/hooks/Stop/0/hooks/1', value: DROP_HOOK, prev: { $absent: true }, match: { matcher: '', command: DROP_HOOK.command }, created: ['/hooks/Stop/0'] } },
+  ]);
+  const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  assert.deepEqual(doc.hooks.Stop[0].hooks, [DROP_USER.hooks.Stop[0].hooks[0], DROP_HOOK]);
+
+  st.settings['/env/DRP_KEY'].prev = 'old';
+  assert.equal(planDropped(drop.v2, ctx).entries[0].entry.prev, 'old');
+  st.settings['/env/DRP_KEY'].prev = { $absent: true };
+
+  const out = merge.revert(sp, d.entries.map((e) => e.entry));
+  assert.deepEqual(out.conflicts, []);
+  assert.deepEqual(JSON.parse(fs.readFileSync(sp, 'utf8')), DROP_USER);
+
+  assert.deepEqual(planDropped(drop.v2, ctx).entries, []);
+  fs.writeFileSync(sp, JSON.stringify({ env: { DRP_KEY: 'mine' }, hooks: { Stop: [{ matcher: 'x', hooks: [DROP_HOOK] }] } }));
+  assert.deepEqual(planDropped(drop.v2, ctx).entries, []);
 });

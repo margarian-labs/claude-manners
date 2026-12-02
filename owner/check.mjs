@@ -44,9 +44,32 @@ export async function checkSite(repoDir, fix) {
 export function missingSrc(entries, repoDir) {
   const out = [];
   for (const e of entries) {
-    const srcs = [...(e.files ?? []).map((f) => f.src), ...(e.settings ?? []), ...(e.rules ?? [])];
+    const srcs = [...(e.files ?? []).map((f) => f.src), ...(e.settings ?? []), ...(e.drop_settings ?? []), ...(e.rules ?? [])];
     for (const s of srcs) if (!fs.existsSync(path.join(repoDir, s))) out.push(`${e.id}: missing ${s}`);
   }
+  return out;
+}
+
+const hookCommands = (repoDir, rel) => {
+  const p = path.join(repoDir, rel);
+  if (!fs.existsSync(p)) return [];
+  const frag = JSON.parse(fs.readFileSync(p, 'utf8'));
+  return Object.values(frag.hooks ?? {}).flat().flatMap((g) => g?.hooks ?? []).map((h) => h?.command).filter((c) => typeof c === 'string');
+};
+
+export function droppedDeclared(entries, repoDir, prev) {
+  const out = [];
+  const now = new Map(entries.map((e) => [e.id, e]));
+  const before = prev
+    ? lines(git(repoDir, ['ls-tree', '--name-only', prev, 'catalog/'])).filter((n) => n.endsWith('.json')).map((n) => JSON.parse(git(repoDir, ['show', `${prev}:${n}`])))
+    : [];
+  for (const old of before) {
+    const e = now.get(old.id);
+    if (!e) continue;
+    for (const s of old.settings ?? []) if (![...(e.settings ?? []), ...(e.drop_settings ?? [])].includes(s)) out.push(`${old.id}: ${s} was in settings at ${prev} and is in neither settings nor drop_settings now`);
+  }
+  const live = new Set(entries.flatMap((e) => (e.settings ?? []).flatMap((s) => hookCommands(repoDir, s))));
+  for (const e of entries) for (const s of e.drop_settings ?? []) for (const c of hookCommands(repoDir, s)) if (live.has(c)) out.push(`${e.id}: ${s} drops the hook ${c}, but a current settings fragment still adds it`);
   return out;
 }
 
@@ -96,6 +119,7 @@ async function steps(repoDir, fixSite) {
     return out;
   });
   await run('catalog src paths exist', () => missingSrc(entries, repoDir));
+  await run('dropped settings declared', () => droppedDeclared(entries, repoDir, previousTag(repoDir)));
   await run('changed payload files listed in proposals', async () => {
     const prev = previousTag(repoDir);
     if (!prev) return [];

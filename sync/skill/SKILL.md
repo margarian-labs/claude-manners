@@ -59,9 +59,9 @@ Ask about every part on its own. Never offer a whole group in one question ("ins
 2. Proposals with `noop: true` change nothing on this PC: accept them without a question, and name them in the final report ("did not apply to this PC: <titles>").
 3. For every other proposal, one at a time, run `plan --proposals <id> --json` to get its `card`, and show it: title, why (the advantage, first), what changes, how it affects the agent, how to undo it, tokens always on and how it was measured, quality, the Changes line, the diffs, and every warning. Show the card text as given, do not shorten the diffs. When the proposal has a `part_card` (it adds a part the person does not have), show that too, word for word, under the heading "About this part". Then ask in one short question: accept, skip or later.
 4. `risky` pointers (env, permissions, apiKeyHelper, MCP servers) or `ask_alone`: the person must type confirm (Other field) to accept. Without it, treat the answer as later. A hook is not in `risky`: Accept is enough, after the card with its diff and warning.
-5. `held` files and `settings_conflicts` in a card: say the person's own file or setting differs and ask whether to keep theirs or take the new one (`--keep`/`--overwrite`, `--accept-settings`).
+5. `held` files and `settings_conflicts` in a card: say the person's own file or setting differs and ask whether to keep theirs or take the new one (`--keep`/`--overwrite`, `--accept-settings`). A `local-edit-remove` question (a file the part no longer ships, which the person edited): ask whether to keep it or remove it (`--answers <dest>=keep|revert`).
 6. `apply --proposals a,b --answers c=skip,d=later --confirm-risky a ...`. If exit 2, answer the questions and run again. A proposal answered later comes back next time; skip does not.
-7. Show `result.steps` and `result.settings_skipped` as in the first run.
+7. Show `result.steps` and `result.settings_skipped` as in the first run, and name what `result.removed`, `result.kept` and `result.warnings` list.
 8. One-screen report.
 
 ## Roll back

@@ -9,7 +9,7 @@ import { fetchAndUpdate, git, headCommit, listTags, lsTree, resolveVersion, show
 import { validateEntry } from './lib/catalog.mjs';
 import { parseFrontmatter, pending, validateProposal } from './lib/proposals.mjs';
 import { check, defaultCtx, defaultRun, runVerify } from './lib/conditions.mjs';
-import { absOf, applyPlan, defaultMerge as merge, encodeHome, expandFiles, installedSkills, mergedValues, planPart } from './lib/install.mjs';
+import { absOf, applyPlan, defaultMerge as merge, encodeHome, expandFiles, installedSkills, mergedValues, planDropped, planPart } from './lib/install.mjs';
 import { beforeRename, migrate, NO_WAY_BACK } from './lib/legacy.mjs';
 import { applyRollback, catalogAt, planRollback, planUndo } from './lib/rollback.mjs';
 import { card, partCard, riskyPointers } from './lib/display.mjs';
@@ -17,7 +17,7 @@ import { findCrashedRun, finishRun, load, newRun, runDirOf, save } from './lib/s
 
 const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 const ENGINE = 'sync-engine';
-const ENGINE_VERSION = '2.3.3';
+const ENGINE_VERSION = '2.4.0';
 const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
 const PACKS = {
   'pack-2026-11-21': {
@@ -253,8 +253,10 @@ function displayPlan(plan, installed) {
   return { ops };
 }
 
-function planPartItem(b, head, entry, x) {
+function planPartItem(b, head, entry, x, cat) {
   const plan = planPart(entry, { repo: b.repo, commit: head, state: b.state, configDir: b.cfg, home: b.home, merge, values: x.values, installedSkills: x.skills, keep: x.keep, overwrite: x.overwrite });
+  const drop = cat && entry.id !== ENGINE && b.state.parts[entry.id]?.installed === true ? planDropped(entry, { repo: b.repo, commit: head, state: b.state, configDir: b.cfg, home: b.home, merge, values: x.values, catalog: cat }) : null;
+  const hasDrop = !!drop && (drop.ops.length > 0 || drop.entries.length > 0);
   const installed = {};
   for (const o of plan.ops) {
     if (o.kind !== 'write') continue;
@@ -266,12 +268,26 @@ function planPartItem(b, head, entry, x) {
     text: `You changed ${c.dest} after sync wrote it. Keep your version (sync leaves it alone) or overwrite it with the new one (yours is backed up)?`,
   }));
   const settingsConflicts = plan.settingsConflicts.map((c) => ({ pointer: c.pointer, current: c.current, wanted: c.wanted, accepted: x.accept.has(c.pointer) }));
+  const risky = riskyPointers(dplan);
+  if (hasDrop) {
+    for (const o of drop.ops) {
+      if (o.kind !== 'delete') continue;
+      dplan.ops.push({ kind: 'file', dest: o.dest, action: 'remove' });
+      try { installed[o.dest] = fs.readFileSync(absOf(b.cfg, o.dest)); } catch { /* gone */ }
+    }
+    for (const e of drop.entries) dplan.ops.push({ kind: 'settings', op: 'change', pointer: e.entry.pointer, value: '(removed)', prev: e.entry.value });
+    questions.push(...drop.asks.map((q) => ({
+      kind: 'local-edit-remove', dest: q.dest, part: entry.id, options: ['keep', 'revert'], flag: '--answers <dest>=keep|revert',
+      text: `You changed ${q.dest}. Keep your file (it stays, sync stops managing it) or remove it (yours is backed up)?`,
+    })));
+  }
   const noop = b.state.parts[entry.id]?.installed === true
+    && !hasDrop
     && !plan.ops.some((o) => o.kind === 'write' || o.kind === 'hold')
     && !plan.settings.some((f) => f.ops.some((o) => o.op === 'add' || o.op === 'conflict'))
     && !plan.mcp.some((m) => m.action === 'add');
-  const files = plan.ops.map((o) => ({ dest: o.dest, action: o.kind, why: o.why }));
-  return { entry, plan, dplan, installed, risky: riskyPointers(dplan), questions, settingsConflicts, noop, files };
+  const files = [...plan.ops, ...(hasDrop ? drop.ops : [])].map((o) => ({ dest: o.dest, action: o.kind, why: o.why }));
+  return { entry, plan, dplan, installed, risky, questions, settingsConflicts, noop, files, ...(hasDrop && { drop }) };
 }
 
 function planRemovalItem(b, entry) {
@@ -413,10 +429,9 @@ function execMcpRollback(b, plan, res, config) {
   save(b.state, b.cfg);
 }
 
-function applyRemoval(b, item, runDir, answers, res) {
+function removeFiles(b, ops, runDir, answers, res) {
   const { cfg, state } = b;
-  const sp = path.join(cfg, 'settings.json');
-  for (const op of item.rem.ops) {
+  for (const op of ops) {
     const abs = absOf(cfg, op.dest);
     const stateOnly = op.kind === 'untrack';
     const cur = stateOnly ? op.expect : hashFile(abs);
@@ -445,20 +460,42 @@ function applyRemoval(b, item, runDir, answers, res) {
     delete state.files[op.dest];
     save(state, cfg);
   }
-  if (item.rem.entries.length) {
-    const backupAbs = fs.existsSync(sp) ? backupFile(runDir, sp, cfg) : null;
-    journal(runDir, { ev: 'settings-begin', existed: !!backupAbs, backup: backupAbs ? relInside(cfg, backupAbs) : null, hashBefore: hashFile(sp) });
-    const out = merge.revert(sp, item.rem.entries.map((e) => e.entry));
-    const bad = new Set(out.conflicts.map((c) => c.pointer));
-    for (const e of item.rem.entries) if (!bad.has(e.entry.pointer)) delete state.settings[e.key];
-    res.settings_reverted.push(...out.reverted);
-    res.settings_conflicts.push(...out.conflicts.map((c) => c.pointer));
-    journal(runDir, { ev: 'settings-end', hashAfter: hashFile(sp), reverted: out.reverted });
-  }
+}
+
+function revertSettings(b, entries, runDir, res) {
+  const { cfg, state } = b;
+  const sp = path.join(cfg, 'settings.json');
+  const backupAbs = fs.existsSync(sp) ? backupFile(runDir, sp, cfg) : null;
+  journal(runDir, { ev: 'settings-begin', existed: !!backupAbs, backup: backupAbs ? relInside(cfg, backupAbs) : null, hashBefore: hashFile(sp) });
+  const out = merge.revert(sp, entries.map((e) => e.entry));
+  const bad = new Set(out.conflicts.map((c) => c.pointer));
+  for (const e of entries) if (!bad.has(e.entry.pointer)) delete state.settings[e.key];
+  res.settings_reverted.push(...out.reverted);
+  res.settings_conflicts.push(...out.conflicts.map((c) => c.pointer));
+  journal(runDir, { ev: 'settings-end', hashAfter: hashFile(sp), reverted: out.reverted });
+  return out;
+}
+
+function applyRemoval(b, item, runDir, answers, res) {
+  const { cfg, state } = b;
+  removeFiles(b, item.rem.ops, runDir, answers, res);
+  if (item.rem.entries.length) revertSettings(b, item.rem.entries, runDir, res);
   for (const m of item.rem.mcp) execMcpRollback(b, { mcp: [m] }, res);
   const left = Object.values(state.files).some((f) => f.part === item.entry.id && f.mode !== 'seed') || Object.values(state.settings).some((s) => s.part === item.entry.id);
   if (!left) delete state.parts[item.entry.id];
   save(state, cfg);
+}
+
+function applyDropped(b, item, runDir, answers, res) {
+  const { entries, ops } = item.drop;
+  if (entries.length) {
+    const out = revertSettings(b, entries, runDir, res);
+    if (out.conflicts.length) {
+      res.warnings.push(`${item.entry.id}: left the files it no longer ships in place because settings.json changed since the plan (${out.conflicts.map((c) => c.pointer).join(', ')}); they are offered again at the next update.`);
+      return;
+    }
+  }
+  removeFiles(b, ops, runDir, answers, res);
 }
 
 function execute(b, head, items, x, { kind = 'apply', proposals = [], answers = {} } = {}) {
@@ -475,6 +512,7 @@ function execute(b, head, items, x, { kind = 'apply', proposals = [], answers = 
       res.steps.push(...it.entry.plugins.map((p) => ({ part: it.entry.id, kind: 'plugin', name: p.name, text: `The plugin "${p.name}" came with this part. Remove it yourself if you no longer want it.` })));
       continue;
     }
+    if (it.drop) applyDropped(b, it, runDir, answers, res);
     const r = applyPlan(it.plan, { state, commit: head, configDir: cfg, runDir, merge, acceptSettings: [...x.accept] });
     res.written.push(...r.written);
     res.adopted.push(...r.adopted);
@@ -552,7 +590,7 @@ function pendingList(b, head, cat, proposals, cctx = condCtx(b)) {
 function itemFor(b, head, cat, p, x) {
   const entry = cat.get(p.meta.part.replace(/^new:/, ''));
   if (p.meta.kind === 'remove') return planRemovalItem(b, entry);
-  return planPartItem(b, head, entry, x);
+  return planPartItem(b, head, entry, x, cat);
 }
 
 function fetchHead(b) {
@@ -697,13 +735,14 @@ function cmdInstall(b, dry) {
   }
   if (unmet.length) throw new Error(`cannot install: ${unmet.join('; ')}`);
   const x = withEntries(b, baseX(b), entries);
+  const fileAnswers = pairs(list(a, 'answers'), '--answers');
   const items = [];
   const questions = [...x.questions];
   for (const e of order(entries)) {
-    const item = planPartItem(b, head, e, x);
+    const item = planPartItem(b, head, e, x, cat);
     items.push(item);
     const rq = riskQuestion(e.id, item, e.ask_alone, e.risk);
-    questions.push(...item.questions);
+    questions.push(...item.questions.filter((q) => !(q.kind === 'local-edit-remove' && fileAnswers[q.dest])));
     if (rq && !x.confirm.has(e.id)) questions.push(rq);
   }
   const base = { command: dry ? 'plan' : 'install', head, warnings: [...warnings, ...unknown] };
@@ -719,7 +758,7 @@ function cmdInstall(b, dry) {
   }
   if (questions.length) return ask(questions);
   const firstRun = Object.keys(b.state.answers).length === 0;
-  const { run, res } = execute(b, head, items, x, {});
+  const { run, res } = execute(b, head, items, x, { answers: fileAnswers });
   const proposals = proposalsAt(b, head, new Set(cat.keys()), warnings);
   const answers = {};
   for (const p of proposals) {

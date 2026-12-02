@@ -3,8 +3,8 @@ import path from 'node:path';
 
 export const NEEDS_RE = /^(windows|second-profile|memohopper-connected|fable-access|haiku-access|part:[a-z0-9-]+|plugin:[a-z0-9-]+|cmd:[a-z0-9.-]+|claude>=[0-9.]+)$/;
 
-const KEYS = ['id', 'title', 'group', 'level', 'summary', 'benefit', 'solves', 'use_cases', 'details', 'use', 'trigger', 'needs', 'files', 'settings', 'rules', 'mcp', 'plugins', 'values', 'user_steps', 'machine_steps', 'verify', 'tokens_always_on', 'tokens_on_use', 'cost_note', 'quality', 'risk', 'ask_alone', 'license'];
-const OPTIONAL = ['benefit', 'solves', 'use_cases', 'tokens_on_use', 'cost_note'];
+const KEYS = ['id', 'title', 'group', 'level', 'summary', 'benefit', 'solves', 'use_cases', 'details', 'use', 'trigger', 'needs', 'files', 'settings', 'drop_settings', 'rules', 'mcp', 'plugins', 'values', 'user_steps', 'machine_steps', 'verify', 'tokens_always_on', 'tokens_on_use', 'cost_note', 'quality', 'risk', 'ask_alone', 'license'];
+const OPTIONAL = ['benefit', 'solves', 'use_cases', 'tokens_on_use', 'cost_note', 'drop_settings'];
 const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
 const LEVELS = ['recommended', 'optional'];
 const MODES = ['managed', 'rendered', 'seed'];
@@ -107,6 +107,9 @@ export function validateEntry(entry, allIds) {
 
   for (const key of ['settings', 'rules']) {
     if (strList(entry, key, errs)) entry[key].forEach((v, i) => { if (isStr(v) && !relSrc(v)) errs.push(`${key}[${i}]: must be a relative repo path`); });
+  }
+  if ('drop_settings' in entry && strList(entry, 'drop_settings', errs)) {
+    for (const p of entry.drop_settings) if (Array.isArray(entry.settings) && entry.settings.includes(p)) errs.push(`drop_settings: "${p}" is also in settings`);
   }
 
   if (!Array.isArray(entry.mcp)) errs.push('mcp: must be an array');
