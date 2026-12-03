@@ -38,10 +38,11 @@ test('generated html escapes <, & and "', () => {
   assert.ok(moments.includes('data-event=""'));
 });
 
-test('a part without a trigger has no start line and unmeasured tokens say so', () => {
+test('a part without a trigger has no start line; tokens that are not counted or zero show a dash', () => {
   const html = partsHtml([part({ use: 'auto', trigger: '', tokens_always_on: null })]);
   assert.ok(!html.includes('You start it by'));
-  assert.ok(html.includes('not measured'));
+  assert.ok(html.includes('<span class="part__cost measured">-</span>'));
+  assert.ok(partsHtml([part({ tokens_always_on: 0 })]).includes('<span class="part__cost measured">-</span>'));
   assert.ok(partsHtml([part()]).includes('<dt>You start it by</dt>'));
   assert.ok(partsHtml([part()]).includes('12 tokens'));
 });

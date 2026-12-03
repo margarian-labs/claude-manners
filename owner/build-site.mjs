@@ -135,7 +135,7 @@ export async function model(repoDir) {
 }
 
 const USE_LABEL = { you: 'you start it', auto: 'works on its own' };
-const tokenText = (p) => (p.tokens_always_on === null ? 'not measured' : p.tokens_always_on === 0 && p.cost.includes('not counted') ? 'not counted' : `${num(p.tokens_always_on)} tokens`);
+const tokenText = (p) => (p.tokens_always_on > 0 ? `${num(p.tokens_always_on)} tokens` : '-');
 
 export function partsHtml(parts) {
   const fact = (dt, dd) => (dd ? `<dt>${dt}</dt><dd>${dd}</dd>` : '');

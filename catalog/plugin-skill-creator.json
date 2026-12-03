@@ -32,13 +32,14 @@
     "bash -c \"claude plugin list | grep -q skill-creator\""
   ],
   "tokens_always_on": {
-    "value": 0,
+    "value": 133,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
     "value": null,
     "how": "not measured yet"
   },
+  "cost_note": "The 133 tokens are its skill description, counted from the plugin's files.",
   "quality": "tried",
   "risk": "Installed from the official marketplace; adds a skill that loads when used. Nothing is shipped here.",
   "ask_alone": false,

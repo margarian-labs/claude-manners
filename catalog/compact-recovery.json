@@ -57,6 +57,7 @@
     "value": null,
     "how": "not measured yet"
   },
+  "cost_note": "After each compaction its hook adds about 255 tokens, a little more while away mode is on.",
   "quality": "tried",
   "risk": "Runs before and after each compaction and prints reminders into the session. No network.",
   "ask_alone": false,

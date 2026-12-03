@@ -31,7 +31,7 @@ Until now you learned about a new version only when you thought to sync.
 
 ## How it affects the agent
 
-On the first new session of a day with an update pending, the agent gets about 50 tokens and makes one offer at the end of its first reply. Nothing is fetched into your setup or changed without a yes.
+On the first new session of a day with an update pending, the agent gets about 86 tokens and makes one offer at the end of its first reply. Nothing is fetched into your setup or changed without a yes.
 
 ## Undo
 

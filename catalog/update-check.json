@@ -51,6 +51,7 @@
     "value": null,
     "how": "not measured yet"
   },
+  "cost_note": "On a day a newer version is out, its hook adds about 86 tokens.",
   "quality": "tried",
   "risk": "Runs at the start of each new session; at most once a day it starts git in the background to read the version tags of the claude-manners repo (network). It writes only a small note in the sync state folder.",
   "ask_alone": false,
