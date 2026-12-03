@@ -187,6 +187,8 @@ export function pending(state, proposals, ctx) {
   const hidden = { answered: 0, needs: 0, after: 0 };
   const unknown = {};
   const list = [];
+  const byId = new Map(proposals.map((q) => [q.id, q]));
+  const cannotApply = (q) => q.meta.kind !== 'add' && !String(q.meta.part || '').startsWith('new:') && !(parts[q.meta.part] && parts[q.meta.part].installed === true);
   for (const p of proposals) {
     const a = answers[p.id] && answers[p.id].answer;
     if (a && !REOPEN.has(a)) { hidden.answered++; continue; }
@@ -200,7 +202,7 @@ export function pending(state, proposals, ctx) {
     if (!ok) { hidden.needs++; continue; }
     const afterOk = (p.meta.after || []).every((id) => {
       const ans = answers[id] && answers[id].answer;
-      return DONE.has(ans) || (parts[id] && parts[id].installed === true);
+      return DONE.has(ans) || (parts[id] && parts[id].installed === true) || (byId.has(id) && cannotApply(byId.get(id)));
     });
     if (!afterOk) { hidden.after++; continue; }
     if (unk.length) unknown[p.id] = unk;

@@ -142,3 +142,14 @@ test('pending: after needs accepted proposal or installed part', () => {
   assert.deepEqual(r.pending.map((p) => p.id), ['a', 'c']);
   assert.equal(r.hidden.after, 2);
 });
+
+test('pending: after a change to a part this PC does not have counts as settled', () => {
+  const labels = mk('labels', { kind: 'change', part: 'two-accounts' });
+  const status = mk('status', { kind: 'change', part: 'status-line', after: ['labels'] });
+  const one = pending({ answers: {}, parts: { 'status-line': { installed: true } } }, [labels, status], ctxOf({}));
+  assert.deepEqual(one.pending.map((p) => p.id), ['labels', 'status']);
+  const two = pending({ answers: {}, parts: { 'status-line': { installed: true }, 'two-accounts': { installed: true } } }, [labels, status], ctxOf({}));
+  assert.deepEqual(two.pending.map((p) => p.id), ['labels']);
+  const addFirst = pending({ answers: {}, parts: {} }, [mk('new-part', { kind: 'add', part: 'x' }), mk('s', { kind: 'change', part: 'y', after: ['new-part'] })], ctxOf({}));
+  assert.deepEqual(addFirst.pending.map((p) => p.id), ['new-part']);
+});
