@@ -31,7 +31,7 @@ Anyone with a GitHub account can improve claude-manners without forking it. A bo
 
 ## How it affects the agent
 
-The rule and the skill description load in every session: about 200 tokens. After a setup change Claude asks one short question. The skill loads only when you use it, and Claude sends nothing without your yes. It needs GitHub CLI signed in (`gh auth login`).
+The rule and the skill description load in every session: about 200 tokens. After a setup change Claude asks one short question. The skill loads only when you use it, and Claude sends nothing without your yes. It needs a GitHub account and Git signed in to GitHub; GitHub CLI or a GitHub MCP server is used when present.
 
 ## Undo
 

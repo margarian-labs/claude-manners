@@ -29,7 +29,7 @@ Later, say **sync my setup** to get updates one by one, or **roll back my last s
 
 ## Suggest a change
 
-Changed a rule, hook, skill or agent and want others to have it? With the Contribute part, say **suggest this to claude-manners**. Your Claude prepares the change, removes your personal values, runs the checks and, after your yes, files a suggestion issue. A bot in the repo turns it into a pull request, so you never fork the repo. For ideas and bugs, say **suggest an idea for claude-manners** or **report a bug in claude-manners**, or open an issue. You need a GitHub account and GitHub CLI signed in (`gh auth login`). The rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Changed a rule, hook, skill or agent and want others to have it? With the Contribute part, say **suggest this to claude-manners**. Your Claude prepares the change, removes your personal values, runs the checks and, after your yes, files a suggestion issue. A bot in the repo turns it into a pull request, so you never fork the repo. For ideas and bugs, say **suggest an idea for claude-manners** or **report a bug in claude-manners**, or open an issue. You need a GitHub account and Git signed in to GitHub; GitHub CLI or a GitHub MCP server is used when present. The rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Safety
 

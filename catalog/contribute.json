@@ -13,11 +13,12 @@
     "Claude strips your personal values and checks the change before it shows you the full diff.",
     "Nothing is sent until you say yes; a bot in the repo opens the pull request and the owner reviews it."
   ],
-  "details": "Say \"suggest this to claude-manners\" and Claude prepares your change in a separate worktree, removes anything personal, runs the repo checks, shows you the full diff and files a suggestion issue on GitHub after your yes. It also adds a one-line rule that offers to send a setup change once a task has changed one. It adds a skill that loads only when used and the rule; GitHub CLI creates the issue or pull request.",
+  "details": "Say \"suggest this to claude-manners\" and Claude prepares your change in a separate worktree, removes anything personal, runs the repo checks, shows you the full diff and files a suggestion issue on GitHub after your yes. It also adds a one-line rule that offers to send a setup change once a task has changed one. It adds a skill that loads only when used and the rule. It files through GitHub CLI or a GitHub MCP server when present, otherwise through Git's saved GitHub sign-in.",
   "use": "you",
   "trigger": "Say \"suggest this to claude-manners\".",
   "needs": [
-    "cmd:git"
+    "cmd:git",
+    "cmd:node"
   ],
   "files": [
     {
@@ -34,7 +35,7 @@
   "plugins": [],
   "values": [],
   "user_steps": [
-    "Install GitHub CLI (https://cli.github.com) and run gh auth login, once."
+    "Have a GitHub account. If Claude says Git is not signed in to GitHub, run git credential-manager github login once."
   ],
   "machine_steps": [],
   "verify": [],
@@ -43,11 +44,11 @@
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 2685,
+    "value": 3451,
     "how": "estimated chars/2.6"
   },
   "quality": "untested",
-  "risk": "Text only, plus gh commands that create an issue or pull request on GitHub (network) only after your yes.",
+  "risk": "A Node script runs the git credential command to read Git's saved GitHub sign-in and contacts GitHub (network) to file an issue or pull request, only after your yes; GitHub CLI or a GitHub MCP server does it instead when present.",
   "ask_alone": false,
   "license": null
 }

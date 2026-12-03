@@ -18,14 +18,34 @@ node "$SYNC" status --json
 ```
 
    `repo.path` is the person's clone (call it `<clone>`), `repo.tag` and `repo.commit` are the version, `held` lists installed files the person edited. If there is no `repo.path`, tell them to follow START.md and stop.
-2. Run `git --version`, `gh --version` and `gh auth status`. If `gh` is missing or not signed in, say: install GitHub CLI from https://cli.github.com, then run `gh auth login`. Then stop.
+2. Run `git --version`. If Git is missing, tell them to install it from https://git-scm.com and stop. GitHub CLI is not needed: see "Ways to send".
 3. Ask which kind of suggestion (one AskUserQuestion), unless it is already clear: a change to a part they have, a new part they built, an idea, or a bug.
+
+## Ways to send
+
+Resolve the config folder the same way as above:
+
+```
+CM="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+[ -f "$CM/tools/claude-manners/sync/sync.mjs" ] || CM="$HOME/.claude"
+```
+
+The three ways:
+- GitHub CLI: usable when `gh --version` works and `gh auth status` says logged in.
+- The script: `node "$CM/skills/claude-manners-contribute/scripts/github.mjs" <command>`. It uses Git's saved GitHub sign-in and sends the body file byte for byte. Commands: `check` (exit 0, prints `{"login":"...","push":true|false}`), `issue --title "<t>" --body-file <file>` (prints the issue URL), `pr --head suggest/<slug> --title "<t>" --body-file <file>` (prints the PR URL, base main). Exit 3: Git has no GitHub sign-in. Exit 1: GitHub refused (message on stderr). Exit 2: bad arguments.
+- A connected GitHub MCP server tool that creates issues (owner `margarian-labs`, repo `claude-manners`).
+
+Order:
+- Idea or bug (no diff): GitHub CLI, then MCP, then the script.
+- Suggestion with a diff, and the owner's pull request: GitHub CLI, then the script, then MCP only if both fail (the whole body is retyped through you, and the repo bot refuses a damaged diff).
+
+Use the first one that is available. If it fails when sending, try the next. If none works, tell the person to run `git credential-manager github login` once (it signs Git in to GitHub; Git for Windows includes it), then try again. Never open a browser for them.
 
 ## Idea or bug
 
 1. Draft a title and a body in plain words. Idea: what and why. Bug: steps to reproduce, expected, actual, and the version from `repo.tag` and `repo.commit`.
 2. Show the draft. Ask one yes.
-3. Write the body to a temp file (`mktemp`). Run `gh issue create -R margarian-labs/claude-manners -t "<title>" -F <file>`. Do not pass `-l`: the repo adds labels.
+3. Write the body to a temp file (`mktemp`). Send it with the first way that works (see "Ways to send"): `gh issue create -R margarian-labs/claude-manners -t "<title>" -F <file>`, the MCP issue tool, or the script's `issue`. Do not pass `-l`: the repo adds labels.
 4. Give the person the issue link. Delete the temp file.
 
 ## Edit of a part, or a new part
@@ -48,8 +68,8 @@ git -C "<clone>" worktree add "<clone>-suggest-<slug>" -b suggest/<slug> origin/
    - `node --test tests/unit/*.test.mjs`
    - `node owner/privacy-scan.mjs --all`
 6. Show the person the full diff and, for the issue route, the issue text. Get the diff with `git add -A` and then `git diff --cached origin/main -- . ':!docs/index.html'` in `<wt>`. Ask one yes.
-7. Send it. Check first: `gh api repos/margarian-labs/claude-manners --jq .permissions.push`.
-   - `true` (the owner): commit with a plain message (no session links), then `git push origin suggest/<slug>` and `gh pr create --repo margarian-labs/claude-manners --base main --head suggest/<slug> --title "<title>" --body-file <file>`. The body has two sections: "In plain words" and "For the review".
+7. Send it. Check first, with the way you will use: `gh api repos/margarian-labs/claude-manners --jq .permissions.push`, or the script's `check` (the `push` field). With MCP only, or if you cannot tell, treat the person as not the owner.
+   - `true` (the owner): commit with a plain message (no session links), then `git push origin suggest/<slug>` and open the PR with `gh pr create --repo margarian-labs/claude-manners --base main --head suggest/<slug> --title "<title>" --body-file <file>` or the script's `pr --head suggest/<slug> --title "<title>" --body-file <file>`. The body has two sections: "In plain words" and "For the review".
    - Anything else (everyone else): file a suggestion issue, below.
 8. Afterwards record "sent" (see Offer notes) for the files the person changed. Remove the worktree with `git -C "<clone>" worktree remove --force "<wt>"`. For the issue route also delete the branch: `git -C "<clone>" branch -D suggest/<slug>`.
 
@@ -80,7 +100,7 @@ Rules for the diff:
 
 Build the body in a temp file: write the text parts with a heredoc and append the diff with `>>`, so the diff never passes through you retyped. The whole body must be at most 60,000 characters (`wc -m <file>`). If it is longer, ask the person to split the change into smaller suggestions.
 
-Then run `gh issue create -R margarian-labs/claude-manners -t "Suggestion: <title>" -F <file>`. Tell the person the bot opens the pull request within a minute and the owner reviews it. Give them the issue link.
+Then send it in the order for diffs (see "Ways to send"): `gh issue create -R margarian-labs/claude-manners -t "Suggestion: <title>" -F <file>`, or the script's `issue --title "Suggestion: <title>" --body-file <file>`, or the MCP issue tool as the last resort. Tell the person the bot opens the pull request within a minute and the owner reviews it. Give them the issue link.
 
 ## Offer notes
 
@@ -101,3 +121,4 @@ Then run `gh issue create -R margarian-labs/claude-manners -t "Suggestion: <titl
 - Push to the clone's main branch or change the clone itself.
 - Send anything without the person's yes.
 - Include secrets, tokens, keys or personal data.
+- Run `git credential fill` yourself, or print, copy or pass the GitHub token. Only the script reads it.

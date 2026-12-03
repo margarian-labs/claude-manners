@@ -4,7 +4,7 @@ You can send a change, an idea or a bug report to claude-manners without forking
 
 ## Suggest a change
 
-Say **suggest this to claude-manners** to your Claude. This needs the Contribute part of claude-manners and GitHub CLI signed in (`gh auth login`).
+Say **suggest this to claude-manners** to your Claude. This needs the Contribute part of claude-manners, a GitHub account and Git signed in to GitHub; GitHub CLI or a GitHub MCP server is used when present.
 
 1. Your Claude prepares the change in a separate worktree, removes your personal values and runs the checks.
 2. It shows you the full diff. Nothing is sent before you say yes.
