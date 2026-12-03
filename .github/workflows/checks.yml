@@ -14,10 +14,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Privacy word list
+        if: ${{ !startsWith(github.head_ref || github.ref_name, 'suggest/') }}
         shell: bash
         env:
           PRIVACY_WORDS: ${{ secrets.PRIVACY_WORDS }}
@@ -28,6 +30,17 @@ jobs:
           fi
       - name: Repo checks
         run: node owner/check.mjs
+
+  tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
       - name: Unit tests
         shell: bash
         run: node --test tests/unit/*.test.mjs

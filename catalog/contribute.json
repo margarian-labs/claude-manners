@@ -1,0 +1,53 @@
+{
+  "id": "contribute",
+  "title": "Contribute",
+  "group": "skills",
+  "level": "recommended",
+  "summary": "Sends your setup change, idea or bug report to claude-manners as a suggestion, without forking the repo.",
+  "benefit": "Your improvements can reach the shared repo with one yes, and no GitHub skills needed.",
+  "solves": "Good changes you made to your own setup that never get back to the shared repo.",
+  "use_cases": [
+    "\"suggest this to claude-manners\": your changed or new rule, hook, skill or agent goes to the repo as a suggestion.",
+    "After a task that changed your setup, Claude offers once, in one line, to send the change.",
+    "\"report a bug in claude-manners\" or \"suggest an idea for claude-manners\": Claude files it as a GitHub issue.",
+    "Claude strips your personal values and checks the change before it shows you the full diff.",
+    "Nothing is sent until you say yes; a bot in the repo opens the pull request and the owner reviews it."
+  ],
+  "details": "Say \"suggest this to claude-manners\" and Claude prepares your change in a separate worktree, removes anything personal, runs the repo checks, shows you the full diff and files a suggestion issue on GitHub after your yes. It also adds a one-line rule that offers to send a setup change once a task has changed one. It adds a skill that loads only when used and the rule; GitHub CLI creates the issue or pull request.",
+  "use": "you",
+  "trigger": "Say \"suggest this to claude-manners\".",
+  "needs": [
+    "cmd:git"
+  ],
+  "files": [
+    {
+      "src": "payload/skills/claude-manners-contribute",
+      "dest": "skills/claude-manners-contribute",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "rules": [
+    "payload/rules/claude-manners--contribute.md"
+  ],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [
+    "Install GitHub CLI (https://cli.github.com) and run gh auth login, once."
+  ],
+  "machine_steps": [],
+  "verify": [],
+  "tokens_always_on": {
+    "value": 196,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": 2685,
+    "how": "estimated chars/2.6"
+  },
+  "quality": "untested",
+  "risk": "Text only, plus gh commands that create an issue or pull request on GitHub (network) only after your yes.",
+  "ask_alone": false,
+  "license": null
+}

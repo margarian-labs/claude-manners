@@ -9,7 +9,7 @@ import { applyPlan, planPart } from '../../sync/lib/install.mjs';
 import { git, headCommit } from '../../sync/lib/repo.mjs';
 import { applyRollback, catalogAt, planRollback, planUndo } from '../../sync/lib/rollback.mjs';
 import { emptyState, finishRun, findCrashedRun, load, newRun, runDirOf, save } from '../../sync/lib/state.mjs';
-import { walk } from '../../sync/lib/fsx.mjs';
+import { readJournal, walk } from '../../sync/lib/fsx.mjs';
 
 let root;
 let cfg;
@@ -346,4 +346,51 @@ test('test-mode guard: rollback refuses a config dir outside the test root', () 
   } finally {
     fs.rmSync(outside, { recursive: true, force: true });
   }
+});
+
+function tailScenario(name) {
+  const dir = path.join(root, name);
+  write('settings.json', JSON.stringify({ theme: 'light' }, null, 2) + '\n', dir);
+  const st = emptyState();
+  st.values = { LABELS: '{}', who: 'W', agent_model: 'opus' };
+  applyAt(st, dir, c2);
+  const ctx = { repo, configDir: dir, state: st, home: HOME, merge };
+  const plan = planRollback(st, null, ctx);
+  const tail = plan.ops.filter((o) => ['agents/ag.md', 'hooks/plain.sh'].includes(o.dest));
+  assert.equal(tail.length, 2);
+  return { dir, st, ctx, plan: { ...plan, ops: plan.ops.filter((o) => !tail.includes(o)) }, tail };
+}
+
+test('tailOps run last, after the settings revert, inside the same run', () => {
+  const { dir, st, ctx, plan, tail } = tailScenario('config-tail');
+  const seen = [];
+  const plainThere = () => fs.existsSync(path.join(dir, 'hooks/plain.sh'));
+  const spy = { ...merge, revert(sp, entries) { seen.push(['revert', plainThere()]); return merge.revert(sp, entries); } };
+  const runs = st.runs.length;
+  const res = applyRollback(plan, { ...ctx, merge: spy }, {}, { tailOps: tail, afterSettings: () => seen.push(['after', plainThere()]) });
+  assert.deepEqual(seen, [['revert', true], ['after', true]]);
+  assert.equal(plainThere(), false);
+  assert.equal(fs.existsSync(path.join(dir, 'agents/ag.md')), false);
+  assert.deepEqual(res.removed.slice(-2), tail.map((o) => o.dest));
+  assert.equal(st.runs.length, runs + 1);
+  assert.equal(st.files['hooks/plain.sh'], undefined);
+  assert.deepEqual(st.settings, {});
+  const kinds = readJournal(runDirOf(st.runs.at(-1), dir)).map((e) => (e.ev === 'file' ? `file:${e.dest}` : e.ev));
+  const first = kinds.findIndex((k) => k === `file:${tail[0].dest}`);
+  assert.ok(kinds.indexOf('settings-begin') > -1 && first > kinds.indexOf('settings-end'));
+  assert.deepEqual(kinds.slice(first).sort(), tail.map((o) => `file:${o.dest}`).sort());
+});
+
+test('tailOps with a local edit follow the same asks: no answer refuses everything, keep leaves the file', () => {
+  const { dir, st, ctx, plan, tail } = tailScenario('config-tail-ask');
+  fs.writeFileSync(path.join(dir, 'hooks/plain.sh'), 'my own edit\n');
+  const withAsk = planRollback(st, null, ctx);
+  const before = snap(dir);
+  assert.deepEqual(withAsk.asks.map((a) => a.dest), ['hooks/plain.sh']);
+  assert.throws(() => applyRollback({ ...plan, asks: withAsk.asks }, ctx, {}, { tailOps: tail }), /no answer for: hooks\/plain\.sh/);
+  assert.deepEqual(snap(dir), before);
+  const res = applyRollback({ ...plan, asks: withAsk.asks }, ctx, { 'hooks/plain.sh': 'keep' }, { tailOps: withAsk.ops.filter((o) => ['agents/ag.md', 'hooks/plain.sh'].includes(o.dest)) });
+  assert.deepEqual(res.kept, ['hooks/plain.sh']);
+  assert.equal(fs.readFileSync(path.join(dir, 'hooks/plain.sh'), 'utf8'), 'my own edit\n');
+  assert.equal(fs.existsSync(path.join(dir, 'agents/ag.md')), false);
 });

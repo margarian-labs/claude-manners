@@ -1,0 +1,58 @@
+{
+  "id": "update-check",
+  "title": "Update notice",
+  "group": "hooks",
+  "level": "recommended",
+  "summary": "Once a day, checks the claude-manners repo for a newer version and tells you when one is out.",
+  "benefit": "You hear about new versions without checking the repo yourself.",
+  "solves": "Not knowing that a newer claude-manners version with fixes and new parts is out.",
+  "use_cases": [
+    "A new session shows a line such as \"claude-manners v2026.12.05.1 is out (you have v2026.12.03.2)\".",
+    "Claude offers to run \"sync my setup\", which pulls the update and shows each change for a yes or no.",
+    "It checks at most once a day and says it at most once a day while an update is pending.",
+    "Nothing changes until you say yes."
+  ],
+  "details": "When a new session starts, this reads a small note and, when a newer claude-manners version is out, shows one line and has Claude offer \"sync my setup\". It copies a small hook script, adds a SessionStart entry to your settings, starts git in the background at most once a day to read the version tags of the repo (network), and writes one small note next to the sync state.",
+  "use": "auto",
+  "trigger": "",
+  "needs": [
+    "cmd:node",
+    "cmd:git"
+  ],
+  "files": [
+    {
+      "src": "payload/hooks/update-check.sh",
+      "dest": "hooks/update-check.sh",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/update-check.js",
+      "dest": "hooks/update-check.js",
+      "mode": "managed"
+    }
+  ],
+  "settings": [
+    "payload/settings/fragments/hooks-update-check.json"
+  ],
+  "rules": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "node \"$CLAUDE_CONFIG_DIR/hooks/update-check.js\" --check | grep -q '^ok '"
+  ],
+  "tokens_always_on": {
+    "value": 0,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": null,
+    "how": "not measured yet"
+  },
+  "quality": "tried",
+  "risk": "Runs at the start of each new session; at most once a day it starts git in the background to read the version tags of the claude-manners repo (network). It writes only a small note in the sync state folder.",
+  "ask_alone": false,
+  "license": null
+}

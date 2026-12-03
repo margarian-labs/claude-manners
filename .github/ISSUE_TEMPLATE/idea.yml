@@ -1,0 +1,30 @@
+name: Idea
+description: Suggest an improvement or a new part, in plain words.
+title: "Idea: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Plain words are enough. If you already have a finished change, say "suggest this to claude-manners" to your Claude instead: it sends the change as a suggestion and a bot opens the pull request.
+  - type: textarea
+    id: what
+    attributes:
+      label: What should change or be added?
+      description: Say what you would like Claude to do differently, or what a new part should do.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What problem does it fix, or what does it improve for you?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Optional. Your claude-manners version, for example v2026.12.03.1. Run `git describe --tags` in your clone to see it.
+    validations:
+      required: false

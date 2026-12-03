@@ -40,6 +40,14 @@ test('enums and summary length', () => {
   assert.ok(has(validateEntry({ ...base(), summary: 'a'.repeat(141) }, ids), 'max 140'));
 });
 
+test('settings and rules stay inside the repo', () => {
+  assert.deepEqual(validateEntry({ ...base(), settings: ['payload/settings/x.json'], rules: ['payload/rules/x.md'] }, ids), []);
+  for (const bad of ['../x.json', 'payload/../../x.json', '/etc/x.json', 'C:/x.json', 'payload\\..\\..\\x.json']) {
+    assert.ok(has(validateEntry({ ...base(), settings: [bad] }, ids), 'relative repo path'), bad);
+    assert.ok(has(validateEntry({ ...base(), rules: [bad] }, ids), 'relative repo path'), bad);
+  }
+});
+
 test('needs forms', () => {
   const good = ['windows', 'second-profile', 'memohopper-connected', 'fable-access', 'haiku-access', 'part:status-line', 'plugin:figma', 'cmd:node', 'cmd:node.exe', 'claude>=2.1.0'];
   assert.deepEqual(validateEntry({ ...base(), needs: good }, ids), []);

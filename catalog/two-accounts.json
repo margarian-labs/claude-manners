@@ -15,7 +15,7 @@
     "This part sets up two accounts; three or more are not supported yet.",
     "Other shells such as cmd.exe and IDE extensions open the main account only."
   ],
-  "details": "claude opens one account and claude -P the other, both signed in at once: a shell function in your shell profiles points the second start at a second config folder you choose, and a sync script refreshes junctions so settings, skills, hooks and sessions are shared while login, plan and usage limits stay separate. Use it when you have two Claude logins. It edits your shell profiles, creates junctions in the config folder and adds a skill with the sync steps, loaded only when used; no network.",
+  "details": "claude opens one account and claude -P the other, both signed in at once: a shell function in your shell profiles points the second start at a second config folder you choose, and a sync script refreshes junctions so settings, skills, hooks and sessions are shared while login, plan and usage limits stay separate. Use it when you have two Claude logins. It also gives the status line the two account labels. It edits your shell profiles, creates junctions in the config folder and adds a skill with the sync steps, loaded only when used; no network.",
   "use": "you",
   "trigger": "Type claude -P (or your chosen flag) to start the second account.",
   "needs": [],
@@ -34,6 +34,11 @@
       "src": "payload/two-accounts/wrapper.ps1",
       "dest": "tools/two-accounts/wrapper.ps1",
       "mode": "managed"
+    },
+    {
+      "src": "payload/two-accounts/accounts.sh",
+      "dest": "tools/two-accounts/accounts.sh",
+      "mode": "rendered"
     },
     {
       "src": "payload/skills/two-accounts",
@@ -95,7 +100,6 @@
     "Insert wrapper.bash from ~/.claude/tools/two-accounts/ as a block into ~/.bashrc (replace an old block between \"# >>> claude accounts >>>\" and \"# <<< claude accounts <<<\"). Check that bash -lic \"type -t claude\" prints function; if not, add a line that sources ~/.bashrc to the login profile.",
     "Insert wrapper.ps1 the same way into the PowerShell profile $PROFILE.CurrentUserAllHosts, once for each PowerShell the person uses. Check that (Get-Command claude).CommandType prints Function.",
     "Run node ~/.claude/tools/sync-second-profile.mjs --profile-dir <second folder> once. It creates the second folder and links the shared folders into it as junctions.",
-    "If the status line is installed, set ACCT2_MATCH and ACCT2_LABEL in ~/.claude/statusline.sh to the second account email and label.",
     "If the sync warns that the claude executable is not found, set the user environment variable CLAUDE_ACCOUNTS_CLAUDE_BIN to the full path of claude.exe (never claude.cmd)."
   ],
   "verify": [

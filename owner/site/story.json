@@ -30,6 +30,10 @@
         {
           "id": "status-line",
           "does": "Draws a line with account, model, effort, context and usage limits, and saves the limits to files."
+        },
+        {
+          "id": "contribute",
+          "does": "After a task that changed your setup, offers once to send the change to claude-manners as a suggestion."
         }
       ]
     },
@@ -51,6 +55,10 @@
         {
           "id": "two-accounts",
           "does": "On start and resume, links shared folders into the second account's folder and copies settings.json."
+        },
+        {
+          "id": "update-check",
+          "does": "On a new session, at most once a day: says when a newer claude-manners version is out."
         }
       ]
     },

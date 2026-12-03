@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as merge from '../../sync/lib/settings-merge.mjs';
 import { planPart } from '../../sync/lib/install.mjs';
-import { walk, journal, hashFile } from '../../sync/lib/fsx.mjs';
+import { walk, journal, hashFile, readJournal } from '../../sync/lib/fsx.mjs';
 import { load, newRun, runDirOf, save } from '../../sync/lib/state.mjs';
 
 const PROJECT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1017,4 +1017,236 @@ test('remove: an edited file that was identical to the part still raises the loc
   assert.deepEqual(j.result.kept, ['tools/lambda/one.txt']);
   assert.equal(read('tools/lambda/one.txt', cfgE), 'edited by me\n');
   assert.equal(exists('tools/lambda/two.txt', cfgE), false);
+});
+
+const ENGINE_DEST = /^(tools\/claude-manners\/|skills\/claude-manners-sync\/)/;
+const snapAll = (dir) => Object.fromEntries(walk(dir).map((rel) => [rel, sha(fs.readFileSync(path.join(dir, rel)))]));
+const hookCmd = (command) => ({ type: 'command', command });
+let cfgU;
+let uOriginal;
+let uBefore;
+let uStateBefore;
+let uPlan;
+
+test('uninstall: set up a full install with the person own files, hooks and a seed file', () => {
+  write('payload/seed/seedy.json', '{"token":""}\n', owner);
+  putEntry(entry('seedy', { group: 'tools', files: [{ src: 'payload/seed/seedy.json', dest: 'tools/seedy.json', mode: 'seed' }] }));
+  release('Version seed', 'v-seed');
+  syncUser();
+  cfgU = path.join(root, 'config-uninstall');
+  write('settings.json', JSON.stringify({ theme: 'dark', env: { USER_KEY: '1' }, hooks: { Stop: [{ matcher: '', hooks: [hookCmd('echo mine')] }] } }, null, 2) + '\n', cfgU);
+  write('hooks/plain.sh', 'user original\r\n', cfgU);
+  write('tools/gamma.txt', 'my gamma notes\n', cfgU);
+  write('tools/lambda/one.txt', 'lambda one\n', cfgU);
+  write('CLAUDE.md', '# Mine\nRules come from rules/claude-manners--alpha.md\nNothing else\n', cfgU);
+  fakeSet({ mcp: {}, mcpFail: false });
+  uOriginal = snap(cfgU);
+  const opts = { dir: cfgU };
+  ok(cli(['bootstrap', '--repo', user], opts));
+  ok(cli(['install', '--parts', 'alpha,beta,eta,gamma,lambda,seedy', '--confirm-risky', 'alpha,eta,gamma'], opts));
+  assert.deepEqual(fakeGet().mcp['gamma-mcp'], { command: 'node', args: ['g.js'] });
+  assert.equal(read('hooks/plain.sh', cfgU), 'echo plain v2\n');
+
+  const s = JSON.parse(read('settings.json', cfgU));
+  s.hooks.Stop[0].hooks.push(hookCmd('~/.claude/hooks/mine.sh'), hookCmd('bash ~/.claude/tools/lambda/two.txt.bak'), hookCmd('node /opt/other/tools/lambda/two.txt'), hookCmd('bash $HOME/.claude/tools/lambda/two.txt'));
+  s.hooks.PreToolUse = [{ matcher: 'Bash', hooks: [hookCmd('"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/tools/lambda/two.txt" --check')] }];
+  s.statusLine = { type: 'command', command: `bash "${cfgU.replace(/\\/g, '/')}/tools/lambda/one.txt"` };
+  write('settings.json', JSON.stringify(s, null, 2) + '\n', cfgU);
+  write('agents/b.md', 'my edit of b\n', cfgU);
+  write('hooks/plain.sh', 'user original\r\n', cfgU);
+  uBefore = snap(cfgU);
+  uStateBefore = stateOf(cfgU);
+});
+
+test('uninstall --plan writes nothing and lists what goes, what comes back, the orphan settings and what stays', () => {
+  const before = snapAll(cfgU);
+  const j = ok(cli(['uninstall', '--plan'], { dir: cfgU }));
+  assert.deepEqual(snapAll(cfgU), before);
+  assert.equal(j.mode, 'plan');
+  assert.deepEqual(j.parts.map((p) => p.id).sort(), ['alpha', 'beta', 'eta', 'gamma', 'lambda', 'seedy', 'sync-engine']);
+  const files = Object.fromEntries(j.plan.files.map((f) => [f.dest, f]));
+  assert.deepEqual([files['agents/b.md'].action, files['agents/b.md'].ask], ['delete', true]);
+  assert.deepEqual([files['hooks/plain.sh'].action, files['hooks/plain.sh'].why, files['hooks/plain.sh'].ask], ['untrack', 'already-restored', false]);
+  assert.deepEqual([files['tools/gamma.txt'].action, files['tools/gamma.txt'].why], ['put', 'restore-original']);
+  assert.deepEqual([files['tools/lambda/one.txt'].action, files['tools/lambda/one.txt'].why], ['delete', 'same-as-part']);
+  assert.equal(files['tools/lambda/two.txt'].action, 'delete');
+  assert.equal('tools/seedy.json' in files, false);
+  assert.deepEqual(j.plan.asks.map((q) => q.dest), ['agents/b.md']);
+  const order = j.plan.files.map((f) => ENGINE_DEST.test(f.dest));
+  assert.ok(order.includes(true));
+  assert.deepEqual(order, [...order].sort((x, y) => x - y), 'engine files are not all at the end');
+  assert.deepEqual(j.orphan_settings.map((o) => [o.kind, o.file]).sort(), [['hook', 'tools/lambda/two.txt'], ['hook', 'tools/lambda/two.txt'], ['statusLine', 'tools/lambda/one.txt']]);
+  assert.ok(j.plan.settings.pointers.includes('/env/ALPHA_KEY'));
+  assert.deepEqual(j.plan.mcp.map((m) => [m.name, m.action]), [['gamma-mcp', 'remove']]);
+  assert.deepEqual(j.mcp_unrecorded, []);
+  assert.deepEqual(j.outside.map((s) => [s.part, s.kind, s.text]), [['gamma', 'machine', 'Set up gee on this PC.'], ['gamma', 'user', 'Make a gamma account.']]);
+  assert.deepEqual(j.left.seed_files, ['tools/seedy.json']);
+  assert.equal(path.resolve(j.left.clone), path.resolve(user));
+  assert.equal(j.left.state_folder, path.join(cfgU, 'state', 'claude-manners'));
+  assert.deepEqual(j.mentions, [{ file: 'CLAUDE.md', line: 2, text: 'Rules come from rules/claude-manners--alpha.md' }]);
+  assert.deepEqual(j.warnings, []);
+  uPlan = j;
+});
+
+test('uninstall: an edited file asks, a file put back by hand does not, nothing changes until every question is answered', () => {
+  const before = snapAll(cfgU);
+  const removes = calls('mcp', 'remove').length;
+  const q = needsAnswer(cli(['uninstall'], { dir: cfgU }));
+  assert.deepEqual(q.map((x) => [x.kind, x.dest, x.options]), [['uninstall-ask', 'agents/b.md', ['keep', 'revert']]]);
+  assert.deepEqual(snapAll(cfgU), before);
+  assert.equal(calls('mcp', 'remove').length, removes);
+});
+
+test('uninstall: removes the parts, puts the original back, drops orphan settings, keeps the person own hooks, removes the tool last, runs from the tool itself', () => {
+  const own = path.join(cfgU, 'tools', 'claude-manners', 'sync', 'sync.mjs');
+  assert.ok(fs.existsSync(own));
+  const removes = calls('mcp', 'remove').length;
+  const j = ok(cli(['uninstall', '--answers', 'agents/b.md=keep'], { dir: cfgU, exe: own }));
+  assert.equal(j.mode, 'applied');
+  assert.equal(fs.existsSync(own), false);
+  assert.equal(exists('tools/claude-manners', cfgU), false);
+  assert.equal(exists('skills/claude-manners-sync', cfgU), false);
+  assert.deepEqual(j.result.kept, ['agents/b.md']);
+  assert.deepEqual(j.result.restored, ['tools/gamma.txt']);
+  assert.ok(j.result.removed.includes('tools/lambda/one.txt') && j.result.removed.includes('tools/lambda/two.txt') && j.result.removed.includes('tools/claude-manners/sync/sync.mjs'));
+  assert.deepEqual(j.orphan_settings.map((o) => o.kind).sort(), ['hook', 'hook', 'statusLine']);
+  assert.deepEqual(j.result.mcp, [{ name: 'gamma-mcp', action: 'removed' }]);
+  assert.deepEqual(calls('mcp', 'remove').slice(removes), [['claude', 'mcp', 'remove', 'gamma-mcp', '-s', 'user']]);
+  assert.deepEqual(fakeGet().mcp, {});
+  assert.deepEqual(j.warnings, []);
+  assert.match(j.redo, /sync[\\/]sync\.mjs" rollback --redo --json$/);
+
+  const expected = { ...uOriginal };
+  delete expected['tools/lambda/one.txt'];
+  delete expected['settings.json'];
+  expected['agents/b.md'] = sha('my edit of b\n');
+  expected['tools/seedy.json'] = sha('{"token":""}\n');
+  const now = snap(cfgU);
+  const nowSettings = JSON.parse(read('settings.json', cfgU));
+  delete now['settings.json'];
+  assert.deepEqual(now, expected);
+  assert.equal(read('tools/gamma.txt', cfgU), 'my gamma notes\n');
+  assert.equal(read('hooks/plain.sh', cfgU), 'user original\r\n');
+  assert.deepEqual(nowSettings, { theme: 'dark', env: { USER_KEY: '1' }, hooks: { Stop: [{ matcher: '', hooks: [hookCmd('echo mine'), hookCmd('~/.claude/hooks/mine.sh'), hookCmd('bash ~/.claude/tools/lambda/two.txt.bak'), hookCmd('node /opt/other/tools/lambda/two.txt')] }] } });
+
+  const s = stateOf(cfgU);
+  for (const k of ['parts', 'files', 'settings', 'mcp', 'answers']) assert.deepEqual(s[k], {}, k);
+  assert.equal(path.resolve(s.repo.path), path.resolve(user));
+  assert.equal(s.repo.commit, null);
+  assert.ok(s.runs.length >= 3 && s.runs.at(-1).kind === 'rollback' && s.runs.at(-1).status === 'done');
+  assert.deepEqual(s.values, uStateBefore.values);
+
+  const events = readJournal(runDirOf(s.runs.at(-1), cfgU));
+  const kinds = events.map((e) => (e.ev === 'file' ? (ENGINE_DEST.test(e.dest) ? 'engine' : 'file') : e.ev));
+  assert.ok(kinds.includes('engine') && kinds.includes('settings-begin'));
+  assert.ok(kinds.lastIndexOf('file') < kinds.indexOf('settings-begin'));
+  assert.ok(kinds.indexOf('engine') > kinds.lastIndexOf('settings-end'));
+  assert.ok(kinds.slice(kinds.indexOf('engine')).every((k) => k === 'engine'));
+
+  assert.equal(ok(cli(['uninstall'], { dir: cfgU, exe: engineCli })).nothing_installed, true);
+});
+
+test('uninstall: redo from the clone brings back the files, settings, tool, MCP server and state exactly as before', () => {
+  const j = ok(cli(['rollback', '--redo'], { dir: cfgU, exe: path.join(user, 'sync', 'sync.mjs') }));
+  assert.equal(j.mode, 'applied');
+  assert.deepEqual(snap(cfgU), uBefore);
+  assert.deepEqual(fakeGet().mcp['gamma-mcp'], { command: 'node', args: ['g.js'] });
+  const s = stateOf(cfgU);
+  for (const k of ['parts', 'files', 'settings', 'answers', 'repo']) assert.deepEqual(s[k], uStateBefore[k], k);
+  assert.deepEqual(s.mcp, { 'gamma-mcp': { part: 'gamma', prev: { $absent: true } } });
+  assert.equal(ok(cli(['status'], { dir: cfgU, exe: path.join(cfgU, 'tools', 'claude-manners', 'sync', 'sync.mjs') })).parts, 7);
+  const again = ok(cli(['uninstall', '--plan'], { dir: cfgU }));
+  assert.deepEqual(again.plan.files, uPlan.plan.files);
+  assert.deepEqual(again.orphan_settings, uPlan.orphan_settings);
+});
+
+test('uninstall: an invalid settings.json stops both the plan and the apply before anything changes', () => {
+  const dir = path.join(root, 'config-uninstall-bad');
+  write('settings.json', '{}\n', dir);
+  const opts = { dir };
+  ok(cli(['bootstrap', '--repo', user], opts));
+  ok(cli(['install', '--parts', 'lambda'], opts));
+  write('settings.json', '{ "theme": ', dir);
+  const before = snapAll(dir);
+  for (const args of [['uninstall', '--plan'], ['uninstall']]) {
+    const r = cli(args, opts);
+    assert.equal(r.code, 1);
+    assert.match(r.json.error, /invalid JSON.*Nothing was changed/);
+  }
+  assert.deepEqual(snapAll(dir), before);
+});
+
+test('uninstall: works without a known clone (a warning says so), removes a hook sync never recorded, and redo still brings it back', () => {
+  const dir = path.join(root, 'config-uninstall-noclone');
+  write('settings.json', JSON.stringify({ hooks: { Stop: [{ matcher: '', hooks: [hookCmd('bash $HOME/.claude/tools/lambda/two.txt')] }] } }, null, 2) + '\n', dir);
+  const opts = { dir };
+  ok(cli(['bootstrap', '--repo', user], opts));
+  ok(cli(['install', '--parts', 'lambda'], opts));
+  const st = load(dir);
+  st.repo.path = null;
+  save(st, dir);
+  const pre = snap(dir);
+  const plan = ok(cli(['uninstall', '--plan'], opts));
+  assert.match(plan.warnings.join('\n'), /clone is not known/);
+  assert.deepEqual(plan.outside, []);
+  assert.ok(plan.plan.files.some((f) => f.dest === 'tools/lambda/one.txt'));
+  const j = ok(cli(['uninstall'], opts));
+  assert.equal(exists('tools/lambda/one.txt', dir), false);
+  assert.equal(exists('tools/claude-manners', dir), false);
+  assert.equal(j.redo, null);
+  assert.deepEqual(stateOf(dir).files, {});
+  assert.equal(j.orphan_settings.length, 1);
+  assert.deepEqual(JSON.parse(read('settings.json', dir)), {});
+  ok(cli(['rollback', '--redo', '--repo', user], { dir, exe: path.join(user, 'sync', 'sync.mjs') }));
+  assert.deepEqual(snap(dir), pre);
+  assert.ok(Object.keys(stateOf(dir).files).length > 0);
+});
+
+test('uninstall: a setting the person changed and a missing backup are reported as warnings, not hidden', () => {
+  const dir = path.join(root, 'config-uninstall-warn');
+  write('settings.json', JSON.stringify({ theme: 'dark' }, null, 2) + '\n', dir);
+  write('hooks/plain.sh', 'user original\r\n', dir);
+  const opts = { dir };
+  ok(cli(['bootstrap', '--repo', user], opts));
+  ok(cli(['install', '--parts', 'alpha', '--confirm-risky', 'alpha'], opts));
+  const s = JSON.parse(read('settings.json', dir));
+  s.env.ALPHA_KEY = '9';
+  write('settings.json', JSON.stringify(s, null, 2) + '\n', dir);
+  fs.rmSync(path.join(dir, ...stateOf(dir).files['hooks/plain.sh'].backup.split('/')));
+  const plan = ok(cli(['uninstall', '--plan'], opts));
+  assert.deepEqual(plan.plan.problems.map((q) => [q.dest, q.reason]), [['hooks/plain.sh', 'backup-missing']]);
+  const j = ok(cli(['uninstall'], opts));
+  assert.match(j.warnings.join('\n'), /Setting \/env\/ALPHA_KEY was changed by you/);
+  assert.match(j.warnings.join('\n'), /hooks\/plain\.sh could not be put back: its backup is missing/);
+  assert.equal(read('hooks/plain.sh', dir), 'echo plain v2\n');
+  assert.deepEqual(JSON.parse(read('settings.json', dir)).env, { ALPHA_KEY: '9' });
+});
+
+test('uninstall: an MCP server the state does not record is listed and left alone', () => {
+  const dir = path.join(root, 'config-uninstall-mcp');
+  write('settings.json', '{}\n', dir);
+  const opts = { dir };
+  fakeSet({ mcp: {}, mcpFail: false });
+  ok(cli(['bootstrap', '--repo', user], opts));
+  ok(cli(['install', '--parts', 'gamma', '--confirm-risky', 'gamma'], opts));
+  const st = load(dir);
+  delete st.mcp['gamma-mcp'];
+  save(st, dir);
+  const removes = calls('mcp', 'remove').length;
+  const plan = ok(cli(['uninstall', '--plan'], opts));
+  assert.deepEqual(plan.mcp_unrecorded, [{ name: 'gamma-mcp', part: 'gamma', exists: true }]);
+  assert.deepEqual(plan.plan.mcp, []);
+  const j = ok(cli(['uninstall'], opts));
+  assert.deepEqual(j.mcp_unrecorded, [{ name: 'gamma-mcp', part: 'gamma', exists: true }]);
+  assert.equal(calls('mcp', 'remove').length, removes);
+  assert.deepEqual(fakeGet().mcp['gamma-mcp'], { command: 'node', args: ['g.js'] });
+  fakeSet({ mcp: {} });
+});
+
+test('uninstall: nothing installed says so and changes nothing', () => {
+  const dir = path.join(root, 'config-uninstall-none');
+  write('settings.json', '{}\n', dir);
+  const before = snapAll(dir);
+  for (const args of [['uninstall', '--plan'], ['uninstall']]) assert.equal(ok(cli(args, { dir })).nothing_installed, true);
+  assert.deepEqual(snapAll(dir), before);
 });

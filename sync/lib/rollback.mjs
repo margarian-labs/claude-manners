@@ -232,7 +232,7 @@ function applyOp(op, state, cfg, runDir, answers, res) {
   setState();
 }
 
-export function applyRollback(plan, ctx, answers = {}) {
+export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSettings } = {}) {
   const { state } = ctx;
   const cfg = ctx.configDir ?? configDir();
   assertAllowed(cfg);
@@ -269,6 +269,14 @@ export function applyRollback(plan, ctx, answers = {}) {
       }
       res.settings = { reverted: out.reverted, conflicts: out.conflicts };
       journal(runDir, { ev: 'settings-end', hashAfter: hashFile(sp), reverted: out.reverted });
+      save(state, cfg);
+    }
+
+    afterSettings?.({ runDir, res });
+
+    // Last on purpose: when anything above fails, the files that hold the tool itself are still there to run it again.
+    for (const op of tailOps) {
+      applyOp(op, state, cfg, runDir, answers, res);
       save(state, cfg);
     }
 

@@ -3,17 +3,17 @@
   "title": "Status line",
   "group": "settings",
   "level": "recommended",
-  "summary": "Shows account, model, effort, context, usage limits and folder, and writes the usage files that away mode reads.",
-  "benefit": "You see your account, model, context and usage limits under every prompt.",
-  "solves": "Not knowing which account and model you are on, or how close you are to a usage limit.",
+  "summary": "Shows model, effort, context, usage limits and folder, and the account with Two accounts; writes the usage files away mode reads.",
+  "benefit": "You see your model, context and usage limits under every prompt.",
+  "solves": "Not knowing which model you are on, or how close you are to a usage limit.",
   "use_cases": [
-    "Under every prompt: account, model and effort, context used, 5-hour and weekly usage limits, folder.",
+    "Under every prompt: model, effort, context used, 5-hour and weekly limits, folder, and with Two accounts the account.",
     "Each limit shows its percentage and the time until it resets, green, yellow or red as it fills.",
     "It writes the usage files that away mode reads for its \"-away 85\" stop point.",
     "An orange \"away\" (or \"away 85%\") after rc shows that this session is in away mode.",
     "A green or red \"rc\" shows whether Remote Control is on."
   ],
-  "details": "A line under your prompt shows the active account, model and effort, context used, transcript size and compaction count, your 5-hour and weekly usage limits and the current folder. It helps you see which account you are on and how much of a limit you have used. It installs as a settings.json statusLine entry that runs bash ~/.claude/statusline.sh after each answer and writes small usage and cache files, including the usage files away mode reads; without jq a weaker fallback parser is used.",
+  "details": "A line under your prompt shows model and effort, context used, transcript size and compaction count, your 5-hour and weekly usage limits and the current folder. With the Two accounts part installed it also shows which account you are on, using the labels you gave there. It installs as a settings.json statusLine entry that runs bash ~/.claude/statusline.sh after each answer and writes small usage and cache files, including the usage files away mode reads; without jq a weaker fallback parser is used.",
   "use": "auto",
   "trigger": "",
   "needs": [],
@@ -30,20 +30,7 @@
   "rules": [],
   "mcp": [],
   "plugins": [],
-  "values": [
-    {
-      "key": "ACCT1_MATCH",
-      "file": "statusline.sh",
-      "ask": "Your Claude login email, or a glob such as *@company.com",
-      "default": ""
-    },
-    {
-      "key": "ACCT1_LABEL",
-      "file": "statusline.sh",
-      "ask": "Short label for that account",
-      "default": "Work"
-    }
-  ],
+  "values": [],
   "user_steps": [
     "Install jq for the best status line (winget install --exact jqlang.jq); without it a weaker fallback parser is used."
   ],

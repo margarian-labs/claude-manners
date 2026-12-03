@@ -335,6 +335,19 @@ t('5. after the rename a later release applies, asks about the edited rule, roll
   assert.deepEqual(ok(newCli(['apply'])).pending.map((p) => p.id).filter((id) => /-4$/.test(id)).sort(), ['p-alpha-4', 'p-core-4']);
 });
 
+t('5b. in the renamed config uninstall plans fine (no way-back refusal), writes nothing, and lists the engine files last', () => {
+  const before = snap();
+  const r = ok(newCli(['uninstall', '--plan']));
+  assert.equal(r.mode, 'plan');
+  assert.ok(!('error' in r));
+  assert.deepEqual([...r.parts.map((p) => p.id)].sort(), ['alpha', 'beta', 'core-rules', 'sync-engine']);
+  const dests = r.plan.files.map((f) => f.dest);
+  assert.ok(dests.includes('rules/claude-manners--alpha.md') && dests.includes(NEW_SYNC));
+  assert.ok(dests.indexOf(NEW_SYNC) > dests.indexOf('rules/claude-manners--alpha.md'));
+  assert.ok(dests.slice(dests.findIndex((d) => d.startsWith('tools/claude-manners/'))).every((d) => /^(tools\/claude-manners\/|skills\/claude-manners-sync\/)/.test(d)));
+  assert.deepEqual(snap(), before);
+});
+
 t('6. an old engine that installs at the new HEAD before its update leaves both rule names; the migration keeps each rule once', () => {
   const { dir, clone } = oldInstall('mixed');
   toHead(clone);

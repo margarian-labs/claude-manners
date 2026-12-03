@@ -40,6 +40,8 @@ function tokens(e, key, errs) {
   if (!HOWS.includes(t.how)) errs.push(`${key}.how: must be one of ${HOWS.join(', ')}`);
 }
 
+const relSrc = (s) => !(/^([A-Za-z]:|[\\/])/.test(s) || s.split(/[\\/]/).includes('..'));
+
 function relDest(d) {
   const x = d.replace(/^\{memory_dir\}[\\/]?/, '');
   return !(/^([A-Za-z]:|[\\/])/.test(x) || x.split(/[\\/]/).includes('..'));
@@ -98,13 +100,14 @@ export function validateEntry(entry, allIds) {
   if (!Array.isArray(entry.files)) errs.push('files: must be an array');
   else entry.files.forEach((f, i) => {
     if (!isObj(f) || !sameKeys(f, ['src', 'dest', 'mode'])) { errs.push(`files[${i}]: keys must be src, dest, mode`); return; }
-    if (!isStr(f.src) || /^([A-Za-z]:|[\\/])/.test(f.src) || f.src.split(/[\\/]/).includes('..')) errs.push(`files[${i}].src: must be a relative repo path`);
+    if (!isStr(f.src) || !relSrc(f.src)) errs.push(`files[${i}].src: must be a relative repo path`);
     if (!isStr(f.dest) || !relDest(f.dest)) errs.push(`files[${i}].dest: must be a relative path`);
     if (!MODES.includes(f.mode)) errs.push(`files[${i}].mode: must be one of ${MODES.join(', ')}`);
   });
 
-  strList(entry, 'settings', errs);
-  strList(entry, 'rules', errs);
+  for (const key of ['settings', 'rules']) {
+    if (strList(entry, key, errs)) entry[key].forEach((v, i) => { if (isStr(v) && !relSrc(v)) errs.push(`${key}[${i}]: must be a relative repo path`); });
+  }
 
   if (!Array.isArray(entry.mcp)) errs.push('mcp: must be an array');
   else entry.mcp.forEach((m, i) => {

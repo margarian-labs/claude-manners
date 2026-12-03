@@ -430,8 +430,8 @@ footer p { margin: 0; color: var(--muted); }
         <div class="v"><span class="pill"><span class="c-blue">Work</span></span></div>
         <div class="v"><span class="pill"><span class="c-pink">Personal</span></span></div>
       </div>
-      <p class="so">Which account this window uses: work or personal.</p>
-      <ul class="tags"><li class="cfg">configurable</li><li>hides when missing</li></ul>
+      <p class="so">Which account this window uses: work or personal. Shown only with the Two accounts part.</p>
+      <ul class="tags"><li class="cfg">configurable</li><li>only with Two accounts</li></ul>
       <details>
         <summary>Details</summary>
         <div class="more">
@@ -440,10 +440,10 @@ footer p { margin: 0; color: var(--muted); }
             <li><span class="dot d-blue"></span><b>Work</b><span class="m">blue (default)</span></li>
             <li><span class="dot d-pink"></span><b>Personal</b><span class="m">pink (default)</span></li>
           </ul>
-          <p>If the login matches neither, the raw email is shown. If you are not logged in, this part is hidden.</p>
+          <p>This part appears only when the Two accounts part is installed. If the login matches neither account, the raw email is shown. If you are not logged in, this part is hidden.</p>
           <dl class="kv">
             <dt>Source</dt><dd>The login email of the active profile.</dd>
-            <dt>Change</dt><dd>The <code>ACCT1_*</code> and <code>ACCT2_*</code> lines at the top of <code>~/.claude/statusline.sh</code>. Label and color are set at setup from the login email.</dd>
+            <dt>Change</dt><dd>The labels and emails come from your Two accounts answers, kept in <code>~/.claude/tools/two-accounts/accounts.sh</code>. The colors are the <code>ACCT1_COLOR</code> and <code>ACCT2_COLOR</code> lines at the top of <code>~/.claude/statusline.sh</code>.</dd>
           </dl>
         </div>
       </details>

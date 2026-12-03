@@ -1,6 +1,6 @@
 ---
 name: claude-manners-sync
-description: Use when the user says sync my setup, update my setup, roll back my setup, go back to version, or follow START.md. Drives the claude-manners sync tool: first-run menu, one-by-one updates, rollback, adding parts.
+description: Use when the user says sync my setup, update my setup, roll back my setup, go back to version, remove claude-manners, uninstall my setup, or follow START.md. Drives the claude-manners sync tool: first-run menu, one-by-one updates, rollback, removing everything, adding parts.
 ---
 
 # claude-manners sync
@@ -19,7 +19,7 @@ node "$SYNC" <command> --json
 
 Always add `--json` and read the JSON. Exit codes: 0 done, 2 the tool needs an answer (the `questions` list says what to ask and which flag carries the answer), 1 error (show `error` in plain words, stop). If a result has `renamed`, do what its `note` says.
 
-Commands: `status`, `catalog`, `plan`, `install --parts a,b`, `apply`, `rollback`, `versions`, `adopt`, `repair`, `verify`, `values`, `bootstrap --repo <clone>`.
+Commands: `status`, `catalog`, `plan`, `install --parts a,b`, `apply`, `rollback`, `uninstall`, `versions`, `adopt`, `repair`, `verify`, `values`, `bootstrap --repo <clone>`.
 
 Answer flags (repeat the command with them): `--proposals a,b` (accept), `--answers a=skip,b=later`, `--keep <dest>`, `--overwrite <dest>`, `--accept-settings <pointer>`, `--confirm-risky <id>`, `--values key=value` (repeatable), `--crash finish`.
 
@@ -72,6 +72,18 @@ Ask about every part on its own. Never offer a whole group in one question ("ins
 4. Run the same command without `--plan`, with the answers.
 5. One-screen report.
 
+## Remove everything
+
+For "remove claude-manners", "uninstall my setup" and the like. Do only steps 1 and 2 of "Start of every run", then:
+
+1. `uninstall --plan --json`. If `nothing_installed` is true, say so and stop.
+2. Show the plan in plain words with counts: parts (`parts`), files deleted (`plan.files` with action delete), files put back to what the person had before (action put), settings reverted (`plan.settings.pointers`), MCP servers removed (`plan.mcp`), settings entries that run a removed file (`orphan_settings`), and files the person edited (`plan.asks`). Then say what stays: the clone (`left.clone`), the state folder with every backup (`left.state_folder`), seed files that may hold their tokens (`left.seed_files`), lines in their own CLAUDE.md or rules that still mention it (`mentions`), what the parts did outside the Claude folder (`outside`) and MCP servers the tool did not record (`mcp_unrecorded`). Name `warnings` too.
+3. Ask once with AskUserQuestion. With edited files (`plan.asks` not empty): "Remove it all, keep my edited files (Recommended)", "Remove it all, my edited files too", "Cancel". Without: "Remove it all", "Cancel". Do nothing without a yes.
+4. `uninstall --json --answers <dest>=keep|revert ...`, one pair per edited file (keep for the first option, revert for the second). The tool deletes its own files last, so it is gone afterwards. If it stops with an error and the tool is gone, run `node "<left.clone>/sync/sync.mjs" uninstall --json` with the same answers instead.
+5. Report in at most 10 lines: what was removed, what came back, what was kept, every warning. Say that the `redo` command in the result brings everything back at once.
+6. Then offer, one by one, each only after a yes: every `mcp_unrecorded` server (`claude mcp remove <name>`), every `outside` item (a scheduled task first, then plugins with Claude Code's own plugin commands, npm globals, environment variables), and the `mentions` lines (show the line, edit it only after a yes). Never do any of this when `CLAUDE_SETUP_TEST=1` is set.
+7. Say what stays and how to delete the clone and the state folder, only if the person asks for that. Tell them to start a new Claude Code session.
+
 ## Other commands
 
 - `values --json` lists fill-ins; `values set key=value` stores one. Say it takes effect on the next update of that part, or now with `install --parts <part>`.
@@ -82,3 +94,5 @@ Ask about every part on its own. Never offer a whole group in one question ("ins
 ## One-screen report
 
 Plain list, at most 10 lines: what was installed or changed, what was skipped or postponed, what was rolled back, files held because of the person's edits, steps still waiting for them, and the version now. No file-by-file retelling.
+
+When the run lists `held` files (the person edited them) and the skill `claude-manners-contribute` is installed, offer once, in one line, to suggest them to claude-manners ("suggest this to claude-manners"). Skip a file whose current sha256 is already in `<config>/state/claude-manners/contribute-seen.json` with any answer. When the person declines, add `{ "<dest>": { "hash": "<sha256 hex>", "answer": "no", "at": "<ISO>" } }` to that file (create it if missing, keep the other entries).

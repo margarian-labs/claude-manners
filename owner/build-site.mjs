@@ -140,13 +140,13 @@ const tokenText = (p) => (p.tokens_always_on === null ? 'not measured' : p.token
 export function partsHtml(parts) {
   const fact = (dt, dd) => (dd ? `<dt>${dt}</dt><dd>${dd}</dd>` : '');
   return ['<ul class="parts" id="parts-list">', ...parts.map((p) => [
-    `<li class="part" id="part-${p.id}" data-id="${p.id}" data-group="${p.group}" data-use="${p.use}" data-level="${p.level}" data-tokens="${p.tokens_always_on ?? ''}">`,
+    `<li class="part" id="part-${esc(p.id)}" data-id="${esc(p.id)}" data-group="${esc(p.group)}" data-use="${esc(p.use)}" data-level="${esc(p.level)}" data-tokens="${esc(p.tokens_always_on ?? '')}">`,
     '<details>',
     '<summary>',
     `<span class="part__title">${esc(p.title)}</span>`,
-    `<span class="part__chips"><span class="chip chip--level">${p.level}</span><span class="chip chip--${p.use}">${USE_LABEL[p.use]}</span></span>`,
+    `<span class="part__chips"><span class="chip chip--level">${esc(p.level)}</span><span class="chip chip--${esc(p.use)}">${esc(USE_LABEL[p.use])}</span></span>`,
     `<span class="part__solves">${esc(p.solves)}</span>`,
-    `<span class="part__cost measured">${tokenText(p)}</span>`,
+    `<span class="part__cost measured">${esc(tokenText(p))}</span>`,
     '</summary>',
     '<div class="part__body"><dl class="part__facts">',
     fact('What it is', esc(p.summary)),
@@ -165,11 +165,11 @@ export function partsHtml(parts) {
 
 export function startsHtml(parts) {
   return ['<ul class="starts" id="starts">', ...parts.filter((p) => p.use === 'you').map((p) => [
-    `<li class="start" data-part="${p.id}">`,
+    `<li class="start" data-part="${esc(p.id)}">`,
     `<h3 class="start__title">${esc(p.title)}</h3>`,
     `<p class="start__trigger">${esc(p.trigger)}</p>`,
     `<ul class="start__cases">${p.use_cases.slice(0, 3).map((u) => `<li>${esc(u)}</li>`).join('')}</ul>`,
-    `<a class="start__more" href="#part-${p.id}">All details</a>`,
+    `<a class="start__more" href="#part-${esc(p.id)}">All details</a>`,
     '</li>',
   ].join('\n')), '</ul>'].join('\n');
 }
@@ -180,10 +180,10 @@ export function flagsHtml(flags) {
 
 export function momentsHtml(moments) {
   return ['<ol class="moments" id="moments">', ...moments.map((m) => [
-    `<li class="moment" data-moment="${m.id}" data-event="${m.event ?? ''}" data-actor="${m.actor}">`,
+    `<li class="moment" data-moment="${esc(m.id)}" data-event="${esc(m.event ?? '')}" data-actor="${esc(m.actor)}">`,
     `<h3 class="moment__title">${esc(m.title)}</h3>`,
     `<p class="moment__what">${esc(m.what)}</p>`,
-    `<ul class="moment__parts">${m.parts.map((p) => `<li data-part="${p.id}"><a href="#part-${p.id}">${esc(p.title)}</a> <span class="moment__does">${esc(p.does)}</span></li>`).join('')}</ul>`,
+    `<ul class="moment__parts">${m.parts.map((p) => `<li data-part="${esc(p.id)}"><a href="#part-${esc(p.id)}">${esc(p.title)}</a> <span class="moment__does">${esc(p.does)}</span></li>`).join('')}</ul>`,
     '</li>',
   ].join('\n')), '</ol>'].join('\n');
 }

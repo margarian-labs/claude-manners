@@ -25,11 +25,15 @@ You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. 
 2. Open Claude Code in the clone and say **Follow START.md**. Your agent checks your PC and installs the sync skill.
 3. Answer install or skip for each part. You see what it solves, what it changes on your PC and what it costs.
 
-Later, say **sync my setup** to get updates one by one, or **roll back my last sync** to undo one.
+Later, say **sync my setup** to get updates one by one, or **roll back my last sync** to undo one. With the Update notice part, Claude tells you when a new version is out. Say **remove claude-manners** to remove everything it installed; your own files stay.
+
+## Suggest a change
+
+Changed a rule, hook, skill or agent and want others to have it? With the Contribute part, say **suggest this to claude-manners**. Your Claude prepares the change, removes your personal values, runs the checks and, after your yes, files a suggestion issue. A bot in the repo turns it into a pull request, so you never fork the repo. For ideas and bugs, say **suggest an idea for claude-manners** or **report a bug in claude-manners**, or open an issue. You need a GitHub account and GitHub CLI signed in (`gh auth login`). The rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Safety
 
-- Only the owner can change this repo; anyone can read it.
+- Only the owner merges changes into this repo; anyone can read it and suggest a change.
 - Every script, hook and settings change is shown as a real diff before you accept it. Risky settings (environment, permissions, hooks, MCP servers) need a typed confirmation.
 - No secrets live here: keys stay in your own environment variables or local files.
 

@@ -193,6 +193,7 @@ const DEAD_HOOKS = {
   handoff: 'handoff-prompt.js',
   'notifications-telegram': 'telegram-process.js',
   'session-namer': 'session-namer.js',
+  'update-check': 'update-check.js',
 };
 
 t('a dead hook makes its verify fail', () => {
@@ -308,4 +309,98 @@ t('usage tools print local time', () => {
   const utc = audit('UTC');
   assert.deepEqual(Object.keys(utc.personal.byHourLocal), ['11-20 10:00']);
   assert.equal(utc.personal.sessions[0].from, '11-20 10:00');
+});
+
+const GIT_ID = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false'];
+
+t('the update notice tells once a day and stays silent otherwise', () => {
+  const git = (cwd, ...args) => {
+    const r = run('git', [...GIT_ID, ...args], { cwd });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const work = newDir('uc-work-');
+  const origin = newDir('uc-origin-');
+  const clone = path.join(newDir('uc-clone-'), 'repo');
+  git(origin, 'init', '--bare');
+  git(work, 'init');
+  git(work, 'remote', 'add', 'origin', fwd(origin));
+  fs.writeFileSync(path.join(work, 'a.txt'), 'a');
+  git(work, 'add', '.');
+  git(work, 'commit', '-m', 'A');
+  git(work, 'tag', '-a', 'v2026.12.01.1', '-m', 'one');
+  const commitA = git(work, 'rev-parse', 'HEAD');
+  git(work, 'push', 'origin', 'HEAD', '--tags');
+  git(root, 'clone', fwd(origin), fwd(clone));
+  fs.writeFileSync(path.join(work, 'b.txt'), 'b');
+  git(work, 'add', '.');
+  git(work, 'commit', '-m', 'B');
+  git(work, 'tag', '-a', 'v2026.12.05.1', '-m', 'two');
+  const commitB = git(work, 'rev-parse', 'HEAD');
+  git(work, 'push', 'origin', 'HEAD', '--tags');
+
+  const home = makeHome('update-check');
+  const stateDir = path.join(home, '.claude', 'state', 'claude-manners');
+  const note = path.join(stateDir, 'update-check.json');
+  fs.mkdirSync(stateDir, { recursive: true });
+  const setState = (commit, tag) => fs.writeFileSync(path.join(stateDir, 'state.json'), JSON.stringify({ repo: { path: clone, commit, tag } }));
+  const hook = (h, extra = {}) => run('bash', [fwd(path.join(h, '.claude', 'hooks', 'update-check.sh'))], { env: cleanEnv(h, { UPDATE_CHECK_SYNC: '1', ...extra }), cwd: h });
+  const silent = (r, why) => {
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, '', why);
+  };
+
+  setState(commitA, 'v2026.12.01.1');
+  silent(hook(home, { CLAUDE_VOICE: '1' }), 'voice session');
+  assert.ok(!fs.existsSync(note), 'voice session writes no note');
+
+  const first = hook(home);
+  assert.equal(first.status, 0, first.stderr);
+  const out = JSON.parse(first.stdout);
+  assert.ok(out.systemMessage.includes('v2026.12.05.1') && out.systemMessage.includes('v2026.12.01.1'), out.systemMessage);
+  assert.ok(out.hookSpecificOutput.additionalContext.includes('sync my setup'));
+  silent(hook(home), 'second run the same day');
+
+  fs.rmSync(note);
+  setState(commitB, 'v2026.12.05.1');
+  silent(hook(home), 'already on the latest');
+
+  fs.rmSync(note);
+  git(clone, 'pull', '--ff-only');
+  fs.writeFileSync(path.join(clone, 'c.txt'), 'c');
+  git(clone, 'add', '.');
+  git(clone, 'commit', '-m', 'C');
+  setState(git(clone, 'rev-parse', 'HEAD'), 'v2026.12.05.1');
+  silent(hook(home), 'ahead of the latest tag');
+
+  fs.rmSync(note);
+  setState(commitA, 'v2026.12.01.1');
+  git(clone, 'remote', 'set-url', 'origin', fwd(path.join(root, 'no-such-origin')));
+  silent(hook(home), 'offline');
+
+  const bare = makeHome('update-check-bare');
+  silent(hook(bare), 'no sync state');
+  assert.ok(!fs.existsSync(path.join(bare, '.claude', 'state')), 'no state folder is created');
+});
+
+t('the status line shows the account only with the Two accounts part', () => {
+  const home = makeHome('statusline-account');
+  fs.writeFileSync(path.join(home, '.claude.json'), JSON.stringify({ oauthAccount: { emailAddress: 'me@example.com' } }));
+  const script = fwd(path.join(home, '.claude', 'statusline.sh'));
+  const input = fs.readFileSync(path.join(REPO, 'payload', 'settings', 'sample-statusline-input.json'), 'utf8');
+  const statusline = () => {
+    const r = run('bash', [script], { env: cleanEnv(home), cwd: home, input });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+  const accounts = path.join(home, '.claude', 'tools', 'two-accounts', 'accounts.sh');
+  fs.rmSync(accounts, { force: true });
+  const without = statusline();
+  assert.ok(without.includes('Opus'), without);
+  assert.ok(!without.includes('me@example.com') && !without.includes('Work'), without);
+  fs.writeFileSync(accounts, "ACCT1_MATCH='me@example.com'\nACCT1_LABEL='Work'\nACCT2_MATCH=''\nACCT2_LABEL='Personal'\n");
+  assert.ok(statusline().includes('Work'));
+  fs.writeFileSync(accounts, "ACCT1_MATCH='other@example.com'\nACCT1_LABEL='Work'\nACCT2_MATCH=''\nACCT2_LABEL='Personal'\n");
+  const other = statusline();
+  assert.ok(other.includes('me@example.com') && !other.includes('Work'), other);
 });

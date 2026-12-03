@@ -8,6 +8,7 @@ Node 18+ ESM, no npm dependencies. Every write goes through `lib/fsx.mjs`. Windo
 ## Paths
 - `CONFIG_DIR`: `process.env.CLAUDE_CONFIG_DIR` or `~/.claude`. Main profile only; the second-profile sync runs after.
 - `STATE`: `CONFIG_DIR/state/claude-manners/state.json` (+ `state.json.bak` written before every save).
+- `CONTRIBUTE_SEEN`: `CONFIG_DIR/state/claude-manners/contribute-seen.json`, written by the skills (not by the engine): what the person already decided about suggesting an edited file to claude-manners. Format: `{ "<dest>": { "hash": "<sha256 hex of the file bytes>", "answer": "sent" | "no", "at": "<ISO time>" } }`. A file whose current hash equals the stored one is not offered again.
 - `BACKUPS`: `CONFIG_DIR/state/claude-manners/backups/<yyyy-mm-dd>/<runId>/` holding copies of every file before sync touched it, plus `journal.jsonl`.
 - `REPO`: path given by `--repo` or `state.repo.path`.
 - Test mode (`CLAUDE_SETUP_TEST=1`): refuse to run unless `CONFIG_DIR` is under the path in `CLAUDE_SETUP_TEST_ROOT`; machine steps never run.
@@ -51,6 +52,7 @@ Node 18+ ESM, no npm dependencies. Every write goes through `lib/fsx.mjs`. Windo
 | `apply --proposals x,y [--answers x=skip,y=later] [--confirm-risky x]` | applies accepted, records all answers |
 | `install --parts a,b` | first run from catalog; records existing proposals as `baseline` |
 | `rollback --last \| --redo \| --runs N \| --to <tag\|sha> [--plan]` | `--last` undoes the latest run that is not a rollback (with the rollbacks after it); `--redo` undoes the latest run only if it is a rollback; `--plan` lists ops; without it applies after the skill confirmed |
+| `uninstall [--plan] [--answers dest=keep\|revert]` | removes everything the tool installed in one run (kind `rollback`, so `rollback --redo` from the clone brings it back): files deleted or put back, settings reverted, MCP servers removed, the tool's own files last; works without a clone; `--plan` writes nothing |
 | `versions` | tags with their proposals, plus this person's runs |
 | `adopt [--from pack-2026-11-21] [--plan]` | takes over a pack install using `migrations/`: brings every file of the taken-over parts to the clone version, keeps edits and own files (held); `--plan` writes nothing |
 | `repair [--plan]` | for parts installed by an adopt run, writes their missing or outdated files at that version; `status` shows `files_check: pending` until it ran once for this engine version |
@@ -73,6 +75,7 @@ Exit codes: 0 ok, 2 needs an answer (conflict, local edit, risky key), 1 error. 
 - `adopt` output has `part_list` (id, title, summary, files_written) so the skill can name every part it takes over.
 - A pending proposal for a part that is not installed carries `part_card`, the same card text.
 - Cards for proposals also print the "How it affects the agent" and "Undo" sections of the proposal file.
+- `uninstall` plans `planRollback(state, null)` (state based, so adopted and renamed installs work) with these fixes: a file whose original equals what sync installed is deleted, not restored; a file the person already put back is only untracked, no question. Asks: `kind: "uninstall-ask"`, options `keep|revert`. Files under `tools/claude-manners/` and `skills/claude-manners-sync/` are `tailOps` of `applyRollback`, applied after the settings step in the same run, so an earlier failure leaves the tool in place. Settings entries sync did not record (adopted installs) that run a removed file (hook `command` strings, `statusLine.command`) are removed after a backup (`orphan_settings`); recorded ones are reverted. Output (`--plan`): `plan`, `parts`, `orphan_settings`, `mcp_unrecorded` (servers of installed parts that exist but are not in `state.mcp`: listed, never removed), `outside` (steps and enabled plugins of installed parts), `left` (`clone`, `state_folder`, `seed_files`), `mentions` (lines of the person's CLAUDE.md and own rules), `warnings`; `nothing_installed: true` when nothing is recorded. State keeps `runs`, `values` and `repo.path`; parts, files, settings, mcp and answers are cleared. Seed files, the clone and the state folder stay.
 - `--crash finish` closes a crashed run, `rollback --crashed` undoes it.
 - `--confirm-risky <id>` takes proposal ids on sync and part ids on first run; `ask_alone` parts always need it.
 - Built-in skill names (`BUILTIN_SKILLS` in `lib/install.mjs`) always count as installed when pruning skill overrides.

@@ -17,7 +17,7 @@ import { findCrashedRun, finishRun, load, newRun, runDirOf, save } from './lib/s
 
 const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 const ENGINE = 'sync-engine';
-const ENGINE_VERSION = '2.2.0';
+const ENGINE_VERSION = '2.3.0';
 const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
 const PACKS = {
   'pack-2026-11-21': {
@@ -856,6 +856,259 @@ function cmdRollback(b) {
     ['Rolled back.', ...resLines(out), 'Changes you rolled back are offered again at the next sync.']);
 }
 
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isEngineDest = (dest) => dest.startsWith('tools/claude-manners/') || dest.startsWith('skills/claude-manners-sync/');
+const removesFile = (o) => o.kind === 'delete' || (o.kind === 'untrack' && o.why !== 'already-restored');
+const slashes = (s) => String(s).replace(/\\/g, '/').toLowerCase();
+const CONFIG_ROOTS = ['~/.claude', '$home/.claude', '${home}/.claude', '$userprofile/.claude', '${userprofile}/.claude', '%userprofile%/.claude', '$env:userprofile/.claude',
+  '$claude_config_dir', '${claude_config_dir}', '%claude_config_dir%', '$env:claude_config_dir', '${claude_config_dir:-$home/.claude}', '${claude_config_dir:-~/.claude}'];
+const pointerOf = (...tokens) => tokens.map((t) => `/${String(t).replace(/~/g, '~0').replace(/\//g, '~1')}`).join('');
+
+function mentionsFile(text, dest, roots) {
+  const t = slashes(text);
+  const needle = `/${dest.toLowerCase()}`;
+  for (let i = t.indexOf(needle); i >= 0; i = t.indexOf(needle, i + 1)) {
+    if (/[\w.\-/]/.test(t[i + needle.length] ?? ' ')) continue;
+    const before = t.slice(0, i).replace(/["']$/, '');
+    if (roots.some((r) => before.endsWith(r))) return true;
+  }
+  return false;
+}
+
+function findOrphans(b, doc, dests) {
+  const roots = [...CONFIG_ROOTS, slashes(b.cfg), slashes(path.join(b.home, '.claude'))];
+  const tracked = Object.values(b.state.settings).map((e) => e.match?.command).filter((c) => typeof c === 'string');
+  const statusTracked = Object.keys(b.state.settings).some((k) => k.startsWith('/statusLine'));
+  const hit = (command) => dests.find((d) => mentionsFile(command, d, roots));
+  const out = [];
+  for (const [event, groups] of Object.entries(isObj(doc.hooks) ? doc.hooks : {})) {
+    if (!Array.isArray(groups)) continue;
+    groups.forEach((g, gi) => (Array.isArray(g?.hooks) ? g.hooks : []).forEach((h, hi) => {
+      const file = typeof h?.command === 'string' && !tracked.includes(h.command) ? hit(h.command) : null;
+      if (file) out.push({ kind: 'hook', event, command: h.command, file, pointer: pointerOf('hooks', event, gi, 'hooks', hi) });
+    }));
+  }
+  const file = isObj(doc.statusLine) && typeof doc.statusLine.command === 'string' && !statusTracked ? hit(doc.statusLine.command) : null;
+  if (file) out.push({ kind: 'statusLine', command: doc.statusLine.command, file, pointer: '/statusLine' });
+  return out;
+}
+
+function dropOrphans(doc, orphans) {
+  const dropped = [];
+  for (const o of orphans) {
+    if (o.kind === 'statusLine') {
+      if (isObj(doc.statusLine) && doc.statusLine.command === o.command) {
+        delete doc.statusLine;
+        dropped.push(o);
+      }
+      continue;
+    }
+    const groups = isObj(doc.hooks) ? doc.hooks[o.event] : null;
+    if (!Array.isArray(groups)) continue;
+    let hit = false;
+    const kept = groups.filter((g) => {
+      if (!isObj(g) || !Array.isArray(g.hooks)) return true;
+      const rest = g.hooks.filter((h) => !(isObj(h) && h.command === o.command));
+      if (rest.length === g.hooks.length) return true;
+      hit = true;
+      g.hooks = rest;
+      return rest.length > 0;
+    });
+    if (!hit) continue;
+    if (kept.length) doc.hooks[o.event] = kept;
+    else delete doc.hooks[o.event];
+    if (!Object.keys(doc.hooks).length) delete doc.hooks;
+    dropped.push(o);
+  }
+  return dropped;
+}
+
+function planUninstall(b) {
+  const { cfg, state } = b;
+  const base = planRollback(state, null, { repo: b.repo, configDir: cfg, home: b.home, merge, values: state.values });
+  const ops = base.ops.map((o) => {
+    if (o.why !== 'restore-original') return o;
+    const { bytesFrom, ...rest } = o;
+    if (o.hash === state.files[o.dest].hash) return { ...rest, kind: o.expect === null ? 'untrack' : 'delete', why: 'same-as-part', hash: null };
+    if (o.hash === o.expect) {
+      delete rest.ask;
+      return { ...rest, kind: 'untrack', why: 'already-restored', hash: null };
+    }
+    return o;
+  });
+  const plan = { ...base, ops: ops.filter((o) => !isEngineDest(o.dest)), asks: base.asks.filter((q) => ops.some((o) => o.dest === q.dest && o.ask)) };
+  const tail = ops.filter((o) => isEngineDest(o.dest));
+  return { plan, tail, all: [...plan.ops, ...tail] };
+}
+
+function installedEntries(b, warnings) {
+  const ids = Object.keys(b.state.parts).filter((id) => b.state.parts[id].installed !== false);
+  if (!b.repo) {
+    if (ids.length) warnings.push('The clone is not known or not there, so what the parts did outside the Claude folder (steps, plugins, MCP servers) is not listed.');
+    return [];
+  }
+  const cats = new Map();
+  const out = [];
+  for (const id of ids) {
+    const commit = b.state.parts[id].at_commit ?? b.state.repo.commit;
+    if (!commit) continue;
+    if (!cats.has(commit)) {
+      try {
+        cats.set(commit, catalogAt(b.repo, commit));
+      } catch (e) {
+        cats.set(commit, new Map());
+        warnings.push(`version ${commit.slice(0, 8)} is not in the clone, so what its parts did outside the Claude folder is not listed: ${String(e.stderr || e.message).trim().split('\n')[0]}`);
+      }
+    }
+    const e = cats.get(commit).get(id);
+    if (e) out.push(e);
+  }
+  return out;
+}
+
+function unrecordedMcp(b, entries) {
+  const out = [];
+  for (const e of entries) {
+    for (const m of e.mcp ?? []) {
+      if (b.state.mcp[m.name]) continue;
+      const got = b.run('claude', ['mcp', 'get', m.name], { timeout: 60000 });
+      if (!got.error && (got.status !== 0 || /No MCP server found/i.test(`${got.stdout}${got.stderr}`))) continue;
+      out.push({ name: m.name, part: e.id, exists: got.error ? 'unknown' : true });
+    }
+  }
+  return out;
+}
+
+function outsideSteps(b, entries) {
+  const enabled = enabledPlugins(b.cfg);
+  const out = [];
+  for (const e of entries) {
+    const values = mergedValues(e, b.state.values);
+    for (const t of e.machine_steps ?? []) out.push({ part: e.id, kind: 'machine', text: fill(t, values) });
+    for (const t of e.user_steps ?? []) out.push({ part: e.id, kind: 'user', text: fill(t, values) });
+    for (const p of e.plugins ?? []) if (enabled.has(p.name)) out.push({ part: e.id, kind: 'plugin', name: p.name, marketplace: p.marketplace, text: `The Claude Code plugin "${p.name}" (marketplace ${p.marketplace}) came with this part.` });
+  }
+  return out;
+}
+
+function findMentions(b, names) {
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const named = names.length ? new RegExp(`(?<![\\w-])(${names.map(esc).join('|')})(?![\\w-])`, 'i') : null;
+  const rules = path.join(b.cfg, 'rules');
+  const own = fs.existsSync(rules) ? fs.readdirSync(rules).filter((n) => n.endsWith('.md')).map((n) => `rules/${n}`).filter((k) => !b.state.files[k]) : [];
+  const out = [];
+  for (const file of ['CLAUDE.md', ...own]) {
+    let text;
+    try { text = fs.readFileSync(absOf(b.cfg, file), 'utf8'); } catch { continue; }
+    text.split('\n').forEach((line, i) => { if (/claude-manners/i.test(line) || named?.test(line)) out.push({ file, line: i + 1, text: line.trim().slice(0, 160) }); });
+  }
+  return out;
+}
+
+function cmdUninstall(b) {
+  const { a, cfg, state } = b;
+  crashGuard(b);
+  const sp = path.join(cfg, 'settings.json');
+  let doc;
+  try {
+    doc = readJson(sp, {});
+    if (!isObj(doc)) throw new Error(`${sp} is not a JSON object`);
+  } catch (e) {
+    throw new Error(`${e.message}. Nothing was changed; fix settings.json first.`);
+  }
+  const warnings = [];
+  const wanted = one(a, 'repo') ? path.resolve(one(a, 'repo')) : state.repo.path;
+  b.repo = null;
+  if (wanted) {
+    try {
+      git(['rev-parse', '--git-dir'], wanted);
+      b.repo = wanted;
+    } catch {
+      warnings.push(`The clone at ${wanted} is not there or is not a git clone.`);
+    }
+  }
+  const dry = has(a, 'plan');
+  const partIds = Object.keys(state.parts).filter((id) => state.parts[id].installed !== false);
+  if (!partIds.length && !Object.keys(state.files).length && !Object.keys(state.settings).length && !Object.keys(state.mcp).length) {
+    return ok({ command: 'uninstall', mode: dry ? 'plan' : 'applied', nothing_installed: true, warnings }, ['Nothing is installed: no part, file, setting or MCP server is recorded.']);
+  }
+
+  const { plan, tail, all } = planUninstall(b);
+  const entries = installedEntries(b, warnings);
+  const titles = new Map(entries.map((e) => [e.id, e.title]));
+  const partList = partIds.map((id) => ({ id, title: titles.get(id) ?? id }));
+  const unrecorded = unrecordedMcp(b, entries);
+  const outside = outsideSteps(b, entries);
+  const seed = Object.entries(state.files).filter(([d, f]) => f.mode === 'seed' && fs.existsSync(absOf(cfg, d))).map(([d]) => d);
+  const mentionNames = [...Object.keys(state.files).filter((d) => d.startsWith('rules/')).map((d) => path.posix.basename(d, '.md')), ...Object.keys(state.parts).filter((id) => id.includes('-'))];
+  const gone = all.filter(removesFile).map((o) => o.dest);
+  const left = { clone: state.repo.path ?? null, state_folder: path.join(cfg, 'state', 'claude-manners'), seed_files: seed };
+  const redo = b.repo ? `node "${path.join(b.repo, 'sync', 'sync.mjs')}" rollback --redo --json` : null;
+
+  const sum = summarizePlan({ ...plan, ops: all }, b);
+  const planned = findOrphans(b, doc, gone);
+  const lines = [
+    `Remove everything claude-manners installed (${partList.length} part(s): ${partList.map((p) => p.id).join(', ')}).`,
+    ...sum.files.map((f) => `- ${f.dest}: ${f.action}${f.ask ? ' (you edited it: keep or revert?)' : ''}`),
+    ...sum.settings.pointers.map((p) => `- setting ${p}: revert`),
+    ...planned.map((o) => `- ${o.kind === 'statusLine' ? 'status line' : `${o.event} hook`} that runs ${o.file}: remove (${o.command})`),
+    ...plan.mcp.map((m) => `- MCP server ${m.name}: ${m.action}`),
+    ...plan.problems.map((p) => `! ${p.dest}: ${p.reason}`),
+    ...unrecorded.map((m) => `Not removed, ask first: MCP server ${m.name} (${m.part})`),
+    ...outside.map((s) => `Outside the Claude folder, not touched: [${s.part}] ${s.text}`),
+    ...(seed.length ? [`Seed files kept (they may hold your tokens): ${seed.join(', ')}`] : []),
+    ...warnings.map((w) => `Warning: ${w}`),
+  ];
+  if (dry) {
+    const mentions = findMentions(b, mentionNames);
+    return ok({ command: 'uninstall', mode: 'plan', plan: sum, parts: partList, orphan_settings: planned, mcp_unrecorded: unrecorded, outside, left, mentions, warnings },
+      [...lines, ...mentions.map((m) => `Mentions it, not touched: ${m.file}:${m.line}`)]);
+  }
+
+  const answers = pairs(list(a, 'answers'), '--answers');
+  const open = plan.asks.filter((q) => !q.options.includes(answers[q.dest]));
+  if (open.length) {
+    return ask(open.map((q) => ({
+      kind: 'uninstall-ask', dest: q.dest, reason: q.reason, action: q.action, options: ['keep', 'revert'], flag: '--answers <dest>=keep|revert',
+      text: `You changed ${q.dest}. Keep your file (it stays, sync stops managing it) or ${q.action === 'restore-original' ? 'put back the file you had before claude-manners' : 'remove it'} (yours is backed up)?`,
+    })), lines);
+  }
+
+  const kept = new Set(all.filter((o) => o.ask && answers[o.dest] !== 'revert').map((o) => o.dest));
+  const orphans = findOrphans(b, doc, gone.filter((d) => !kept.has(d)));
+  let dropped = [];
+  const afterSettings = ({ runDir }) => {
+    if (!orphans.length) return;
+    const cur = readJson(sp, {});
+    const before = JSON.stringify(cur);
+    const hit = dropOrphans(cur, orphans);
+    if (JSON.stringify(cur) === before) return;
+    const backupAbs = backupFile(runDir, sp, cfg);
+    journal(runDir, { ev: 'settings-begin', existed: !!backupAbs, backup: backupAbs ? relInside(cfg, backupAbs) : null, hashBefore: hashFile(sp) });
+    writeJsonAtomic(sp, cur);
+    journal(runDir, { ev: 'settings-end', hashAfter: hashFile(sp), reverted: hit.map((o) => o.pointer) });
+    dropped = hit;
+  };
+  const rctx = { repo: b.repo, configDir: cfg, state, home: b.home, merge };
+  const res = applyRollback(plan, rctx, answers, { tailOps: tail, afterSettings });
+  const out = newRes({ id: res.run });
+  Object.assign(out, { removed: res.removed, restored: res.restored, kept: res.kept, settings_reverted: res.settings.reverted, settings_conflicts: res.settings.conflicts.map((c) => c.pointer) });
+  execMcpRollback(b, plan, out);
+  for (const c of out.settings_conflicts) out.warnings.push(`Setting ${c} was changed by you after sync wrote it, so it was not reverted. Remove it yourself if you do not want it.`);
+  for (const p of res.problems) out.warnings.push(`${p.dest} could not be put back: ${p.reason === 'backup-missing' ? 'its backup is missing' : p.reason}. The file stays as it is now.`);
+  Object.assign(state, { parts: {}, files: {}, settings: {}, mcp: {}, answers: {} });
+  save(state, cfg);
+  const mentions = findMentions(b, mentionNames);
+  return ok({ command: 'uninstall', mode: 'applied', run: res.run, result: out, plan: sum, parts: partList, orphan_settings: dropped, mcp_unrecorded: unrecorded, outside, left, mentions, warnings: [...warnings, ...out.warnings], redo },
+    ['Removed everything claude-manners installed.', ...resLines(out),
+      ...dropped.map((o) => `Settings entry removed because it ran a removed file: ${o.pointer} (${o.command})`),
+      ...unrecorded.map((m) => `Not removed, ask first: MCP server ${m.name} (${m.part})`),
+      ...outside.map((s) => `Outside the Claude folder, not touched: [${s.part}] ${s.text}`),
+      ...mentions.map((m) => `Mentions it, not touched: ${m.file}:${m.line}`),
+      `Stays: the clone ${state.repo.path ?? '(unknown)'}, the state folder ${path.join(cfg, 'state', 'claude-manners')} (backups of every file changed)${seed.length ? `, seed files ${seed.join(', ')}` : ''}.`,
+      ...(redo ? [`To bring everything back: ${redo}`] : [])]);
+}
+
 function cmdVersions(b) {
   const tags = listTags(b.repo).map((t) => ({ ...t, current: t.sha === b.state.repo.commit }));
   const runs = b.state.runs.map((r) => ({ id: r.id, kind: r.kind, at: r.at, status: r.status, from_tag: tagAt(b, r.from), to_tag: tagAt(b, r.to), proposals: r.proposals ?? [] }));
@@ -1144,6 +1397,7 @@ const COMMANDS = {
   install: (b) => cmdInstall(b, false),
   apply: (b) => cmdApply(b, false),
   rollback: (b) => cmdRollback(b),
+  uninstall: (b) => cmdUninstall(b),
   versions: (b) => cmdVersions(b),
   adopt: (b) => cmdAdopt(b),
   repair: (b) => cmdRepair(b),
@@ -1163,7 +1417,7 @@ function main(argv) {
     if (!a.cmd || !COMMANDS[a.cmd]) {
       result = fail(`usage: sync.mjs <${Object.keys(COMMANDS).join('|')}> [--json] [options]`);
     } else {
-      const b = boot(a, { repo: a.cmd !== 'status' ? true : false });
+      const b = boot(a, { repo: a.cmd !== 'status' && a.cmd !== 'uninstall' });
       renamed = b.renamed;
       if (a.cmd === 'status') {
         try { b.repo = one(a, 'repo') ? path.resolve(one(a, 'repo')) : b.state.repo.path; } catch { /* status is read-only */ }

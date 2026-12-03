@@ -102,3 +102,36 @@ test('render on the real repo is deterministic and has no carriage returns', asy
   assert.equal(await render(ROOT), a);
   assert.ok(!a.includes('\r'));
 });
+
+test('attribute values and ids are escaped too', () => {
+  const evil = 'a"><img src=x onerror=alert(1)>';
+  const html = [
+    partsHtml([part({ id: evil, group: evil, level: evil, use: evil, tokens_always_on: evil })]),
+    startsHtml([part({ id: evil })]),
+    momentsHtml([{ id: evil, event: evil, title: 't', what: 'w', actor: evil, parts: [{ id: evil, title: 'T', does: 'd' }] }]),
+  ].join('\n');
+  assert.ok(!html.includes('<img'));
+  assert.ok(!html.includes(evil));
+  assert.ok(html.includes('data-id="a&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"'));
+  assert.ok(html.includes('href="#part-a&quot;&gt;&lt;img'));
+});
+
+test('render escapes a script tag in a catalog summary and in every other catalog string', async () => {
+  const hostile = '<script>alert(1)</script>';
+  const dir = makeRepo({
+    'catalog/x.json': JSON.stringify({
+      id: 'x', title: hostile, group: 'rules', level: 'optional', summary: hostile, solves: hostile, benefit: hostile, use: 'you', trigger: hostile,
+      use_cases: [hostile], risk: hostile, cost_note: hostile, needs: [], files: [], settings: [], rules: [], mcp: [], plugins: [],
+      user_steps: [], machine_steps: [], tokens_always_on: { value: 5, how: 'x' },
+    }),
+  });
+  fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
+  const html = await render(dir);
+  assert.ok(!html.includes('<script>alert'));
+  assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+  const lt = `${String.fromCharCode(92)}u003c`;
+  assert.ok(html.includes(`${lt}script>alert(1)${lt}/script>`));
+  assert.equal(html.split('<script').length - 1, 1);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
-# Claude Code status line: account | rc | away | model · effort | context · size | limits | directory
+# Claude Code status line: account (Two accounts part only) | rc | away | model · effort | context · size | limits | directory
 
-# ── 0. Accounts (filled in at setup from the two logins) ──
-# ACCTn_MATCH: email or bash glob such as '*@company.com', case-insensitive.
+# ── 0. Settings ──
+# The account segment shows only with the Two accounts part, which writes the labels
+# to ~/.claude/tools/two-accounts/accounts.sh (ACCTn_MATCH: email or glob, case-insensitive).
 # ACCTn_COLOR: RED GREEN YELLOW GRAY BLUE PINK TEAL ORANGE. SHOW_RC=0 hides the rc segment.
-ACCT1_MATCH='{{ACCT1_MATCH}}'
-ACCT1_LABEL='{{ACCT1_LABEL}}'
 ACCT1_COLOR='BLUE'
-ACCT2_MATCH='__ACCOUNT_2_EMAIL__'
-ACCT2_LABEL='Personal'
 ACCT2_COLOR='PINK'
 SHOW_RC=1
 
@@ -119,14 +116,20 @@ fmt_limit() {  # label pct reset-epoch -> "5h 42% · ↻ 2h14m"
 seg_lim5=$(fmt_limit 5h "$lim5_pct" "$lim5_rst")
 seg_lim7=$(fmt_limit 7d "$lim7_pct" "$lim7_rst")
 
-cfg="${CLAUDE_CONFIG_DIR:-$HOME}"
-email=$(grep -o -m1 '"emailAddress": *"[^"]*"' "${cfg//\\//}/.claude.json" 2>/dev/null)
-email="${email%\"}"; email="${email##*\"}"
-email_lc="${email,,}"
-if [[ -z "$email" ]]; then seg_acct=""
-elif [[ "$email_lc" == ${ACCT1_MATCH,,} ]]; then seg_acct="${!ACCT1_COLOR}${ACCT1_LABEL}${RST}"
-elif [[ "$email_lc" == ${ACCT2_MATCH,,} ]]; then seg_acct="${!ACCT2_COLOR}${ACCT2_LABEL}${RST}"
-else seg_acct="$email"; fi
+seg_acct=""
+accts_file="$HOME/.claude/tools/two-accounts/accounts.sh"
+if [[ -f "$accts_file" ]]; then
+  ACCT1_MATCH="" ACCT1_LABEL="" ACCT2_MATCH="" ACCT2_LABEL=""
+  source "$accts_file"
+  cfg="${CLAUDE_CONFIG_DIR:-$HOME}"
+  email=$(grep -o -m1 '"emailAddress": *"[^"]*"' "${cfg//\\//}/.claude.json" 2>/dev/null)
+  email="${email%\"}"; email="${email##*\"}"
+  email_lc="${email,,}"
+  if [[ -z "$email" ]]; then seg_acct=""
+  elif [[ -n "$ACCT1_MATCH" && "$email_lc" == ${ACCT1_MATCH,,} ]]; then seg_acct="${!ACCT1_COLOR}${ACCT1_LABEL}${RST}"
+  elif [[ -n "$ACCT2_MATCH" && "$email_lc" == ${ACCT2_MATCH,,} ]]; then seg_acct="${!ACCT2_COLOR}${ACCT2_LABEL}${RST}"
+  else seg_acct="$email"; fi
+fi
 
 # Remote Control: Claude Code sets this env var only while RC is on (green rc = on, red rc = off)
 if [[ -n "${CLAUDE_CODE_BRIDGE_SESSION_ID:-}" ]]; then seg_rc="${GREEN}rc${RST}"; else seg_rc="${RED}rc${RST}"; fi

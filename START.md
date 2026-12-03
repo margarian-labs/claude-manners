@@ -43,3 +43,5 @@ If the folder `rules/setup-pack` exists in their Claude config folder, they inst
 
 - Update: say "sync my setup".
 - Go back: say "roll back my last sync", or "go back to version <tag>".
+- Remove everything claude-manners installed: say "remove claude-manners".
+- Suggest a change, an idea or a bug: say "suggest this to claude-manners" (needs the Contribute part).
