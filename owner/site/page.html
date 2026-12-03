@@ -19,17 +19,17 @@
 <!-- site:css -->
 </head>
 <body>
-<a class="site-skip" href="#session">Skip to content</a>
+<a class="site-skip" href="#top">Skip to content</a>
 <header class="site-nav">
 <div class="container">
 <nav class="site-nav__bar" aria-label="Sections">
 <a class="site-nav__mark" href="#top" aria-label="claude-manners, top of page"><span>claude-manners</span> <span class="site-nav__what">A shared Claude Code setup for Windows</span></a>
 <ul class="site-nav__links">
+<li><a href="#join">Start</a></li>
 <li><a href="#session">One session</a></li>
 <li><a href="#start">What you start</a></li>
 <li><a href="#yours">Stays yours</a></li>
 <li><a href="#parts">Every part</a></li>
-<li><a href="#join">Join</a></li>
 <li><a href="https://github.com/margarian-labs/claude-manners">GitHub</a></li>
 </ul>
 </nav>
@@ -40,15 +40,61 @@
 <div class="container site-hero__inner">
 <div class="site-hero__text">
 <h1><span>Claude,</span> <span>on its best behavior.</span></h1>
-<p class="lead"><!-- site:stat:parts --> parts. You approve each one.</p>
-<div class="site-hero__actions">
+<p class="lead">A setup for Claude Code users on Windows, in <!-- site:stat:parts --> optional parts. Your agent asks about each one and installs only what you approve.</p>
+</div>
+<div id="join" class="site-hero__join">
+<h2>Start in 3 steps</h2>
+<p class="site-join__needs">You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. No GitHub account is needed.</p>
+<ol class="site-steps">
+<li class="site-step">
+<div class="site-step__body">
+<h3>Clone the repo anywhere</h3>
+<div class="site-clone">
 <code class="site-cmd measured"><span>git clone https://github.com/<wbr>margarian-labs/<wbr>claude-manners.git</span></code>
 <button class="btn btn--primary site-copy" type="button" data-copy="git clone https://github.com/margarian-labs/claude-manners.git"><span aria-live="polite">Copy command</span></button>
-<a class="btn site-hero__second" href="#session">See one session</a>
 </div>
 </div>
-<div class="site-hero__ask">
+</li>
+<li class="site-step">
+<div class="site-step__body">
+<h3>Open Claude Code in the clone</h3>
+<p class="site-step__line">Say <code class="measured site-typed">Follow START.md</code>. Your agent checks your PC and installs only the sync tool and its skill.</p>
+</div>
+</li>
+<li class="site-step">
+<div class="site-step__body">
+<h3>Answer install or skip for each part</h3>
+<p class="site-step__line">You see what each part solves, what it changes on your PC and what it costs. Only the parts you approve are installed.</p>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="questions" class="site-section">
+<div class="container">
+<header class="site-head site-head--split">
+<h2>What your agent will ask you</h2>
+<p class="lead">Your agent asks this question for each of the <!-- site:stat:parts --> parts, one at a time, and shows what the part solves and what it costs.</p>
+</header>
 <!-- site:ask -->
+</div>
+</section>
+<section id="roles" class="site-section">
+<div class="container">
+<header class="site-head site-head--split">
+<h2>Who does the work</h2>
+<p class="lead">Big jobs run in parallel on cheaper models, and every result is checked before you see it.</p>
+</header>
+<div class="wg-flow__panel">
+<ol class="wg-steps" role="list">
+<li class="wg-step"><span class="chip chip--you">You</span><p>Give Claude a task.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Opus, effort high</span><p>Runs the conversation and decides who does what.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Opus, effort xhigh</span><p>Plans big tasks before work starts, at max effort for critical work, and gives a second opinion on hard calls.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Sonnet and Haiku</span><p>Do the parts from Opus's briefs. Sonnet takes the parts that need judgment, Haiku every mechanical part: lookups, literal edits, builds and tests, copy, rename.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Opus, effort high</span><p>Checks every result before it reaches you.</p></li>
+</ol>
+<p class="wg-flow__note">Fable 5.2 runs only when you ask for it, or after Claude suggests it once and you say yes. These roles come with the <a href="#part-subagents">Sub-agents and model roles</a> part and the <a href="#part-models">Models and effort</a> part.</p>
 </div>
 </div>
 </section>
@@ -98,35 +144,14 @@
 <!-- include:explorer.html -->
 </div>
 </section>
-<section id="join" class="site-join">
+<section class="site-join">
 <div class="container">
-<div class="site-join__head">
-<h2>Join in three steps</h2>
-<p class="site-join__needs">You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. No GitHub account is needed.</p>
-</div>
-<ol class="site-steps">
-<li class="site-step">
-<div class="site-step__body">
-<h3>Clone the repo anywhere</h3>
+<h2>Set it up on your PC</h2>
+<p class="site-join__needs">Clone the repo, open Claude Code in the clone and say <code class="measured site-typed">Follow START.md</code>. Your agent asks before it installs each part.</p>
 <div class="site-clone">
 <code class="site-cmd measured"><span>git clone https://github.com/<wbr>margarian-labs/<wbr>claude-manners.git</span></code>
 <button class="btn btn--primary site-copy" type="button" data-copy="git clone https://github.com/margarian-labs/claude-manners.git"><span aria-live="polite">Copy command</span></button>
 </div>
-</div>
-</li>
-<li class="site-step">
-<div class="site-step__body">
-<h3>Open Claude Code in the clone</h3>
-<p class="site-step__line">Say <code class="measured site-typed">Follow START.md</code>. Your agent installs the sync skill and walks you through the rest.</p>
-</div>
-</li>
-<li class="site-step">
-<div class="site-step__body">
-<h3>Answer for each part</h3>
-<p class="site-step__line">Your agent checks your PC, backs up your current setup and asks about each part on its own.</p>
-</div>
-</li>
-</ol>
 </div>
 </section>
 </main>
@@ -137,7 +162,7 @@
 <a class="site-foot__by" href="https://github.com/margarian-labs"><!-- The Margarian Labs logo is not covered by the MIT license. --><svg class="site-foot__logo" viewBox="4 6.5 56 53" aria-hidden="true" focusable="false"><path d="M58.97 37.2A27 27 0 0 0 54.58 23.7L42.82 32.24A12.5 12.5 0 0 1 44.43 37.2ZM53.05 21.6A27 27 0 0 0 41.57 13.25L37.08 27.08A12.5 12.5 0 0 1 41.29 30.14ZM22.43 13.25A27 27 0 0 0 10.95 21.6L22.71 30.14A12.5 12.5 0 0 1 26.92 27.08ZM9.42 23.7A27 27 0 0 0 5.03 37.2L19.57 37.2A12.5 12.5 0 0 1 21.18 32.24ZM5 39.8H19.5V53.5H5ZM44.5 39.8H59V53.5H44.5Z"/><path class="site-foot__logo-key" d="M39.1 7.45A27 27 0 0 0 24.9 7.45L29.39 21.27A12.5 12.5 0 0 1 34.61 21.27Z"/></svg><span>by Margarian Labs</span></a>
 </div>
 <div class="site-foot__text">
-<p class="site-foot__line">A shared Claude Code setup for Windows, with every part optional, published under the MIT license. The source is at <a href="https://github.com/margarian-labs/claude-manners">github.com/margarian-labs/claude-manners</a>, and this page is generated from its catalog.</p>
+<p class="site-foot__line">A shared Claude Code setup for Windows, with every part optional, published under the MIT license. The source is at <a href="https://github.com/margarian-labs/claude-manners">github.com/margarian-labs/claude-manners</a>, and this guide is generated from its catalog.</p>
 <p class="site-foot__line">Unofficial, not affiliated with Anthropic.</p>
 </div>
 </div>

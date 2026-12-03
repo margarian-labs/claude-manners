@@ -8,9 +8,11 @@ A shared Claude Code setup for Windows. Every part optional, you approve each on
 
 Short answers, pushback when a plan looks wrong, a status line with your usage limits, a mode that finishes the task while you are away: rules, hooks, skills, agents and settings like these, each one yours to take or skip.
 
-### [Open the demo](https://margarian-labs.github.io/claude-manners/)
+With the recommended parts, Opus leads each session and checks every result, Sonnet does the parts that need judgment and Haiku every mechanical part. Fable 5.2 runs only when you ask for it.
 
-It shows what each part does during a session, what you can start yourself and what it costs.
+### [Open the guide](https://margarian-labs.github.io/claude-manners/)
+
+It shows how to start in 3 steps, what your agent will ask you, who does the work, and what each part does and costs.
 
 ## Quick start
 

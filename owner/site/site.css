@@ -3,7 +3,7 @@
  * axes: dark/mono/chromatic-pomegranate · posture: restrained · contrast: pass · fold: pass · copy: verbatim · v2.0.0 */
 /* Real Design · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: R, the raised stone could become decoration; it is kept to what the visitor does, so most screens have one or none */
 /* Real Design · finish-review: subagent · 8 findings · 7 resolved 1 unresolved (the Join heading is the owner's wording) · gap: none */
-/* Real Design · dismissed F4 · the copy button, the Install stone and a chosen filter differ on purpose: an action, an answer in the demo and a state */
+/* Real Design · dismissed F4 · the copy button, the Install stone and a chosen filter differ on purpose: an action, an answer in the preview and a state */
 /* Real Design · answered F1 · the part text is the catalog word for word, where straight quotes mark the words a person types */
 /* Real Design · answered F2 · the three periods sit in catalog text that the install question prints unchanged */
 /* Real Design · reworded "46 parts. You approve each one." to "Claude, on its best behavior." · the owner made the slogan the headline and this line the one under it */
@@ -33,7 +33,6 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 .site-hero h1 { max-width: none; font-size: var(--text-display); line-height: 1.02; word-spacing: -0.22em; }
 .site-hero h1 span { display: block; }
 .site-hero .lead { margin-top: var(--space-lg); color: var(--color-ink-2); }
-.site-hero__actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--seam); margin-top: var(--space-xl); }
 
 .site-cmd { display: flex; align-items: center; min-height: 3rem; padding: var(--space-sm) var(--space-lg); background: var(--color-paper-3); color: var(--color-accent); line-height: 1.4; }
 .site-typed { color: var(--color-accent); }
@@ -60,7 +59,7 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 .ask__count { font-variant-numeric: tabular-nums; }
 
 .site-section { --site-gap: var(--section-gap); padding-top: var(--site-gap); scroll-margin-top: calc(-1 * var(--site-gap) + var(--space-xl)); }
-#session { --site-gap: var(--section-gap-s); }
+#questions { --site-gap: var(--section-gap-s); }
 #parts { --site-gap: var(--section-gap-l); }
 
 .site-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--seam); align-items: end; margin-bottom: var(--seam); }
@@ -87,6 +86,11 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 .site-step::before { content: counter(site-step); font-family: var(--font-outlier); font-size: var(--text-3xl); font-weight: 500; line-height: 1; color: var(--color-muted); }
 .site-step__body { display: grid; align-content: start; justify-items: start; row-gap: var(--space-md); }
 .site-step__line { max-width: 44ch; color: var(--color-ink-2); }
+.site-hero__join { display: grid; row-gap: var(--space-md); scroll-margin-top: var(--space-xl); }
+.site-hero__join .site-join__needs { grid-column: auto; }
+#join .site-step { min-height: 0; row-gap: var(--space-md); padding: var(--space-md) var(--space-lg) var(--space-lg); }
+.site-join .container { display: grid; justify-items: start; row-gap: var(--space-md); }
+.site-join .site-join__needs { grid-column: auto; }
 
 .site-foot { padding-block: var(--section-gap) var(--seam); }
 .site-foot__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--seam); }
@@ -109,7 +113,6 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
   .site-hero { min-height: 0; }
   .site-hero__inner { padding-block: var(--space-2xl) var(--space-xl); }
   .site-cmd { flex: 1 1 100%; }
-  .site-hero__actions .btn { flex: 1 1 auto; }
   .ask { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); row-gap: calc(var(--seam) + var(--raise)); }
   .ask__stone { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-md); min-height: 19rem; padding: var(--space-lg); }
   .ask__btn { min-height: 3.5rem; }

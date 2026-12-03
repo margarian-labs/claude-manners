@@ -16,11 +16,11 @@
     },
     {
       "value": "Margarian Labs",
-      "why": "The public name of the maker, shown in the README, on the demo page and in the logo files."
+      "why": "The public name of the maker, shown in the README, on the guide page and in the logo files."
     },
     {
       "value": "margarian-labs",
-      "why": "The public GitHub organization, used in README and demo page links."
+      "why": "The public GitHub organization, used in README and guide page links."
     },
     {
       "value": "/modelSettings/claude-opus-5-5/effortLevel",

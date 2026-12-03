@@ -191,7 +191,7 @@ export function momentsHtml(moments) {
 export function askHtml(parts) {
   const p = parts[0];
   return [
-    '<div class="ask" id="ask" role="group" aria-label="Try the install question">',
+    '<div class="ask" id="ask" role="group" aria-label="Preview of the install question">',
     '<div class="ask__stone" aria-live="polite">',
     `<div><p class="ask__q">Install ${esc(p.title)}?</p><p class="ask__what">${esc(p.summary)}</p></div>`,
     `<div class="ask__facts"><p class="ask__solves">Solves: ${esc(p.solves)}</p><p class="ask__cost">Cost: ${esc(p.cost)}</p></div>`,
@@ -199,7 +199,7 @@ export function askHtml(parts) {
     '<button class="ask__btn ask__yes" type="button" hidden>Install</button>',
     '<button class="ask__btn ask__no" type="button" hidden>Skip</button>',
     '</div>',
-    `<div class="ask__foot"><p class="ask__note">This is the question you get for each part. Try it, nothing is installed from this page.</p><p class="ask__count">1 of ${parts.length}</p></div>`,
+    `<div class="ask__foot"><p class="ask__note">A preview: Install and Skip show the next part. Nothing is installed from this page.</p><p class="ask__count">1 of ${parts.length}</p></div>`,
   ].join('\n');
 }
 
@@ -294,7 +294,7 @@ async function main(argv) {
   for (const e of errs) console.error(e);
   if (check) {
     const same = readIf(target) === html;
-    console.log(same ? 'demo page is up to date' : 'demo page is out of date (run: node owner/build-site.mjs)');
+    console.log(same ? 'guide page is up to date' : 'guide page is out of date (run: node owner/build-site.mjs)');
     return same && !errs.length ? 0 : 1;
   }
   if (errs.length) return 1;

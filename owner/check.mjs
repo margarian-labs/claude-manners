@@ -29,16 +29,16 @@ export function readCatalog(repoDir) {
 }
 
 export async function checkSite(repoDir, fix) {
-  if (!fs.existsSync(path.join(repoDir, 'owner', 'site', 'page.html'))) return { ok: true, details: ['no demo page sources'] };
+  if (!fs.existsSync(path.join(repoDir, 'owner', 'site', 'page.html'))) return { ok: true, details: ['no guide page sources'] };
   const errs = await problems(repoDir);
   if (errs.length) return { ok: false, details: errs };
   const html = await render(repoDir);
   const p = path.join(repoDir, 'docs', 'index.html');
   if (fs.existsSync(p) && fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') === html) return { ok: true, details: [] };
-  if (!fix) return { ok: false, details: ['demo page is out of date (run: node owner/check.mjs --fix-site)'] };
+  if (!fix) return { ok: false, details: ['guide page is out of date (run: node owner/check.mjs --fix-site)'] };
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, html);
-  return { ok: true, details: ['demo page regenerated'] };
+  return { ok: true, details: ['guide page regenerated'] };
 }
 
 export function missingSrc(entries, repoDir) {
@@ -104,7 +104,7 @@ async function steps(repoDir, fixSite) {
     return untouchedPayload(repoDir, prev, entries, touches).map((f) => `${f}: not in any proposal's touches (changed since ${prev})`);
   });
   const site = await checkSite(repoDir, fixSite).catch((e) => ({ ok: false, details: [String(e.message || e)] }));
-  results.push({ name: 'demo page up to date', ok: site.ok, details: site.details });
+  results.push({ name: 'guide page up to date', ok: site.ok, details: site.details });
   await run('no em or en dash', () => scanFiles(repoDir, listFiles(repoDir)).map((h) => `${h.file}:${h.line}: ${h.char}`));
   await run('privacy scan', () => {
     const script = path.join(repoDir, 'owner', 'privacy-scan.mjs');

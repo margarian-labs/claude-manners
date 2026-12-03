@@ -22,7 +22,7 @@
  * axes: dark/mono/chromatic-pomegranate · posture: restrained · contrast: pass · fold: pass · copy: verbatim · v2.0.0 */
 /* Real Design · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: R, the raised stone could become decoration; it is kept to what the visitor does, so most screens have one or none */
 /* Real Design · finish-review: subagent · 8 findings · 7 resolved 1 unresolved (the Join heading is the owner's wording) · gap: none */
-/* Real Design · dismissed F4 · the copy button, the Install stone and a chosen filter differ on purpose: an action, an answer in the demo and a state */
+/* Real Design · dismissed F4 · the copy button, the Install stone and a chosen filter differ on purpose: an action, an answer in the preview and a state */
 /* Real Design · answered F1 · the part text is the catalog word for word, where straight quotes mark the words a person types */
 /* Real Design · answered F2 · the three periods sit in catalog text that the install question prints unchanged */
 /* Real Design · reworded "46 parts. You approve each one." to "Claude, on its best behavior." · the owner made the slogan the headline and this line the one under it */
@@ -113,7 +113,6 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 .site-hero h1 { max-width: none; font-size: var(--text-display); line-height: 1.02; word-spacing: -0.22em; }
 .site-hero h1 span { display: block; }
 .site-hero .lead { margin-top: var(--space-lg); color: var(--color-ink-2); }
-.site-hero__actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--seam); margin-top: var(--space-xl); }
 
 .site-cmd { display: flex; align-items: center; min-height: 3rem; padding: var(--space-sm) var(--space-lg); background: var(--color-paper-3); color: var(--color-accent); line-height: 1.4; }
 .site-typed { color: var(--color-accent); }
@@ -140,7 +139,7 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 .ask__count { font-variant-numeric: tabular-nums; }
 
 .site-section { --site-gap: var(--section-gap); padding-top: var(--site-gap); scroll-margin-top: calc(-1 * var(--site-gap) + var(--space-xl)); }
-#session { --site-gap: var(--section-gap-s); }
+#questions { --site-gap: var(--section-gap-s); }
 #parts { --site-gap: var(--section-gap-l); }
 
 .site-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--seam); align-items: end; margin-bottom: var(--seam); }
@@ -167,6 +166,11 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 .site-step::before { content: counter(site-step); font-family: var(--font-outlier); font-size: var(--text-3xl); font-weight: 500; line-height: 1; color: var(--color-muted); }
 .site-step__body { display: grid; align-content: start; justify-items: start; row-gap: var(--space-md); }
 .site-step__line { max-width: 44ch; color: var(--color-ink-2); }
+.site-hero__join { display: grid; row-gap: var(--space-md); scroll-margin-top: var(--space-xl); }
+.site-hero__join .site-join__needs { grid-column: auto; }
+#join .site-step { min-height: 0; row-gap: var(--space-md); padding: var(--space-md) var(--space-lg) var(--space-lg); }
+.site-join .container { display: grid; justify-items: start; row-gap: var(--space-md); }
+.site-join .site-join__needs { grid-column: auto; }
 
 .site-foot { padding-block: var(--section-gap) var(--seam); }
 .site-foot__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--seam); }
@@ -189,7 +193,6 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
   .site-hero { min-height: 0; }
   .site-hero__inner { padding-block: var(--space-2xl) var(--space-xl); }
   .site-cmd { flex: 1 1 100%; }
-  .site-hero__actions .btn { flex: 1 1 auto; }
   .ask { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); row-gap: calc(var(--seam) + var(--raise)); }
   .ask__stone { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-md); min-height: 19rem; padding: var(--space-lg); }
   .ask__btn { min-height: 3.5rem; }
@@ -434,17 +437,17 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 </style>
 </head>
 <body>
-<a class="site-skip" href="#session">Skip to content</a>
+<a class="site-skip" href="#top">Skip to content</a>
 <header class="site-nav">
 <div class="container">
 <nav class="site-nav__bar" aria-label="Sections">
 <a class="site-nav__mark" href="#top" aria-label="claude-manners, top of page"><span>claude-manners</span> <span class="site-nav__what">A shared Claude Code setup for Windows</span></a>
 <ul class="site-nav__links">
+<li><a href="#join">Start</a></li>
 <li><a href="#session">One session</a></li>
 <li><a href="#start">What you start</a></li>
 <li><a href="#yours">Stays yours</a></li>
 <li><a href="#parts">Every part</a></li>
-<li><a href="#join">Join</a></li>
 <li><a href="https://github.com/margarian-labs/claude-manners">GitHub</a></li>
 </ul>
 </nav>
@@ -455,15 +458,44 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 <div class="container site-hero__inner">
 <div class="site-hero__text">
 <h1><span>Claude,</span> <span>on its best behavior.</span></h1>
-<p class="lead">46 parts. You approve each one.</p>
-<div class="site-hero__actions">
+<p class="lead">A setup for Claude Code users on Windows, in 46 optional parts. Your agent asks about each one and installs only what you approve.</p>
+</div>
+<div id="join" class="site-hero__join">
+<h2>Start in 3 steps</h2>
+<p class="site-join__needs">You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. No GitHub account is needed.</p>
+<ol class="site-steps">
+<li class="site-step">
+<div class="site-step__body">
+<h3>Clone the repo anywhere</h3>
+<div class="site-clone">
 <code class="site-cmd measured"><span>git clone https://github.com/<wbr>margarian-labs/<wbr>claude-manners.git</span></code>
 <button class="btn btn--primary site-copy" type="button" data-copy="git clone https://github.com/margarian-labs/claude-manners.git"><span aria-live="polite">Copy command</span></button>
-<a class="btn site-hero__second" href="#session">See one session</a>
 </div>
 </div>
-<div class="site-hero__ask">
-<div class="ask" id="ask" role="group" aria-label="Try the install question">
+</li>
+<li class="site-step">
+<div class="site-step__body">
+<h3>Open Claude Code in the clone</h3>
+<p class="site-step__line">Say <code class="measured site-typed">Follow START.md</code>. Your agent checks your PC and installs only the sync tool and its skill.</p>
+</div>
+</li>
+<li class="site-step">
+<div class="site-step__body">
+<h3>Answer install or skip for each part</h3>
+<p class="site-step__line">You see what each part solves, what it changes on your PC and what it costs. Only the parts you approve are installed.</p>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="questions" class="site-section">
+<div class="container">
+<header class="site-head site-head--split">
+<h2>What your agent will ask you</h2>
+<p class="lead">Your agent asks this question for each of the 46 parts, one at a time, and shows what the part solves and what it costs.</p>
+</header>
+<div class="ask" id="ask" role="group" aria-label="Preview of the install question">
 <div class="ask__stone" aria-live="polite">
 <div><p class="ask__q">Install Core rules?</p><p class="ask__what">Short answers, honest pushback, no long dashes and readable pages. Loaded every session.</p></div>
 <div class="ask__facts"><p class="ask__solves">Solves: Long, padded answers, guessed facts and reports that are hard to read.</p><p class="ask__cost">Cost: about 885 tokens in every session, about 1,164 more when it is used.</p></div>
@@ -471,7 +503,24 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 <button class="ask__btn ask__yes" type="button" hidden>Install</button>
 <button class="ask__btn ask__no" type="button" hidden>Skip</button>
 </div>
-<div class="ask__foot"><p class="ask__note">This is the question you get for each part. Try it, nothing is installed from this page.</p><p class="ask__count">1 of 46</p></div>
+<div class="ask__foot"><p class="ask__note">A preview: Install and Skip show the next part. Nothing is installed from this page.</p><p class="ask__count">1 of 46</p></div>
+</div>
+</section>
+<section id="roles" class="site-section">
+<div class="container">
+<header class="site-head site-head--split">
+<h2>Who does the work</h2>
+<p class="lead">Big jobs run in parallel on cheaper models, and every result is checked before you see it.</p>
+</header>
+<div class="wg-flow__panel">
+<ol class="wg-steps" role="list">
+<li class="wg-step"><span class="chip chip--you">You</span><p>Give Claude a task.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Opus, effort high</span><p>Runs the conversation and decides who does what.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Opus, effort xhigh</span><p>Plans big tasks before work starts, at max effort for critical work, and gives a second opinion on hard calls.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Sonnet and Haiku</span><p>Do the parts from Opus's briefs. Sonnet takes the parts that need judgment, Haiku every mechanical part: lookups, literal edits, builds and tests, copy, rename.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Opus, effort high</span><p>Checks every result before it reaches you.</p></li>
+</ol>
+<p class="wg-flow__note">Fable 5.2 runs only when you ask for it, or after Claude suggests it once and you say yes. These roles come with the <a href="#part-subagents">Sub-agents and model roles</a> part and the <a href="#part-models">Models and effort</a> part.</p>
 </div>
 </div>
 </section>
@@ -1619,35 +1668,14 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 
 </div>
 </section>
-<section id="join" class="site-join">
+<section class="site-join">
 <div class="container">
-<div class="site-join__head">
-<h2>Join in three steps</h2>
-<p class="site-join__needs">You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. No GitHub account is needed.</p>
-</div>
-<ol class="site-steps">
-<li class="site-step">
-<div class="site-step__body">
-<h3>Clone the repo anywhere</h3>
+<h2>Set it up on your PC</h2>
+<p class="site-join__needs">Clone the repo, open Claude Code in the clone and say <code class="measured site-typed">Follow START.md</code>. Your agent asks before it installs each part.</p>
 <div class="site-clone">
 <code class="site-cmd measured"><span>git clone https://github.com/<wbr>margarian-labs/<wbr>claude-manners.git</span></code>
 <button class="btn btn--primary site-copy" type="button" data-copy="git clone https://github.com/margarian-labs/claude-manners.git"><span aria-live="polite">Copy command</span></button>
 </div>
-</div>
-</li>
-<li class="site-step">
-<div class="site-step__body">
-<h3>Open Claude Code in the clone</h3>
-<p class="site-step__line">Say <code class="measured site-typed">Follow START.md</code>. Your agent installs the sync skill and walks you through the rest.</p>
-</div>
-</li>
-<li class="site-step">
-<div class="site-step__body">
-<h3>Answer for each part</h3>
-<p class="site-step__line">Your agent checks your PC, backs up your current setup and asks about each part on its own.</p>
-</div>
-</li>
-</ol>
 </div>
 </section>
 </main>
@@ -1658,7 +1686,7 @@ h3 { letter-spacing: -0.03em; word-spacing: -0.12em; }
 <a class="site-foot__by" href="https://github.com/margarian-labs"><!-- The Margarian Labs logo is not covered by the MIT license. --><svg class="site-foot__logo" viewBox="4 6.5 56 53" aria-hidden="true" focusable="false"><path d="M58.97 37.2A27 27 0 0 0 54.58 23.7L42.82 32.24A12.5 12.5 0 0 1 44.43 37.2ZM53.05 21.6A27 27 0 0 0 41.57 13.25L37.08 27.08A12.5 12.5 0 0 1 41.29 30.14ZM22.43 13.25A27 27 0 0 0 10.95 21.6L22.71 30.14A12.5 12.5 0 0 1 26.92 27.08ZM9.42 23.7A27 27 0 0 0 5.03 37.2L19.57 37.2A12.5 12.5 0 0 1 21.18 32.24ZM5 39.8H19.5V53.5H5ZM44.5 39.8H59V53.5H44.5Z"/><path class="site-foot__logo-key" d="M39.1 7.45A27 27 0 0 0 24.9 7.45L29.39 21.27A12.5 12.5 0 0 1 34.61 21.27Z"/></svg><span>by Margarian Labs</span></a>
 </div>
 <div class="site-foot__text">
-<p class="site-foot__line">A shared Claude Code setup for Windows, with every part optional, published under the MIT license. The source is at <a href="https://github.com/margarian-labs/claude-manners">github.com/margarian-labs/claude-manners</a>, and this page is generated from its catalog.</p>
+<p class="site-foot__line">A shared Claude Code setup for Windows, with every part optional, published under the MIT license. The source is at <a href="https://github.com/margarian-labs/claude-manners">github.com/margarian-labs/claude-manners</a>, and this guide is generated from its catalog.</p>
 <p class="site-foot__line">Unofficial, not affiliated with Anthropic.</p>
 </div>
 </div>
