@@ -40,7 +40,7 @@
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 196,
+    "value": 197,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
