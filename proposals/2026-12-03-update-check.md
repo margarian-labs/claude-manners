@@ -27,7 +27,7 @@ A new SessionStart hook, `update-check`. At most once a day it starts git in the
 
 ## Why
 
-Until now you learned about a new version only when you thought to sync.
+Until now you heard about a new version only when you thought to sync.
 
 ## How it affects the agent
 
