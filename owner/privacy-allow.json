@@ -21,6 +21,10 @@
     {
       "value": "margarian-labs",
       "why": "The public GitHub organization, used in README and demo page links."
+    },
+    {
+      "value": "/modelSettings/claude-opus-5-5/effortLevel",
+      "why": "A settings.json pointer named in a proposal card (Opus effort); a public Claude Code settings key, not a secret."
     }
   ],
   "paths": [
