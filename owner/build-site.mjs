@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
 const SITE = path.join('owner', 'site');
 const OUT = path.join('docs', 'index.html');
-export const SKIP = new Set(['sync-engine', 'skill-hallmark']);
+export const SKIP = new Set(['sync-engine', 'skill-hallmark', 'plugin-superpowers']);
 const NEED_LABEL = { node: 'Node', python: 'Python', git: 'Git', pwsh: 'PowerShell 7' };
 const SKILL_DOC = /^skills\/[^/]+\/(?!(?:SKILL|VENDOR|SOURCES|LICENSE|README)\.md$).+\.md$/;
 const MOMENTS = [

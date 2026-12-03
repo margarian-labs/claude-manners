@@ -1,0 +1,48 @@
+{
+  "id": "skill-verification-before-completion",
+  "title": "Verification before completion",
+  "group": "skills",
+  "level": "recommended",
+  "summary": "Claude runs the checks and shows the output before it says work is done, fixed or passing.",
+  "benefit": "\"Done\" comes with proof you can see, not a guess.",
+  "solves": "Work reported as fixed or passing when nobody ran the check.",
+  "use_cases": [
+    "Before saying work is done, fixed or passing, Claude runs the command that proves it and reads the full output.",
+    "A failing check is reported as it is, with the output, instead of being called a success.",
+    "The same gate applies before a commit or a pull request.",
+    "A short rule loads every session so the habit holds even when the skill is not open."
+  ],
+  "details": "Before Claude says work is complete, fixed or passing, it has to run the command that proves the claim and read the output. If the check fails, it reports the real status. A short rule loads every session so the habit holds even when the skill is not open. It is instructions only, so no code runs on its own. A copy of the Superpowers skill (MIT, Jesse Vincent, github.com/obra/superpowers).",
+  "use": "auto",
+  "trigger": "",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/verification-before-completion",
+      "dest": "skills/verification-before-completion",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "rules": [
+    "payload/rules/claude-manners--verification-before-completion.md"
+  ],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [],
+  "tokens_always_on": {
+    "value": 170,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": 1384,
+    "how": "estimated chars/2.6"
+  },
+  "quality": "tried",
+  "risk": "Instructions only; loads when used. No code runs on its own.",
+  "ask_alone": false,
+  "license": "MIT"
+}

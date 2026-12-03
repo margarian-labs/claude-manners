@@ -1,0 +1,48 @@
+{
+  "id": "skill-test-driven-development",
+  "title": "Test-driven development",
+  "group": "skills",
+  "level": "recommended",
+  "summary": "Loads by itself when Claude writes features or fixes. The test-first loop runs when you ask for TDD or use -p.",
+  "benefit": "New code and bug fixes come with a test that failed first and proves the change.",
+  "solves": "Tests written after the code that only confirm what the code already does.",
+  "use_cases": [
+    "\"-p\" on a message, or asking for TDD: Claude writes a failing test, watches it fail, then writes the code.",
+    "Each cycle is red, green, refactor: one test, the least code that passes, then a cleanup.",
+    "A bug fix starts with a test that reproduces the bug.",
+    "Without \"-p\" or a request, a one-line rule skips this loop, so small changes are not slowed down."
+  ],
+  "details": "Claude writes one failing test, runs it to see it fail, writes the least code that passes, then cleans up. A one-line rule limits the full loop to when you ask or use -p. The skill also has a short guide to writing good tests. Instructions only, so no code runs on its own. A copy of the Superpowers skill (MIT, Jesse Vincent, github.com/obra/superpowers).",
+  "use": "auto",
+  "trigger": "",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/test-driven-development",
+      "dest": "skills/test-driven-development",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "rules": [
+    "payload/rules/claude-manners--test-driven-development.md"
+  ],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [],
+  "tokens_always_on": {
+    "value": 102,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": 3676,
+    "how": "estimated chars/2.6"
+  },
+  "quality": "tried",
+  "risk": "Instructions only; loads when used. No code runs on its own.",
+  "ask_alone": false,
+  "license": "MIT"
+}

@@ -105,6 +105,14 @@
         {
           "id": "skill-grilling",
           "does": "Loads before Claude finalises a big plan that rests on things you have not confirmed: it interviews you."
+        },
+        {
+          "id": "skill-systematic-debugging",
+          "does": "Loads on a bug, a failing test or odd behavior: Claude finds the root cause before it proposes a fix."
+        },
+        {
+          "id": "skill-verification-before-completion",
+          "does": "Loads before Claude says work is done, fixed or passing: it runs the checks and shows the output first."
         }
       ]
     },

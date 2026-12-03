@@ -160,7 +160,6 @@ t('every registered hook command runs', () => {
 const SKIPPED_VERIFY = {
   'plugin-playwright': 'needs the claude CLI',
   'plugin-skill-creator': 'needs the claude CLI',
-  'plugin-superpowers': 'needs the claude CLI',
   'disk-watchdog': 'sweeps the real PC',
   'sync-engine': 'needs a sync state',
 };

@@ -1,0 +1,47 @@
+{
+  "id": "skill-systematic-debugging",
+  "title": "Systematic debugging",
+  "group": "skills",
+  "level": "recommended",
+  "summary": "On a bug or failing test, Claude finds the root cause in four steps before it proposes a fix.",
+  "benefit": "Bugs get fixed at the cause, not patched by guesswork.",
+  "solves": "Quick guesses that hide a bug for a day and bring it back worse.",
+  "use_cases": [
+    "A bug, test failure or unexpected behavior: Claude investigates first and proposes a fix only after.",
+    "It reads errors, reproduces the problem and checks recent changes before it forms a theory.",
+    "It tests one hypothesis at a time instead of stacking several fixes.",
+    "After three failed fixes it stops and questions the approach.",
+    "A helper script, find-polluter.sh, finds which test leaves stray files; Claude runs it only on purpose."
+  ],
+  "details": "When there is a bug, a failing test or unexpected behavior, Claude works through four phases: find the root cause, compare with working code, test one hypothesis, then fix. The skill also ships notes on root-cause tracing, waiting on conditions and layered checks, and a helper script, find-polluter.sh, that Claude runs only on purpose. Instructions only otherwise. A copy of the Superpowers skill (MIT, Jesse Vincent, github.com/obra/superpowers).",
+  "use": "auto",
+  "trigger": "",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/systematic-debugging",
+      "dest": "skills/systematic-debugging",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "rules": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [],
+  "tokens_always_on": {
+    "value": 45,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": 3659,
+    "how": "estimated chars/2.6"
+  },
+  "quality": "tried",
+  "risk": "Instructions and one helper shell script that Claude runs only on purpose. No network.",
+  "ask_alone": false,
+  "license": "MIT"
+}

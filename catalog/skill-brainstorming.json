@@ -1,0 +1,49 @@
+{
+  "id": "skill-brainstorming",
+  "title": "Brainstorming",
+  "group": "skills",
+  "level": "recommended",
+  "summary": "Loads by itself before Claude builds something new. The full loop (questions, approaches, design doc) runs when you ask or use -p.",
+  "benefit": "New work starts from what you actually want, not from Claude's first guess.",
+  "solves": "Features built fast in the wrong direction because nobody said what they were for.",
+  "use_cases": [
+    "\"-p\" on a message, or asking to brainstorm: Claude asks what you want and why before it builds anything new.",
+    "Claude lays out two or three approaches, recommends one and waits for your pick.",
+    "A design doc goes into docs/superpowers/specs/ and must be approved before any code is written.",
+    "Without \"-p\" or a request, a one-line rule skips this loop, so everyday work is not slowed down.",
+    "Browser mockups only if you accept: a local node server on 127.0.0.1 shows them, files go to .superpowers/brainstorm/."
+  ],
+  "details": "Claude finds out what you want and why, lays out approaches, writes a design doc and waits for your approval before it builds. A one-line rule limits the full loop to when you ask or use -p. If you accept browser mockups, it starts a local server on 127.0.0.1 with node from the skill's scripts folder; the remote logo was removed, so no network. It writes design docs and mockups into your project. A copy of the Superpowers skill (MIT, Jesse Vincent, github.com/obra/superpowers).",
+  "use": "auto",
+  "trigger": "",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/brainstorming",
+      "dest": "skills/brainstorming",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "rules": [
+    "payload/rules/claude-manners--brainstorming.md"
+  ],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [],
+  "tokens_always_on": {
+    "value": 149,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": 5859,
+    "how": "estimated chars/2.6"
+  },
+  "quality": "tried",
+  "risk": "Instructions plus a local mockup server on 127.0.0.1, only if you accept mockups. Writes design docs into your project. No network.",
+  "ask_alone": false,
+  "license": "MIT"
+}
