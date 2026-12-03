@@ -17,7 +17,7 @@ import { findCrashedRun, finishRun, load, newRun, runDirOf, save } from './lib/s
 
 const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 const ENGINE = 'sync-engine';
-const ENGINE_VERSION = '2.1.0';
+const ENGINE_VERSION = '2.2.0';
 const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
 const PACKS = {
   'pack-2026-11-21': {
@@ -207,14 +207,6 @@ function baseX(b) {
 }
 
 function withEntries(b, x, entries) {
-  if (entries.some((e) => e.values.some((v) => v.key === 'planner_model' || v.key === 'planner_agent_model'))) {
-    const f = one(b.a, 'fable');
-    if (f) b.state.facts = { ...b.state.facts, fable_access: f === 'yes', checked_at: iso() };
-    const access = f ? f === 'yes' : condCtx(b).fableAccess();
-    if (access === 'unknown') {
-      x.questions.push({ kind: 'fable-unknown', text: 'Could not check whether your plan includes Fable 5.2. Does it? (If not, Opus is used as planner.)', options: ['yes', 'no'], flag: '--fable yes|no' });
-    } else if (access === false) x.values = { planner_model: 'Opus 5.5', planner_agent_model: 'opus', ...x.values };
-  }
   for (const e of entries) {
     for (const f of e.files) {
       const m = /^skills\/([^/]+)/.exec(f.dest);

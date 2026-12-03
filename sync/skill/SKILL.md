@@ -21,7 +21,7 @@ Always add `--json` and read the JSON. Exit codes: 0 done, 2 the tool needs an a
 
 Commands: `status`, `catalog`, `plan`, `install --parts a,b`, `apply`, `rollback`, `versions`, `adopt`, `repair`, `verify`, `values`, `bootstrap --repo <clone>`.
 
-Answer flags (repeat the command with them): `--proposals a,b` (accept), `--answers a=skip,b=later`, `--keep <dest>`, `--overwrite <dest>`, `--accept-settings <pointer>`, `--confirm-risky <id>`, `--values key=value` (repeatable), `--fable yes|no`, `--crash finish`.
+Answer flags (repeat the command with them): `--proposals a,b` (accept), `--answers a=skip,b=later`, `--keep <dest>`, `--overwrite <dest>`, `--accept-settings <pointer>`, `--confirm-risky <id>`, `--values key=value` (repeatable), `--crash finish`.
 
 ## Asking
 

@@ -291,21 +291,21 @@ test('first run: install of 2 parts needs the risky confirm, then records every 
   assert.equal(read('hooks/plain.sh'), 'echo plain v1\n');
   assert.equal(read('hooks/alpha.js'), 'const LABELS = {"a":"A"};\nmodule.exports = { LABELS };\n');
   assert.equal(read('rules/claude-manners--alpha.md'), 'Hello Ann v1\n');
-  assert.match(read('agents/b.md'), /^model: opus$/m);
-  assert.equal(read('rules/claude-manners--beta.md'), 'Planner is Opus 5.5.\n');
+  assert.match(read('agents/b.md'), /^model: fable$/m);
+  assert.equal(read('rules/claude-manners--beta.md'), 'Planner is Fable 5.2.\n');
   const s = stateOf();
   assert.equal(s.answers['p-v1-note'].answer, 'baseline');
   assert.equal(s.repo.commit, c1);
   assert.equal(s.repo.tag, 'v1');
   assert.deepEqual(Object.keys(s.parts).sort(), ['alpha', 'beta', 'sync-engine']);
-  assert.equal(s.values.planner_model, 'Opus 5.5');
+  assert.equal(s.values.planner_model, undefined);
   assert.equal(s.files['hooks/plain.sh'].existed_before, true);
   assert.equal(fs.readFileSync(path.join(cfg, ...s.files['hooks/plain.sh'].backup.split('/')), 'utf8'), 'user original\r\n');
   const settings = JSON.parse(read('settings.json'));
   assert.deepEqual(settings, { theme: 'dark', env: { USER_KEY: '1', ALPHA_KEY: '1' } });
   assert.equal(read('notes/user.txt'), 'user notes\r\n');
   assert.equal(read('skills/mine/SKILL.md'), 'my skill\n');
-  assert.ok(calls('-p').length >= 1);
+  assert.equal(calls('-p').length, 0);
   assert.equal(fakeGet().calls.every((c) => c[0] === 'claude'), true);
   snapInstalled = snap();
 });
@@ -798,7 +798,7 @@ test('repair: finds what the old adopt left out, writes only that, leaves edits,
   const cfgP = path.join(root, 'config-repair');
   packInstall(cfgP);
   const opts = { dir: cfgP };
-  ok(cli(['adopt', '--repo', user, '--fable', 'no'], { ...opts, exe: path.join(user, 'sync', 'sync.mjs') }));
+  ok(cli(['adopt', '--repo', user], { ...opts, exe: path.join(user, 'sync', 'sync.mjs') }));
   ok(cli(['install', '--parts', 'skill-architecture'], opts));
   const st = load(cfgP);
   for (const f of zetaNew) {

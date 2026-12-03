@@ -73,7 +73,7 @@ Exit codes: 0 ok, 2 needs an answer (conflict, local edit, risky key), 1 error. 
 - `adopt` output has `part_list` (id, title, summary, files_written) so the skill can name every part it takes over.
 - A pending proposal for a part that is not installed carries `part_card`, the same card text.
 - Cards for proposals also print the "How it affects the agent" and "Undo" sections of the proposal file.
-- `--fable yes|no` answers an unknown Fable check; `--crash finish` closes a crashed run, `rollback --crashed` undoes it.
+- `--crash finish` closes a crashed run, `rollback --crashed` undoes it.
 - `--confirm-risky <id>` takes proposal ids on sync and part ids on first run; `ask_alone` parts always need it.
 - Built-in skill names (`BUILTIN_SKILLS` in `lib/install.mjs`) always count as installed when pruning skill overrides.
 - Backups: `CONFIG_DIR/state/claude-manners/backups/<date>/<runId>/`, outside `~/.claude/backups`, which a cleanup tool empties after 90 days.
