@@ -55,7 +55,7 @@ Ask about every part on its own. Never offer a whole group in one question ("ins
 
 ## Sync (update)
 
-1. `apply --json` (no answers) fetches the repo and lists the pending proposals (cards are left out when `cards_omitted` is true). If `engine.update` is true, handle that first (see Start) and run again.
+1. `apply --json` (no answers) fetches the repo and lists the pending proposals (cards are left out when `cards_omitted` is true). If `engine.update` is true, handle that first (see Start) and run again. When nothing is pending, it records the new version as synced.
 2. Proposals with `noop: true` change nothing on this PC: accept them without a question, and name them in the final report ("did not apply to this PC: <titles>").
 3. For every other proposal, one at a time, run `plan --proposals <id> --json` to get its `card`, and show it: title, why (the advantage, first), what changes, how it affects the agent, how to undo it, tokens always on and how it was measured, quality, the Changes line, the diffs, and every warning. Show the card text as given, do not shorten the diffs. When the proposal has a `part_card` (it adds a part the person does not have), show that too, word for word, under the heading "About this part". Then ask in one short question: accept, skip or later.
 4. `risky` pointers (env, permissions, apiKeyHelper, MCP servers) or `ask_alone`: the person must type confirm (Other field) to accept. Without it, treat the answer as later. A hook is not in `risky`: Accept is enough, after the card with its diff and warning.

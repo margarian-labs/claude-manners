@@ -17,7 +17,7 @@ import { findCrashedRun, finishRun, load, newRun, runDirOf, save } from './lib/s
 
 const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 const ENGINE = 'sync-engine';
-const ENGINE_VERSION = '2.3.2';
+const ENGINE_VERSION = '2.3.3';
 const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
 const PACKS = {
   'pack-2026-11-21': {
@@ -632,6 +632,11 @@ function cmdApply(b, dryFlag) {
       }));
     const lines = out.flatMap((o, i) => (o.error ? [`${i + 1}. ${o.title}: could not plan (${o.error})`] : [`--- ${i + 1}/${out.length}: ${o.id}${o.noop ? ' (changes nothing on this PC)' : ''}`, o.card ?? `${o.title} (${o.files.length} file changes; run plan --proposals ${o.id} for the full card)`]));
     if (!out.length) lines.push('Nothing new to look at.');
+    if (!dry && !out.length && b.state.repo.commit !== head) {
+      b.state.repo = { path: b.repo, commit: head, tag: tagAt(b, head) };
+      save(b.state, b.cfg);
+      lines.push(`Recorded ${b.state.repo.tag ?? head.slice(0, 8)} as synced.`);
+    }
     return ok({ command: 'apply', mode: 'plan', repo: { path: b.repo, from: fetched.from, head, tag: tagAt(b, head) }, engine: { update: false }, pending: out, cards_omitted: !cards && out.length > 0, hidden, warnings, questions: x.questions }, lines);
   }
 

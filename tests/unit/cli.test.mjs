@@ -1250,3 +1250,19 @@ test('uninstall: nothing installed says so and changes nothing', () => {
   for (const args of [['uninstall', '--plan'], ['uninstall']]) assert.equal(ok(cli(args, { dir })).nothing_installed, true);
   assert.deepEqual(snapAll(dir), before);
 });
+
+test('apply with nothing to look at records the new version as synced; apply --plan does not', () => {
+  const dir = path.join(root, 'config-synced');
+  write('settings.json', '{}\n', dir);
+  const opts = { dir };
+  ok(cli(['bootstrap', '--repo', user], opts));
+  ok(cli(['install', '--parts', 'beta'], opts));
+  const was = stateOf(dir).repo.commit;
+  write('payload/notes/no-part.txt', 'a file no part installs\n', owner);
+  const head = release('Version with nothing for this PC', 'v-nothing');
+  assert.deepEqual(ok(cli(['apply', '--plan'], opts)).pending, []);
+  assert.equal(stateOf(dir).repo.commit, was);
+  assert.deepEqual(ok(cli(['apply'], opts)).pending, []);
+  assert.deepEqual([stateOf(dir).repo.commit, stateOf(dir).repo.tag], [head, 'v-nothing']);
+  assert.equal(ok(cli(['status'], opts)).repo.tag, 'v-nothing');
+});

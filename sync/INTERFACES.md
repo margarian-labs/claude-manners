@@ -49,7 +49,7 @@ Node 18+ ESM, no npm dependencies. Every write goes through `lib/fsx.mjs`. Windo
 | `status` | repo version, pinned or not, pending count, held files, crash state |
 | `catalog` | first-run menu data (groups, parts, levels, needs results) |
 | `plan [--parts a,b] [--proposals x,y]` | dry run: ops + cards; writes nothing |
-| `apply --proposals x,y [--answers x=skip,y=later] [--confirm-risky x]` | applies accepted, records all answers |
+| `apply --proposals x,y [--answers x=skip,y=later] [--confirm-risky x]` | applies accepted, records all answers; without answers it lists pending proposals, and when none is pending records the head as synced (`--plan` never writes) |
 | `install --parts a,b` | first run from catalog; records existing proposals as `baseline` |
 | `rollback --last \| --redo \| --runs N \| --to <tag\|sha> [--plan]` | `--last` undoes the latest run that is not a rollback (with the rollbacks after it); `--redo` undoes the latest run only if it is a rollback; `--plan` lists ops; without it applies after the skill confirmed |
 | `uninstall [--plan] [--answers dest=keep\|revert]` | removes everything the tool installed in one run (kind `rollback`, so `rollback --redo` from the clone brings it back): files deleted or put back, settings reverted, MCP servers removed, the tool's own files last; works without a clone; `--plan` writes nothing |
