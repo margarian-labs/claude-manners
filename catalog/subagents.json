@@ -3,17 +3,18 @@
   "title": "Sub-agents and model roles",
   "group": "rules",
   "level": "recommended",
-  "summary": "Opus leads, Fable plans, Sonnet and Haiku do the work from detailed briefs, and Opus checks every result.",
+  "summary": "Opus leads, plans and checks every result; Sonnet does the judgment work and Haiku every mechanical part, from detailed briefs.",
   "benefit": "Big jobs run in parallel on cheaper models, and every result is checked before you see it.",
   "solves": "Big jobs done slowly in one expensive conversation, and worker results taken on trust.",
   "use_cases": [
     "A task that splits: independent parts go to parallel workers in one message; one unsplittable task stays with Claude.",
-    "Each part is rated first: simple, fully specified ones go to Haiku, normal work to Sonnet, critical to Sonnet xhigh.",
-    "Big task (3+ files, plan mode, new feature): the planner drafts the plan and the main model checks it.",
-    "Hard or critical task: one independent second opinion before the approach is final.",
+    "Each part is split: judgment work goes to Sonnet, mechanical work (lookups, literal edits, builds, tests) to Haiku.",
+    "Big task (3+ files, plan mode, new feature): an Opus planner drafts the plan at effort xhigh, max for critical work.",
+    "Hard or critical task: one independent second opinion (Opus, effort xhigh) before the approach is final.",
+    "Fable 5.2 runs only when you name it, or after you say yes to a one-line suggestion.",
     "A worker's \"done\" is a claim: Claude checks the real diff, build, tests or render before reporting."
   ],
-  "details": "This rule sets the model roles in every session: Opus runs the main conversation and checks every result, Fable plans and gives second opinions, Sonnet does the work, and Haiku takes the easiest fully specified jobs. The detailed rules (difficulty table, briefs, acceptance) sit in a delegation skill that Claude loads before it spawns a sub-agent. If your account has no Fable, sync names Opus 5.5 as the planner instead. Text only; no code runs.",
+  "details": "This rule sets the model roles in every session: Opus runs the main conversation at effort high, plans, gives second opinions and checks every result; Sonnet does the parts that need judgment and Haiku does every mechanical part. Fable 5.2 runs only when you choose it. The detailed rules (difficulty table, briefs, acceptance) sit in a delegation skill that Claude loads before it spawns a sub-agent. Text only; no code runs.",
   "use": "auto",
   "trigger": "",
   "needs": [
@@ -36,19 +37,19 @@
     {
       "key": "planner_model",
       "file": "rules/claude-manners--subagents.md",
-      "ask": "Model name for planner and second opinion (sync sets Opus 5.5 when the account has no Fable)",
-      "default": "Fable 5.2"
+      "ask": "Model name for planner and second opinion",
+      "default": "Opus 5.5"
     }
   ],
   "user_steps": [],
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 679,
+    "value": 862,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 4508,
+    "value": 5081,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",

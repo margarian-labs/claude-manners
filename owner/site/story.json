@@ -25,7 +25,7 @@
         },
         {
           "id": "subagents",
-          "does": "Sets the roles: Opus decides and checks every result, Sonnet workers do the work."
+          "does": "Sets the roles: Opus decides, plans and checks every result; Sonnet and Haiku workers do the work."
         },
         {
           "id": "status-line",

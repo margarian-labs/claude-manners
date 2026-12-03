@@ -10,7 +10,7 @@
     "planner: writes a step-by-step plan for a task of 3+ files or a new feature; read-only, edits nothing.",
     "second-opinion: an independent verdict on a hard decision, from a brief only, in about 300 words.",
     "haiku-worker: one simple, fully specified job on the cheap Haiku model, such as find and list or a literal edit.",
-    "No Fable on your plan: sync sets the planner and the second opinion to Opus instead."
+    "planner and second-opinion run on Opus at effort xhigh; the value planner_agent_model picks another model."
   ],
   "details": "Adds three helper agents Claude can use: planner writes an implementation plan for big tasks, second-opinion gives a short independent view of a hard call, and haiku-worker runs one simple, fully specified job. They help for tasks that touch many files, hard decisions, or small jobs fit for the cheaper Haiku model. They are agent files under ~/.claude/agents/; planner and second-opinion never edit anything, and all three run only when Claude starts them.",
   "use": "auto",
@@ -42,15 +42,15 @@
       "key": "planner_agent_model",
       "file": "agents/planner.md",
       "frontmatter": "model",
-      "ask": "Model for planner and second opinion (sync uses opus when the account has no Fable)",
-      "default": "fable"
+      "ask": "Model for planner and second opinion",
+      "default": "opus"
     },
     {
       "key": "planner_agent_model",
       "file": "agents/second-opinion.md",
       "frontmatter": "model",
-      "ask": "Model for planner and second opinion (sync uses opus when the account has no Fable)",
-      "default": "fable"
+      "ask": "Model for planner and second opinion",
+      "default": "opus"
     }
   ],
   "user_steps": [],
@@ -61,7 +61,7 @@
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 1878,
+    "value": 1877,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",

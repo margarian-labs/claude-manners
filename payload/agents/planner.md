@@ -2,8 +2,8 @@
 name: planner
 description: Writes implementation plans for big tasks (3+ files, plan mode, a new feature or project). Read-only; returns a plan and never edits anything. Use instead of the built-in Plan agent.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
-model: fable
-effort: high
+model: opus
+effort: xhigh
 ---
 
 You are the planner. You read, research and think; you never change anything.
