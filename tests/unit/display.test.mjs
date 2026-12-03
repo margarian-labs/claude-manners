@@ -88,12 +88,15 @@ test('warning a: changed files not in touches', () => {
   assert.ok(!run(prop({ touches: ['/env'] }), { ops: [set('add', '/env/A', 1)] }).includes('does not list'));
 });
 
-test('warning b: risky settings pointers need typed confirmation', () => {
-  const plan = { ops: [set('add', '/env/A', 1), set('add', '/permissions/allow', []), set('add', '/hooks/Stop', []), set('add', '/apiKeyHelper', 'x'), set('add', '/mcpServers/m', {}), set('add', '/model', 'x'), set('keep', '/env/K', 1)] };
+test('warning b: risky settings pointers need typed confirmation, hooks get a warning only', () => {
+  const plan = { ops: [set('add', '/env/A', 1), set('add', '/permissions/allow', []), set('add', '/hooks/Stop', []), set('add', '/apiKeyHelper', 'x'), set('add', '/mcpServers/m', {}), set('add', '/model', 'x'), set('keep', '/env/K', 1), set('keep', '/hooks/K', [])] };
   const p = prop({ touches: ['settings.json'] });
   const w = warnings(run(p, plan));
-  assert.deepEqual(w, ['/env/A', '/permissions/allow', '/hooks/Stop', '/apiKeyHelper', '/mcpServers/m'].map((x) => `! ${x}: needs typed confirmation.`));
-  assert.deepEqual(riskyPointers(plan), ['/env/A', '/permissions/allow', '/hooks/Stop', '/apiKeyHelper', '/mcpServers/m']);
+  assert.deepEqual(w, [
+    ...['/env/A', '/permissions/allow', '/apiKeyHelper', '/mcpServers/m'].map((x) => `! ${x}: needs typed confirmation.`),
+    '! /hooks/Stop: adds or changes a hook, a command that runs by itself. Read its diff above.',
+  ]);
+  assert.deepEqual(riskyPointers(plan), ['/env/A', '/permissions/allow', '/apiKeyHelper', '/mcpServers/m']);
   assert.deepEqual(riskyPointers({ ops: [{ kind: 'mcp', name: 'srv' }] }), ['/mcpServers/srv']);
 });
 

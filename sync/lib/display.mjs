@@ -4,7 +4,8 @@ import path from 'node:path';
 const CONTEXT = 3;
 const MAX_LINES = 200;
 const CODE_EXT = /\.(js|mjs|sh|ps1|vbs|py)$/i;
-const RISKY_POINTER = /^\/(env|permissions|hooks|apiKeyHelper|mcpServers)(\/|$)/;
+const RISKY_POINTER = /^\/(env|permissions|apiKeyHelper|mcpServers)(\/|$)/;
+const HOOK_POINTER = /^\/hooks(\/|$)/;
 
 const PATTERNS = [
   { re: /https?:\/\//, what: 'network access', said: /network|internet|https?|online|download|upload|web/i },
@@ -118,6 +119,10 @@ export function riskyPointers(plan) {
     if ((o.kind || o.type) === 'mcp') out.push(`/mcpServers/${o.name}`);
   }
   return out;
+}
+
+export function hookPointers(plan) {
+  return settingsOps(plan).filter((o) => o.op !== 'keep' && HOOK_POINTER.test(o.pointer)).map((o) => o.pointer);
 }
 
 function covered(touches, dest) {
@@ -237,6 +242,7 @@ export function card(proposal, plan, installed, opts = {}) {
   if (files.length || sets.length || (plan.ops || []).length) out.push('');
 
   for (const p of riskyPointers(plan)) warnings.push(`${p}: needs typed confirmation.`);
+  for (const p of hookPointers(plan)) warnings.push(`${p}: adds or changes a hook, a command that runs by itself. Read its diff above.`);
 
   for (const [dest, added] of codeFlags) {
     const risk = m.risk || '';

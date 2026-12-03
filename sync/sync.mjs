@@ -17,7 +17,7 @@ import { findCrashedRun, finishRun, load, newRun, runDirOf, save } from './lib/s
 
 const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 const ENGINE = 'sync-engine';
-const ENGINE_VERSION = '2.3.1';
+const ENGINE_VERSION = '2.3.2';
 const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
 const PACKS = {
   'pack-2026-11-21': {

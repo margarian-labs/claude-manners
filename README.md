@@ -34,7 +34,7 @@ Changed a rule, hook, skill or agent and want others to have it? With the Contri
 ## Safety
 
 - Only the owner merges changes into this repo; anyone can read it and suggest a change.
-- Every script, hook and settings change is shown as a real diff before you accept it. Risky settings (environment, permissions, hooks, MCP servers) need a typed confirmation.
+- Every script, hook and settings change is shown as a real diff before you accept it. Risky settings (environment, permissions, MCP servers) need a typed confirmation; a hook gets a warning on its card.
 - No secrets live here: keys stay in your own environment variables or local files.
 
 ## License
