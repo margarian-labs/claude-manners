@@ -1,0 +1,56 @@
+{
+  "id": "orchestration",
+  "title": "Multi-session orchestration",
+  "group": "workflow",
+  "level": "optional",
+  "summary": "For a big plan with independent streams, Claude asks you to open one session per stream and runs them from the main session.",
+  "benefit": "Big jobs run in parallel sessions while you talk only to the main one.",
+  "solves": "A big plan with separate streams worked one by one, or several sessions you must steer by hand.",
+  "use_cases": [
+    "An approved plan with 2+ independent streams: Claude suggests one extra session per stream, with no cap.",
+    "You open them in the folders it names, run /rename in each and paste their session ids into the main session.",
+    "Each lane session leads its own Sonnet and Haiku workers and sends its questions to the main session, never to you.",
+    "The main session's brief says it is an instruction, and a rule makes lanes follow it without asking you.",
+    "In a git repo each lane has its own worktree and branch; the main session merges them through its sub-agents.",
+    "Push, deploy, merging into your branch and messages to people happen only after your yes in the main session."
+  ],
+  "details": "When an approved plan has two or more independent work streams, the main session asks you to open one extra session per stream and paste their session ids. It writes a job folder with a brief per lane, sends each lane its brief, answers their questions or asks you, merges their branches through sub-agents and checks the result. It adds a rule loaded in every session and a skill loaded when used; sessions on this PC message each other. No network.",
+  "use": "auto",
+  "trigger": "",
+  "needs": [
+    "cmd:node",
+    "part:subagents",
+    "part:inbound-sessions",
+    "part:session-id",
+    "part:handoff"
+  ],
+  "files": [
+    {
+      "src": "payload/skills/orchestration",
+      "dest": "skills/orchestration",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "rules": [
+    "payload/rules/claude-manners--orchestration.md"
+  ],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [],
+  "tokens_always_on": {
+    "value": 582,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": 3446,
+    "how": "estimated chars/2.6"
+  },
+  "quality": "untested",
+  "risk": "Text only: a rule in every session and a skill loaded when used; sessions on this PC message each other. No network.",
+  "ask_alone": false,
+  "license": null
+}

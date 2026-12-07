@@ -57,6 +57,15 @@ if (( used_tok == 0 )) && [[ -n "$used_pct" && "$used_pct" != "null" ]]; then
   (( pct_int > 0 )) && used_tok=$(( pct_int * ctx_size / 100 ))
 fi
 
+# ── 3b. Auto-compact point: when settings.json compacts before the window is full, show and color against that point ──
+cfg_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; sfile="${cfg_dir//\\//}/settings.json"; cmp_win=""
+if [[ -f "$sfile" ]] && ! grep -q '"autoCompactEnabled"[[:space:]]*:[[:space:]]*false' "$sfile" 2>/dev/null; then
+  cmp_win=$(grep -o '"autoCompactWindow"[[:space:]]*:[[:space:]]*[0-9]*' "$sfile" 2>/dev/null | head -1 | grep -o '[0-9]*$')
+fi
+if [[ "$cmp_win" =~ ^[0-9]+$ ]] && (( cmp_win > 0 )) && (( ctx_size == 0 || cmp_win < ctx_size )); then
+  ctx_size=$cmp_win; used_pct=""
+fi
+
 # ── 4. Format tokens ──
 for _pair in "used_tok:fmt_used" "ctx_size:fmt_ctx"; do
   _n="${_pair%%:*}"; _v="${_pair#*:}"; _n=${!_n}

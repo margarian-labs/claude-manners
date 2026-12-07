@@ -402,3 +402,22 @@ t('the status line shows the account only with the Two accounts part', () => {
   const other = statusline();
   assert.ok(other.includes('me@example.com') && !other.includes('Work'), other);
 });
+
+t('the status line shows the auto-compact point instead of the window when it is smaller', () => {
+  const home = makeHome('statusline-compact');
+  const script = fwd(path.join(home, '.claude', 'statusline.sh'));
+  const input = fs.readFileSync(path.join(REPO, 'payload', 'settings', 'sample-statusline-input.json'), 'utf8');
+  const limit = (settings) => {
+    const file = path.join(home, '.claude', 'settings.json');
+    if (settings) fs.writeFileSync(file, JSON.stringify(settings, null, 2));
+    else fs.rmSync(file, { force: true });
+    const r = run('bash', [script], { env: cleanEnv(home), cwd: home, input });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.replace(/\x1b\[[0-9;]*m/g, '').match(/[0-9.]+[kM]? \/ ([0-9.]+[kM]?)/)[1];
+  };
+  assert.equal(limit(null), '1.0M');
+  assert.equal(limit({ autoCompactEnabled: true, autoCompactWindow: 600000 }), '600.0k');
+  assert.equal(limit({ autoCompactWindow: 600000 }), '600.0k');
+  assert.equal(limit({ autoCompactEnabled: false, autoCompactWindow: 600000 }), '1.0M');
+  assert.equal(limit({ autoCompactWindow: 2000000 }), '1.0M');
+});

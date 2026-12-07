@@ -506,18 +506,18 @@ footer p { margin: 0; color: var(--muted); }
       <div class="demo">
         <div class="v"><span class="pill"><span class="c-green">182.0k</span> / 1.0M <span class="c-gray">·</span> 3.2MB <span class="c-gray">·</span> <span class="c-gray">0 compacts</span></span></div>
       </div>
-      <p class="so">How full the conversation is, and how big its transcript file is. Orange or red: run <code>/compact</code> or start a fresh session soon.</p>
+      <p class="so">How full the conversation is, and how big its transcript file is. Orange or red: it is getting full; <code>/compact</code> makes room.</p>
       <ul class="tags"><li>color by fullness</li></ul>
       <details>
         <summary>Details</summary>
         <div class="more">
-          <p>Left: tokens used in this conversation, then the context window size. After the gray dot: the size of this conversation's transcript file on disk. Then how many times this session was compacted: gray at 0, yellow from 1.</p>
+          <p>Left: tokens used in this conversation, then the context window size, or the auto-compact point when <code>settings.json</code> compacts earlier (for example 600.0k with the Compaction part); the color follows that same limit. After the gray dot: the size of this conversation's transcript file on disk. Then how many times this session was compacted: gray at 0, yellow from 1.</p>
           <h4 class="mini">Color of the used number</h4>
           <ul class="rules">
             <li><span class="dot d-green"></span><b>Under 50%</b><span class="m">fine</span></li>
             <li><span class="dot d-yellow"></span><b>50-69%</b><span class="m">keep an eye on it</span></li>
             <li><span class="dot d-orange"></span><b>70-84%</b><span class="m">getting full</span></li>
-            <li><span class="dot d-red"></span><b>85% and up</b><span class="m">act now</span></li>
+            <li><span class="dot d-red"></span><b>85% and up</b><span class="m">nearly full</span></li>
           </ul>
         </div>
       </details>
