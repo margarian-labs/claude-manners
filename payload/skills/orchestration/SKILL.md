@@ -18,17 +18,18 @@ One MAIN session runs a big job across extra interactive sessions ("lanes") on t
 
 ## C. The ask (main)
 - AskUserQuestion: "Run the N streams in N extra sessions?" Options: "Yes, N sessions (Recommended)" and "No, stay here with sub-agents".
-- On yes, main first creates the job folder and (git) the worktrees (D). Then it prints these steps for each lane n:
+- On yes, main first writes `J/main-session` with the Write tool (UTF-8): line 1 its session id, line 2 the job title (2-4 plain words), line 3 its workspace key (the first word of its current name). From the next prompt it gets, the session-namer names it `<KEY> Orchestrator <title>` and keeps that name; say so. Then it creates the rest of the job folder and (git) the worktrees (D) and prints these steps for each lane n:
   1. Open a new terminal.
   2. `cd "<lane folder>"`
   3. Start Claude with the same command as this session (same profile, same permission mode).
-  4. Type `/rename <job>-<n>`.
+  4. Type `/rename <KEY> Lane <n> <topic>` (main prints the exact line; topic 2-3 words). The namer never renames a `<KEY> Lane <n>` name.
   5. Copy the `Session ID:` line it shows. Type nothing else there.
 - The user pastes the ids into main, in lane order.
 
 ## D. Job folder (main writes)
 - J = `~/.claude/orchestration/<yyyy-mm-dd>-<slug>/`; add `-2`, `-3` if it exists. `<job>` = J's folder name (letters, digits, hyphens only).
 - `job.md`: the user's request and decisions word for word (D1, D2, ...), flags and rules in force, base branch and base sha, lane table (n, session name, session id, folder, branch, owned paths), owners of shared files, agreed interfaces, merge order, main's session id and name, the away stop point if set. Ids are filled in after E.
+- `main-session`: see C. It makes main's name `<KEY> Orchestrator <title>`.
 - `plan.md`: copy of the approved plan.
 - `lanes/<n>.md`: first line exactly `Lane session id: <id>`, then a full brief in the delegation skill's 8-point format (goal, what main knows, scope and owned paths, hard rules, steps, stop rule, done criteria, report format). The lane decides inside its scope; main decides scope, interfaces, the plan and anything touching another lane. A brief never allows more than the request quoted in `job.md`.
 - `coverage.md`: main only; each stream, its lane, its state.

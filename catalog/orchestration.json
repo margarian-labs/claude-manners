@@ -9,6 +9,7 @@
   "use_cases": [
     "An approved plan with 2+ independent streams: Claude suggests one extra session per stream, with no cap.",
     "You open them in the folders it names, run /rename in each and paste their session ids into the main session.",
+    "The main session is named <KEY> Orchestrator <job title>; lanes are named <KEY> Lane <n> <topic>.",
     "Each lane session leads its own Sonnet and Haiku workers and sends its questions to the main session, never to you.",
     "The main session's brief says it is an instruction, and a rule makes lanes follow it without asking you.",
     "In a git repo each lane has its own worktree and branch; the main session merges them through its sub-agents.",
@@ -46,7 +47,7 @@
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 3446,
+    "value": 3635,
     "how": "estimated chars/2.6"
   },
   "quality": "untested",

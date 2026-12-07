@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { runVerify } from '../../sync/lib/conditions.mjs';
 
@@ -267,6 +268,111 @@ t('the namer names a session end to end', () => {
   assert.equal(cols[2], 'done');
   assert.equal(cols[8], 'fail');
   assert.equal(cols[cols.length - 1], 'spawn ENOENT');
+});
+
+const namerModule = () => createRequire(import.meta.url)(path.join(REPO, 'payload', 'hooks', 'session-namer.js'));
+const namerState = (home) => path.join(home, '.claude', 'state', 'session-namer');
+const writeMarker = (home, job, sid, title, key = 'GEN') => {
+  const file = path.join(home, '.claude', 'orchestration', job, 'main-session');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${sid}\n${title}\n${key}\n`);
+  return file;
+};
+const namerTitle = (r) => {
+  assert.equal(r.status, 0, r.stderr);
+  const text = r.stdout.trim();
+  return text ? JSON.parse(text).hookSpecificOutput?.sessionTitle : undefined;
+};
+const hookWithTitle = (home, sid, prompt, sessionTitle) => run('bash', [fwd(path.join(home, '.claude', 'hooks', 'session-namer.sh'))], {
+  env: cleanEnv(home, { SESSION_NAMER_SYNC: '1', SESSION_NAMER_CLAUDE_CMD: stub }),
+  cwd: home,
+  input: JSON.stringify({ session_id: sid, hook_event_name: 'UserPromptSubmit', cwd: home, prompt, session_title: sessionTitle }),
+});
+
+t('the namer does not count cross-session notices and interrupts as user messages', () => {
+  const { counts } = namerModule();
+  assert.equal(counts('[Cross-session idle notice] "x" is idle now'), false);
+  assert.equal(counts('[Request interrupted by user]'), false);
+  assert.equal(counts('fix the build'), true);
+});
+
+t('the namer gives an orchestrator session its fixed name and starts no worker', () => {
+  const home = makeHome('namer-orch');
+  const state = namerState(home);
+  const forced = 'GEN Orchestrator Billing rework';
+  writeMarker(home, 'billing', 'o1', 'Billing rework');
+
+  const a = hookPrompt(home, 'o1', 'start the job', { SESSION_NAMER_CLAUDE_CMD: stub });
+  assert.equal(namerTitle(a), forced, a.stdout);
+  assert.ok(!fs.existsSync(path.join(state, 'o1.lock')));
+
+  const b = hookWithTitle(home, 'o1', 'next step', 'My own name');
+  assert.equal(namerTitle(b), forced, b.stdout);
+
+  const c = hookWithTitle(home, 'o1', 'one more step', forced);
+  assert.equal(namerTitle(c), undefined, c.stdout);
+  assert.ok(!fs.existsSync(path.join(state, 'o1.lock')));
+
+  writeMarker(home, 'other', 'o2', 'Report export');
+  const d = hookPrompt(home, 'o2', 'Another Claude session sent a message: hi', { SESSION_NAMER_CLAUDE_CMD: stub });
+  assert.equal(namerTitle(d), 'GEN Orchestrator Report export', d.stdout);
+
+  writeMarker(home, 'job-old', 'o3', 'Older job');
+  const newer = writeMarker(home, 'job-new', 'o3', 'Newer job');
+  const later = new Date(Date.now() + 60000);
+  fs.utimesSync(newer, later, later);
+  const e = hookPrompt(home, 'o3', 'start', { SESSION_NAMER_CLAUDE_CMD: stub });
+  assert.equal(namerTitle(e), 'GEN Orchestrator Newer job', e.stdout);
+
+  for (const prompt of ['Add a CSV export to the orders page', 'also add a date filter']) {
+    const r = hookPrompt(home, 'n9', prompt, { SESSION_NAMER_CLAUDE_CMD: stub });
+    const title = namerTitle(r);
+    assert.ok(!title || !title.includes('Orchestrator'), r.stdout);
+  }
+});
+
+t('the namer reads session markers in UTF-16LE and UTF-8 with a BOM', () => {
+  const { readMarker } = namerModule();
+  const dir = newDir('marker-');
+  const utf16 = path.join(dir, 'utf16');
+  fs.writeFileSync(utf16, Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('x1\r\nTitle\r\nGEN\r\n', 'utf16le')]));
+  assert.deepEqual(readMarker(utf16).slice(0, 3), ['x1', 'Title', 'GEN']);
+  const utf8 = path.join(dir, 'utf8');
+  fs.writeFileSync(utf8, Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('x1\r\nTitle\r\nGEN\r\n', 'utf8')]));
+  assert.deepEqual(readMarker(utf8).slice(0, 3), ['x1', 'Title', 'GEN']);
+});
+
+t('the namer cuts an orchestrator name to 6 words and 48 characters', () => {
+  const { orchName } = namerModule();
+  const long = orchName('a very long job title that keeps going on', 'gen');
+  assert.equal(long, 'GEN Orchestrator a very long job');
+  assert.ok(long.split(' ').length <= 6 && long.length <= 48);
+  assert.equal(orchName('GEN Orchestrator Billing', 'GEN'), 'GEN Orchestrator Billing');
+});
+
+t('the namer leaves a lane session alone', () => {
+  const home = makeHome('namer-lane');
+  const lock = path.join(namerState(home), 'l1.lock');
+  for (const prompt of ['add tests', 'run them', 'fix the lint', 'commit it']) {
+    const r = hookWithTitle(home, 'l1', prompt, 'GEN Lane 1 Calc functions');
+    assert.equal(namerTitle(r), undefined, r.stdout);
+    assert.ok(!fs.existsSync(lock), `no worker after "${prompt}"`);
+  }
+});
+
+t('the namer reads plan titles from ExitPlanMode calls', () => {
+  const { readTranscript } = namerModule();
+  const plan = (id, title) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name: 'ExitPlanMode', input: { plan: `# ${title}\n\nbody` } }] } });
+  const file = path.join(newDir('plans-'), 'transcript.jsonl');
+  const rows = [plan('x1', 'First plan'), plan('x2', 'Second plan'), { type: 'attachment', attachment: { type: 'plan_mode_exit', planFilePath: path.join(root, 'no-such-dir', 'plan.md') } }];
+  fs.writeFileSync(file, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  assert.deepEqual(readTranscript(file).planTitles, ['First plan', 'Second plan']);
+});
+
+t('the namer prompt asks for the overall job', () => {
+  const { SYSTEM_PROMPT } = namerModule();
+  assert.ok(SYSTEM_PROMPT.includes('overall job'));
+  assert.ok(!SYSTEM_PROMPT.includes('most recent main topic'));
 });
 
 t('the Telegram stop hook creates its folder and sends once', () => {
