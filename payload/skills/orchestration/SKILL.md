@@ -1,6 +1,6 @@
 ---
 name: orchestration
-description: Use when an approved plan has 2+ independent work streams that each need their own team of workers, when the user asks to split work across sessions, and when a message starting with ORCHESTRATOR arrives from another session. Main and lane rules - job folder, briefs, ids, questions, failures, merge, acceptance, cleanup.
+description: Use while planning a task that has 2+ independent work streams that each need their own team of workers (before the plan is shown), when the user asks to split work across sessions, and when a message starting with ORCHESTRATOR arrives from another session. Main and lane rules - job folder, briefs, ids, questions, failures, merge, acceptance, cleanup.
 ---
 
 # Orchestration: one main session, several lane sessions
@@ -17,14 +17,15 @@ One MAIN session runs a big job across extra interactive sessions ("lanes") on t
 - Never under `-d`. Under `-away`: ask in the single question round; if no session ids arrive, stay in one session with sub-agents.
 
 ## C. The ask (main)
-- AskUserQuestion: "Run the N streams in N extra sessions?" Options: "Yes, N sessions (Recommended)" and "No, stay here with sub-agents".
-- On yes, main first writes `J/main-session` with the Write tool (UTF-8): line 1 its session id, line 2 the job title (2-4 plain words), line 3 its workspace key (the first word of its current name). From the next prompt it gets, the session-namer names it `<KEY> Orchestrator <title>` and keeps that name; say so. Then it creates the rest of the job folder and (git) the worktrees (D) and prints these steps for each lane n:
+- When: while planning (plan mode too), once the streams are clear and before the plan is shown. Never after approval: lanes change the plan.
+- AskUserQuestion: "Run the N streams in N extra sessions?" Options: "Yes, N sessions (Recommended)" and "No, stay here with sub-agents". Then write the plan for the answer, with a `Sessions:` line (one session, or N lanes: which stream each, and why).
+- After the plan with lanes is approved, main first writes `J/main-session` with the Write tool (UTF-8): line 1 its session id, line 2 the job title (2-4 plain words), line 3 its workspace key (the first word of its current name). From the next prompt it gets, the session-namer names it `<KEY> Orchestrator <title>` and keeps that name; say so. Then it creates the rest of the job folder and (git) the worktrees (D) and prints these steps for each lane n:
   1. Open a new terminal.
   2. `cd "<lane folder>"`
   3. Start Claude with the same command as this session (same profile, same permission mode).
   4. Type `/rename <KEY> Lane <n> <topic>` (main prints the exact line; topic 2-3 words). The namer never renames a `<KEY> Lane <n>` name.
   5. Copy the `Session ID:` line it shows. Type nothing else there.
-- The user pastes the ids into main, in lane order.
+- Then stop: end the turn with the steps and ask the user to paste the ids into main, in lane order. No stream work before the ids arrive (main takes no stream anyway).
 
 ## D. Job folder (main writes)
 - J = `~/.claude/orchestration/<yyyy-mm-dd>-<slug>/`; add `-2`, `-3` if it exists. `<job>` = J's folder name (letters, digits, hyphens only).

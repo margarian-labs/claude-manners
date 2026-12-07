@@ -7,7 +7,8 @@
   "benefit": "Big jobs run in parallel sessions while you talk only to the main one.",
   "solves": "A big plan with separate streams worked one by one, or several sessions you must steer by hand.",
   "use_cases": [
-    "An approved plan with 2+ independent streams: Claude suggests one extra session per stream, with no cap.",
+    "While planning a task with 2+ independent streams, Claude asks whether to run one extra session per stream, no cap.",
+    "After the plan is approved, it sets up the job, stops and asks you for the session ids.",
     "You open them in the folders it names, run /rename in each and paste their session ids into the main session.",
     "The main session is named <KEY> Orchestrator <job title>; lanes are named <KEY> Lane <n> <topic>.",
     "Each lane session leads its own Sonnet and Haiku workers and sends its questions to the main session, never to you.",
@@ -43,11 +44,11 @@
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 582,
+    "value": 705,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 3635,
+    "value": 3804,
     "how": "estimated chars/2.6"
   },
   "quality": "untested",
