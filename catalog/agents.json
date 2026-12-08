@@ -1,71 +1,39 @@
 {
   "id": "agents",
-  "title": "Planner, second opinion and Haiku worker",
+  "title": "Planner, second opinion and Haiku worker (merged)",
   "group": "agents",
-  "level": "recommended",
-  "summary": "Three helper agents: a planner for big tasks, a second opinion for hard calls, and a Haiku worker for simple jobs.",
-  "benefit": "Big tasks get a written plan, hard calls get a second view, and simple jobs cost less.",
-  "solves": "Big tasks without a written plan, hard calls made on one view, and simple jobs run on a costly model.",
+  "level": "optional",
+  "summary": "Merged into Orchestration. This entry installs nothing; it only lets sync remove the old files.",
+  "benefit": "The old files leave cleanly when Orchestration arrives.",
+  "solves": "Two copies of the same rules loaded after the merge.",
   "use_cases": [
-    "planner: writes a step-by-step plan for a task of 3+ files or a new feature; read-only, edits nothing.",
-    "second-opinion: an independent verdict on a hard decision, from a brief only, in about 300 words.",
-    "haiku-worker: one simple, fully specified job on the cheap Haiku model, such as find and list or a literal edit.",
-    "planner and second-opinion run on Opus at effort xhigh; the value planner_agent_model picks another model."
+    "On a PC with the old part: accept the removal card and the Orchestration card together."
   ],
-  "details": "Adds three helper agents Claude can use: planner writes an implementation plan for big tasks, second-opinion gives a short independent view of a hard call, and haiku-worker runs one simple, fully specified job. They help for tasks that touch many files, hard decisions, or small jobs fit for the cheaper Haiku model. They are agent files under ~/.claude/agents/; planner and second-opinion never edit anything, and all three run only when Claude starts them.",
+  "details": "Sub-agents and model roles, Planner and helpers, and Models and effort are now one part, Orchestration. On a PC that has an old copy, sync shows remove cards for the old parts and one card for Orchestration. Accept them together. This entry installs nothing, is hidden from the parts list, and stays until every PC has moved over.",
   "use": "auto",
   "trigger": "",
-  "needs": [],
-  "files": [
-    {
-      "src": "payload/agents/planner.md",
-      "dest": "agents/planner.md",
-      "mode": "rendered"
-    },
-    {
-      "src": "payload/agents/second-opinion.md",
-      "dest": "agents/second-opinion.md",
-      "mode": "rendered"
-    },
-    {
-      "src": "payload/agents/haiku-worker.md",
-      "dest": "agents/haiku-worker.md",
-      "mode": "managed"
-    }
+  "needs": [
+    "cmd:retired-part"
   ],
+  "files": [],
   "settings": [],
   "rules": [],
   "mcp": [],
   "plugins": [],
-  "values": [
-    {
-      "key": "planner_agent_model",
-      "file": "agents/planner.md",
-      "frontmatter": "model",
-      "ask": "Model for planner and second opinion",
-      "default": "opus"
-    },
-    {
-      "key": "planner_agent_model",
-      "file": "agents/second-opinion.md",
-      "frontmatter": "model",
-      "ask": "Model for planner and second opinion",
-      "default": "opus"
-    }
-  ],
+  "values": [],
   "user_steps": [],
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 295,
+    "value": 0,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 1975,
+    "value": 0,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",
-  "risk": "Agent definitions only; they run when Claude starts them. planner and second-opinion are read-only.",
+  "risk": "Installs nothing.",
   "ask_alone": false,
   "license": null
 }

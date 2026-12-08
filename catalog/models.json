@@ -1,25 +1,22 @@
 {
   "id": "models",
-  "title": "Models and effort",
+  "title": "Models and effort (merged)",
   "group": "settings",
-  "level": "recommended",
-  "summary": "Opus as main model at effort high, Sonnet for workers, effort set per model.",
-  "benefit": "Each kind of work runs on a fitting model and effort, so tokens go where they matter.",
-  "solves": "Switching models and effort by hand, and sub-agents running on a more expensive model than needed.",
+  "level": "optional",
+  "summary": "Merged into Orchestration. This entry installs nothing; it only lets sync remove the old files.",
+  "benefit": "The old files leave cleanly when Orchestration arrives.",
+  "solves": "Two copies of the same rules loaded after the merge.",
   "use_cases": [
-    "Every session starts on Opus with effort high.",
-    "Sub-agents run on Sonnet 5.5 unless a call names another model.",
-    "Fable 5.2 and Sonnet 5.5 run at effort high when you switch to them.",
-    "You already picked a main model: sync shows the difference and asks which one to keep."
+    "On a PC with the old part: accept the removal card and the Orchestration card together."
   ],
-  "details": "Claude runs on Opus with effort high, Fable and Sonnet at high, and sends its sub-agents to Sonnet through CLAUDE_CODE_SUBAGENT_MODEL. It is for anyone who wants a fixed model setup instead of switching by hand. It changes only settings.json values (the main model, three effort levels and one env value); no code runs and no network is used.",
+  "details": "Sub-agents and model roles, Planner and helpers, and Models and effort are now one part, Orchestration. On a PC that has an old copy, sync shows remove cards for the old parts and one card for Orchestration. Accept them together. This entry installs nothing, is hidden from the parts list, and stays until every PC has moved over.",
   "use": "auto",
   "trigger": "",
-  "needs": [],
-  "files": [],
-  "settings": [
-    "payload/settings/fragments/models.json"
+  "needs": [
+    "cmd:retired-part"
   ],
+  "files": [],
+  "settings": [],
   "rules": [],
   "mcp": [],
   "plugins": [],
@@ -36,7 +33,7 @@
     "how": "estimated chars/2.6"
   },
   "quality": "tried",
-  "risk": "Settings only; changes which models and effort levels Claude uses. No code runs.",
+  "risk": "Installs nothing.",
   "ask_alone": false,
   "license": null
 }
