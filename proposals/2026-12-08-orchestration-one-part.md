@@ -13,12 +13,12 @@ touches:
   - agents/planner.md
   - agents/second-opinion.md
   - settings.json
-tokens_always_on: "+1932"
+tokens_always_on: "+1909"
 tokens_how: estimated chars/2.6
 quality: untested
 risk: Text and settings in your config folder; sets the main model and effort and sends sub-agents to Sonnet. No code runs, no network.
 undo: Roll back this run (rollback --last)
-needs: [part:subagents]
+needs: []
 after: []
 settings:
   - /model
@@ -34,7 +34,7 @@ ask_alone: false
 
 This card replaces four parts: Sub-agents and model roles, Planner, second opinion and Haiku worker, Models and effort, and Orchestration. The new Orchestration part ships one rule, one skill, five agent files and the model settings. Ownership of the rule, the agents and the settings moves to Orchestration; nothing is deleted or reset. The new sonnet-worker agent is added.
 
-Accept this card together with the three removal cards: "Sub-agents and model roles - merged into Orchestration", "Planner, second opinion and Haiku worker - merged into Orchestration" and "Models and effort - merged into Orchestration". If you skip or postpone this card after accepting the removals, the part does not come back by itself: add Orchestration from the parts list.
+Accept this card together with the three removal cards: "Sub-agents and model roles - merged into Orchestration", "Planner, second opinion and Haiku worker - merged into Orchestration" and "Models and effort - merged into Orchestration". Accept the Clarify card too: it adds the clarify skill that the rule asks before a big plan, and this part needs it. If you skip or postpone this card after accepting the removals, the part does not come back by itself: add Orchestration from the parts list.
 
 ## Why
 

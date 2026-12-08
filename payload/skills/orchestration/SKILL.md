@@ -1,6 +1,6 @@
 ---
 name: orchestration
-description: Use before the first sub-agent spawn in a task, when cutting a task into worker parts, writing a worker brief or accepting a worker result (Part 1, MO and SOs: names, difficulty table, model and effort, Haiku, planner, second-opinion, briefs, acceptance). For MO only, when a job needs SOs (2+ independent streams, or more than about 8 worker parts in one stream): Part 2, job folder, roster, reports, merge, cleanup.
+description: Use before the first sub-agent spawn in a task, when cutting a task into worker parts, writing a worker brief or accepting a worker result (Part 1, MO and SOs: names, difficulty table, model and effort, Haiku, planner, second-opinion, briefs, acceptance). For MO only, when a job needs SOs (2+ independent streams or 8+ worker parts): Part 2, job folder, roster, reports, merge, cleanup.
 ---
 
 # Orchestration: MO, SOs and workers
@@ -89,7 +89,7 @@ Check every result before relying on it or reporting it.
 ## Part 2: jobs with SOs (MO only)
 
 ### A. When and roles
-- SOs only for 2+ independent streams, or one stream of more than about 8 worker parts. Any other task, big ones too: MO briefs workers directly (Part 1 only, no job folder). Never under the `-d` flag.
+- SOs only for 2+ independent streams or 8+ worker parts. Any other task, big ones too: MO briefs workers directly (Part 1 only, no job folder). Never under the `-d` flag.
 - MO does no hands-on work, even when it looks faster: it writes only job-folder files and reads job files, reports and the lines a decision needs. Lookups, worktree setup, Jira, `gh`, status and check runs go to `haiku-worker`; a failed part to a new worker with a better brief.
 
 ### B. Clarify and plan
