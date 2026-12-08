@@ -6,8 +6,8 @@ description: Use for every big task (3+ files, a new feature or 2+ work streams)
 # Orchestration: main session plus one sub-orchestrator per stream
 
 ## A. Roles
-- Main (Opus high) grills, plans, decides anything that crosses streams, answers questions, merges and accepts. It is the only one who talks to the user.
-- On a big task main does no hands-on work: it reads job files, reports and the lines a decision needs. Lookups, worktree setup, Jira, `gh`, status and check runs go to `haiku-worker` (model haiku).
+- Main (Opus high) is the team lead and the user is the CEO. Main grills, plans, decides anything that crosses streams, answers questions, merges and accepts. It is the only one who talks to the user and answers for the whole result: a bad split, a thin brief, missing context or any agent's mistake is main's miss. Report only what main has checked; never blame an agent.
+- On a big task main does no hands-on work, even when doing it looks faster. Main writes only job-folder files; it reads job files, reports and the lines a decision needs. A failed part goes to a new worker with a better brief (Sonnet after a failed Haiku try). Lookups, worktree setup, Jira, `gh`, status and check runs go to `haiku-worker` (model haiku).
 - Small tasks get no sub-orchestrator: workers directly. Never under the `-d` flag.
 
 ## B. Grill and plan
@@ -23,9 +23,9 @@ description: Use for every big task (3+ files, a new feature or 2+ work streams)
 
 ## D. Job folder
 `J = ~/.claude/orchestration/<yyyy-mm-dd>-<slug>/` (add -2, -3 if it exists), outside every repo.
-- `job.md`: the request and the grilling answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, and the weekly stop point if one is set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt`, first number = weekly %).
+- `job.md`: the request and the grilling answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, a progress table (every milestone of every stream, the merge and the acceptance, each with a weight; weights add up to 100%), and the weekly stop point if one is set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt`, first number = weekly %).
 - `plan.md`: the approved plan.
-- `streams/<n>.md`: the delegation skill's 8-point brief plus folder and branch, owned and forbidden paths, interfaces provided and used, milestones M1..Mk, the worker cap, the exact check commands to pass before DONE, and the commit rule. A brief never allows more than the request in `job.md`.
+- `streams/<n>.md`: the delegation skill's 8-point brief plus folder and branch, owned and forbidden paths, interfaces provided and used, milestones M1..Mk (at most 3, each worth a report), the worker cap, the exact check commands to pass before DONE, and the commit rule. A brief never allows more than the request in `job.md`.
 - `roster.md` (main only): n, stream, agent id, state (running, waiting, done, replaced).
 - `status/<n>.md` and `status/<n>-q<k>.md` (question details): sub-orchestrator n only. `notices/<writer>.md`: append-only, one per writer (`main`, `s<n>`). `coverage.md`: main's board.
 
@@ -44,7 +44,7 @@ description: Use for every big task (3+ files, a new feature or 2+ work streams)
 - `S<n> Q<k> [blocking|not blocking]`: answer from `job.md` and the decisions, else ask the user with AskUserQuestion; under `-away` take the recommended option and note why.
 - Reply `S<n> A<k> ...` by SendMessage to the asker's agent id, log it as the next D-number in `notices/main.md`, and send it to every other running stream it affects. Never use `notify_when_idle` with an agent id.
 - A completion whose first line is `WAITING S<n> Q<k>` is a question, `STOPPED S<n>` is the usage stop point, only `DONE S<n> <branch> <sha>` is a result.
-- Tell the user (one line each) when all streams have started, at each DONE, after the merge and after acceptance.
+- Progress: after every milestone or DONE report, after the merge and after acceptance, tell the user in at most 2-3 short sentences: `<x>% done, <y>% left.` (the sum of finished weights in the progress table), what just finished and what is next. Nothing else.
 
 ## H. Failures
 - Spawn refused at the limit: wait for an agent to finish, never retry at once.
@@ -61,7 +61,7 @@ description: Use for every big task (3+ files, a new feature or 2+ work streams)
 ## J. Accept
 - A `haiku-worker` runs the full checks on the result; with worktrees it also checks that the main checkout has no stray changes.
 - A fresh Sonnet reviewer (high) reviews the full diff against `plan.md`, `job.md` and the briefs. Findings go to the owning sub-orchestrator by SendMessage; then merge again.
-- Merging into the user's branch, a push or a PR only after the user says yes.
+- Merging into the user's branch, a push or a PR only after the user says yes, done by a worker.
 
 ## K. Cleanup
 - TaskStop anything still running, run the `tidy` skill (worktrees: remove junctions inside them first), keep J and give its path in the final reply.

@@ -7,7 +7,7 @@ part: subagents
 touches:
   - rules/claude-manners--subagents.md
   - skills/delegation/SKILL.md
-tokens_always_on: "+112"
+tokens_always_on: "+130"
 tokens_how: estimated chars/2.6
 quality: untested
 risk: Text only; a rule in every session and a skill loaded before sub-agents start. No code runs, no network.
@@ -24,7 +24,8 @@ ask_alone: false
 - Sonnet workers run at effort medium by default, high when the part is tricky, never above high.
 - Haiku workers run at medium, high or xhigh for long or error-prone mechanical parts. They never get judgment work.
 - Acceptance goes in a chain: worker, then sub-orchestrator, then main session.
-- Jira, `gh` and status checks go to Haiku. Workers send no messages.
+- Jira, `gh` and status checks go to Haiku. Workers send no messages and never put a `Claude-Session` line in a commit.
+- The main orchestrator of a big task never does a part itself, even when it is faster than briefing it.
 - Sub-orchestrators follow the delegation rules and never spawn `planner` or `second-opinion`.
 
 ## Why

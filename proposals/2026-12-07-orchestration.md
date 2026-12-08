@@ -8,7 +8,7 @@ touches:
   - rules/claude-manners--orchestration.md
   - skills/orchestration/SKILL.md
   - agents/sub-orchestrator.md
-tokens_always_on: "+426"
+tokens_always_on: "+568"
 tokens_how: estimated chars/2.6
 quality: untested
 risk: Text only: a rule in every session, a skill and an agent file loaded when used; agents in one session message each other. No network.
@@ -25,6 +25,7 @@ ask_alone: false
 - New rule, skill and agent `orchestration` / `sub-orchestrator`. Before planning a big task, Claude interviews you with the grilling skill.
 - After you approve the plan, the main session writes a job folder with one brief per stream and starts one Sonnet sub-orchestrator agent per stream.
 - Each sub-orchestrator leads its own Sonnet and Haiku workers, keeps a status file, messages its sibling sub-orchestrators and reports to the main session.
+- The main session is the team lead and you are the CEO: it reports only to you and answers for the whole result. Any miss (split, brief, context, an agent's error) is its own; it checks quality before it reports and never blames an agent. Its progress updates say how much of the whole job is done and how much is left in percent, in at most 2-3 short sentences.
 - The main session answers their questions or asks you, merges the streams and checks the result. Push, merging into your branch and pull requests happen only after your yes.
 
 ## Why

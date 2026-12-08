@@ -49,11 +49,11 @@
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 426,
+    "value": 568,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 4551,
+    "value": 4851,
     "how": "estimated chars/2.6"
   },
   "quality": "untested",
