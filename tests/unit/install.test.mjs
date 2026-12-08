@@ -404,3 +404,181 @@ test('planDropped settings: entries come from the present fragment hooks and val
   fs.writeFileSync(sp, JSON.stringify({ env: { DRP_KEY: 'mine' }, hooks: { Stop: [{ matcher: 'x', hooks: [DROP_HOOK] }] } }));
   assert.deepEqual(planDropped(drop.v2, ctx).entries, []);
 });
+
+const MV_HOOK = { type: 'command', command: '~/.claude/hooks/mv.sh' };
+const MV_FRAGS = {
+  plain: { env: { MV_A: '1' } },
+  hook: { hooks: { Stop: [{ matcher: '', hooks: [MV_HOOK] }] } },
+  mixed: { env: { MV_A: '1', MV_NEW: '2' } },
+};
+const mvDest = (f) => `tools/mv/${f}.txt`;
+const mvFiles = ['a', 'b'].map((f) => ({ src: `payload/mv/${f}.txt`, dest: mvDest(f), mode: 'managed' }));
+let mv;
+
+function mvFixture(name, fragKey, userSettings = { theme: 'dark' }) {
+  if (!mv) {
+    for (const f of ['a', 'b']) write(`payload/mv/${f}.txt`, `${f} v1\n`);
+    for (const [k, v] of Object.entries(MV_FRAGS)) write(`payload/mv/${k}.json`, JSON.stringify(v));
+    mv = { commit: commit('move fixtures') };
+  }
+  const c = path.join(root, `config-mv-${name}`);
+  const sp = path.join(c, 'settings.json');
+  write('settings.json', JSON.stringify(userSettings, null, 2) + '\n', c);
+  write(mvDest('a'), 'user a\n', c);
+  const st = emptyState();
+  const old = entry('mvold', { files: mvFiles, settings: [`payload/mv/${fragKey}.json`] });
+  const nu = entry('mvnew', { files: mvFiles, settings: [`payload/mv/${fragKey}.json`] });
+  const ctxAt = (run, extra = {}) => ({ repo, commit: mv.commit, configDir: c, state: st, runDir: runDirOf(run, c), home: HOME, merge, ...extra });
+  const run = newRun(st, 'apply', null, mv.commit, c);
+  save(st, c);
+  const ctxOld = ctxAt(run);
+  applyPlan(planPart(old, ctxOld), ctxOld);
+  finishRun(st, run);
+  const run2 = newRun(st, 'apply', mv.commit, mv.commit, c);
+  save(st, c);
+  return { c, sp, st, old, nu, ctx: (extra) => ctxAt(run2, extra) };
+}
+
+test('move: an unchanged file owned by another part gets a track op, the new owner keeps existed_before and backup, bytes untouched', () => {
+  const { c, st, nu, ctx } = mvFixture('files', 'plain');
+  const a = st.files[mvDest('a')];
+  assert.equal(a.part, 'mvold');
+  assert.equal(a.existed_before, true);
+  assert.ok(a.backup);
+  const before = { a: raw(path.join(c, mvDest('a'))), b: raw(path.join(c, mvDest('b'))) };
+  const plan = planPart(nu, ctx());
+  assert.deepEqual(plan.ops.map((o) => [o.kind, o.dest, o.why, o.part]), [['track', mvDest('a'), 'owner-moved', 'mvnew'], ['track', mvDest('b'), 'owner-moved', 'mvnew']]);
+  assert.equal(plan.unchanged, 0);
+  const res = applyPlan(plan, ctx());
+  assert.deepEqual(res.tracked, [mvDest('a'), mvDest('b')]);
+  assert.equal(st.files[mvDest('a')].part, 'mvnew');
+  assert.equal(st.files[mvDest('b')].part, 'mvnew');
+  assert.equal(st.files[mvDest('a')].existed_before, true);
+  assert.equal(st.files[mvDest('a')].backup, a.backup);
+  assert.equal(st.files[mvDest('b')].existed_before, false);
+  assert.equal(st.files[mvDest('a')].held, false);
+  assert.equal(raw(path.join(c, mvDest('a'))), before.a);
+  assert.equal(raw(path.join(c, mvDest('b'))), before.b);
+  assert.equal(fs.readFileSync(path.join(c, mvDest('a')), 'utf8'), 'a v1\n');
+});
+
+test('move: a held file with a user edit and keep goes to the new part and stays held', () => {
+  const { c, st, nu, ctx } = mvFixture('hold', 'plain');
+  const p = path.join(c, mvDest('a'));
+  fs.writeFileSync(p, 'a v1\nmy edit\n');
+  const extra = { keep: [mvDest('a')] };
+  const plan = planPart(nu, ctx(extra));
+  assert.deepEqual(plan.conflicts, []);
+  const hold = plan.ops.find((o) => o.dest === mvDest('a'));
+  assert.deepEqual([hold.kind, hold.part], ['hold', 'mvnew']);
+  const oldEntry = { ...st.files[mvDest('a')] };
+  applyPlan(plan, ctx(extra));
+  assert.equal(st.files[mvDest('a')].part, 'mvnew');
+  assert.equal(st.files[mvDest('a')].held, true);
+  assert.equal(st.files[mvDest('a')].hash, oldEntry.hash);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'a v1\nmy edit\n');
+});
+
+test('move: the same owner stays a no-op and an unchanged untracked file is still adopted', () => {
+  const { st, old, nu, ctx } = mvFixture('same', 'plain');
+  const plan = planPart(old, ctx());
+  assert.deepEqual(plan.ops, []);
+  assert.equal(plan.unchanged, 2);
+  assert.deepEqual(applyPlan(plan, ctx()).tracked, []);
+  assert.equal(st.files[mvDest('a')].part, 'mvold');
+
+  const c2 = path.join(root, 'config-mv-adopt');
+  write(mvDest('a'), 'a v1\n', c2);
+  write(mvDest('b'), 'b v1\n', c2);
+  const st2 = emptyState();
+  const adopt = planPart(nu, { ...ctx(), configDir: c2, state: st2 });
+  assert.deepEqual(adopt.ops.map((o) => [o.kind, o.why]), [['adopt', 'same-as-existing'], ['adopt', 'same-as-existing']]);
+});
+
+test('move: a plain setting owned by another part with all keep ops moves to the new part, prev kept, settings.json untouched', () => {
+  const { sp, st, nu, ctx } = mvFixture('plain', 'plain');
+  const before = st.settings['/env/MV_A'];
+  assert.equal(before.part, 'mvold');
+  assert.deepEqual(before.prev, { $absent: true });
+  const bytes = fs.readFileSync(sp);
+  const plan = planPart(nu, ctx());
+  assert.ok(plan.settings.every((s) => s.ops.every((o) => o.op === 'keep')));
+  const res = applyPlan(plan, ctx());
+  assert.deepEqual(res.settings.written, []);
+  assert.deepEqual(fs.readFileSync(sp), bytes);
+  const e = st.settings['/env/MV_A'];
+  assert.equal(e.part, 'mvnew');
+  assert.equal(e.pointer, '/env/MV_A');
+  assert.equal(e.value, '1');
+  assert.deepEqual(e.prev, { $absent: true });
+  assert.deepEqual(e.created, before.created);
+  assert.equal(e.run, path.basename(ctx().runDir));
+  assert.deepEqual(e.history, [{ run: before.run, value: '1' }]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(path.dirname(sp), 'state', 'claude-manners', 'state.json'), 'utf8')).settings['/env/MV_A'].part, 'mvnew');
+});
+
+test('move: a hook at a different array index is matched by event, matcher and command; the entry and key follow the new index', () => {
+  const { sp, st, nu, ctx } = mvFixture('hook', 'hook');
+  const oldKey = `/hooks/Stop/0/hooks/0#${MV_HOOK.command}`;
+  const before = st.settings[oldKey];
+  assert.equal(before.part, 'mvold');
+  const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  doc.hooks.Stop.unshift({ matcher: 'x', hooks: [{ type: 'command', command: 'other.sh' }] });
+  fs.writeFileSync(sp, JSON.stringify(doc, null, 2) + '\n');
+  const bytes = fs.readFileSync(sp);
+  const plan = planPart(nu, ctx());
+  assert.deepEqual(plan.settings[0].ops.map((o) => [o.op, o.pointer]), [['keep', '/hooks/Stop/1/hooks/0']]);
+  applyPlan(plan, ctx());
+  assert.deepEqual(fs.readFileSync(sp), bytes);
+  const newKey = `/hooks/Stop/1/hooks/0#${MV_HOOK.command}`;
+  assert.equal(st.settings[oldKey], undefined);
+  const e = st.settings[newKey];
+  assert.equal(e.part, 'mvnew');
+  assert.equal(e.pointer, '/hooks/Stop/1/hooks/0');
+  assert.deepEqual(e.match, before.match);
+  assert.deepEqual(e.prev, before.prev);
+  assert.deepEqual(e.created, before.created);
+  assert.deepEqual(e.value, MV_HOOK);
+  assert.deepEqual(e.history, [{ run: before.run, value: MV_HOOK }]);
+  assert.equal(Object.keys(st.settings).filter((k) => k.includes('mv.sh')).length, 1);
+});
+
+test('move: a keep op for a setting sync never tracked creates no state entry', () => {
+  const { st, nu, ctx } = mvFixture('untracked', 'plain', { env: { MV_A: '1' } });
+  assert.deepEqual(Object.keys(st.settings), []);
+  const plan = planPart(nu, ctx());
+  assert.ok(plan.settings.every((s) => s.ops.every((o) => o.op === 'keep')));
+  applyPlan(plan, ctx());
+  assert.deepEqual(Object.keys(st.settings), []);
+});
+
+test('move: a conflict op that is not accepted does not move the owner', () => {
+  const { sp, st, nu, ctx } = mvFixture('conflict', 'plain');
+  const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  doc.env.MV_A = 'mine';
+  fs.writeFileSync(sp, JSON.stringify(doc, null, 2) + '\n');
+  const before = JSON.stringify(st.settings);
+  const plan = planPart(nu, ctx());
+  assert.deepEqual(plan.settingsConflicts.map((x) => x.pointer), ['/env/MV_A']);
+  const res = applyPlan(plan, ctx());
+  assert.deepEqual(res.settings.skipped, ['/env/MV_A']);
+  assert.equal(JSON.stringify(st.settings), before);
+  assert.equal(st.settings['/env/MV_A'].part, 'mvold');
+  assert.equal(JSON.parse(fs.readFileSync(sp, 'utf8')).env.MV_A, 'mine');
+});
+
+test('move: a mixed fragment writes and records the add and moves the keep entry', () => {
+  const { sp, st, nu, ctx } = mvFixture('mixed', 'plain');
+  const nuMixed = { ...nu, settings: ['payload/mv/mixed.json'] };
+  const before = st.settings['/env/MV_A'];
+  const plan = planPart(nuMixed, ctx());
+  assert.deepEqual(plan.settings[0].ops.map((o) => [o.op, o.pointer]), [['keep', '/env/MV_A'], ['add', '/env/MV_NEW']]);
+  const res = applyPlan(plan, ctx());
+  assert.deepEqual(res.settings.written, ['/env/MV_NEW']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(sp, 'utf8')).env, { MV_A: '1', MV_NEW: '2' });
+  assert.equal(st.settings['/env/MV_NEW'].part, 'mvnew');
+  assert.deepEqual(st.settings['/env/MV_NEW'].prev, { $absent: true });
+  assert.equal(st.settings['/env/MV_A'].part, 'mvnew');
+  assert.deepEqual(st.settings['/env/MV_A'].prev, before.prev);
+  assert.equal(st.settings['/env/MV_A'].history.length, 1);
+});

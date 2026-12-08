@@ -145,6 +145,39 @@ function recordSetting(state, w, part, run) {
   state.settings[key] = entry;
 }
 
+const matcherEq = (a, b) => (a ?? '') === (b ?? '');
+
+function ownerOf(state, op, part) {
+  const key = settingKey(op);
+  if (!op.match) return Object.hasOwn(state.settings, key) && !state.settings[key].match && state.settings[key].part !== part ? key : null;
+  if (typeof op.match.command !== 'string') return null;
+  const event = op.pointer.split('/')[2];
+  for (const [k, e] of Object.entries(state.settings)) {
+    if (e.part !== part && e.match && e.match.command === op.match.command && matcherEq(e.match.matcher, op.match.matcher) && e.pointer.split('/')[2] === event) return k;
+  }
+  return null;
+}
+
+function moveOwners(state, ops, part, run) {
+  let moved = false;
+  for (const op of ops) {
+    if (op.op !== 'keep') continue;
+    const from = ownerOf(state, op, part);
+    if (from === null) continue;
+    const old = state.settings[from];
+    const to = settingKey(op);
+    if (to !== from && Object.hasOwn(state.settings, to)) continue;
+    const entry = { part, pointer: op.pointer, value: op.value, prev: old.prev, run };
+    if (old.match) entry.match = old.match;
+    if (old.created) entry.created = old.created;
+    entry.history = [...(old.history || []), { run: old.run, value: old.value }];
+    delete state.settings[from];
+    state.settings[to] = entry;
+    moved = true;
+  }
+  return moved;
+}
+
 function stat(p) {
   try {
     return fs.statSync(p);
@@ -188,6 +221,7 @@ export function planPart(entry, ctx) {
     if (cur === hash) {
       if (!tracked) mk('adopt', item, { ...base, why: 'same-as-existing' });
       else if (tracked.hash !== hash || tracked.held) mk('track', item, { ...base, why: 'matches-incoming' });
+      else if (tracked.part !== entry.id) mk('track', item, { ...base, why: 'owner-moved' });
       else plan.unchanged++;
       continue;
     }
@@ -277,7 +311,7 @@ function applyFileOp(op, ctx, runDir, result) {
 
   if (op.kind === 'hold') {
     journal(runDir, { ev: 'file', action: 'hold', dest: op.dest, existed: exists, backup: null, hashBefore: curHash, hashAfter: curHash });
-    state.files[op.dest] = { ...prev, held: true };
+    state.files[op.dest] = { ...prev, part: op.part, held: true };
     result.held.push(op.dest);
     return save(state, cfg);
   }
@@ -330,6 +364,7 @@ export function applyPlan(plan, ctx) {
       const ops = merge.planMerge(readJson(sp, {}), f.fragment);
       if (!ops.some((o) => o.op === 'add' || (o.op === 'conflict' && accept.has(o.pointer)))) {
         result.settings.skipped.push(...ops.filter((o) => o.op === 'conflict').map((o) => o.pointer));
+        if (moveOwners(state, ops, plan.part, runId)) save(state, cfg);
         continue;
       }
       const existed = fs.existsSync(sp);
@@ -337,6 +372,7 @@ export function applyPlan(plan, ctx) {
       journal(runDir, { ev: 'settings-begin', part: plan.part, src: f.src, existed, backup: backupAbs ? relInside(cfg, backupAbs) : null, hashBefore: hashFile(sp) });
       const res = merge.applyOps(sp, ops, { accept: [...accept] });
       for (const w of res.written) recordSetting(state, w, plan.part, runId);
+      moveOwners(state, ops, plan.part, runId);
       journal(runDir, { ev: 'settings-end', part: plan.part, hashAfter: hashFile(sp), written: res.written.map(settingKey) });
       result.settings.written.push(...res.written.map((w) => w.pointer));
       result.settings.skipped.push(...res.skipped);
