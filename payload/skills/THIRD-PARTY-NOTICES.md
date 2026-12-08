@@ -4,7 +4,7 @@ Some skills in this folder are copies or adaptations of open-source work. Change
 
 ## mattpocock/skills (MIT)
 
-Used in: grilling, research
+Used in: clarify, research
 
 Changes: long dashes replaced with plain hyphens; some text adapted.
 
@@ -808,9 +808,9 @@ SOFTWARE.
 
 ## obra/superpowers (MIT)
 
-Used in: brainstorming, systematic-debugging, test-driven-development, verification-before-completion
+Used in: clarify, systematic-debugging, test-driven-development, verification-before-completion
 
-Changes: long dashes replaced with plain hyphens; brainstorming: the hand-off to the writing-plans skill now says to write the plan in plan mode, and the remote logo image was removed from scripts/server.cjs; the brainstorming companion's folders were renamed (.brainstorm/, docs/specs/) and its brand footer and telemetry code removed; systematic-debugging: references to the test-driven-development and verification-before-completion skills lost the "superpowers:" prefix and say "(if installed)"; test-driven-development: the pointer to the writing-skills skill was removed from writing-good-tests.md.
+Changes: long dashes replaced with plain hyphens; clarify (adapted from brainstorming): the hand-off to the writing-plans skill now says to write the plan in plan mode, and the remote logo image was removed from scripts/server.cjs; the clarify companion's folders were renamed (.brainstorm/, docs/specs/) and its brand footer and telemetry code removed; systematic-debugging: references to the test-driven-development and verification-before-completion skills lost the "superpowers:" prefix and say "(if installed)"; test-driven-development: the pointer to the writing-skills skill was removed from writing-good-tests.md.
 
 ```
 MIT License

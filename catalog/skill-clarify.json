@@ -1,0 +1,48 @@
+{
+  "id": "skill-clarify",
+  "title": "Clarify",
+  "group": "skills",
+  "level": "recommended",
+  "summary": "Before a big plan, Claude asks you questions in rounds, offers approaches with a pick, and plays your answers back.",
+  "benefit": "Weak spots in a plan show up before you commit, and nothing is built on a guess.",
+  "solves": "Plans and features built fast in the wrong direction because nobody asked the hard questions first.",
+  "use_cases": [
+    "Claude asks in rounds of up to 4 questions before a big plan (3+ files), each with a recommended answer first.",
+    "Say \"clarify\", \"ask me everything\" or use -p: the same questions start whenever you ask.",
+    "Facts are Claude's job: it looks things up itself instead of asking you.",
+    "It lays out two or three approaches, recommends one and plays the result back before it acts.",
+    "Optional if you accept: browser mockups from a local server on 127.0.0.1, and a design doc in docs/specs/.",
+    "Never forced and not for small tasks; under -away it asks one round only."
+  ],
+  "details": "Claude asks you questions in rounds until nothing important is left assumed, then lays out approaches, recommends one and plays the result back. It helps before a big plan, when something is still open. It adds a skill folder that loads only when used; mockups run only if you accept, and design docs are written only when asked.",
+  "use": "auto",
+  "trigger": "",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/clarify",
+      "dest": "skills/clarify",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "rules": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [],
+  "tokens_always_on": {
+    "value": 106,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": 3283,
+    "how": "estimated chars/2.6"
+  },
+  "quality": "tried",
+  "risk": "Instructions plus a local mockup server on 127.0.0.1, only if you accept mockups. Writes design docs into your project only when asked. No network.",
+  "ask_alone": false,
+  "license": "MIT"
+}
