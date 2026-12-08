@@ -145,6 +145,27 @@ function recordSetting(state, w, part, run) {
   state.settings[key] = entry;
 }
 
+export function settingIdentity(x) {
+  if (x.match && typeof x.match.command === 'string') return `hook:${x.pointer.split('/')[2]}|${x.match.matcher ?? ''}|${x.match.command}`;
+  return `set:${x.pointer}`;
+}
+
+export function shippedSettingIds(entry, { repo, commit, values, merge }) {
+  const ids = new Set();
+  const given = mergedValues(entry, values);
+  for (const src of entry.settings || []) {
+    const frag = deepRender(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), given);
+    for (const op of merge.planMerge({}, frag)) {
+      if (!op.match) ids.add(settingIdentity(op));
+      else if (Array.isArray(op.value?.hooks)) {
+        const event = op.pointer.split('/')[2];
+        for (const h of op.value.hooks) if (typeof h?.command === 'string') ids.add(settingIdentity({ pointer: `/hooks/${event}`, match: { matcher: op.match.matcher, command: h.command } }));
+      }
+    }
+  }
+  return ids;
+}
+
 const matcherEq = (a, b) => (a ?? '') === (b ?? '');
 
 function ownerOf(state, op, part) {
@@ -158,10 +179,10 @@ function ownerOf(state, op, part) {
   return null;
 }
 
-function moveOwners(state, ops, part, run) {
+function moveOwners(state, ops, part, run, movable) {
   let moved = false;
   for (const op of ops) {
-    if (op.op !== 'keep') continue;
+    if (op.op !== 'keep' || !movable.includes(settingIdentity(op))) continue;
     const from = ownerOf(state, op, part);
     if (from === null) continue;
     const old = state.settings[from];
@@ -245,10 +266,22 @@ export function planPart(entry, ctx) {
       const m = /^skills\/([^/]+)(\/|$)/.exec(op.dest);
       if (m) have.add(m[1]);
     }
+    const shipped = new Map();
     for (const src of entry.settings) {
       const frag = merge.pruneSkillOverrides(deepRender(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), values), have);
       const ops = merge.planMerge(cur, frag);
-      plan.settings.push({ src, fragment: frag, ops });
+      const movable = [];
+      if (ctx.catalog) {
+        for (const o of ops) {
+          const from = o.op === 'keep' ? ownerOf(state, o, entry.id) : null;
+          if (from === null) continue;
+          const id = settingIdentity(o);
+          const owner = ctx.catalog.get(state.settings[from].part);
+          if (owner && !shipped.has(owner.id)) shipped.set(owner.id, shippedSettingIds(owner, { repo, commit, values: ctx.values ?? state.values, merge }));
+          if (!owner || (owner.needs || []).includes('cmd:retired-part') || !shipped.get(owner.id).has(id)) movable.push(id);
+        }
+      }
+      plan.settings.push({ src, fragment: frag, ops, movable });
       for (const o of ops) if (o.op === 'conflict') plan.settingsConflicts.push({ src, pointer: o.pointer, current: o.prev, wanted: o.value });
     }
   }
@@ -364,7 +397,7 @@ export function applyPlan(plan, ctx) {
       const ops = merge.planMerge(readJson(sp, {}), f.fragment);
       if (!ops.some((o) => o.op === 'add' || (o.op === 'conflict' && accept.has(o.pointer)))) {
         result.settings.skipped.push(...ops.filter((o) => o.op === 'conflict').map((o) => o.pointer));
-        if (moveOwners(state, ops, plan.part, runId)) save(state, cfg);
+        if (moveOwners(state, ops, plan.part, runId, f.movable ?? [])) save(state, cfg);
         continue;
       }
       const existed = fs.existsSync(sp);
@@ -372,7 +405,7 @@ export function applyPlan(plan, ctx) {
       journal(runDir, { ev: 'settings-begin', part: plan.part, src: f.src, existed, backup: backupAbs ? relInside(cfg, backupAbs) : null, hashBefore: hashFile(sp) });
       const res = merge.applyOps(sp, ops, { accept: [...accept] });
       for (const w of res.written) recordSetting(state, w, plan.part, runId);
-      moveOwners(state, ops, plan.part, runId);
+      moveOwners(state, ops, plan.part, runId, f.movable ?? []);
       journal(runDir, { ev: 'settings-end', part: plan.part, hashAfter: hashFile(sp), written: res.written.map(settingKey) });
       result.settings.written.push(...res.written.map((w) => w.pointer));
       result.settings.skipped.push(...res.skipped);

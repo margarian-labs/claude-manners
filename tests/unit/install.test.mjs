@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import * as merge from '../../sync/lib/settings-merge.mjs';
-import { applyPlan, destKey, expandFiles, planDropped, planPart, render, setConstLine, setFrontmatter } from '../../sync/lib/install.mjs';
+import { applyPlan, destKey, expandFiles, planDropped, planPart, render, setConstLine, setFrontmatter, settingIdentity, shippedSettingIds } from '../../sync/lib/install.mjs';
 import { git, headCommit } from '../../sync/lib/repo.mjs';
 import { catalogAt } from '../../sync/lib/rollback.mjs';
 import { finishRun, newRun, runDirOf, save } from '../../sync/lib/state.mjs';
@@ -410,7 +410,10 @@ const MV_FRAGS = {
   plain: { env: { MV_A: '1' } },
   hook: { hooks: { Stop: [{ matcher: '', hooks: [MV_HOOK] }] } },
   mixed: { env: { MV_A: '1', MV_NEW: '2' } },
+  other: { env: { MV_OTHER: '1' } },
+  multi: { env: { MV_A: '1' }, hooks: { Stop: [{ matcher: '', hooks: [MV_HOOK] }], PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'b1.sh' }, { type: 'command', command: 'b2.sh' }] }] } },
 };
+const mvRetired = () => new Map([['mvold', entry('mvold', { needs: ['cmd:retired-part'] })]]);
 const mvDest = (f) => `tools/mv/${f}.txt`;
 const mvFiles = ['a', 'b'].map((f) => ({ src: `payload/mv/${f}.txt`, dest: mvDest(f), mode: 'managed' }));
 let mv;
@@ -501,8 +504,9 @@ test('move: a plain setting owned by another part with all keep ops moves to the
   assert.equal(before.part, 'mvold');
   assert.deepEqual(before.prev, { $absent: true });
   const bytes = fs.readFileSync(sp);
-  const plan = planPart(nu, ctx());
+  const plan = planPart(nu, ctx({ catalog: mvRetired() }));
   assert.ok(plan.settings.every((s) => s.ops.every((o) => o.op === 'keep')));
+  assert.deepEqual(plan.settings[0].movable, ['set:/env/MV_A']);
   const res = applyPlan(plan, ctx());
   assert.deepEqual(res.settings.written, []);
   assert.deepEqual(fs.readFileSync(sp), bytes);
@@ -526,8 +530,9 @@ test('move: a hook at a different array index is matched by event, matcher and c
   doc.hooks.Stop.unshift({ matcher: 'x', hooks: [{ type: 'command', command: 'other.sh' }] });
   fs.writeFileSync(sp, JSON.stringify(doc, null, 2) + '\n');
   const bytes = fs.readFileSync(sp);
-  const plan = planPart(nu, ctx());
+  const plan = planPart(nu, ctx({ catalog: mvRetired() }));
   assert.deepEqual(plan.settings[0].ops.map((o) => [o.op, o.pointer]), [['keep', '/hooks/Stop/1/hooks/0']]);
+  assert.deepEqual(plan.settings[0].movable, [`hook:Stop||${MV_HOOK.command}`]);
   applyPlan(plan, ctx());
   assert.deepEqual(fs.readFileSync(sp), bytes);
   const newKey = `/hooks/Stop/1/hooks/0#${MV_HOOK.command}`;
@@ -546,7 +551,7 @@ test('move: a hook at a different array index is matched by event, matcher and c
 test('move: a keep op for a setting sync never tracked creates no state entry', () => {
   const { st, nu, ctx } = mvFixture('untracked', 'plain', { env: { MV_A: '1' } });
   assert.deepEqual(Object.keys(st.settings), []);
-  const plan = planPart(nu, ctx());
+  const plan = planPart(nu, ctx({ catalog: mvRetired() }));
   assert.ok(plan.settings.every((s) => s.ops.every((o) => o.op === 'keep')));
   applyPlan(plan, ctx());
   assert.deepEqual(Object.keys(st.settings), []);
@@ -558,7 +563,7 @@ test('move: a conflict op that is not accepted does not move the owner', () => {
   doc.env.MV_A = 'mine';
   fs.writeFileSync(sp, JSON.stringify(doc, null, 2) + '\n');
   const before = JSON.stringify(st.settings);
-  const plan = planPart(nu, ctx());
+  const plan = planPart(nu, ctx({ catalog: mvRetired() }));
   assert.deepEqual(plan.settingsConflicts.map((x) => x.pointer), ['/env/MV_A']);
   const res = applyPlan(plan, ctx());
   assert.deepEqual(res.settings.skipped, ['/env/MV_A']);
@@ -571,7 +576,7 @@ test('move: a mixed fragment writes and records the add and moves the keep entry
   const { sp, st, nu, ctx } = mvFixture('mixed', 'plain');
   const nuMixed = { ...nu, settings: ['payload/mv/mixed.json'] };
   const before = st.settings['/env/MV_A'];
-  const plan = planPart(nuMixed, ctx());
+  const plan = planPart(nuMixed, ctx({ catalog: mvRetired() }));
   assert.deepEqual(plan.settings[0].ops.map((o) => [o.op, o.pointer]), [['keep', '/env/MV_A'], ['add', '/env/MV_NEW']]);
   const res = applyPlan(plan, ctx());
   assert.deepEqual(res.settings.written, ['/env/MV_NEW']);
@@ -581,4 +586,58 @@ test('move: a mixed fragment writes and records the add and moves the keep entry
   assert.equal(st.settings['/env/MV_A'].part, 'mvnew');
   assert.deepEqual(st.settings['/env/MV_A'].prev, before.prev);
   assert.equal(st.settings['/env/MV_A'].history.length, 1);
+});
+
+test('move: an old owner that is a current part still shipping the setting keeps it (plain key and hook)', () => {
+  for (const key of ['plain', 'hook']) {
+    const { st, old, nu, ctx } = mvFixture(`ships-${key}`, key);
+    const before = JSON.stringify(st.settings);
+    const plan = planPart(nu, ctx({ catalog: new Map([['mvold', old]]) }));
+    assert.deepEqual(plan.settings[0].movable, [], key);
+    applyPlan(plan, ctx());
+    assert.equal(JSON.stringify(st.settings), before, key);
+    assert.ok(Object.values(st.settings).every((e) => e.part === 'mvold'), key);
+  }
+});
+
+test('move: an old owner whose fragment no longer has the setting, or that is absent from the catalog, hands it over', () => {
+  const dropped = mvFixture('dropped', 'plain');
+  const oldNow = { ...dropped.old, settings: ['payload/mv/other.json'] };
+  const plan = planPart(dropped.nu, dropped.ctx({ catalog: new Map([['mvold', oldNow]]) }));
+  assert.deepEqual(plan.settings[0].movable, ['set:/env/MV_A']);
+  applyPlan(plan, dropped.ctx());
+  assert.equal(dropped.st.settings['/env/MV_A'].part, 'mvnew');
+
+  const absent = mvFixture('absent', 'hook');
+  const plan2 = planPart(absent.nu, absent.ctx({ catalog: new Map() }));
+  assert.deepEqual(plan2.settings[0].movable, [`hook:Stop||${MV_HOOK.command}`]);
+  applyPlan(plan2, absent.ctx());
+  assert.deepEqual(Object.values(absent.st.settings).map((e) => e.part), ['mvnew']);
+});
+
+test('move: without a catalog no setting ever moves', () => {
+  const { st, nu, ctx } = mvFixture('nocatalog', 'plain');
+  const before = JSON.stringify(st.settings);
+  const plan = planPart(nu, ctx());
+  assert.deepEqual(plan.settings[0].movable, []);
+  applyPlan(plan, ctx());
+  assert.equal(JSON.stringify(st.settings), before);
+});
+
+test('settingIdentity and shippedSettingIds: plain key, hook in an existing group and hook group added whole share one identity independent of index', () => {
+  const { c, nu } = mvFixture('identity', 'multi');
+  assert.equal(settingIdentity({ pointer: '/env/MV_A' }), 'set:/env/MV_A');
+  const ids = shippedSettingIds({ ...nu, settings: ['payload/mv/multi.json'] }, { repo, commit: mv.commit, values: {}, merge });
+  assert.deepEqual([...ids].sort(), ['hook:PreToolUse|Bash|b1.sh', 'hook:PreToolUse|Bash|b2.sh', `hook:Stop||${MV_HOOK.command}`, 'set:/env/MV_A']);
+  const inGroup = merge.planMerge({ hooks: { Stop: [{ matcher: 'x', hooks: [] }, { matcher: '', hooks: [{ type: 'command', command: 'z.sh' }, MV_HOOK] }] } }, MV_FRAGS.hook);
+  assert.deepEqual([inGroup[0].op, inGroup[0].pointer], ['keep', '/hooks/Stop/1/hooks/1']);
+  assert.equal(settingIdentity(inGroup[0]), `hook:Stop||${MV_HOOK.command}`);
+  assert.ok(ids.has(settingIdentity(inGroup[0])));
+  const whole = merge.planMerge({}, MV_FRAGS.hook)[0];
+  assert.equal(whole.pointer, '/hooks/Stop/-');
+  assert.equal(whole.match.command, undefined);
+  assert.ok(ids.has(`hook:Stop||${MV_HOOK.command}`));
+  assert.equal(settingIdentity({ pointer: '/hooks/Stop/7/hooks/3', match: { command: MV_HOOK.command } }), `hook:Stop||${MV_HOOK.command}`);
+  assert.equal(settingIdentity({ pointer: '/env/MV_A', value: '1', prev: { $absent: true }, run: 'r' }), 'set:/env/MV_A');
+  assert.ok(c);
 });

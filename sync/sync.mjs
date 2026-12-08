@@ -254,7 +254,7 @@ function displayPlan(plan, installed) {
 }
 
 function planPartItem(b, head, entry, x, cat) {
-  const plan = planPart(entry, { repo: b.repo, commit: head, state: b.state, configDir: b.cfg, home: b.home, merge, values: x.values, installedSkills: x.skills, keep: x.keep, overwrite: x.overwrite });
+  const plan = planPart(entry, { repo: b.repo, commit: head, state: b.state, configDir: b.cfg, home: b.home, merge, values: x.values, installedSkills: x.skills, keep: x.keep, overwrite: x.overwrite, catalog: cat });
   const drop = cat && entry.id !== ENGINE && b.state.parts[entry.id]?.installed === true ? planDropped(entry, { repo: b.repo, commit: head, state: b.state, configDir: b.cfg, home: b.home, merge, values: x.values, catalog: cat }) : null;
   const hasDrop = !!drop && (drop.ops.length > 0 || drop.entries.length > 0);
   const installed = {};
@@ -1305,7 +1305,7 @@ function cmdAdopt(b) {
   const settingsNot = [];
   const plans = entries.map((e) => {
     const part = { ...e, mcp: [], plugins: [] };
-    const ctx = { repo: b.repo, commit: head, state: draft, configDir: cfg, home: b.home, merge, values: x.values, installedSkills: x.skills, keep: [], overwrite: [] };
+    const ctx = { repo: b.repo, commit: head, state: draft, configDir: cfg, home: b.home, merge, values: x.values, installedSkills: x.skills, keep: [], overwrite: [], catalog: cat };
     let plan = planPart(part, ctx);
     if (plan.conflicts.length) plan = planPart(part, { ...ctx, keep: plan.conflicts.map((c) => c.dest) });
     const mine = plan.ops.filter((o) => o.kind === 'write' && o.why === 'replaces-user-file');
