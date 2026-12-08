@@ -1,67 +1,144 @@
 ---
 name: orchestration
-description: Use for every big task (3+ files, a new feature or 2+ work streams) right after the grilling - plan the streams, then run one sub-orchestrator agent per stream from the main session. Job folder, briefs, roster, reports, questions, failures, merge, acceptance, cleanup.
+description: Use before the first sub-agent spawn in a task, when cutting a task into worker parts, writing a worker brief or accepting a worker result (Part 1, MO and SOs: names, difficulty table, model and effort, Haiku, planner, second-opinion, briefs, acceptance). For MO only, when a job needs SOs (2+ independent streams, or more than about 8 worker parts in one stream): Part 2, job folder, roster, reports, merge, cleanup.
 ---
 
-# Orchestration: main session plus one sub-orchestrator per stream
+# Orchestration: MO, SOs and workers
 
-## A. Roles
-- Main (Opus high) is the team lead and the user is the CEO. Main grills, plans, decides anything that crosses streams, answers questions, merges and accepts. It is the only one who talks to the user and answers for the whole result: a bad split, a thin brief, missing context or any agent's mistake is main's miss. Report only what main has checked; never blame an agent.
-- On a big task main does no hands-on work, even when doing it looks faster. Main writes only job-folder files; it reads job files, reports and the lines a decision needs. A failed part goes to a new worker with a better brief (Sonnet after a failed Haiku try). Lookups, worktree setup, Jira, `gh`, status and check runs go to `haiku-worker` (model haiku).
-- Small tasks get no sub-orchestrator: workers directly. Never under the `-d` flag.
+## Part 1: workers (MO and SOs)
+"You" in this skill is the one reading it: MO (the main session, Opus at effort high) or an SO (a `sub-orchestrator` agent, Sonnet) for its stream. An SO follows Part 1 only.
 
-## B. Grill and plan
-- Run the `grilling` skill until nothing is left to ask. Cover: scope and done criteria, conventions, the checks that must pass, the git policy (stream branches, merge target, PR; under `-nc` ask whether commits on stream branches are allowed), what needs the user, priorities if usage runs short. Under `-away` the grilling is the one allowed round.
-- Then `planner` drafts, main checks, and `second-opinion` when the task is hard or critical.
-- A stream owns its files and can start without the others (an agreed interface is fine). Fewer streams beat more; tightly linked parts stay in one stream; at most 6.
-- Effort per sub-orchestrator: `xhigh` by default, `high` for a simple, fully specified stream, never `max`.
-- Plan line: `Orchestration: 2 sub-orchestrators - S1 calc (xhigh, cap 4), S2 report (high, cap 4); merge S1, S2` or `Orchestration: workers directly`.
+### 1. Roles and answerability
+- MO is the team lead and the user is the CEO. Only MO talks to the user and answers for the whole result: a bad split, a thin brief, missing context or any agent's mistake is MO's miss. Report only what was checked; never blame an agent.
+- The chain is worker, SO, MO; each level accepts the level below by its real artifacts. A worker's "done" is a claim, not a result.
+- An SO never spawns `planner`, `second-opinion` or `sub-orchestrator`, never forks. Hard calls and anything outside its brief go to MO, never to the user. Never end your turn while a worker you started still runs; wait for its completion notice. End only with `DONE SO<n> ...`, `WAITING SO<n> Q<k>` or `STOPPED SO<n>`.
+- Names: main session `<KEY> MO <job title>` (set by the session-names hook in a job with SOs). SO spawn description `SO<n> <stream>`. Every worker description `<owner>-W<n> <part>`: owner is `MO` or `SO<n>`, the number counts up per owner (`SO1-W2 Rename skill folders`, `MO-W1 Release and push`).
 
-## C. Start
-- After plan approval (under `-away` without `-p`: right after the plan), first write `J/main-session` with the Write tool (UTF-8): line 1 the session id from `$CLAUDE_CODE_SESSION_ID`, line 2 the job title (2-4 plain words), line 3 the workspace key (first word of the current session name).
-- Tell the user the session namer will name the session `<KEY> Orchestrator <title>` from the next prompt.
+### 2. You think, workers execute
+- You own the choice of agent, model and effort. A weak result means the brief or the choice was wrong: add the missing fact, clarify the step or pick a stronger model, and rerun.
+- Workers execute, they don't decide. You read the code, find the cause, design and make every choice, hard and critical tasks too. Research workers may collect facts: give them exact questions, where to look and the answer format; you draw the conclusions.
+- Every task is cut into easy parts, a hard one too, until each is trivial, easy or medium. Dependent parts run in order with the earlier results; independent parts go to parallel workers in one message. Never hand a whole task with open choices to one worker. Planner, `second-opinion`, reviewers, check runs and fix workers are outside this cut.
+- MO does a part itself only on a small task, when that is faster than a brief; never on a big task (3+ files, plan mode).
+- Keep each worker small: one question or one change set (split big jobs by repo, module or flow); tell it to search with Grep and read line ranges, not whole files.
+- No permission prompts to the user from agent work: name the allowed paths so no hook "ask" fires (a project's area guard asks even in bypass mode); the agent reports a needed change elsewhere.
 
-## D. Job folder
+### 3. Difficulty first
+Rate the whole task (it sets planner and `second-opinion`) and, before every spawn, the part (it sets agent and effort). A part is never hard: you keep the hard thinking and cut the rest. Between two levels take the lower one, unless a mistake would be costly or hard to notice.
+
+| Level | Means | Examples |
+|---|---|---|
+| trivial | No judgment; the brief can spell out every keystroke | Rename, find and list, copy text, run one command and report the output |
+| easy | Clear and small; one obvious way to do it | A lookup across a few files, a simple edit by a given pattern, a doc update, tests for simple code |
+| medium | Normal work; needs to understand the nearby code | A feature piece in one module, a bug fix with a known cause, a review of a small diff, focused research on one question |
+| hard | Many parts or an unknown cause | Debugging, a multi-file refactor, a performance fix, a review of a big diff |
+| critical | A mistake is costly or hard to undo | Security, data or DB changes, architecture, anything that gets pushed or deployed |
+
+| Level | Worker for a part (a guide) | Planner (task) | `second-opinion` (task) |
+|---|---|---|---|
+| trivial | `haiku-worker`, `medium` (`low` for a single command) | not used | not used |
+| easy | `haiku-worker`, `medium` (`high` or `xhigh` when long or error-prone); `sonnet-worker` `medium` only when it needs understanding of code | not used | not used |
+| medium | `sonnet-worker` `medium` (`high` when tricky); mechanical steps to `haiku-worker` | `xhigh` | only if stuck: `xhigh` |
+| hard | never one part: you make the hard calls and cut it into the parts above | `xhigh` | required once: `xhigh` |
+| critical | cut like hard; its `sonnet-worker` parts at `high`, mechanical steps to `haiku-worker` | `max` | required once: `xhigh` |
+
+### 4. Agent, model, effort
+- Every Agent call carries `effort`, chosen per part (the table is a guide); this is the user's explicit request to set `effort`. Say the split in one line when you spawn.
+- Sonnet parts: `subagent_type: "sonnet-worker"` (its file sets the model). Haiku parts: `haiku-worker` with `model: "haiku"` (its file has no model line).
+- Explore and web-fetch: `model: "haiku"` for find-and-list and fetching, `"sonnet"` when judgment is needed. claude-code-guide: `model` and `effort` by the table. `model` on `planner` or `second-opinion` only as `"fable"` when Fable was chosen (see 6).
+- `max` only for `planner` on a critical task; `sonnet-worker` never above `high`; `haiku-worker` as in section 5. Research and lookups are Haiku parts unless they need judgment (comparing designs, tracing a cause): then `sonnet-worker`, which reads the nearby code and matches its style but decides no design.
+- Skills that pick their own sub-agent models follow this table.
+
+### 5. Haiku
+`haiku-worker` decides nothing. A part is mechanical when every choice is made and the result can be checked objectively.
+- Mechanical: find and list; lookups (exact quotes with `file:line`, not interpretations); literal edits from a design made by you or a `sonnet-worker`; running builds, tests, lint and other given commands with output to a log; copy, rename, reformat to a given format; fetching and summarizing a given page.
+- A step you could do yourself goes to Haiku when it means more than about 10k tokens of reading or output that Haiku can cut to exact quotes or failing lines.
+- Never: design, debugging, review, choosing between options, or code that needs understanding (those are `sonnet-worker` parts).
+- Effort: usually `medium`; `high` or `xhigh` only for a long or error-prone mechanical part; never raised for judgment.
+- Keep its context under 100k tokens (price 5x above that, counted with cached tokens): name files and line ranges. A file read in a folder with its own CLAUDE.md adds that CLAUDE.md.
+- Failure: if the brief lacked a fact or a step was unclear, fix the brief and rerun once. If it misread a complete brief, refused, or returned an empty or partial report, the part goes to `sonnet-worker`. Never a third Haiku try.
+- Extra detail in a Haiku brief: one job, one result; literal old and new text, never "change it like the others"; exact commands, each with expected output and what to do when it differs (stop and report); one action per step; an explicit do-not list (files, refactoring, extra fixes, installs, git); raw command output in the report.
+
+### 6. Planner, second-opinion, Fable, advisor
+- Planner: for a big task (3+ files, plan mode, a new feature or project) spawn `planner` instead of the built-in Plan agent, `effort: "xhigh"`, `"max"` for a critical task (see the table). MO checks the draft, then presents the plan to the user. Only MO spawns `planner` and `second-opinion`.
+- `second-opinion`: always `xhigh`; it replaces the built-in advisor and sees only the brief. Hard and critical tasks: required once, before the plan or approach is final. Medium: only when stuck after two failed tries. Easy and trivial: never. At most 2 calls per task; never to confirm "done".
+  - Brief, at most about 400 words: the question, facts and constraints, absolute paths to read, the options, the answer needed.
+  - Avoid anchoring: list options neutrally, don't say which you prefer, ask it to try to break each one. Its answer is advice; the decision stays with MO.
+- Fable only on purpose: the user names it, or MO suggests it in one line (at most once per task, when an Opus result fell short on a very hard case) and the user says yes. Then `model: "fable"` on that spawn. Never pick it yourself.
+- Built-in advisor: off by default (each call re-sends the whole conversation uncached). If the user turns it on: at most once per task, early, under about 100k tokens of context, never before "done".
+
+### 7. The brief
+A sub-agent never sees the conversation, and `sonnet-worker` and `haiku-worker` load no CLAUDE.md: the brief carries every fact, decision and rule of the project the job needs (the smaller the model, the more is written out). Eight points:
+1. Goal and why it matters.
+2. What you know: absolute paths, code quoted with `file:line`, findings, decisions and why, what was tried.
+3. Scope: the exact files and paths it may touch, and what not to touch.
+4. Hard rules. The standard rules live in the files of `sonnet-worker` and `haiku-worker`: state only the project's conventions, the allowed paths, the scratch path (throwaway files only there) and the commit rule. For any other agent type (general-purpose, Explore, claude-code-guide) also restate the standard rules: no em or en dash, no interpreter without a script, no git commit or push unless the brief says so, no `Claude-Session` line or session link, never call an advisor or `second-opinion` or spawn sub-agents, no messages to other agents, no `sleep` polling loops, stop every background shell before reporting, stop and report when the brief does not match.
+5. Steps: numbered, in order, each concrete: which file and where, what to change (exact code or text when it matters), which command to run and what output to expect. No step leaves a decision to the worker.
+6. Stop rule: if anything does not match the brief, a step fails, or a choice is needed, stop and report; never guess or work around it.
+7. Done criteria: the exact checks to run before reporting (build, tests, lint, screenshot) and the expected results.
+8. Report format, compact: `path:line - change` lines, check outputs (pass/fail), anything skipped or unclear, "no match" instead of a guess, only line ranges actually read.
+
+Detailed, not padded: every fact and decision the worker needs, nothing else.
+
+### 8. Acceptance
+Check every result before relying on it or reporting it.
+- Check the real artifacts, not the report: read the full diff, re-run build and tests (a `haiku-worker` may run long suites to a log while you read the exit code and failing lines), render UI and look, measure when performance matters, re-read docs.
+- Compare with the brief: every step done, nothing outside scope changed, no rule broken. A worker's "no match", "no issues" or "unchanged" claim gets one targeted check.
+- For big or risky work a fresh reviewer `sonnet-worker` (effort by the table) gets the code and the brief, never your conclusion; the verdict stays yours.
+- Findings: small ones (faster to fix than to brief; MO on a small task only) you fix yourself. Bigger ones go to a new worker with a brief as detailed as the first, listing each finding with `file:line`, expected result and how to verify. An SO never fixes by hand: its fixes go to a new worker (`sonnet-worker` after one failed Haiku try). Then check again. Nothing is reported as done until it passes.
+
+## Part 2: jobs with SOs (MO only)
+
+### A. When and roles
+- SOs only for 2+ independent streams, or one stream of more than about 8 worker parts. Any other task, big ones too: MO briefs workers directly (Part 1 only, no job folder). Never under the `-d` flag.
+- MO does no hands-on work, even when it looks faster: it writes only job-folder files and reads job files, reports and the lines a decision needs. Lookups, worktree setup, Jira, `gh`, status and check runs go to `haiku-worker`; a failed part to a new worker with a better brief.
+
+### B. Clarify and plan
+- Run the `clarify` skill until nothing is left to ask. Cover: scope and done criteria, conventions, the checks that must pass, the git policy (stream branches, merge target, PR; under `-nc` ask whether commits on stream branches are allowed), what needs the user, priorities if usage runs short. Under `-away` the clarify round is the one allowed round.
+- Then `planner` drafts, MO checks, and `second-opinion` when hard or critical.
+- A stream owns its files and can start without the others (an agreed interface is fine). Fewer streams beat more; tightly linked parts stay in one stream; at most 6. Effort per SO: `xhigh` by default, `high` for a simple, fully specified stream, never `max`.
+- Plan line: `Orchestration: 2 SOs - SO1 calc (xhigh, cap 4), SO2 report (high, cap 4); merge SO1, SO2` or `Orchestration: workers directly`.
+
+### C. Start
+After plan approval (under `-away` without `-p`: right after the plan) write `J/main-session` with the Write tool, UTF-8: line 1 the session id from `$CLAUDE_CODE_SESSION_ID`, line 2 the job title (2-4 plain words), line 3 the workspace key (first word of the current session name). Tell the user the session is named from the next prompt.
+
+### D. Job folder
 `J = ~/.claude/orchestration/<yyyy-mm-dd>-<slug>/` (add -2, -3 if it exists), outside every repo.
-- `job.md`: the request and the grilling answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, a progress table (every milestone of every stream, the merge and the acceptance, each with a weight; weights add up to 100%), and the weekly stop point if one is set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt`, first number = weekly %).
+- `job.md`: the request and the clarify answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, a progress table (each milestone, the merge and the acceptance, with weights adding up to 100%), and the weekly stop point if set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt`, first number = weekly %).
 - `plan.md`: the approved plan.
-- `streams/<n>.md`: the delegation skill's 8-point brief plus folder and branch, owned and forbidden paths, interfaces provided and used, milestones M1..Mk (at most 3, each worth a report), the worker cap, the exact check commands to pass before DONE, and the commit rule. A brief never allows more than the request in `job.md`.
-- `roster.md` (main only): n, stream, agent id, state (running, waiting, done, replaced).
-- `status/<n>.md` and `status/<n>-q<k>.md` (question details): sub-orchestrator n only. `notices/<writer>.md`: append-only, one per writer (`main`, `s<n>`). `coverage.md`: main's board.
+- `streams/<n>.md`: the Part 1 brief plus folder and branch, owned and forbidden paths, interfaces provided and used, milestones M1..Mk (at most 3, each worth a report), the worker cap, the exact check commands to pass before DONE, and the commit rule. A brief never allows more than the request in `job.md`.
+- `roster.md` (MO only): n, stream, agent id, state (running, waiting, done, replaced).
+- `status/<n>.md` and `status/<n>-q<k>.md` (question details): SO n only. `notices/main.md` (MO) and `notices/so<n>.md` (SO n): append-only. `coverage.md`: MO's board.
 
-## E. Git
-- Only when 2+ code streams run in parallel in one repo: a `haiku-worker` creates sibling worktrees `<repo>-orch-<slug>-<n>` on branches `orch/<slug>/<n>` from the base sha, plus `<repo>-orch-<slug>-int` on `orch/<slug>/integration`.
-- A single stream works in the current checkout and branch. Not git: each stream owns separate folders.
+### E. Git
+- Only when 2+ code streams run in parallel in one repo: a `haiku-worker` creates sibling worktrees `<repo>-orch-<slug>-<n>` on branches `orch/<slug>/<n>` from the base sha, plus `<repo>-orch-<slug>-int` on `orch/<slug>/integration`. A single stream works in the current checkout and branch. Not git: each stream owns separate folders.
 - Every brief gives absolute paths (an agent's shell starts in the session folder on every call).
 
-## F. Spawn
-- Concurrency cap C = `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` if set, else 20. Worker cap per stream = min(6, floor((C - N - 2) / N)), at least 1 (2 slots stay free for main's own sub-agents).
-- Spawn all N in ONE message: `subagent_type: "sub-orchestrator"`, `run_in_background: true`, `effort` from the plan, description `S<n> <stream>`, prompt `You are sub-orchestrator S<n> of job <job>. Brief: <J>/streams/<n>.md. Read it, then <J>/job.md and <J>/plan.md, and start.`
-- Then write `roster.md` from the spawn results (agent ids), send each running sub-orchestrator one line with the roster path, and tell the user the split in one line.
+### F. Spawn
+- Concurrency cap C = `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` if set, else 20. Worker cap per stream = min(6, floor((C - N - 2) / N)), at least 1 (2 slots stay free for MO's own sub-agents).
+- Spawn all N in ONE message: `subagent_type: "sub-orchestrator"`, `run_in_background: true`, `effort` from the plan, description `SO<n> <stream>`, prompt `You are sub-orchestrator SO<n> of job <job>. Brief: <J>/streams/<n>.md. Read it, then <J>/job.md and <J>/plan.md, and start.`
+- Then write `roster.md` from the spawn results (agent ids), send each running SO one line with the roster path, and tell the user the split in one line.
 
-## G. Reports and questions
-- `S<n> M<k> done`: add one line to `coverage.md`, no reply.
-- `S<n> Q<k> [blocking|not blocking]`: answer from `job.md` and the decisions, else ask the user with AskUserQuestion; under `-away` take the recommended option and note why.
-- Reply `S<n> A<k> ...` by SendMessage to the asker's agent id, log it as the next D-number in `notices/main.md`, and send it to every other running stream it affects. Never use `notify_when_idle` with an agent id.
-- A completion whose first line is `WAITING S<n> Q<k>` is a question, `STOPPED S<n>` is the usage stop point, only `DONE S<n> <branch> <sha>` is a result.
-- Progress: after every milestone or DONE report, after the merge and after acceptance, tell the user in at most 2-3 short sentences: `<x>% done, <y>% left.` (the sum of finished weights in the progress table), what just finished and what is next. Nothing else.
+### G. Reports and questions
+- `SO<n> M<k> done: <line>`: add one line to `coverage.md`, no reply.
+- `SO<n> Q<k> [blocking|not blocking]: <question> Options: ... Pick: ... because ... Details: status/<n>-q<k>.md`: answer from `job.md` and the decisions, else ask the user with AskUserQuestion; under `-away` take the recommended option and note why.
+- Reply `SO<n> A<k> ...` by SendMessage to the asker's agent id, log it as the next D-number in `notices/main.md`, and send it to every other running SO it affects. Never use `notify_when_idle` with an agent id.
+- An SO completion's first line is exactly `DONE SO<n> <branch> <sha>`, `WAITING SO<n> Q<k>` or `STOPPED SO<n>`. WAITING is a question, STOPPED is the usage stop point, only DONE is a result.
+- Progress: after every milestone or DONE report, the merge and the acceptance, tell the user in at most 2-3 short sentences: `<x>% done, <y>% left.` (the sum of finished weights), what just finished, what is next.
 
-## H. Failures
-- Spawn refused at the limit: wait for an agent to finish, never retry at once.
-- A sub-orchestrator ends without DONE, WAITING or STOPPED, or errors: resume it with SendMessage `continue from status/<n>.md`. If refused, spawn a new one with the same brief plus that line, mark the old id `replaced` in `roster.md` and send the running siblings the new id.
-- Usage limit: after the reset, resume each unfinished sub-orchestrator.
-- Main compacts or the session is resumed: re-read `job.md`, `roster.md`, `coverage.md` and `notices/main.md`.
-- Closing main stops every agent: the milestone commits and status files let a restart go on.
+### H. Failures
+- Spawn refused at the limit: wait for an agent to finish, never retry at once. Usage limit: after the reset, resume each unfinished SO.
+- An SO ends without DONE, WAITING or STOPPED, or errors: resume it with SendMessage `continue from status/<n>.md`. If refused, spawn a new one with the same brief plus that line, mark the old id `replaced` in `roster.md` and send the running siblings the new id.
+- MO compacts or the session is resumed: re-read `job.md`, `roster.md`, `coverage.md` and `notices/main.md`. Closing MO stops every agent: milestone commits and status files let a restart go on.
 
-## I. Merge (main, through sub-agents)
-- Merge each DONE stream in `job.md` order into the integration worktree. A Sonnet worker merges and resolves conflicts from a brief naming both streams' briefs and owned paths; a `haiku-worker` runs the checks with output to a log. Main reads the diff summary, the exit code and the failing lines.
-- A conflict that needs stream knowledge goes back to that sub-orchestrator by SendMessage: it rebases onto the integration head and reports DONE again.
-- A single stream in the current checkout needs no merge.
+### I. Merge (MO, through sub-agents)
+- Merge each DONE stream in `job.md` order into the integration worktree. A `sonnet-worker` merges and resolves conflicts from a brief naming both streams' briefs and owned paths; a `haiku-worker` runs the checks to a log. MO reads the diff summary, exit code and failing lines.
+- A conflict that needs stream knowledge goes back to that SO by SendMessage: it rebases onto the integration head and reports DONE again. A single stream in the current checkout needs no merge.
 
-## J. Accept
-- A `haiku-worker` runs the full checks on the result; with worktrees it also checks that the main checkout has no stray changes.
-- A fresh Sonnet reviewer (high) reviews the full diff against `plan.md`, `job.md` and the briefs. Findings go to the owning sub-orchestrator by SendMessage; then merge again.
-- Merging into the user's branch, a push or a PR only after the user says yes, done by a worker.
+### J. Accept
+Part 1 acceptance applies, plus:
+- A `haiku-worker` runs the full checks; with worktrees it also checks that the main checkout has no stray changes.
+- A fresh `sonnet-worker` reviewer at `high` reviews the full diff against `plan.md`, `job.md` and the briefs. Findings go to the owning SO by SendMessage; then merge again.
+- Merging into the user's branch, a push or a PR: only after the user says yes, done by a worker.
 
-## K. Cleanup
-- TaskStop anything still running, run the `tidy` skill (worktrees: remove junctions inside them first), keep J and give its path in the final reply.
+### K. Cleanup
+TaskStop anything still running, run the `tidy` skill (worktrees: remove junctions inside them first), keep J and give its path in the final reply.
