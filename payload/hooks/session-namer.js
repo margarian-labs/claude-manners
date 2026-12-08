@@ -12,7 +12,7 @@ const CHILD_TIMEOUT_MS = 45000;
 const TTL_MS = 30 * 24 * 3600 * 1000;
 const TAIL = 1024 * 1024;
 const NOT_THE_USER = /^(?:continue$|<|\[(?:cross-session|request interrupted)|another claude session sent|your claude\.ai usage |you can continue now\.)/i;
-const PROTECTED = /^\S+ Orchestrator\b/;
+const PROTECTED = /^\S+ (?:MO|Orchestrator)\b/;
 const LOCAL_CMD = /^\/(clear|compact|rename|resume|model|exit|help)\b/i;
 const FLAG_NAMES = ['d', 'w', 'nc', 'q', 'rc', 'a', 'p', 'm', 'nb', 'back'];
 const FLAG = '-(?:away(?:[\\s,]+\\d{1,3}%?)?|(?:' + FLAG_NAMES.join('|') + '))(?=[\\s,]|$)';
@@ -365,8 +365,8 @@ function orchName(title, key) {
   const t = String(title || '').replace(CONTROL, ' ').replace(DASHES, '-').replace(QUOTE_ENDS, '').replace(/,/g, '').replace(/\s+/g, ' ').trim();
   let words = t.split(' ').filter(Boolean);
   if (words[0] && words[0].toLowerCase() === k.toLowerCase()) words.shift();
-  words = words.filter((w) => w.toLowerCase() !== 'orchestrator');
-  const out = [k, 'Orchestrator', ...words];
+  words = words.filter((w) => !['orchestrator', 'mo'].includes(w.toLowerCase()));
+  const out = [k, 'MO', ...words];
   while (out.length > 2 && (out.length > 6 || out.join(' ').length > 48)) out.pop();
   return out.join(' ');
 }

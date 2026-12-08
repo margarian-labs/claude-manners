@@ -1,73 +1,39 @@
 {
   "id": "session-namer",
-  "title": "Session namer",
+  "title": "Session namer (replaced by Session names)",
   "group": "hooks",
-  "level": "recommended",
-  "summary": "Names each session with a short project key and title, such as \"WEB fix login\".",
-  "benefit": "Session lists show what each session is about, so they are easy to find.",
-  "solves": "A session list full of unnamed or random names you cannot tell apart.",
+  "level": "optional",
+  "summary": "Replaced by Session names. This entry installs nothing; it only lets sync remove the old entry.",
+  "benefit": "The old hook files leave cleanly when Session names arrives.",
+  "solves": "Two copies of the same hook loaded after the merge into Session names.",
   "use_cases": [
-    "Each session gets a short name that starts with a project key, such as \"APP records export\".",
-    "The name stays on the session's overall job; it changes only when the session moves to a different job.",
-    "The main session of a big task is always named <KEY> Orchestrator <job title>.",
-    "A name you set yourself is kept while it still fits the work.",
-    "You choose the projects folder and your own key per project, for example webshop = SHOP."
+    "On a PC with the old part: accept the two removal cards and the Session names card together."
   ],
-  "details": "Each session gets a short name such as WEB fix login, built from a project key and what the session is about. It is for you if you keep several sessions open and want to tell them apart at a glance. It copies a hook script and adds a UserPromptSubmit entry to your settings; the script runs on prompts and makes a small background Haiku call, which costs a little usage.",
+  "details": "The session namer is now part of Session names. On a PC that has the old parts, sync shows remove cards for Session id and Session namer and an add card for Session names. Accept all three together. This entry installs nothing, is hidden from the parts list, and stays until every PC has moved over.",
   "use": "auto",
   "trigger": "",
   "needs": [
-    "cmd:node"
+    "cmd:retired-part"
   ],
-  "files": [
-    {
-      "src": "payload/hooks/session-namer.sh",
-      "dest": "hooks/session-namer.sh",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/hooks/session-namer.js",
-      "dest": "hooks/session-namer.js",
-      "mode": "rendered"
-    }
-  ],
-  "settings": [
-    "payload/settings/fragments/hooks-session-namer.json"
-  ],
+  "files": [],
+  "settings": [],
   "rules": [],
   "mcp": [],
   "plugins": [],
-  "values": [
-    {
-      "key": "PROJECTS_ROOT",
-      "file": "hooks/session-namer.js",
-      "ask": "Folder that holds your projects, full path or inside your home folder; several as a JSON list, for example [\"Desktop/code\",\"Desktop/Projects\"] (leave empty for Desktop/Projects)",
-      "default": ""
-    },
-    {
-      "key": "LABELS",
-      "file": "hooks/session-namer.js",
-      "ask": "Project folder name (lower case) to a key of at most 4 capital letters, as JSON, for example {\"webshop\":\"SHOP\"} (leave {} to derive keys from folder names)",
-      "default": "{}"
-    }
-  ],
+  "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [
-    "node \"$CLAUDE_CONFIG_DIR/hooks/session-namer.js\" --check | grep -q '^ok '",
-    "printf '%s' '{}' | bash \"$CLAUDE_CONFIG_DIR/hooks/session-namer.sh\""
-  ],
+  "verify": [],
   "tokens_always_on": {
     "value": 0,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": null,
-    "how": "not measured yet"
+    "value": 0,
+    "how": "estimated chars/2.6"
   },
-  "cost_note": "Each naming makes a small background Haiku call, and verify makes one too; both use a little of your usage.",
   "quality": "tried",
-  "risk": "Runs on prompts and starts a small background Haiku call to name each session, which costs a little usage.",
+  "risk": "Installs nothing.",
   "ask_alone": false,
   "license": null
 }
