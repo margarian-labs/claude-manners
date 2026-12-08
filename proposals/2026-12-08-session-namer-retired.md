@@ -22,7 +22,7 @@ ask_alone: false
 
 ## What changes
 
-Session namer is now part of Session names, so this entry is retired. The main session of a big task is now named `<KEY> MO <job title>` (MO = main orchestrator) instead of `<KEY> Orchestrator <job title>`; older `<KEY> Orchestrator ...` names stay protected.
+Session namer is now part of Session names, so this entry is retired. The main session of a job with sub-orchestrators (SOs) is now named `<KEY> MO <job title>` (MO = main orchestrator), no longer `<KEY> Orchestrator <job title>`; older `<KEY> Orchestrator ...` names stay protected.
 
 Accept this card together with the Session names card and the Session id removal card. Accepted together, nothing is deleted and your settings stay. Accepted alone, the two hook files are deleted and the UserPromptSubmit entry is removed from your settings.
 

@@ -351,6 +351,14 @@ t('the namer cuts a main orchestrator name to 6 words and 48 characters', () => 
   assert.equal(orchName('GEN MO Billing', 'GEN'), 'GEN MO Billing');
 });
 
+t('the namer drops the role word only right after the key, never from title words', () => {
+  const { orchName } = namerModule();
+  assert.equal(orchName('Fix MO report', 'GEN'), 'GEN MO Fix MO report');
+  assert.equal(orchName('Orchestrator audit', 'GEN'), 'GEN MO Orchestrator audit');
+  assert.equal(orchName('GEN MO Fix MO report', 'GEN'), 'GEN MO Fix MO report');
+  assert.equal(orchName('GEN Orchestrator audit of Orchestrator', 'GEN'), 'GEN MO audit of Orchestrator');
+});
+
 t('the namer leaves an Orchestrator-named session alone', () => {
   const home = makeHome('namer-orch-name');
   const lock = path.join(namerState(home), 'l1.lock');
