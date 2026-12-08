@@ -9,7 +9,7 @@ import { fetchAndUpdate, git, headCommit, listTags, lsTree, resolveVersion, show
 import { validateEntry } from './lib/catalog.mjs';
 import { parseFrontmatter, pending, validateProposal } from './lib/proposals.mjs';
 import { check, defaultCtx, defaultRun, runVerify } from './lib/conditions.mjs';
-import { absOf, applyPlan, defaultMerge as merge, encodeHome, expandFiles, installedSkills, mergedValues, planDropped, planPart } from './lib/install.mjs';
+import { absOf, applyPlan, defaultMerge as merge, encodeHome, expandFiles, installedSkills, mergedValues, planDropped, planPart, settingIdentity, shippedSettingIds } from './lib/install.mjs';
 import { beforeRename, migrate, NO_WAY_BACK } from './lib/legacy.mjs';
 import { applyRollback, catalogAt, planRollback, planUndo } from './lib/rollback.mjs';
 import { card, partCard, riskyPointers } from './lib/display.mjs';
@@ -22,12 +22,13 @@ const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'p
 const PACKS = {
   'pack-2026-11-21': {
     rules: {
-      'rules/setup-pack/core.md': ['core-rules', 'flags', 'style-and-coding', 'subagents', 'workflow'],
+      'rules/setup-pack/core.md': ['core-rules', 'flags', 'style-and-coding', 'orchestration', 'workflow'],
       'rules/setup-pack/accounts.md': ['two-accounts'],
     },
   },
 };
 const isAbsent = (v) => v && typeof v === 'object' && v.$absent === true;
+const isRetired = (e) => (e.needs ?? []).includes('cmd:retired-part');
 const iso = () => new Date().toISOString();
 const uniq = (a) => [...new Set(a)];
 const fill = (text, values) => String(text).replace(/\{\{([A-Za-z_][A-Za-z0-9_]*)\}\}/g, (m, k) => (values[k] ?? m));
@@ -290,7 +291,33 @@ function planPartItem(b, head, entry, x, cat) {
   return { entry, plan, dplan, installed, risky, questions, settingsConflicts, noop, files, ...(hasDrop && { drop }) };
 }
 
-function planRemovalItem(b, entry) {
+function packHashes(b, head) {
+  const out = new Map();
+  for (const name of Object.keys(PACKS)) {
+    try {
+      for (const m of JSON.parse(showFileAt(b.repo, head, `migrations/${name}.json`).toString('utf8'))) if (m.installed_at && m.sha256_lf) out.set(m.installed_at.replace('<encoded-home>', encodeHome(b.home)), m.sha256_lf);
+    } catch { /* no map */ }
+  }
+  return out;
+}
+
+function claimsOf(b, entry, x, { cat, head, incoming, removing }) {
+  const claims = { files: new Map(), settings: new Map() };
+  const live = [];
+  for (const o of cat.values()) {
+    if (o.id === entry.id || isRetired(o) || removing.has(o.id)) continue;
+    const installed = b.state.parts[o.id]?.installed === true;
+    if (installed || incoming.has(o.id)) live.push({ o, installed });
+  }
+  live.sort((p, q) => Number(q.installed) - Number(p.installed));
+  for (const { o } of live) {
+    for (const it of expandFiles(o, b.repo, head, { home: b.home, lenient: true })) if (!claims.files.has(it.dest)) claims.files.set(it.dest, o.id);
+    for (const sid of shippedSettingIds(o, { repo: b.repo, commit: head, values: x.values ?? b.state.values, merge })) if (!claims.settings.has(sid)) claims.settings.set(sid, o.id);
+  }
+  return claims;
+}
+
+function planRemovalItem(b, entry, x, run) {
   const id = entry.id;
   const rp = planRollback(b.state, null, { repo: b.repo, configDir: b.cfg, home: b.home, merge, values: b.state.values });
   const mine = (dest) => b.state.files[dest]?.part === id;
@@ -300,9 +327,25 @@ function planRemovalItem(b, entry) {
     entries: rp.settings.entries.filter((e) => b.state.settings[e.key]?.part === id),
     mcp: rp.mcp.filter((m) => m.part === id),
     problems: rp.problems.filter((p) => mine(p.dest)),
+    moves: [],
   };
+  const claims = claimsOf(b, entry, x, run);
+  const claimed = (dest) => claims.files.has(dest);
+  rem.ops = rem.ops.map((o) => (claimed(o.dest) ? { kind: 'owner', dest: o.dest, to: claims.files.get(o.dest), why: 'claimed' } : o));
+  rem.asks = rem.asks.filter((q) => !claimed(q.dest));
+  rem.problems = rem.problems.filter((p) => !claimed(p.dest));
+  for (const e of rem.entries) {
+    const to = claims.settings.get(settingIdentity(b.state.settings[e.key]));
+    if (to) rem.moves.push({ key: e.key, to });
+  }
+  rem.entries = rem.entries.filter((e) => !rem.moves.some((m) => m.key === e.key));
   const ops = [];
-  rem.ops = rem.ops.map((o) => (o.why === 'restore-original' && o.hash === b.state.files[o.dest].hash ? { ...o, kind: o.expect === null ? 'untrack' : 'delete', why: 'same-as-part', hash: null, bytesFrom: undefined } : o));
+  const pack = packHashes(b, run.head);
+  rem.ops = rem.ops.map((o) => {
+    if (o.kind === 'owner' || o.why !== 'restore-original') return o;
+    const why = o.hash === b.state.files[o.dest].hash ? 'same-as-part' : o.hash === pack.get(o.dest) ? 'pack-copy' : null;
+    return why ? { ...o, kind: o.expect === null ? 'untrack' : 'delete', why, hash: null, bytesFrom: undefined } : o;
+  });
   for (const o of rem.ops) {
     if (o.kind === 'put') ops.push({ kind: 'file', dest: o.dest, bytes: o.bytes ?? fs.readFileSync(o.bytesFrom) });
     else if (o.kind === 'delete') ops.push({ kind: 'file', dest: o.dest, action: 'remove' });
@@ -370,7 +413,7 @@ function stepsOf(b, entry, plan, values) {
 }
 
 function newRes(run) {
-  return { run: run.id, written: [], adopted: [], tracked: [], held: [], removed: [], restored: [], kept: [], settings_written: [], settings_skipped: [], settings_reverted: [], settings_conflicts: [], mcp: [], steps: [], warnings: [] };
+  return { run: run.id, written: [], adopted: [], tracked: [], held: [], removed: [], restored: [], kept: [], settings_written: [], settings_skipped: [], settings_reverted: [], settings_conflicts: [], moved: [], settings_moved: [], mcp: [], steps: [], warnings: [] };
 }
 
 function execMcp(b, plan, res) {
@@ -432,6 +475,12 @@ function execMcpRollback(b, plan, res, config) {
 function removeFiles(b, ops, runDir, answers, res) {
   const { cfg, state } = b;
   for (const op of ops) {
+    if (op.kind === 'owner') {
+      state.files[op.dest] = { ...state.files[op.dest], part: op.to };
+      save(state, cfg);
+      res.moved.push(op.dest);
+      continue;
+    }
     const abs = absOf(cfg, op.dest);
     const stateOnly = op.kind === 'untrack';
     const cur = stateOnly ? op.expect : hashFile(abs);
@@ -479,6 +528,12 @@ function revertSettings(b, entries, runDir, res) {
 function applyRemoval(b, item, runDir, answers, res) {
   const { cfg, state } = b;
   removeFiles(b, item.rem.ops, runDir, answers, res);
+  for (const { key, to } of item.rem.moves) {
+    if (state.settings[key]?.part !== item.entry.id) continue;
+    state.settings[key] = { ...state.settings[key], part: to };
+    res.settings_moved.push(state.settings[key].pointer);
+  }
+  save(state, cfg);
   if (item.rem.entries.length) revertSettings(b, item.rem.entries, runDir, res);
   for (const m of item.rem.mcp) execMcpRollback(b, { mcp: [m] }, res);
   const left = Object.values(state.files).some((f) => f.part === item.entry.id && f.mode !== 'seed') || Object.values(state.settings).some((s) => s.part === item.entry.id);
@@ -553,6 +608,7 @@ function resLines(res) {
   n('Your edits kept', res.kept);
   n('Settings written', res.settings_written);
   n('Settings skipped (yours differ; ask to accept)', res.settings_skipped);
+  n('Ownership moved to the part that ships it', [...res.moved, ...res.settings_moved]);
   n('Settings reverted', res.settings_reverted);
   n('Settings that could not be reverted (you changed them)', res.settings_conflicts);
   for (const m of res.mcp) l.push(`MCP server ${m.name}: ${m.action}`);
@@ -587,9 +643,9 @@ function pendingList(b, head, cat, proposals, cctx = condCtx(b)) {
   return { visible, hidden, unknown: pend.unknown };
 }
 
-function itemFor(b, head, cat, p, x) {
+function itemFor(b, head, cat, p, x, claimSets) {
   const entry = cat.get(p.meta.part.replace(/^new:/, ''));
-  if (p.meta.kind === 'remove') return planRemovalItem(b, entry);
+  if (p.meta.kind === 'remove') return planRemovalItem(b, entry, x, { cat, head, ...claimSets });
   return planPartItem(b, head, entry, x, cat);
 }
 
@@ -637,13 +693,20 @@ function cmdApply(b, dryFlag) {
   const only = list(a, 'proposals');
   const shown = wantsApply ? visible.filter((p) => acceptIds.has(p.id)) : (dry && only.length ? visible.filter((p) => only.includes(p.id)) : visible);
 
+  const partOf = (p) => p.meta.part.replace(/^new:/, '');
+  const accepted = wantsApply ? shown : visible;
+  const claimSets = {
+    incoming: new Set(accepted.filter((p) => p.meta.kind !== 'remove').map(partOf)),
+    removing: new Set(accepted.filter((p) => p.meta.kind === 'remove').map(partOf)),
+  };
+
   withEntries(b, x, shown.map((p) => cat.get(p.meta.part.replace(/^new:/, ''))).filter(Boolean));
   const items = [];
   const questions = [...x.questions];
   for (const p of shown) {
     let item;
     try {
-      item = itemFor(b, head, cat, p, x);
+      item = itemFor(b, head, cat, p, x, claimSets);
     } catch (e) {
       if (wantsApply) throw new Error(`${p.id}: ${e.message}`);
       items.push({ p, error: e.message });
@@ -1263,6 +1326,7 @@ function cmdAdopt(b) {
   try { mig = JSON.parse(showFileAt(b.repo, head, `migrations/${from}.json`).toString('utf8')); } catch { throw new Error(`no migration map migrations/${from}.json in the clone`); }
   const { cat } = loadCat(b, head);
   const { state, cfg } = b;
+  const current = (id) => cat.has(id) && !isRetired(cat.get(id));
   const bySrc = new Map();
   for (const e of cat.values()) for (const it of expandFiles(e, b.repo, head, { home: b.home, lenient: true })) bySrc.set(it.src, { entry: e, item: it });
 
@@ -1282,10 +1346,11 @@ function cmdAdopt(b) {
   }
   const packDir = path.join(cfg, 'rules', 'setup-pack');
   const packFiles = fs.existsSync(packDir) ? walk(packDir).map((r) => `rules/setup-pack/${r}`) : [];
-  for (const [file, ids] of Object.entries(PACKS[from]?.rules ?? {})) if (packFiles.includes(file)) for (const id of ids) if (cat.has(id)) had.add(id);
+  for (const [file, ids] of Object.entries(PACKS[from]?.rules ?? {})) if (packFiles.includes(file)) for (const id of ids) if (current(id)) had.add(id);
   const enabled = enabledPlugins(cfg);
   for (const e of cat.values()) if (e.plugins.length && e.plugins.every((p) => enabled.has(p.name))) had.add(e.id);
 
+  for (const e of cat.values()) if (isRetired(e)) had.delete(e.id);
   const hadEntries = [...cat.values()].filter((e) => had.has(e.id));
   const x = withEntries(b, baseX(b), hadEntries);
   if (x.questions.length) return ask(x.questions);
@@ -1343,7 +1408,7 @@ function cmdAdopt(b) {
   save(state, cfg);
 
   const packHash = new Map(mig.filter((m) => m.installed_at).map((m) => [m.installed_at, m.sha256]));
-  const covered = new Set(Object.entries(PACKS[from]?.rules ?? {}).filter(([, ids]) => ids.some((id) => cat.has(id))).map(([file]) => file));
+  const covered = new Set(Object.entries(PACKS[from]?.rules ?? {}).filter(([, ids]) => ids.some((id) => current(id))).map(([file]) => file));
   const editedRules = [];
   const keptRules = [];
   for (const dest of packFiles) {
