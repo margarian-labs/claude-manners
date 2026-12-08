@@ -12,7 +12,7 @@
     "A bug fix starts with a test that reproduces the bug.",
     "Without \"-p\" or a request, a one-line rule skips this loop, so small changes are not slowed down."
   ],
-  "details": "Claude writes one failing test, runs it to see it fail, writes the least code that passes, then cleans up. A one-line rule limits the full loop to when you ask or use -p. The skill also has a short guide to writing good tests. Instructions only, so no code runs on its own. A copy of the Superpowers skill (MIT, Jesse Vincent, github.com/obra/superpowers).",
+  "details": "Claude writes one failing test, runs it to see it fail, writes the least code that passes, then cleans up. A one-line rule limits the full loop to when you ask or use -p. The skill also has a short guide to writing good tests. Instructions only, so no code runs on its own.",
   "use": "auto",
   "trigger": "",
   "needs": [],

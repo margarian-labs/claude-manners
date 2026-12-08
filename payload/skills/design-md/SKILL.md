@@ -22,10 +22,9 @@ Read `INDEX.md` and show the names with their one-line look, grouped loosely (fi
    - Proprietary fonts become the free substitute the file names in its "Font Substitutes" note.
    - No logos, wordmarks, mascots or trademarked phrases; never present the result as the brand's own.
    - Keep the tokens (colours, spacing, radius, shadows, motion) and component rules.
-   - Add one line at the top: `Inspired by <brand>'s public design language (via awesome-design-md, MIT).`
+   - Add one line at the top: `Inspired by <brand>'s public design language.`
 5. Then build or restyle with the `ui-craft` rules; the DESIGN.md is now the project's design system and wins over defaults.
 
 ## Notes
 
-- The files were written from public websites by the awesome-design-md contributors; values are their reading and may not match the live brand.
-- Source and licence: `VENDOR.md`.
+- The brand files were written from public websites; values may not match the live brand.

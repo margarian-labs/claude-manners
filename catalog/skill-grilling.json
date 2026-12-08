@@ -11,11 +11,10 @@
     "It starts only when that plan still rests on things you have not confirmed, never for small tasks or bug fixes.",
     "\"Grill me on this plan\" or \"/grilling\": the same interview whenever you ask, for any plan, decision or idea.",
     "Rounds of up to 4 questions, each with a recommended answer; every answer opens the next questions.",
-    "\"Grill me with docs\": terms go into GLOSSARY.md, hard-to-reverse decisions into ADRs (needs Domain modeling).",
     "Facts are Claude's job: it looks things up itself instead of asking you.",
     "Claude does not act on the plan until you confirm you both understand it the same way."
   ],
-  "details": "Claude interviews you in rounds of up to 4 questions with recommended answers until nothing is left assumed. It starts by itself before a big plan is final (a new project or feature, an architecture or data-model choice, anything costly to undo) when that plan rests on things you have not confirmed, and whenever you ask to be grilled. Finding facts is Claude's job, so it looks things up itself. With docs, it also writes settled terms and decisions down through the domain-modeling skill. It adds a skill folder that loads only when used; instructions only, so no code runs on its own.",
+  "details": "Claude interviews you in rounds of up to 4 questions with recommended answers until nothing is left assumed. It starts by itself before a big plan is final (a new project or feature, an architecture or data-model choice, anything costly to undo) when that plan rests on things you have not confirmed, and whenever you ask to be grilled. Finding facts is Claude's job, so it looks things up itself. It adds a skill folder that loads only when used; instructions only, so no code runs on its own.",
   "use": "auto",
   "trigger": "",
   "needs": [],
@@ -39,7 +38,7 @@
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 1096,
+    "value": 993,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",

@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
 const SITE = path.join('owner', 'site');
 const OUT = path.join('docs', 'index.html');
-export const SKIP = new Set(['sync-engine', 'skill-hallmark', 'plugin-superpowers']);
+export const hiddenFromSite = (e) => e.id === 'sync-engine' || (e.needs ?? []).includes('cmd:retired-part');
 const NEED_LABEL = { node: 'Node', python: 'Python', git: 'Git', pwsh: 'PowerShell 7' };
 const SKILL_DOC = /^skills\/[^/]+\/(?!(?:SKILL|VENDOR|SOURCES|LICENSE|README)\.md$).+\.md$/;
 const MOMENTS = [
@@ -30,7 +30,7 @@ export function readCatalog(repoDir) {
   const rank = (g) => { const i = GROUPS.indexOf(g); return i < 0 ? GROUPS.length : i; };
   return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()
     .map((n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')))
-    .filter((e) => !SKIP.has(e.id))
+    .filter((e) => !hiddenFromSite(e))
     .sort((a, b) => rank(a.group) - rank(b.group) || a.title.localeCompare(b.title));
 }
 

@@ -32,7 +32,7 @@ If you made a change by hand and have no Claude, use the [Suggestion](https://gi
 
 ## License
 
-Contributions are under this repo's MIT license (see [LICENSE](LICENSE)). By sending a suggestion you agree to that. Bundled third-party skills keep their own licenses.
+Contributions are under this repo's MIT license (see [LICENSE](LICENSE)). By sending a suggestion you agree to that. Original notices of other open-source work are kept in payload/skills/THIRD-PARTY-NOTICES.md.
 
 ## What the owner does
 

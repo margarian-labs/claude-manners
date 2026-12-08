@@ -6,12 +6,11 @@ level: recommended
 part: skill-ui-craft
 touches:
   - skills/ui-craft/SKILL.md
-  - skills/ui-craft/SOURCES.md
 tokens_always_on: 0
 tokens_how: estimated chars/2.6
 quality: tried
-risk: Text only - a few lines in the skill and its sources note; no code runs, no network.
-undo: Roll back this version, or restore skills/ui-craft/SKILL.md and skills/ui-craft/SOURCES.md from the previous version.
+risk: Text only - a few lines in the skill; no code runs, no network.
+undo: Roll back this version, or restore skills/ui-craft/SKILL.md from the previous version.
 needs: []
 after: []
 settings: []
@@ -21,7 +20,7 @@ ask_alone: false
 
 ## What changes
 
-Four short rules join the ui-craft skill, and its pointer for marketing websites now names `/real-design` instead of `/hallmark`:
+Four short rules join the ui-craft skill, and its pointer for marketing websites now names `/real-design`:
 
 - **Premium dark:** one deep tinted base, surfaces a step or two lighter instead of hairlines, and a metal or pale tone in the accent's place: the main action, the active nav marker, the chart line, the progress ring and switches that are on.
 - **Charts:** the main trend line may carry a faint fade of its own colour, with the last point marked and no gridlines when the axis labels carry the scale. One key percentage can be a ring.
@@ -38,4 +37,4 @@ Dashboards and app screens get a clearer recipe for a calm, premium dark look an
 
 ## Undo
 
-Roll back this version, or restore `skills/ui-craft/SKILL.md` and `skills/ui-craft/SOURCES.md` from the previous version.
+Roll back this version, or restore `skills/ui-craft/SKILL.md` from the previous version.

@@ -47,5 +47,3 @@ Letter spacing 0 under 16px; display text from 40px may go to -0.02em, from 56px
 - Light depth: `0 1px 2px rgba(0,0,0,.05)` small, `0 8px 24px rgba(0,0,0,.06)` floating. Dark: surface steps plus hairline, optional `inset 0 1px 0 rgba(255,255,255,.12)` top highlight.
 - Buttons: hero 44-48 tall, nav 32-36, side padding 16-20; secondary = raised surface plus hairline.
 - Motion: `cubic-bezier(0.22, 1, 0.36, 1)`; hover and press 120-180ms; menus 160-220ms; entrances 300-500ms; stagger 40-60ms for at most six items; rise 6-12px; press scale 0.97-0.98.
-
-Adapted from unslop by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop, CC BY 4.0. Changes: condensed, values selected.

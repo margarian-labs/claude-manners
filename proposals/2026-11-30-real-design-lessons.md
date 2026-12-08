@@ -6,7 +6,6 @@ level: recommended
 part: skill-real-design
 touches:
   - skills/real-design/SKILL.md
-  - skills/real-design/VENDOR.md
   - skills/real-design/references/craft.md
   - skills/real-design/references/microinteractions.md
   - skills/real-design/references/interaction-and-states.md
@@ -41,7 +40,7 @@ Facts are still never inferred.
 
 ## Why
 
-A comparison with emilkowalski/skills (MIT), pbakaus/impeccable (Apache-2.0) and Leonxlnx/taste-skill (MIT) on 2026-11-30 found these gaps. Our old rule put ease-in on exits, which makes closing feel slow. The credits are in the skill's VENDOR.md.
+A comparison with other design skills on 2026-11-30 found these gaps. Our old rule put ease-in on exits, which makes closing feel slow.
 
 ## How it affects the agent
 

@@ -1,6 +1,6 @@
 ---
 id: 2026-11-29-readable-pages-real-design
-title: Readable pages - points to Real Design instead of Hallmark
+title: Readable pages - points to Real Design
 kind: change
 level: recommended
 part: core-rules
@@ -20,11 +20,11 @@ ask_alone: false
 
 ## What changes
 
-The readable-pages skill names `real-design` where it named `hallmark`, for a new website, landing or marketing page.
+The readable-pages skill names `real-design` for a new website, landing or marketing page.
 
 ## Why
 
-Hallmark is now called Real Design. The old name would point the agent at a skill that is no longer installed.
+Real Design is the website design skill of this setup; the agent is pointed at it by its current name.
 
 ## How it affects the agent
 

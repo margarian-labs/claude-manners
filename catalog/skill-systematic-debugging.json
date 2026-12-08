@@ -13,7 +13,7 @@
     "After three failed fixes it stops and questions the approach.",
     "A helper script, find-polluter.sh, finds which test leaves stray files; Claude runs it only on purpose."
   ],
-  "details": "When there is a bug, a failing test or unexpected behavior, Claude works through four phases: find the root cause, compare with working code, test one hypothesis, then fix. The skill also ships notes on root-cause tracing, waiting on conditions and layered checks, and a helper script, find-polluter.sh, that Claude runs only on purpose. Instructions only otherwise. A copy of the Superpowers skill (MIT, Jesse Vincent, github.com/obra/superpowers).",
+  "details": "When there is a bug, a failing test or unexpected behavior, Claude works through four phases: find the root cause, compare with working code, test one hypothesis, then fix. The skill also ships notes on root-cause tracing, waiting on conditions and layered checks, and a helper script, find-polluter.sh, that Claude runs only on purpose. Instructions only otherwise.",
   "use": "auto",
   "trigger": "",
   "needs": [],

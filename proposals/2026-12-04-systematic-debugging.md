@@ -1,6 +1,6 @@
 ---
 id: 2026-12-04-systematic-debugging
-title: Systematic debugging - from Superpowers
+title: Systematic debugging - root cause before fix
 kind: add
 level: recommended
 part: skill-systematic-debugging
@@ -20,13 +20,13 @@ ask_alone: false
 
 ## What changes
 
-The Superpowers skill Systematic debugging becomes its own part: `skills/systematic-debugging/`. It has no rule file.
+The Systematic debugging skill becomes its own part: `skills/systematic-debugging/`. It has no rule file.
 
 ## Why
 
-It is one of the Superpowers skills that stay. In the owner's usage check (232 sessions since 2026-11-15) it was loaded 2 times. On a PC that still has the plugin, accept it together with "Superpowers plugin - replaced by five skills".
+In the owner's usage check (232 sessions since 2026-11-15) it was loaded 2 times.
 
-It is a copy of the skill from obra/superpowers (version 7.0.2, MIT, Jesse Vincent; the licence stays in the folder). Changes from the original: long dashes became plain hyphens; the references to the test-driven-development and verification-before-completion skills lost the "superpowers:" prefix and say "(if installed)".
+In the skill, the references to the test-driven-development and verification-before-completion skills say "(if installed)".
 
 ## How it affects the agent
 

@@ -179,9 +179,9 @@ test('partCard: cost wording for rule, settings, hook, plugin and MCP parts', ()
   assert.equal(lineOf(partCard(auto(0, null), { files: 2, settings: ['hooks'] }), 'Cost'), 'Cost: Text added by its hooks is not counted.');
   assert.equal(lineOf(partCard(auto(0, null), {}), 'Cost'), 'Cost: no tokens in every session, cost when used not measured yet.');
   assert.equal(lineOf(partCard(auto(null, 0), {}), 'Cost'), 'Cost: session cost not measured yet, nothing more when it is used.');
-  const plugin = partCard(auto(67, null), { rules: 1, plugins: ['superpowers'] });
+  const plugin = partCard(auto(67, null), { rules: 1, plugins: ['playwright'] });
   assert.equal(lineOf(plugin, 'Cost'), 'Cost: about 67 tokens in every session. Text added by the plugin is not counted.');
-  assert.ok(lineOf(plugin, 'Affects').endsWith('Writes 1 rule file. Installs the superpowers plugin.'));
+  assert.ok(lineOf(plugin, 'Affects').endsWith('Writes 1 rule file. Installs the playwright plugin.'));
   const mcp = partCard(auto(566, null), { rules: 1, mcp: ['memohopper'], outside: 2 });
   assert.ok(lineOf(mcp, 'Affects').endsWith('Writes 1 rule file. Adds the MCP server memohopper. Has 2 steps outside the Claude folder.'));
   assert.equal(lineOf(mcp, 'Cost'), 'Cost: about 566 tokens in every session. Text added by its MCP server is not counted.');

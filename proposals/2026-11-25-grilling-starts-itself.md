@@ -20,9 +20,9 @@ ask_alone: false
 
 ## What changes
 
-The grilling skill gets a new description, so Claude starts the interview by itself before a big plan is final: a new project or feature, an architecture or data-model choice, or anything costly to undo, when the plan still rests on things you have not confirmed. It still starts whenever you say "grill". Three short paragraphs are added: when it starts on its own it first says which unconfirmed assumptions made it start, and it stops if you do not want the interview; an instruction not to ask or wait (away mode) wins; and "with docs" it also loads the domain-modeling skill and writes settled terms and decisions down.
+The grilling skill gets a new description, so Claude starts the interview by itself before a big plan is final: a new project or feature, an architecture or data-model choice, or anything costly to undo, when the plan still rests on things you have not confirmed. It still starts whenever you say "grill". Two short paragraphs are added: when it starts on its own it first says which unconfirmed assumptions made it start, and it stops if you do not want the interview; and an instruction not to ask or wait (away mode) wins.
 
-The separate "Grill me" and "Grill with docs" parts leave the setup; this one skill covers both.
+The separate "Grill me" and "Grill with docs" parts leave the setup; this one skill replaces them.
 
 ## Why
 

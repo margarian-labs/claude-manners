@@ -5,8 +5,7 @@ description: Use when writing or editing prose other people will read - docs, RE
 
 # Plain writing
 
-Write so it reads like a careful person wrote it. The user's CLAUDE.md wins on any conflict (dash ban, brevity, PR description format). Distilled from Humanizer, Taste and Caveman (see SOURCES.md).
-
+Write so it reads like a careful person wrote it. The user's CLAUDE.md wins on any conflict (dash ban, brevity, PR description format).
 ## Structure tells: fix on one sighting
 
 1. **Not X but Y.** "not just X, but Y", "it's not X, it's Y", "X rather than Y", the same contrast split over two sentences, a clipped tail (", no guessing"). State the point. Keep a contrast only when the reader really holds the opposite belief. Applies in every language.

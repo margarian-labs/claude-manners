@@ -13,7 +13,7 @@
     "Any page or report: summary first, detail collapsed, checked with a screenshot (readable-pages skill).",
     "No em dash or en dash anywhere: replies, files, code or commits."
   ],
-  "details": "Claude gives short direct answers, honest pushback when your plan looks wrong, no em or en dashes, and readable pages and reports (a small readable-pages skill holds the page rules and loads on demand). It applies to every project and every session. It adds one plain-text rule file under ~/.claude/rules/ and one skill folder; no code runs and no network is used.",
+  "details": "Claude gives short direct answers, honest pushback when your plan looks wrong, no em or en dashes, and readable pages and reports (a small readable-pages skill holds the page rules and loads on demand). It applies to every project and every session. It adds one plain-text rule file under ~/.claude/rules/ and one skill folder; no code runs and no network is used. It also installs the notices file for bundled open-source work.",
   "use": "auto",
   "trigger": "",
   "needs": [],
@@ -21,6 +21,11 @@
     {
       "src": "payload/skills/readable-pages",
       "dest": "skills/readable-pages",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/THIRD-PARTY-NOTICES.md",
+      "dest": "THIRD-PARTY-NOTICES.md",
       "mode": "managed"
     }
   ],
@@ -39,7 +44,7 @@
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 1164,
+    "value": 1144,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",

@@ -5,7 +5,7 @@ description: Use when designing, building, redesigning or reviewing the look of 
 
 # UI craft
 
-Rules for interfaces that look designed, not generated. Distilled from unslop, Anthropic's frontend-design and Taste (see SOURCES.md); nothing here needs a tool or a package.
+Rules for interfaces that look designed, not generated; nothing here needs a tool or a package.
 
 ## 0. The project's system wins
 

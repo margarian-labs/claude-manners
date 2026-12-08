@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { footprint, validateStory, model, render, partsHtml, startsHtml, flagsHtml, momentsHtml, SKIP } from '../../owner/build-site.mjs';
+import { footprint, validateStory, model, render, partsHtml, startsHtml, flagsHtml, momentsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -87,7 +87,7 @@ test('validateStory accepts a correct story and names each mistake', () => {
 
 test('model on the real repo: one part per catalog file, unique ids, consistent stats', async () => {
   const ids = fs.readdirSync(path.join(ROOT, 'catalog')).filter((n) => n.endsWith('.json'))
-    .map((n) => JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', n), 'utf8')).id).filter((id) => !SKIP.has(id));
+    .map((n) => JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', n), 'utf8'))).filter((e) => !hiddenFromSite(e)).map((e) => e.id);
   const m = await model(ROOT);
   assert.deepEqual(m.parts.map((p) => p.id).sort(), ids.sort());
   assert.equal(new Set(m.parts.map((p) => p.id)).size, m.parts.length);
@@ -96,6 +96,13 @@ test('model on the real repo: one part per catalog file, unique ids, consistent 
   assert.equal(m.stats.auto + m.stats.you, m.stats.parts);
   const html = partsHtml(m.parts);
   for (const p of m.parts) assert.equal(html.split(`id="part-${p.id}"`).length, 2, p.id);
+});
+
+test('hiddenFromSite hides sync-engine and retired stubs only', () => {
+  assert.equal(hiddenFromSite({ id: 'sync-engine', needs: [] }), true);
+  assert.equal(hiddenFromSite({ id: 'skill-x', needs: ['cmd:retired-part'] }), true);
+  assert.equal(hiddenFromSite({ id: 'skill-x', needs: ['cmd:python'] }), false);
+  assert.equal(hiddenFromSite({ id: 'skill-x' }), false);
 });
 
 test('render on the real repo is deterministic and has no carriage returns', async () => {

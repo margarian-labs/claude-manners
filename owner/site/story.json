@@ -91,10 +91,6 @@
           "does": "Loads when Claude writes prose other people will read: removes AI-writing tells, checks no fact was lost."
         },
         {
-          "id": "skill-diagram-craft",
-          "does": "Loads when Claude draws a diagram by hand in SVG, HTML or Mermaid: type, layout, labels, accuracy."
-        },
-        {
           "id": "skill-ui-craft",
           "does": "Loads when Claude builds or reviews the look of an interface: rules against a generated look."
         },

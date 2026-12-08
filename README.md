@@ -39,6 +39,6 @@ Changed a rule, hook, skill or agent and want others to have it? With the Contri
 
 ## License
 
-MIT for this repo's own content, see [LICENSE](LICENSE). Bundled third-party skills keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](payload/skills/THIRD-PARTY-NOTICES.md). The Margarian Labs name and logo, also inside the images in `docs`, are not covered by the MIT license; all rights reserved.
+MIT for this repo's own content, see [LICENSE](LICENSE). Some skills include work from other open-source projects; their original copyright notices and licenses are in [THIRD-PARTY-NOTICES.md](payload/skills/THIRD-PARTY-NOTICES.md). The Margarian Labs name and logo, also inside the images in `docs`, are not covered by the MIT license; all rights reserved.
 
 By [Margarian Labs](https://github.com/margarian-labs).

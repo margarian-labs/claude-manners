@@ -1,28 +1,21 @@
 {
   "id": "skill-receiving-code-review",
-  "title": "Receiving code review",
+  "title": "Receiving code review (removed)",
   "group": "skills",
-  "level": "recommended",
-  "summary": "When review feedback arrives, Claude checks each point against the code before it changes anything.",
-  "benefit": "Review comments get checked, and wrong ones get a reasoned answer instead of a blind fix.",
-  "solves": "Reviewer suggestions applied without checking, or answered with empty agreement.",
+  "level": "optional",
+  "summary": "Removed from claude-manners. This entry installs nothing; it only lets sync remove the old files.",
+  "benefit": "The old files leave cleanly.",
+  "solves": "An unused part that still loads on this PC.",
   "use_cases": [
-    "Review feedback arrives: Claude reads all of it and checks each point against the code before it acts.",
-    "An unclear comment gets a question first; nothing is changed on a guess.",
-    "A suggestion that looks wrong gets a technical pushback, with the reason.",
-    "Fixes go in order: blocking issues first, then simple ones, then complex ones, testing each."
+    "On a PC that has it: accept the removal card."
   ],
-  "details": "When Claude gets review feedback from you or another reviewer, it reads it all, checks each point against the code, asks about anything unclear and pushes back with a reason when a suggestion looks wrong. It avoids empty agreement and fixes one item at a time. Instructions only, so no code runs on its own. A copy of the Superpowers skill (MIT, Jesse Vincent, github.com/obra/superpowers).",
+  "details": "Receiving code review is no longer offered. On a PC that has it, sync shows a card that removes it. This entry installs nothing, is hidden from the parts list, and stays until every PC has moved over.",
   "use": "auto",
   "trigger": "",
-  "needs": [],
-  "files": [
-    {
-      "src": "payload/skills/receiving-code-review",
-      "dest": "skills/receiving-code-review",
-      "mode": "managed"
-    }
+  "needs": [
+    "cmd:retired-part"
   ],
+  "files": [],
   "settings": [],
   "rules": [],
   "mcp": [],
@@ -32,15 +25,15 @@
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 100,
+    "value": 0,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 2372,
+    "value": 0,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",
-  "risk": "Instructions only; loads when used. No code runs on its own.",
+  "risk": "Installs nothing.",
   "ask_alone": false,
-  "license": "MIT"
+  "license": null
 }

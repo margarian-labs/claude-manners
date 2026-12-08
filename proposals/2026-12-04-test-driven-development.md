@@ -1,6 +1,6 @@
 ---
 id: 2026-12-04-test-driven-development
-title: Test-driven development - from Superpowers
+title: Test-driven development - test first
 kind: add
 level: recommended
 part: skill-test-driven-development
@@ -21,15 +21,15 @@ ask_alone: false
 
 ## What changes
 
-The Superpowers skill Test-driven development becomes its own part: `skills/test-driven-development/`. It adds one rule line:
+The Test-driven development skill becomes its own part: `skills/test-driven-development/`. It adds one rule line:
 
 > Test-driven development skill: skip its forced TDD unless I ask or use `-p`.
 
 ## Why
 
-It is one of the Superpowers skills that stay. In the owner's usage check (232 sessions since 2026-11-15) it was loaded 3 times. On a PC that still has the plugin, accept it together with "Superpowers plugin - replaced by five skills".
+In the owner's usage check (232 sessions since 2026-11-15) it was loaded 3 times.
 
-It is a copy of the skill from obra/superpowers (version 7.0.2, MIT, Jesse Vincent; the licence stays in the folder). Changes from the original: long dashes became plain hyphens, and `writing-good-tests.md` lost its pointer to the writing-skills skill (not shipped here).
+The guide to writing good tests has no pointer to a skill that is not shipped here.
 
 ## How it affects the agent
 

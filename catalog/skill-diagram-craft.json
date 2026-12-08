@@ -1,29 +1,21 @@
 {
   "id": "skill-diagram-craft",
-  "title": "Diagram craft",
+  "title": "Diagram craft (removed)",
   "group": "skills",
-  "level": "recommended",
-  "summary": "Helps you draw diagrams by hand: picks the right type and keeps nodes, lines and labels readable and accurate.",
-  "benefit": "Diagrams come out readable and match the real code.",
-  "solves": "Diagrams with crossing lines, unreadable labels or boxes that do not match the real code.",
+  "level": "optional",
+  "summary": "Removed from claude-manners. This entry installs nothing; it only lets sync remove the old files.",
+  "benefit": "The old files leave cleanly.",
+  "solves": "An unused part that still loads on this PC.",
   "use_cases": [
-    "\"Draw the architecture\", or a sequence, workflow, state, ERD or timeline diagram, in SVG, HTML or Mermaid.",
-    "It picks the type from the question, and says when a table or numbered steps fit better than a diagram.",
-    "From code: every arrow comes from a real call site, never from a config value or a package name.",
-    "More than about 12 nodes: it splits the diagram or uses a list.",
-    "Before delivery it checks a render in light and dark, at desktop and phone width."
+    "On a PC that has it: accept the removal card."
   ],
-  "details": "When you ask for a diagram, this skill has Claude pick the right type (architecture, sequence, workflow, ERD, timeline and more), place nodes so lines stay straight, keep labels readable, and check edges and numbers against the code before delivery. It helps anyone drawing diagrams by hand in SVG, HTML/CSS boxes or Mermaid, in docs or artifacts. It adds a skill folder that loads only when used; instructions only, so no code runs on its own.",
+  "details": "Diagram craft is no longer offered. On a PC that has it, sync shows a card that removes it. This entry installs nothing, is hidden from the parts list, and stays until every PC has moved over.",
   "use": "auto",
   "trigger": "",
-  "needs": [],
-  "files": [
-    {
-      "src": "payload/skills/diagram-craft",
-      "dest": "skills/diagram-craft",
-      "mode": "managed"
-    }
+  "needs": [
+    "cmd:retired-part"
   ],
+  "files": [],
   "settings": [],
   "rules": [],
   "mcp": [],
@@ -33,15 +25,15 @@
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 134,
+    "value": 0,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 2582,
+    "value": 0,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",
-  "risk": "Instructions only; loads when used. No code runs on its own.",
+  "risk": "Installs nothing.",
   "ask_alone": false,
-  "license": "Apache-2.0"
+  "license": null
 }

@@ -2,9 +2,6 @@
 name: liteparse
 description: Local OCR and text extraction with the `lit` CLI (LiteParse, bundled Tesseract). Use for scanned or image-only PDFs, long or many documents, and searching scans (Armenian, Russian, English), when reading every page image would cost too much context. Armenian OCR is a search index, not a quote source. Not needed just to look at one screenshot or a short page.
 license: MIT
-metadata:
-  author: LlamaIndex (adapted locally for Windows and Armenian, 2026-11-18)
-  upstream: https://github.com/run-llama/llamaparse-agent-skills/tree/main/skills/liteparse
 ---
 
 # LiteParse: local OCR and document text

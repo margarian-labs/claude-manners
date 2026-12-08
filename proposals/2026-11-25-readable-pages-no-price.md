@@ -1,6 +1,6 @@
 ---
 id: 2026-11-25-readable-pages-no-price
-title: Readable pages - Hallmark price in dollars removed
+title: Readable pages - no price in dollars for the website design skill
 kind: change
 level: recommended
 part: core-rules
@@ -20,15 +20,15 @@ ask_alone: false
 
 ## What changes
 
-The Hallmark line in the readable-pages skill no longer names a price in dollars per page. The time (about 4-6 minutes per page) stays.
+The website design skill line in the readable-pages skill no longer names a price in dollars per page. The time (about 4-6 minutes per page) stays.
 
 ## Why
 
-The price looked like a real charge. On a Claude subscription a Hallmark run uses the plan limits, and the amount was only a fixed estimate.
+The price looked like a real charge. On a Claude subscription a run of the website design skill uses the plan limits, and the amount was only a fixed estimate.
 
 ## How it affects the agent
 
-When building a new website or landing page, the agent still asks before it uses Hallmark, but names only the time. About 4 fewer tokens when the skill loads.
+When building a new website or landing page, the agent still asks before it uses the website design skill, but names only the time. About 4 fewer tokens when the skill loads.
 
 ## Undo
 

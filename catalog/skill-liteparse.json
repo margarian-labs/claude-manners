@@ -44,11 +44,11 @@
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 2633,
+    "value": 2564,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",
   "risk": "Runs local scripts when used. No network except downloads it names.",
   "ask_alone": false,
-  "license": null
+  "license": "MIT"
 }

@@ -6,12 +6,11 @@ level: recommended
 part: skill-ui-craft
 touches:
   - skills/ui-craft/SKILL.md
-  - skills/ui-craft/SOURCES.md
 tokens_always_on: 0
 tokens_how: estimated chars/2.6
 quality: untested
 risk: Text only - two lines in the skill and one in its sources note; no code runs, no network.
-undo: Roll back this version, or restore skills/ui-craft/SKILL.md and skills/ui-craft/SOURCES.md from the previous version.
+undo: Roll back this version, or restore skills/ui-craft/SKILL.md from the previous version.
 needs: []
 after: []
 settings: []
@@ -33,7 +32,7 @@ The motion section of the ui-craft skill gets clearer rules:
 
 ## Why
 
-The rules come from comparing the skill with emilkowalski/skills (MIT) on 2026-11-30 and are written in our own words. The old line named one curve but did not say what exits do or where the speed limit is.
+The rules come from comparing the skill with another motion guide on 2026-11-30 and are written in our own words. The old line named one curve but did not say what exits do or where the speed limit is.
 
 ## How it affects the agent
 
@@ -41,4 +40,4 @@ Menus, popovers and dialogs in app screens open and close quickly and can be int
 
 ## Undo
 
-Roll back this version, or restore `skills/ui-craft/SKILL.md` and `skills/ui-craft/SOURCES.md` from the previous version.
+Roll back this version, or restore `skills/ui-craft/SKILL.md` from the previous version.

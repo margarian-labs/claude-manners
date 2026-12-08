@@ -1,6 +1,6 @@
 ---
 id: 2026-12-04-verification-before-completion
-title: Verification before completion - from Superpowers
+title: Verification before completion - check before saying done
 kind: add
 level: recommended
 part: skill-verification-before-completion
@@ -21,15 +21,13 @@ ask_alone: false
 
 ## What changes
 
-The Superpowers skill Verification before completion becomes its own part: `skills/verification-before-completion/`. It adds one rule line:
+The Verification before completion skill becomes its own part: `skills/verification-before-completion/`. It adds one rule line:
 
 > Verification skill: before calling work done, fixed or passing, run the checks and show the output.
 
 ## Why
 
-It is one of the Superpowers skills that stay. In the owner's usage check (232 sessions since 2026-11-15) it was loaded 2 times. On a PC that still has the plugin, accept it together with "Superpowers plugin - replaced by five skills".
-
-It is a copy of the skill from obra/superpowers (version 7.0.2, MIT, Jesse Vincent; the licence stays in the folder). The only change from the original: long dashes became plain hyphens.
+In the owner's usage check (232 sessions since 2026-11-15) it was loaded 2 times.
 
 ## How it affects the agent
 

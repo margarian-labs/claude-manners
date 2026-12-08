@@ -57,7 +57,7 @@ test('mask keeps first and last two characters for long text and hides short tex
 test('entropy and identifierLike basics', () => {
   assert.equal(entropy('aaaa'), 0);
   assert.ok(entropy(FAKE.entropy) > 4.0);
-  assert.ok(identifierLike('payload/skills/hallmark/references/macrostructures'));
+  assert.ok(identifierLike('payload/skills/real-design/references/macrostructures'));
   assert.ok(identifierLike('ExpressionChangedAfterItHasBeenCheckedErrorMessage'));
   assert.ok(!identifierLike(FAKE.entropy));
 });
@@ -176,7 +176,7 @@ test('entropy rule: random token found; hashes, slugs, identifiers and short str
   const clean = [
     '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
     'a'.repeat(40),
-    'payload/skills/hallmark/references/macrostructures/01-bento-grid-layout',
+    'payload/skills/real-design/references/macrostructures/01-bento-grid-layout',
     'ExpressionChangedAfterItHasBeenCheckedErrorMessage',
     'family=Atkinson+Hyperlegible+Mono+Sans+Extra',
   ];
