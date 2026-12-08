@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { nextTag, release, versionTags, previousTag } from '../../owner/tag-release.mjs';
-import { droppedDeclared, missingSrc, untouchedPayload } from '../../owner/check.mjs';
+import { doubleShipped, droppedDeclared, missingSrc, untouchedPayload } from '../../owner/check.mjs';
 
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../owner/tag-release.mjs');
 const today = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
@@ -144,6 +144,42 @@ test('dropped settings: a fragment a part used to merge stays listed under setti
   assert.deepEqual(droppedDeclared([good, again], dir, prev), ['alpha: payload/settings/b.json drops the hook ~/b.sh, but a current settings fragment still adds it']);
   assert.deepEqual(droppedDeclared([part('alpha', { settings: ['payload/settings/a.json'] })], dir, null), []);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('dropped settings: a fragment that moved to another current part is accepted', () => {
+  const dir = makeRepo();
+  const frag = (cmd, matcher = '') => JSON.stringify({ hooks: { Stop: [{ matcher, hooks: [{ type: 'command', command: cmd }] }] } });
+  const part = (id, extra) => ({ id, files: [], settings: [], rules: [], ...extra });
+  const retired = (id) => part(id, { needs: ['cmd:retired-part'] });
+  commit(dir, {
+    'catalog/alpha.json': JSON.stringify(part('alpha', { settings: ['payload/settings/a.json', 'payload/settings/b.json'] })),
+    'payload/settings/a.json': frag('~/a.sh'),
+    'payload/settings/b.json': frag('~/b.sh', 'Bash'),
+    'payload/settings/new-a.json': frag('~/a.sh'),
+    'payload/settings/new-b.json': frag('~/b.sh', 'Bash'),
+    'payload/settings/wrong-matcher.json': frag('~/b.sh', 'Edit'),
+  });
+  git(dir, 'tag', '-a', 'v2026.01.01.1', '-m', 'one');
+  const prev = 'v2026.01.01.1';
+  const stub = retired('alpha');
+  assert.deepEqual(droppedDeclared([stub, part('beta', { settings: ['payload/settings/a.json', 'payload/settings/b.json'] })], dir, prev), []);
+  assert.deepEqual(droppedDeclared([stub, part('beta', { settings: ['payload/settings/new-a.json', 'payload/settings/new-b.json'] })], dir, prev), []);
+  assert.deepEqual(droppedDeclared([stub, part('beta', { settings: ['payload/settings/new-b.json'] })], dir, prev), ['alpha: payload/settings/a.json was in settings at v2026.01.01.1 and is in neither settings nor drop_settings now']);
+  assert.deepEqual(droppedDeclared([stub, part('beta', { settings: ['payload/settings/new-a.json', 'payload/settings/wrong-matcher.json'] })], dir, prev), ['alpha: payload/settings/b.json was in settings at v2026.01.01.1 and is in neither settings nor drop_settings now']);
+  assert.deepEqual(droppedDeclared([stub, { ...retired('beta'), settings: ['payload/settings/new-a.json', 'payload/settings/new-b.json'] }], dir, prev), [
+    'alpha: payload/settings/a.json was in settings at v2026.01.01.1 and is in neither settings nor drop_settings now',
+    'alpha: payload/settings/b.json was in settings at v2026.01.01.1 and is in neither settings nor drop_settings now',
+  ]);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('double ship: a file dest or settings fragment shipped by two current parts is reported, a retired stub does not count', () => {
+  const part = (id, dests, settings, extra) => ({ id, files: dests.map((dest) => ({ src: `payload/${dest}`, dest })), settings, rules: [], ...extra });
+  const stub = { needs: ['cmd:retired-part'] };
+  assert.deepEqual(doubleShipped([part('a', ['x.md'], ['s/a.json']), part('b', ['y.md'], ['s/b.json'])]), []);
+  assert.deepEqual(doubleShipped([part('a', ['x.md'], []), part('b', ['x.md'], [])]), ['file x.md is shipped by both a and b']);
+  assert.deepEqual(doubleShipped([part('a', [], ['s/a.json']), part('b', [], ['s/a.json'])]), ['settings fragment s/a.json is shipped by both a and b']);
+  assert.deepEqual(doubleShipped([part('a', ['x.md'], ['s/a.json']), part('b', ['x.md'], ['s/a.json'], stub)]), []);
 });
 
 test('catalog src check also covers drop_settings paths', () => {
