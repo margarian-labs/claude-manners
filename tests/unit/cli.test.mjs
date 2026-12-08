@@ -1442,3 +1442,376 @@ test('dropped: install --parts prunes and takes --answers; adopt and repair do n
   assert.equal(read('settings.json', dirA), settingsA);
   assert.equal(omegaSettingKeys(dirA).length, 1);
 });
+
+const mgText = { 'tools/mgshared/one.txt': 'mg one\n', 'tools/mgshared/two.txt': 'mg two\n', 'tools/mgshared/run.sh': 'echo mg run\n' };
+const mgDests = Object.keys(mgText);
+const mgHook = { type: 'command', command: '~/.claude/tools/mgshared/run.sh' };
+const mgFragment = { env: { MG_KEY: '1' }, hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [mgHook] }] } };
+const mgPackText = { 'tools/mgpack/one.txt': 'mgpack one\n', 'tools/mgpack/two.txt': 'mgpack two\n' };
+const mgPackCopy = { 'tools/mgpack/one.txt': 'pack copy of one\n', 'tools/mgpack/two.txt': 'pack copy of two\n' };
+const mgOwn = 'my older one\n';
+const mgd = (name) => path.join(root, `config-mg-${name}`);
+const sorted = (a) => [...a].sort();
+const mgFiles = (from, text, to) => Object.keys(text).map((dest) => ({ src: dest.replace(to, `payload/${from}/`), dest, mode: 'managed' }));
+const mgSettings = () => ({ theme: 'dark', hooks: { PreToolUse: [{ matcher: 'Write', hooks: [hookCmd('echo mine')] }] } });
+function mgDir(name, { parts = 'mgold', orig = {}, settings = { theme: 'dark' } } = {}) {
+  const dir = mgd(name);
+  write('settings.json', JSON.stringify(settings, null, 2) + '\n', dir);
+  for (const [dest, text] of Object.entries(orig)) write(dest, text, dir);
+  ok(cli(['bootstrap', '--repo', user], { dir }));
+  ok(cli(['install', '--parts', parts, '--repo', user, '--confirm-risky', parts], { dir }));
+  return dir;
+}
+const mgOwned = (dir, owner) => {
+  const s = stateOf(dir);
+  for (const dest of mgDests) assert.equal(s.files[dest].part, owner, dest);
+  assert.equal(Object.keys(s.settings).length, 2);
+  for (const e of Object.values(s.settings)) assert.equal(e.part, owner);
+};
+const mgKept = (now, was) => {
+  for (const dest of mgDests) for (const k of ['hash', 'existed_before', 'backup', 'held']) assert.deepEqual(now.files[dest][k], was.files[dest][k], `${dest} ${k}`);
+};
+const mgHookEntries = (dir) => Object.values(stateOf(dir).settings).filter((e) => e.match?.command === mgHook.command);
+const mgClaimed = (dir) => {
+  const pre = stateOf(dir);
+  ok(cli(['install', '--parts', 'mgnew', '--confirm-risky', 'mgnew'], { dir }));
+  assert.equal(stateOf(dir).parts.mgnew.installed, true);
+  const st = load(dir);
+  for (const dest of mgDests) st.files[dest] = pre.files[dest];
+  st.settings = pre.settings;
+  st.parts.mgold = pre.parts.mgold;
+  save(st, dir);
+  mgOwned(dir, 'mgold');
+  return pre;
+};
+
+test('merge: setup, a part with files and settings, a part with pack copies, many config dirs, then the merge release', () => {
+  if (!fs.existsSync(engineCli)) ok(cli(['bootstrap', '--repo', user], { exe: path.join(user, 'sync', 'sync.mjs') }));
+  for (const [dest, text] of Object.entries(mgText)) write(dest.replace('tools/mgshared/', 'payload/mgold/'), text, owner);
+  for (const [dest, text] of Object.entries(mgPackText)) write(dest.replace('tools/mgpack/', 'payload/mgpack/'), text, owner);
+  write('payload/settings/mgold.json', JSON.stringify(mgFragment), owner);
+  putEntry(entry('mgold', { group: 'tools', files: mgFiles('mgold', mgText, 'tools/mgshared/'), settings: ['payload/settings/mgold.json'], risk: 'Runs a hook before tools.' }));
+  putEntry(entry('mgpack', { group: 'tools', files: mgFiles('mgpack', mgPackText, 'tools/mgpack/') }));
+  release('Version fourteen', 'v14');
+  syncUser();
+
+  mgDir('same', { orig: { 'tools/mgshared/one.txt': mgOwn } });
+  mgDir('addfirst');
+  mgDir('removefirst', { orig: { 'tools/mgshared/one.txt': mgOwn } });
+  mgDir('claim', { orig: { 'tools/mgshared/one.txt': mgOwn } });
+  mgDir('editsame');
+  mgDir('editadd');
+  mgDir('editclaim');
+  mgDir('hookrun', { settings: mgSettings() });
+  mgDir('hookclaim', { settings: mgSettings() });
+  mgDir('d7i');
+  mgDir('dryadd', { orig: { 'tools/mgshared/one.txt': mgOwn } });
+  mgDir('drynone', { orig: { 'tools/mgshared/one.txt': mgOwn } });
+  mgDir('packa', { parts: 'mgpack', orig: mgPackCopy });
+  mgDir('packb', { parts: 'mgpack', orig: { ...mgPackCopy, 'tools/mgpack/one.txt': 'my own one\n' } });
+  mgDir('unpacka', { parts: 'mgpack', orig: mgPackCopy });
+  mgDir('unpackb', { parts: 'mgpack', orig: { ...mgPackCopy, 'tools/mgpack/one.txt': 'my own one\n' } });
+  for (const name of ['hookrun', 'hookclaim']) {
+    const dir = mgd(name);
+    const s = JSON.parse(read('settings.json', dir));
+    assert.equal(s.hooks.PreToolUse[1].matcher, 'Bash');
+    s.hooks.PreToolUse.unshift({ matcher: 'Edit', hooks: [hookCmd('echo new')] });
+    write('settings.json', JSON.stringify(s, null, 2) + '\n', dir);
+    assert.equal(mgHookEntries(dir).length, 1);
+  }
+  for (const dest of mgDests) assert.equal(stateOf(mgd('same')).files[dest].part, 'mgold');
+  assert.equal(stateOf(mgd('same')).files['tools/mgshared/one.txt'].existed_before, true);
+
+  putEntry(entry('mgold', { group: 'tools', needs: ['cmd:retired-part'] }));
+  putEntry(entry('mgpack', { group: 'tools', needs: ['cmd:retired-part'] }));
+  for (const [dest, text] of Object.entries(mgText)) write(dest.replace('tools/mgshared/', 'payload/mgnew/'), text, owner);
+  write('payload/settings/mgnew.json', JSON.stringify(mgFragment), owner);
+  putEntry(entry('mgnew', { group: 'tools', files: mgFiles('mgnew', mgText, 'tools/mgshared/'), settings: ['payload/settings/mgnew.json'], risk: 'Runs a hook before tools.' }));
+  write('payload/mgcur/x.txt', 'mgcur\n', owner);
+  write('payload/settings/mgcur.json', JSON.stringify({ env: { MG_KEY: '1' } }), owner);
+  putEntry(entry('mgcur', { group: 'tools', files: [{ src: 'payload/mgcur/x.txt', dest: 'tools/mgcur/x.txt', mode: 'managed' }], settings: ['payload/settings/mgcur.json'], risk: 'Sets an environment key.' }));
+  const migPath = path.join(owner, 'migrations', 'pack-2026-11-21.json');
+  const map = fs.existsSync(migPath) ? JSON.parse(fs.readFileSync(migPath, 'utf8')) : [];
+  for (const [dest, text] of Object.entries(mgPackCopy)) map.push({ pack: `05-tools/${path.basename(dest)}`, repo: dest.replace('tools/mgpack/', 'payload/mgpack/'), installed_at: dest, sha256: sha(text.replace(/\n/g, '\r\n')), sha256_lf: sha(text) });
+  write('migrations/pack-2026-11-21.json', JSON.stringify(map, null, 2), owner);
+  proposal('p-mg-remove', { title: 'Remove mgold', kind: 'remove', part: 'mgold', touches: [...mgDests, '/env/MG_KEY', '/hooks/PreToolUse'] });
+  proposal('p-mg-add', { title: 'Add mgnew', kind: 'add', part: 'new:mgnew', touches: [...mgDests, '/env/MG_KEY', '/hooks/PreToolUse'], risk: 'Runs a hook before tools.' });
+  proposal('p-mg-remove-pack', { title: 'Remove mgpack', kind: 'remove', part: 'mgpack', touches: Object.keys(mgPackText) });
+  release('Version fifteen', 'v15');
+  syncUser();
+});
+
+test('merge: remove and add accepted in the same run move the owner only, change no file or setting, and rollback restores everything', () => {
+  const dir = mgd('same');
+  const opts = { dir };
+  const before = snap(dir);
+  const settingsBefore = read('settings.json', dir);
+  const was = stateOf(dir);
+  const j = ok(cli(['apply', '--proposals', 'p-mg-remove,p-mg-add', '--confirm-risky', 'p-mg-add'], opts));
+  assert.deepEqual(j.result.removed, []);
+  assert.deepEqual(j.result.restored, []);
+  assert.deepEqual(j.result.settings_reverted, []);
+  assert.deepEqual(sorted(j.result.moved), sorted(mgDests));
+  assert.equal(j.result.settings_moved.length, 2);
+  assert.ok(j.result.settings_moved.includes('/env/MG_KEY'));
+  assert.deepEqual(snap(dir), before);
+  assert.equal(read('settings.json', dir), settingsBefore);
+  mgOwned(dir, 'mgnew');
+  const now = stateOf(dir);
+  assert.equal(now.parts.mgold, undefined);
+  assert.equal(now.parts.mgnew.installed, true);
+  assert.equal(now.files['tools/mgshared/one.txt'].existed_before, true);
+  mgKept(now, was);
+
+  ok(cli(['rollback', '--last'], opts));
+  assert.deepEqual(snap(dir), before);
+  assert.equal(read('settings.json', dir), settingsBefore);
+  const back = stateOf(dir);
+  assert.deepEqual(back.files, was.files);
+  assert.deepEqual(back.settings, was.settings);
+  assert.deepEqual(back.parts, was.parts);
+});
+
+test('merge: add first, then remove: nothing is deleted or reverted and the owner is the new part', () => {
+  const dir = mgd('addfirst');
+  const opts = { dir };
+  ok(cli(['apply', '--proposals', 'p-mg-add', '--confirm-risky', 'p-mg-add'], opts));
+  assert.equal(stateOf(dir).parts.mgnew.installed, true);
+  const before = snap(dir);
+  const settingsBefore = read('settings.json', dir);
+  const j = ok(cli(['apply', '--proposals', 'p-mg-remove'], opts));
+  assert.deepEqual(j.result.removed, []);
+  assert.deepEqual(j.result.restored, []);
+  assert.deepEqual(j.result.settings_reverted, []);
+  assert.deepEqual(snap(dir), before);
+  assert.equal(read('settings.json', dir), settingsBefore);
+  mgOwned(dir, 'mgnew');
+  assert.equal(stateOf(dir).parts.mgold, undefined);
+});
+
+test('merge: remove first with the new part absent works as before, and the add card brings the files back later', () => {
+  const dir = mgd('removefirst');
+  const opts = { dir };
+  const j = ok(cli(['apply', '--proposals', 'p-mg-remove'], opts));
+  assert.deepEqual(sorted(j.result.removed), ['tools/mgshared/run.sh', 'tools/mgshared/two.txt']);
+  assert.deepEqual(j.result.restored, ['tools/mgshared/one.txt']);
+  assert.deepEqual(j.result.moved, []);
+  assert.deepEqual(j.result.settings_moved, []);
+  assert.equal(j.result.settings_reverted.length, 2);
+  assert.ok(j.result.settings_reverted.includes('/env/MG_KEY'));
+  assert.equal(read('tools/mgshared/one.txt', dir), mgOwn);
+  assert.equal(exists('tools/mgshared/two.txt', dir), false);
+  assert.equal(exists('tools/mgshared/run.sh', dir), false);
+  const raw = read('settings.json', dir);
+  assert.ok(!raw.includes('MG_KEY') && !raw.includes('run.sh'));
+  assert.equal(JSON.parse(raw).theme, 'dark');
+  const s = stateOf(dir);
+  assert.equal(s.parts.mgold, undefined);
+  for (const dest of mgDests) assert.equal(s.files[dest], undefined);
+  assert.deepEqual(s.settings, {});
+
+  ok(cli(['apply', '--proposals', 'p-mg-add', '--confirm-risky', 'p-mg-add'], opts));
+  for (const [dest, text] of Object.entries(mgText)) assert.equal(read(dest, dir), text);
+  const doc = JSON.parse(read('settings.json', dir));
+  assert.equal(doc.env.MG_KEY, '1');
+  assert.ok(read('settings.json', dir).includes('tools/mgshared/run.sh'));
+  mgOwned(dir, 'mgnew');
+});
+
+test('merge: remove alone with the new part already installed (state left by engine 2.4.0) only moves the owner, no question', () => {
+  const dir = mgd('claim');
+  const opts = { dir };
+  const pre = mgClaimed(dir);
+  const before = snap(dir);
+  const settingsBefore = read('settings.json', dir);
+  const j = ok(cli(['apply', '--proposals', 'p-mg-remove'], opts));
+  assert.deepEqual(j.result.removed, []);
+  assert.deepEqual(j.result.restored, []);
+  assert.deepEqual(j.result.settings_reverted, []);
+  assert.deepEqual(sorted(j.result.moved), sorted(mgDests));
+  assert.equal(j.result.settings_moved.length, 2);
+  assert.deepEqual(snap(dir), before);
+  assert.equal(read('settings.json', dir), settingsBefore);
+  mgOwned(dir, 'mgnew');
+  const now = stateOf(dir);
+  assert.equal(now.parts.mgold, undefined);
+  assert.equal(now.files['tools/mgshared/one.txt'].existed_before, true);
+  assert.ok(now.files['tools/mgshared/one.txt'].backup);
+  mgKept(now, pre);
+});
+
+test('merge: a kept edit survives the same run, add then remove, and remove with the claimer installed', () => {
+  const edited = 'my edited one\n';
+  const one = 'tools/mgshared/one.txt';
+
+  const same = mgd('editsame');
+  write(one, edited, same);
+  const q = needsAnswer(cli(['apply', '--proposals', 'p-mg-remove,p-mg-add', '--confirm-risky', 'p-mg-add'], { dir: same }));
+  assert.deepEqual(q.map((x) => [x.kind, x.dest]), [['local-edit', one]]);
+  assert.equal(read(one, same), edited);
+  const j = ok(cli(['apply', '--proposals', 'p-mg-remove,p-mg-add', '--confirm-risky', 'p-mg-add', '--keep', one], { dir: same }));
+  assert.deepEqual(j.result.restored, []);
+  assert.equal(read(one, same), edited);
+  mgOwned(same, 'mgnew');
+  assert.equal(stateOf(same).files[one].held, true);
+  assert.equal(stateOf(same).parts.mgold, undefined);
+
+  const add = mgd('editadd');
+  write(one, edited, add);
+  needsAnswer(cli(['apply', '--proposals', 'p-mg-add', '--confirm-risky', 'p-mg-add'], { dir: add }));
+  ok(cli(['apply', '--proposals', 'p-mg-add', '--confirm-risky', 'p-mg-add', '--keep', one], { dir: add }));
+  assert.equal(read(one, add), edited);
+  const r = ok(cli(['apply', '--proposals', 'p-mg-remove'], { dir: add }));
+  assert.deepEqual(r.result.removed, []);
+  assert.deepEqual(r.result.restored, []);
+  assert.equal(read(one, add), edited);
+  mgOwned(add, 'mgnew');
+  assert.equal(stateOf(add).files[one].held, true);
+  assert.equal(stateOf(add).parts.mgold, undefined);
+
+  const claim = mgd('editclaim');
+  mgClaimed(claim);
+  write(one, edited, claim);
+  const st = load(claim);
+  st.files[one].held = true;
+  save(st, claim);
+  const c = ok(cli(['apply', '--proposals', 'p-mg-remove'], { dir: claim }));
+  assert.deepEqual(c.result.removed, []);
+  assert.deepEqual(c.result.restored, []);
+  assert.ok(c.result.moved.includes(one));
+  assert.equal(read(one, claim), edited);
+  mgOwned(claim, 'mgnew');
+  assert.equal(stateOf(claim).files[one].held, true);
+  assert.equal(stateOf(claim).parts.mgold, undefined);
+});
+
+test('merge: a hook that moved to another array index is matched by event, matcher and command and stays in settings.json', () => {
+  const countHook = (dir) => read('settings.json', dir).split('tools/mgshared/run.sh').length - 1;
+  const check = (dir, bytes) => {
+    assert.equal(read('settings.json', dir), bytes);
+    assert.equal(countHook(dir), 1);
+    const doc = JSON.parse(bytes);
+    assert.equal(doc.hooks.PreToolUse.length, 3);
+    assert.equal(doc.hooks.PreToolUse[2].matcher, 'Bash');
+    const entries = mgHookEntries(dir);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].part, 'mgnew');
+    assert.equal(entries[0].match.matcher, 'Bash');
+    assert.equal(Object.values(stateOf(dir).settings).filter((e) => e.part === 'mgold').length, 0);
+  };
+
+  const run = mgd('hookrun');
+  const runBytes = read('settings.json', run);
+  assert.equal(JSON.parse(runBytes).hooks.PreToolUse[2].matcher, 'Bash');
+  const j = ok(cli(['apply', '--proposals', 'p-mg-remove,p-mg-add', '--confirm-risky', 'p-mg-add'], { dir: run }));
+  assert.deepEqual(j.result.settings_reverted, []);
+  check(run, runBytes);
+
+  const claim = mgd('hookclaim');
+  const claimBytes = read('settings.json', claim);
+  mgClaimed(claim);
+  assert.equal(read('settings.json', claim), claimBytes);
+  const c = ok(cli(['apply', '--proposals', 'p-mg-remove'], { dir: claim }));
+  assert.deepEqual(c.result.settings_reverted, []);
+  check(claim, claimBytes);
+});
+
+test('merge: a retired part gives its settings to the new part, a current part that still ships them keeps them', () => {
+  const dir = mgd('d7i');
+  const settingsBefore = read('settings.json', dir);
+  assert.equal(stateOf(dir).settings['/env/MG_KEY'].part, 'mgold');
+  assert.equal(mgHookEntries(dir)[0].part, 'mgold');
+  ok(cli(['install', '--parts', 'mgnew', '--confirm-risky', 'mgnew'], { dir }));
+  const s = stateOf(dir);
+  assert.equal(s.settings['/env/MG_KEY'].part, 'mgnew');
+  assert.equal(mgHookEntries(dir).length, 1);
+  assert.equal(mgHookEntries(dir)[0].part, 'mgnew');
+  assert.equal(Object.keys(s.settings).length, 2);
+  assert.equal(read('settings.json', dir), settingsBefore);
+
+  const cur = mgd('d7ii');
+  write('settings.json', '{}\n', cur);
+  ok(cli(['bootstrap', '--repo', user], { dir: cur }));
+  ok(cli(['install', '--parts', 'mgcur', '--confirm-risky', 'mgcur'], { dir: cur }));
+  const was = stateOf(cur).settings['/env/MG_KEY'];
+  assert.equal(was.part, 'mgcur');
+  ok(cli(['install', '--parts', 'mgnew', '--confirm-risky', 'mgnew'], { dir: cur }));
+  assert.deepEqual(stateOf(cur).settings['/env/MG_KEY'], was);
+  assert.equal(mgHookEntries(cur)[0].part, 'mgnew');
+});
+
+test('merge: the dry plan shows the files as owner moves when the add card is visible, and as delete or restore when it is not', () => {
+  const dir = mgd('dryadd');
+  const before = snapAll(dir);
+  const j = ok(cli(['plan', '--proposals', 'p-mg-remove'], { dir }));
+  const item = j.pending.find((p) => p.id === 'p-mg-remove');
+  assert.deepEqual(sorted(item.files.map((f) => `${f.dest}|${f.action}|${f.why}`)), sorted(mgDests.map((d) => `${d}|owner|claimed`)));
+  assert.deepEqual(snapAll(dir), before);
+
+  const none = mgd('drynone');
+  ok(cli(['apply', '--answers', 'p-mg-add=skip'], { dir: none }));
+  const beforeNone = snapAll(none);
+  const n = ok(cli(['plan', '--proposals', 'p-mg-remove'], { dir: none }));
+  assert.equal(n.pending.some((p) => p.id === 'p-mg-add'), false);
+  const files = Object.fromEntries(n.pending.find((p) => p.id === 'p-mg-remove').files.map((f) => [f.dest, f]));
+  assert.deepEqual([files['tools/mgshared/one.txt'].action, files['tools/mgshared/one.txt'].why], ['put', 'restore-original']);
+  assert.equal(files['tools/mgshared/two.txt'].action, 'delete');
+  assert.equal(files['tools/mgshared/run.sh'].action, 'delete');
+  assert.deepEqual(snapAll(none), beforeNone);
+});
+
+test('merge: removing a part deletes a pre-existing file that was a pack copy and restores one that was the person own; uninstall restores both', () => {
+  const one = 'tools/mgpack/one.txt';
+  const two = 'tools/mgpack/two.txt';
+  const a = mgd('packa');
+  const b = mgd('packb');
+  for (const dir of [a, b]) {
+    assert.equal(stateOf(dir).files[one].existed_before, true);
+    assert.ok(stateOf(dir).files[one].backup);
+  }
+  const ja = ok(cli(['apply', '--proposals', 'p-mg-remove-pack'], { dir: a }));
+  assert.deepEqual(sorted(ja.result.removed), [one, two]);
+  assert.deepEqual(ja.result.restored, []);
+  assert.equal(exists(one, a), false);
+  assert.equal(exists(two, a), false);
+  assert.equal(stateOf(a).files[one], undefined);
+  assert.equal(stateOf(a).parts.mgpack, undefined);
+
+  const jb = ok(cli(['apply', '--proposals', 'p-mg-remove-pack'], { dir: b }));
+  assert.deepEqual(jb.result.restored, [one]);
+  assert.deepEqual(jb.result.removed, [two]);
+  assert.equal(read(one, b), 'my own one\n');
+  assert.equal(exists(two, b), false);
+
+  const ua = mgd('unpacka');
+  const ub = mgd('unpackb');
+  ok(cli(['uninstall'], { dir: ua }));
+  ok(cli(['uninstall'], { dir: ub }));
+  assert.equal(read(one, ua), mgPackCopy[one]);
+  assert.equal(read(two, ua), mgPackCopy[two]);
+  assert.equal(read(one, ub), 'my own one\n');
+  assert.equal(read(two, ub), mgPackCopy[two]);
+});
+
+test('merge: adopt never installs a retired part and maps the pack core rule to the orchestration part', () => {
+  write('payload/mgorch/x.txt', 'mgorch\n', owner);
+  putEntry(entry('orchestration', { group: 'tools', files: [{ src: 'payload/mgorch/x.txt', dest: 'tools/mgorch/x.txt', mode: 'managed' }] }));
+  putEntry(entry('subagents', { group: 'tools', needs: ['cmd:retired-part'] }));
+  release('Version sixteen', 'v16');
+  syncUser();
+  const dir = mgd('adopt');
+  write('settings.json', '{}\n', dir);
+  write('rules/setup-pack/core.md', 'pack core rules\n', dir);
+  const opts = { dir, exe: path.join(user, 'sync', 'sync.mjs') };
+  const pre = snap(dir);
+  const dry = ok(cli(['adopt', '--plan', '--repo', user], opts));
+  assert.ok(dry.parts.includes('orchestration'), dry.parts.join(','));
+  assert.ok(!dry.parts.includes('subagents'));
+  assert.deepEqual(snap(dir), pre);
+  const j = ok(cli(['adopt', '--repo', user], opts));
+  assert.ok(j.parts.includes('orchestration'));
+  assert.ok(!j.parts.includes('subagents'));
+  const s = stateOf(dir);
+  assert.equal(s.parts.orchestration.installed, true);
+  assert.equal(s.parts.subagents, undefined);
+});

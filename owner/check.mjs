@@ -57,6 +57,38 @@ const hookCommands = (repoDir, rel) => {
   return Object.values(frag.hooks ?? {}).flat().flatMap((g) => g?.hooks ?? []).map((h) => h?.command).filter((c) => typeof c === 'string');
 };
 
+const isRetired = (e) => (e.needs ?? []).includes('cmd:retired-part');
+
+function fragmentIds(json) {
+  const ids = new Set();
+  const walk = (v, p) => {
+    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, x] of Object.entries(v)) walk(x, `${p}/${k}`);
+    else ids.add(`set:${p}`);
+  };
+  for (const [key, val] of Object.entries(json ?? {})) {
+    if (key !== 'hooks') { walk(val, `/${key}`); continue; }
+    for (const [event, groups] of Object.entries(val ?? {})) for (const g of Array.isArray(groups) ? groups : []) for (const h of g?.hooks ?? []) {
+      if (typeof h?.command === 'string') ids.add(`hook:${event}|${g.matcher ?? ''}|${h.command}`);
+    }
+  }
+  return ids;
+}
+
+const movedAway = (entries, repoDir, prev, old, s) => {
+  let ids;
+  try { ids = fragmentIds(JSON.parse(git(repoDir, ['show', `${prev}:${s}`]))); } catch { return false; }
+  const held = new Set();
+  for (const o of entries) {
+    if (isRetired(o) || o.id === old.id) continue;
+    for (const f of o.settings ?? []) {
+      const p = path.join(repoDir, f);
+      if (!fs.existsSync(p)) continue;
+      try { for (const id of fragmentIds(JSON.parse(fs.readFileSync(p, 'utf8')))) held.add(id); } catch {}
+    }
+  }
+  return [...ids].every((id) => held.has(id));
+};
+
 export function droppedDeclared(entries, repoDir, prev) {
   const out = [];
   const now = new Map(entries.map((e) => [e.id, e]));
@@ -66,11 +98,23 @@ export function droppedDeclared(entries, repoDir, prev) {
   for (const old of before) {
     const e = now.get(old.id);
     if (!e) continue;
-    for (const s of old.settings ?? []) if (![...(e.settings ?? []), ...(e.drop_settings ?? [])].includes(s)) out.push(`${old.id}: ${s} was in settings at ${prev} and is in neither settings nor drop_settings now`);
+    for (const s of old.settings ?? []) if (![...(e.settings ?? []), ...(e.drop_settings ?? [])].includes(s) && !movedAway(entries, repoDir, prev, old, s)) out.push(`${old.id}: ${s} was in settings at ${prev} and is in neither settings nor drop_settings now`);
   }
   const live = new Set(entries.flatMap((e) => (e.settings ?? []).flatMap((s) => hookCommands(repoDir, s))));
   for (const e of entries) for (const s of e.drop_settings ?? []) for (const c of hookCommands(repoDir, s)) if (live.has(c)) out.push(`${e.id}: ${s} drops the hook ${c}, but a current settings fragment still adds it`);
   return out;
+}
+
+export function doubleShipped(entries) {
+  const out = [];
+  const seen = (what, list) => {
+    const owners = new Map();
+    for (const e of entries) if (!isRetired(e)) for (const x of new Set(list(e))) owners.set(x, [...(owners.get(x) ?? []), e.id]);
+    for (const [x, ids] of owners) for (let i = 1; i < ids.length; i++) out.push(`${what} ${x} is shipped by both ${ids[0]} and ${ids[i]}`);
+  };
+  seen('file', (e) => (e.files ?? []).map((f) => f.dest));
+  seen('settings fragment', (e) => e.settings ?? []);
+  return out.sort();
 }
 
 export function untouchedPayload(repoDir, prev, entries, touches) {
@@ -120,6 +164,7 @@ async function steps(repoDir, fixSite) {
   });
   await run('catalog src paths exist', () => missingSrc(entries, repoDir));
   await run('dropped settings declared', () => droppedDeclared(entries, repoDir, previousTag(repoDir)));
+  await run('no file or settings fragment shipped by two parts', () => doubleShipped(entries));
   await run('changed payload files listed in proposals', async () => {
     const prev = previousTag(repoDir);
     if (!prev) return [];
