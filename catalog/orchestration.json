@@ -10,7 +10,7 @@
     "The main session (MO, Opus) thinks, writes briefs and checks results; sonnet-worker does the main work.",
     "haiku-worker takes every easy, mechanical or trivial part; effort is set per part.",
     "Big task (3+ files): clarify questions first, then planner drafts the plan; a hard task gets one second-opinion.",
-    "Sub-orchestrators (SOs) only for 2+ independent streams or 8+ parts in one stream; only MO talks to you.",
+    "Sub-orchestrators (SOs) only for 2+ independent streams or 8+ worker parts; only MO talks to you.",
     "Names: session \"<KEY> MO <job title>\", SO spawn \"SO<n> <stream>\", workers \"<owner>-W<n> <part>\".",
     "A worker's \"done\" is checked against the real diff, build, tests or render before it counts.",
     "Models: Opus main at effort high, sub-agents on Sonnet 5.5; Fable 5.2 only when you name it.",
@@ -89,11 +89,11 @@
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 1932,
+    "value": 1909,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 12212,
+    "value": 12189,
     "how": "estimated chars/2.6"
   },
   "quality": "untested",
