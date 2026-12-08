@@ -21,7 +21,7 @@
     "windows",
     "cmd:node",
     "part:status-line",
-    "part:compact-recovery"
+    "part:compaction"
   ],
   "files": [
     {

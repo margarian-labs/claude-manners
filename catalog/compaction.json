@@ -1,22 +1,46 @@
 {
   "id": "compaction",
-  "title": "Auto-compact at 600k",
-  "group": "settings",
+  "title": "Compaction",
+  "group": "workflow",
   "level": "recommended",
-  "summary": "Compacts the conversation automatically at 600k tokens. Needs a model with a 1M context window.",
-  "benefit": "Long sessions keep going without hitting the context limit.",
-  "solves": "Long sessions that stop when the conversation hits the context limit.",
+  "summary": "Compacts long conversations at 600k tokens, then points Claude to the full transcript and your exact words so nothing is lost.",
+  "benefit": "Long sessions keep going, and Claude keeps your decisions and exact wording after a compaction.",
+  "solves": "Long sessions that stop at the context limit, and instructions that get lost when a conversation is compacted.",
   "use_cases": [
-    "A long session on a 1M-context model: the conversation is compacted by itself at 600k tokens.",
-    "Without a 1M model it does nothing useful: Claude Code caps the value at the model's window."
+    "A long session on a 1M-context model is compacted by itself at 600k tokens.",
+    "Without a 1M model the 600k setting does nothing useful: Claude Code caps it at the model's window.",
+    "Every compaction keeps your instructions, answers and plan approvals word for word, numbered.",
+    "After a compaction Claude is told where the full transcript is and how to get your exact words back.",
+    "Where the summary and your words differ, your words win.",
+    "Away mode stays on across a compaction: Claude is reminded not to ask or wait."
   ],
-  "details": "Turns on automatic compaction of the conversation at 600k tokens. It needs a model with a 1M context window; without one, Claude Code caps the value at the model window, so it does nothing useful. It is for long sessions on a 1M model. It changes the autoCompactEnabled and autoCompactWindow keys in settings.json only; no code runs and no network is used.",
+  "details": "Turns on automatic compaction at 600k tokens (needs a model with a 1M window; otherwise Claude Code caps it). After any compaction Claude is pointed to the full transcript and to your own messages word for word. It changes the autoCompactEnabled and autoCompactWindow keys in settings.json, adds hook scripts that run before and after each compaction and a compact-instructions.md copied to the config folder; the code runs locally, no network.",
   "use": "auto",
   "trigger": "",
-  "needs": [],
-  "files": [],
+  "needs": [
+    "part:handoff",
+    "cmd:node"
+  ],
+  "files": [
+    {
+      "src": "payload/hooks/compact-recovery.sh",
+      "dest": "hooks/compact-recovery.sh",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/compact-recovery.js",
+      "dest": "hooks/compact-recovery.js",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/compact-instructions.md",
+      "dest": "compact-instructions.md",
+      "mode": "managed"
+    }
+  ],
   "settings": [
-    "payload/settings/fragments/compaction.json"
+    "payload/settings/fragments/compaction.json",
+    "payload/settings/fragments/hooks-compact.json"
   ],
   "rules": [],
   "mcp": [],
@@ -24,17 +48,21 @@
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
+  "verify": [
+    "printf '%s' '{\"session_id\":\"verify-1\"}' | bash \"$CLAUDE_CONFIG_DIR/hooks/compact-recovery.sh\" | grep -q 'Context was just compacted'",
+    "test -s \"$CLAUDE_CONFIG_DIR/compact-instructions.md\""
+  ],
   "tokens_always_on": {
     "value": 0,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 0,
-    "how": "estimated chars/2.6"
+    "value": null,
+    "how": "not measured yet"
   },
+  "cost_note": "After each compaction its hook adds about 255 tokens, a little more while away mode is on.",
   "quality": "tried",
-  "risk": "One setting. Claude Code caps it at the model window, so it does nothing useful without a 1M window.",
+  "risk": "Changes two compaction settings and runs hooks before and after each compaction that print reminders into the session. Claude Code caps the 600k value at the model window. No network.",
   "ask_alone": false,
   "license": null
 }

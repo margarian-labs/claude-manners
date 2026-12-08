@@ -164,7 +164,7 @@ const SKIPPED_VERIFY = {
   'sync-engine': 'needs a sync state',
 };
 
-const verifyEnv = (home, id) => cleanEnv(home, id === 'session-namer' ? { SESSION_NAMER_CLAUDE_CMD: stub } : {});
+const verifyEnv = (home, id) => cleanEnv(home, id === 'session-names' ? { SESSION_NAMER_CLAUDE_CMD: stub } : {});
 
 t('every catalog verify command passes on a fresh copy', () => {
   const home = makeHome('verify', { skills: true });
@@ -186,24 +186,25 @@ t('every catalog verify command passes on a fresh copy', () => {
 });
 
 const DEAD_HOOKS = {
-  'session-id': 'session-id.js',
-  'bypass-mode': 'auto-approve-shell.js',
-  'compact-recovery': 'compact-recovery.js',
-  'notifications-telegram': 'telegram-process.js',
-  'session-namer': 'session-namer.js',
-  'update-check': 'update-check.js',
+  'session-names': ['session-id.js', 'session-namer.js'],
+  'bypass-mode': ['auto-approve-shell.js'],
+  'compaction': ['compact-recovery.js'],
+  'notifications-telegram': ['telegram-process.js'],
+  'update-check': ['update-check.js'],
 };
 
 t('a dead hook makes its verify fail', () => {
-  const home = makeHome('dead');
-  const cfg = fwd(path.join(home, '.claude'));
   const byId = Object.fromEntries(catalog().map((e) => [e.id, e]));
-  for (const [id, script] of Object.entries(DEAD_HOOKS)) {
-    const file = path.join(home, '.claude', 'hooks', script);
-    assert.ok(fs.existsSync(file), `${script} exists`);
-    fs.writeFileSync(file, 'process.exit(0)\n');
-    const results = byId[id].verify.map((cmd) => runVerify(cmd, { cfg, repo: fwd(REPO), env: verifyEnv(home, id) }));
-    assert.ok(results.some((r) => r.status !== 0), `${id}: a verify command must fail once ${script} is dead`);
+  for (const [id, scripts] of Object.entries(DEAD_HOOKS)) {
+    for (const script of scripts) {
+      const home = makeHome('dead-' + id + '-' + script);
+      const cfg = fwd(path.join(home, '.claude'));
+      const file = path.join(home, '.claude', 'hooks', script);
+      assert.ok(fs.existsSync(file), `${script} exists`);
+      fs.writeFileSync(file, 'process.exit(0)\n');
+      const results = byId[id].verify.map((cmd) => runVerify(cmd, { cfg, repo: fwd(REPO), env: verifyEnv(home, id) }));
+      assert.ok(results.some((r) => r.status !== 0), `${id}: a verify command must fail once ${script} is dead`);
+    }
   }
 });
 
@@ -295,10 +296,10 @@ t('the namer does not count cross-session notices and interrupts as user message
   assert.equal(counts('fix the build'), true);
 });
 
-t('the namer gives an orchestrator session its fixed name and starts no worker', () => {
+t('the namer gives the main orchestrator session its fixed name and starts no worker', () => {
   const home = makeHome('namer-orch');
   const state = namerState(home);
-  const forced = 'GEN Orchestrator Billing rework';
+  const forced = 'GEN MO Billing rework';
   writeMarker(home, 'billing', 'o1', 'Billing rework');
 
   const a = hookPrompt(home, 'o1', 'start the job', { SESSION_NAMER_CLAUDE_CMD: stub });
@@ -314,19 +315,19 @@ t('the namer gives an orchestrator session its fixed name and starts no worker',
 
   writeMarker(home, 'other', 'o2', 'Report export');
   const d = hookPrompt(home, 'o2', 'Another Claude session sent a message: hi', { SESSION_NAMER_CLAUDE_CMD: stub });
-  assert.equal(namerTitle(d), 'GEN Orchestrator Report export', d.stdout);
+  assert.equal(namerTitle(d), 'GEN MO Report export', d.stdout);
 
   writeMarker(home, 'job-old', 'o3', 'Older job');
   const newer = writeMarker(home, 'job-new', 'o3', 'Newer job');
   const later = new Date(Date.now() + 60000);
   fs.utimesSync(newer, later, later);
   const e = hookPrompt(home, 'o3', 'start', { SESSION_NAMER_CLAUDE_CMD: stub });
-  assert.equal(namerTitle(e), 'GEN Orchestrator Newer job', e.stdout);
+  assert.equal(namerTitle(e), 'GEN MO Newer job', e.stdout);
 
   for (const prompt of ['Add a CSV export to the orders page', 'also add a date filter']) {
     const r = hookPrompt(home, 'n9', prompt, { SESSION_NAMER_CLAUDE_CMD: stub });
     const title = namerTitle(r);
-    assert.ok(!title || !title.includes('Orchestrator'), r.stdout);
+    assert.ok(!title || !/^\S+ MO\b/.test(title), r.stdout);
   }
 });
 
@@ -341,12 +342,13 @@ t('the namer reads session markers in UTF-16LE and UTF-8 with a BOM', () => {
   assert.deepEqual(readMarker(utf8).slice(0, 3), ['x1', 'Title', 'GEN']);
 });
 
-t('the namer cuts an orchestrator name to 6 words and 48 characters', () => {
+t('the namer cuts a main orchestrator name to 6 words and 48 characters', () => {
   const { orchName } = namerModule();
   const long = orchName('a very long job title that keeps going on', 'gen');
-  assert.equal(long, 'GEN Orchestrator a very long job');
+  assert.equal(long, 'GEN MO a very long job');
   assert.ok(long.split(' ').length <= 6 && long.length <= 48);
-  assert.equal(orchName('GEN Orchestrator Billing', 'GEN'), 'GEN Orchestrator Billing');
+  assert.equal(orchName('GEN Orchestrator Billing', 'GEN'), 'GEN MO Billing');
+  assert.equal(orchName('GEN MO Billing', 'GEN'), 'GEN MO Billing');
 });
 
 t('the namer leaves an Orchestrator-named session alone', () => {
@@ -354,6 +356,16 @@ t('the namer leaves an Orchestrator-named session alone', () => {
   const lock = path.join(namerState(home), 'l1.lock');
   for (const prompt of ['add tests', 'run them', 'fix the lint', 'commit it']) {
     const r = hookWithTitle(home, 'l1', prompt, 'GEN Orchestrator Calc functions');
+    assert.equal(namerTitle(r), undefined, r.stdout);
+    assert.ok(!fs.existsSync(lock), `no worker after "${prompt}"`);
+  }
+});
+
+t('the namer leaves a MO-named session alone', () => {
+  const home = makeHome('namer-mo-name');
+  const lock = path.join(namerState(home), 'l1.lock');
+  for (const prompt of ['add tests', 'run them', 'fix the lint', 'commit it']) {
+    const r = hookWithTitle(home, 'l1', prompt, 'GEN MO Calc functions');
     assert.equal(namerTitle(r), undefined, r.stdout);
     assert.ok(!fs.existsSync(lock), `no worker after "${prompt}"`);
   }

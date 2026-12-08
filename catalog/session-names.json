@@ -1,0 +1,86 @@
+{
+  "id": "session-names",
+  "title": "Session names",
+  "group": "hooks",
+  "level": "recommended",
+  "summary": "Shows the session id at each session start and names each session with a short project key and title such as \"WEB fix login\".",
+  "benefit": "You can find a session by its name and give its id to another session.",
+  "solves": "A session list of random names, and not knowing a session's id when a handoff or message needs it.",
+  "use_cases": [
+    "Each session gets a short name that starts with a project key, such as \"APP records export\".",
+    "The main session of a big task is always named <KEY> MO <job title>; older <KEY> Orchestrator names are left alone.",
+    "The name stays on the session's overall job; it changes only when the session moves to a different job.",
+    "A name you set yourself is kept while it still fits the work.",
+    "You choose the projects folder and your own key per project, for example webshop = SHOP.",
+    "Each session start, resume or /clear shows a line \"Session ID: ...\"; give that id in \"pass this to session <id>\"."
+  ],
+  "details": "Each session gets a short name such as WEB fix login built from a project key; the main session of a big task is named <KEY> MO <job title>. At each session start, resume or clear it also shows the session id. It copies two hook scripts plus two launchers and adds a SessionStart and a UserPromptSubmit entry to your settings. The namer runs on prompts and makes a small background Haiku call, which costs a little usage; no other network.",
+  "use": "auto",
+  "trigger": "",
+  "needs": [
+    "cmd:node"
+  ],
+  "files": [
+    {
+      "src": "payload/hooks/session-id.sh",
+      "dest": "hooks/session-id.sh",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/session-id.js",
+      "dest": "hooks/session-id.js",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/session-namer.sh",
+      "dest": "hooks/session-namer.sh",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/session-namer.js",
+      "dest": "hooks/session-namer.js",
+      "mode": "rendered"
+    }
+  ],
+  "settings": [
+    "payload/settings/fragments/hooks-session-id.json",
+    "payload/settings/fragments/hooks-session-namer.json"
+  ],
+  "rules": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [
+    {
+      "key": "PROJECTS_ROOT",
+      "file": "hooks/session-namer.js",
+      "ask": "Folder that holds your projects, full path or inside your home folder; several as a JSON list, for example [\"Desktop/code\",\"Desktop/Projects\"] (leave empty for Desktop/Projects)",
+      "default": ""
+    },
+    {
+      "key": "LABELS",
+      "file": "hooks/session-namer.js",
+      "ask": "Project folder name (lower case) to a key of at most 4 capital letters, as JSON, for example {\"webshop\":\"SHOP\"} (leave {} to derive keys from folder names)",
+      "default": "{}"
+    }
+  ],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "printf '%s' '{\"session_id\":\"verify-1\"}' | bash \"$CLAUDE_CONFIG_DIR/hooks/session-id.sh\" | grep -q 'Session ID: verify-1'",
+    "node \"$CLAUDE_CONFIG_DIR/hooks/session-namer.js\" --check | grep -q '^ok '",
+    "printf '%s' '{}' | bash \"$CLAUDE_CONFIG_DIR/hooks/session-namer.sh\""
+  ],
+  "tokens_always_on": {
+    "value": 0,
+    "how": "estimated chars/2.6"
+  },
+  "tokens_on_use": {
+    "value": null,
+    "how": "not measured yet"
+  },
+  "cost_note": "Each naming makes a small background Haiku call, and verify makes one too; both use a little of your usage.",
+  "quality": "tried",
+  "risk": "Runs once at session start to print the id, and on prompts, where it starts a small background Haiku call to name each session, which costs a little usage. No other network.",
+  "ask_alone": false,
+  "license": null
+}
