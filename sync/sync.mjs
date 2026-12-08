@@ -301,6 +301,13 @@ function packHashes(b, head) {
   return out;
 }
 
+function shippedBy(b, o, x, head) {
+  return {
+    dests: expandFiles(o, b.repo, head, { home: b.home, lenient: true }).map((it) => it.dest),
+    ids: [...shippedSettingIds(o, { repo: b.repo, commit: head, values: x.values ?? b.state.values, merge })],
+  };
+}
+
 function claimsOf(b, entry, x, { cat, head, incoming, removing }) {
   const claims = { files: new Map(), settings: new Map() };
   const live = [];
@@ -311,10 +318,27 @@ function claimsOf(b, entry, x, { cat, head, incoming, removing }) {
   }
   live.sort((p, q) => Number(q.installed) - Number(p.installed));
   for (const { o } of live) {
-    for (const it of expandFiles(o, b.repo, head, { home: b.home, lenient: true })) if (!claims.files.has(it.dest)) claims.files.set(it.dest, o.id);
-    for (const sid of shippedSettingIds(o, { repo: b.repo, commit: head, values: x.values ?? b.state.values, merge })) if (!claims.settings.has(sid)) claims.settings.set(sid, o.id);
+    const sh = shippedBy(b, o, x, head);
+    for (const dest of sh.dests) if (!claims.files.has(dest)) claims.files.set(dest, o.id);
+    for (const sid of sh.ids) if (!claims.settings.has(sid)) claims.settings.set(sid, o.id);
   }
   return claims;
+}
+
+function postponedClaimers(b, entry, x, { cat, head, visible, acceptIds, claimSets }) {
+  const claims = claimsOf(b, entry, x, { cat, head, ...claimSets });
+  const dests = Object.keys(b.state.files).filter((d) => b.state.files[d].part === entry.id && !claims.files.has(d));
+  const ids = Object.values(b.state.settings).filter((s) => s.part === entry.id).map(settingIdentity).filter((id) => !claims.settings.has(id));
+  const blockers = [];
+  if (!dests.length && !ids.length) return blockers;
+  for (const p2 of visible) {
+    if (p2.meta.kind === 'remove' || acceptIds.has(p2.id)) continue;
+    const o = cat.get(p2.meta.part.replace(/^new:/, ''));
+    if (!o || o.id === entry.id || isRetired(o) || b.state.parts[o.id]?.installed === true || claimSets.removing.has(o.id)) continue;
+    const sh = shippedBy(b, o, x, head);
+    if ((dests.some((d) => sh.dests.includes(d)) || ids.some((id) => sh.ids.includes(id))) && !blockers.includes(p2.id)) blockers.push(p2.id);
+  }
+  return blockers;
 }
 
 function planRemovalItem(b, entry, x, run) {
@@ -699,6 +723,15 @@ function cmdApply(b, dryFlag) {
     incoming: new Set(accepted.filter((p) => p.meta.kind !== 'remove').map(partOf)),
     removing: new Set(accepted.filter((p) => p.meta.kind === 'remove').map(partOf)),
   };
+  if (wantsApply) {
+    for (const p of shown) {
+      if (p.meta.kind !== 'remove') continue;
+      const entry = cat.get(partOf(p));
+      if (!entry) continue;
+      const blockers = postponedClaimers(b, entry, x, { cat, head, visible, acceptIds, claimSets });
+      if (blockers.length) throw new Error(`${p.id}: removing ${entry.id} would delete files or settings that ${blockers.join(', ')} would ship; accept ${blockers.join(', ')} in the same run, or postpone ${p.id} too`);
+    }
+  }
 
   withEntries(b, x, shown.map((p) => cat.get(p.meta.part.replace(/^new:/, ''))).filter(Boolean));
   const items = [];

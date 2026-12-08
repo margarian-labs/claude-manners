@@ -1499,6 +1499,9 @@ test('merge: setup, a part with files and settings, a part with pack copies, man
   mgDir('addfirst');
   mgDir('removefirst', { orig: { 'tools/mgshared/one.txt': mgOwn } });
   mgDir('claim', { orig: { 'tools/mgshared/one.txt': mgOwn } });
+  mgDir('claimok', { orig: { 'tools/mgshared/one.txt': mgOwn } });
+  mgDir('refuse', { orig: { 'tools/mgshared/one.txt': mgOwn } });
+  mgDir('refuselater', { orig: { 'tools/mgshared/one.txt': mgOwn } });
   mgDir('editsame');
   mgDir('editadd');
   mgDir('editclaim');
@@ -1589,10 +1592,12 @@ test('merge: add first, then remove: nothing is deleted or reverted and the owne
   assert.equal(stateOf(dir).parts.mgold, undefined);
 });
 
-test('merge: remove first with the new part absent works as before, and the add card brings the files back later', () => {
+test('merge: remove first with the new part absent and its add card skipped works as before, and installing the part brings the files back later', () => {
   const dir = mgd('removefirst');
   const opts = { dir };
+  ok(cli(['apply', '--answers', 'p-mg-add=skip'], opts));
   const j = ok(cli(['apply', '--proposals', 'p-mg-remove'], opts));
+  assert.deepEqual(j.accepted, ['p-mg-remove']);
   assert.deepEqual(sorted(j.result.removed), ['tools/mgshared/run.sh', 'tools/mgshared/two.txt']);
   assert.deepEqual(j.result.restored, ['tools/mgshared/one.txt']);
   assert.deepEqual(j.result.moved, []);
@@ -1610,11 +1615,59 @@ test('merge: remove first with the new part absent works as before, and the add 
   for (const dest of mgDests) assert.equal(s.files[dest], undefined);
   assert.deepEqual(s.settings, {});
 
-  ok(cli(['apply', '--proposals', 'p-mg-add', '--confirm-risky', 'p-mg-add'], opts));
+  ok(cli(['install', '--parts', 'mgnew', '--confirm-risky', 'mgnew'], opts));
   for (const [dest, text] of Object.entries(mgText)) assert.equal(read(dest, dir), text);
   const doc = JSON.parse(read('settings.json', dir));
   assert.equal(doc.env.MG_KEY, '1');
   assert.ok(read('settings.json', dir).includes('tools/mgshared/run.sh'));
+  mgOwned(dir, 'mgnew');
+});
+
+test('merge: a remove card is refused while its add card is postponed or skipped in the same run, and nothing is applied', () => {
+  const dir = mgd('refuse');
+  const opts = { dir };
+  const before = snapAll(dir);
+  const settingsBefore = read('settings.json', dir);
+  const was = stateOf(dir);
+  const unchanged = () => {
+    assert.deepEqual(snapAll(dir), before);
+    assert.equal(read('settings.json', dir), settingsBefore);
+    const now = stateOf(dir);
+    for (const k of ['files', 'settings', 'parts', 'answers']) assert.deepEqual(now[k], was[k], k);
+  };
+  const refused = (args) => {
+    const r = cli(args, opts);
+    assert.equal(r.code, 1, JSON.stringify(r.json, null, 1));
+    assert.equal(typeof r.json.error, 'string');
+    assert.match(r.json.error, /p-mg-remove/);
+    assert.match(r.json.error, /p-mg-add/);
+    assert.match(r.json.error, /would ship/);
+    unchanged();
+  };
+  refused(['apply', '--proposals', 'p-mg-remove']);
+  refused(['apply', '--proposals', 'p-mg-remove', '--answers', 'p-mg-add=later']);
+  refused(['apply', '--proposals', 'p-mg-remove', '--answers', 'p-mg-add=skip']);
+
+  const j = ok(cli(['plan', '--proposals', 'p-mg-remove'], opts));
+  const item = j.pending.find((p) => p.id === 'p-mg-remove');
+  assert.deepEqual(sorted(item.files.map((f) => `${f.dest}|${f.action}|${f.why}`)), sorted(mgDests.map((d) => `${d}|owner|claimed`)));
+  unchanged();
+
+  const later = mgd('refuselater');
+  const r = ok(cli(['apply', '--proposals', 'p-mg-remove,p-mg-add', '--confirm-risky', 'p-mg-add'], { dir: later })).result;
+  assert.deepEqual(r.removed, []);
+  assert.deepEqual(r.restored, []);
+  assert.deepEqual(r.settings_reverted, []);
+  assert.deepEqual(sorted(r.moved), sorted(mgDests));
+  mgOwned(later, 'mgnew');
+  assert.equal(stateOf(later).parts.mgold, undefined);
+});
+
+test('merge: a remove card is not refused when the new part is already installed', () => {
+  const dir = mgd('claimok');
+  mgClaimed(dir);
+  const j = ok(cli(['apply', '--proposals', 'p-mg-remove'], { dir }));
+  assert.deepEqual(sorted(j.result.moved), sorted(mgDests));
   mgOwned(dir, 'mgnew');
 });
 
