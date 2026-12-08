@@ -89,12 +89,13 @@
 <div class="wg-flow__panel">
 <ol class="wg-steps" role="list">
 <li class="wg-step"><span class="chip chip--you">You</span><p>Give Claude a task.</p></li>
-<li class="wg-step"><span class="chip chip--auto">Opus, effort high</span><p>Runs the conversation and decides who does what.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Opus, effort high</span><p>Runs the conversation as team lead and decides who does what. On a big task it first asks you questions until nothing is assumed.</p></li>
 <li class="wg-step"><span class="chip chip--auto">Opus, effort xhigh</span><p>Plans big tasks before work starts, at max effort for critical work, and gives a second opinion on hard calls.</p></li>
-<li class="wg-step"><span class="chip chip--auto">Sonnet and Haiku</span><p>Do the parts from Opus's briefs. Sonnet takes the parts that need judgment, Haiku every mechanical part: lookups, literal edits, builds and tests, copy, rename.</p></li>
-<li class="wg-step"><span class="chip chip--auto">Opus, effort high</span><p>Checks every result before it reaches you.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Sonnet, effort xhigh</span><p>With the Orchestration part: one sub-orchestrator per work stream of a big task. It cuts its stream into easy parts, briefs the workers, checks their results and keeps the other streams informed.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Sonnet and Haiku</span><p>Do the parts from the briefs. Sonnet takes the parts that need judgment, Haiku every mechanical part: lookups, literal edits, builds and tests, copy, rename. Small tasks go to them directly.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Opus, effort high</span><p>Checks every result before it reaches you, answers for the whole job and reports progress as % done and % left.</p></li>
 </ol>
-<p class="wg-flow__note">Fable 5.2 runs only when you ask for it, or after Claude suggests it once and you say yes. These roles come with the <a href="#part-subagents">Sub-agents and model roles</a> part and the <a href="#part-models">Models and effort</a> part.</p>
+<p class="wg-flow__note">Fable 5.2 runs only when you ask for it, or after Claude suggests it once and you say yes. These roles come with the <a href="#part-subagents">Sub-agents and model roles</a>, <a href="#part-orchestration">Orchestration</a> and <a href="#part-models">Models and effort</a> parts.</p>
 </div>
 </div>
 </section>

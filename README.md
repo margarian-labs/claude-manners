@@ -8,7 +8,7 @@ A shared Claude Code setup for Windows. Every part optional, you approve each on
 
 Short answers, pushback when a plan looks wrong, a status line with your usage limits, a mode that finishes the task while you are away: rules, hooks, skills, agents and settings like these, each one yours to take or skip.
 
-With the recommended parts, Opus leads each session and checks every result, Sonnet does the parts that need judgment and Haiku every mechanical part. Fable 5.2 runs only when you ask for it.
+With the recommended parts, Opus leads each session and checks every result, Sonnet does the parts that need judgment and Haiku every mechanical part. With the Orchestration part, Opus works as team lead on big tasks: it asks you questions first, hands each work stream to a Sonnet sub-orchestrator and reports progress in percent. Fable 5.2 runs only when you ask for it.
 
 ### [Open the guide](https://margarian-labs.github.io/claude-manners/)
 

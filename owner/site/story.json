@@ -28,6 +28,10 @@
           "does": "Sets the roles: Opus decides, plans and checks every result; Sonnet and Haiku workers do the work."
         },
         {
+          "id": "orchestration",
+          "does": "On a big task, Claude asks you questions first, then leads one Sonnet sub-orchestrator per stream."
+        },
+        {
           "id": "status-line",
           "does": "Draws a line with account, model, effort, context and usage limits, and saves the limits to files."
         },
@@ -109,6 +113,14 @@
         {
           "id": "skill-verification-before-completion",
           "does": "Loads before Claude says work is done, fixed or passing: it runs the checks and shows the output first."
+        },
+        {
+          "id": "skill-design-lookup",
+          "does": "Searches a local design database before Claude picks a style, palette, font pairing or chart type."
+        },
+        {
+          "id": "skill-brainstorming",
+          "does": "Shapes a new feature or idea into a design; its forced questions run only when you ask or use -p."
         }
       ]
     },
