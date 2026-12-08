@@ -24,12 +24,8 @@
           "does": "Tells Claude to write the minimum code that solves the request, in the project's existing style."
         },
         {
-          "id": "subagents",
-          "does": "Sets the roles: Opus decides, plans and checks every result; Sonnet and Haiku workers do the work."
-        },
-        {
           "id": "orchestration",
-          "does": "On a big task, Claude asks you questions first, then leads one Sonnet sub-orchestrator per stream."
+          "does": "MO (Opus) leads and checks; SOs lead multi-stream jobs; Sonnet and Haiku workers do the work."
         },
         {
           "id": "status-line",
@@ -49,11 +45,11 @@
       "actor": "setup",
       "parts": [
         {
-          "id": "compact-recovery",
+          "id": "compaction",
           "does": "Only after a compaction: tells Claude where the full transcript and your exact words are."
         },
         {
-          "id": "session-id",
+          "id": "session-names",
           "does": "Shows a line with the session id on start, on resume and after a clear."
         },
         {
@@ -78,7 +74,7 @@
           "does": "Starts away mode on -away and ends it on -back; any other message keeps it on."
         },
         {
-          "id": "session-namer",
+          "id": "session-names",
           "does": "Sets the session title a background Haiku call came up with, and starts a new call when one is due."
         }
       ]
@@ -103,8 +99,8 @@
           "does": "Loads when you point at a video file or link: Claude looks at frames and reads the transcript."
         },
         {
-          "id": "skill-grilling",
-          "does": "Loads before Claude finalises a big plan that rests on things you have not confirmed: it interviews you."
+          "id": "skill-clarify",
+          "does": "Asks you questions in rounds until a plan or design has nothing left assumed."
         },
         {
           "id": "skill-systematic-debugging",
@@ -117,10 +113,6 @@
         {
           "id": "skill-design-lookup",
           "does": "Searches a local design database before Claude picks a style, palette, font pairing or chart type."
-        },
-        {
-          "id": "skill-brainstorming",
-          "does": "Shapes a new feature or idea into a design; its forced questions run only when you ask or use -p."
         }
       ]
     },
@@ -175,7 +167,7 @@
       "actor": "setup",
       "parts": [
         {
-          "id": "compact-recovery",
+          "id": "compaction",
           "does": "Prints the summary instructions: keep your instructions, answers and decisions word for word, numbered."
         }
       ]

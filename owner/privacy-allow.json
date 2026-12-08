@@ -25,6 +25,14 @@
     {
       "value": "/modelSettings/claude-opus-5-5/effortLevel",
       "why": "A settings.json pointer named in a proposal card (Opus effort); a public Claude Code settings key, not a secret."
+    },
+    {
+      "value": "/modelSettings/claude-fable-5-2/effortLevel",
+      "why": "A settings.json pointer named in a proposal card (Fable effort); a public Claude Code settings key, not a secret."
+    },
+    {
+      "value": "/modelSettings/claude-sonnet-5-5/effortLevel",
+      "why": "A settings.json pointer named in a proposal card (Sonnet effort); a public Claude Code settings key, not a secret."
     }
   ],
   "paths": [
