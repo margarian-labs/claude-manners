@@ -1,65 +1,39 @@
 {
   "id": "compact-recovery",
-  "title": "Compaction recovery",
+  "title": "Compaction recovery (merged into Compaction)",
   "group": "workflow",
-  "level": "recommended",
-  "summary": "After a compaction, points Claude to the full transcript and to your exact words, so nothing important is lost.",
-  "benefit": "Claude keeps your decisions and exact wording after a long conversation is compacted.",
-  "solves": "Instructions and decisions that get lost when a long conversation is compacted.",
+  "level": "optional",
+  "summary": "Merged into Compaction. This entry installs nothing; it only lets sync remove the old entry.",
+  "benefit": "The old entry leaves cleanly when the Compaction part arrives.",
+  "solves": "Two entries for the same compaction hooks after the merge.",
   "use_cases": [
-    "Every compaction keeps your instructions, answers and plan approvals word for word, numbered.",
-    "After a compaction Claude is told where the full transcript is and how to get your exact words back.",
-    "Where the summary and your words differ, your words win.",
-    "Away mode stays on across a compaction: Claude is reminded not to ask or wait."
+    "On a PC with the old part: accept the removal card and the Compaction card together."
   ],
-  "details": "After any compaction, Claude is pointed to the full transcript and to your own messages and answers word for word, so earlier decisions are not lost. It helps in long sessions where compacting would otherwise drop instructions you gave. It adds hook scripts that run before and after each compaction, a compact-instructions.md copied to ~/.claude and settings entries; the code runs locally and no network is used.",
+  "details": "Compaction recovery is now part of Compaction. On a PC that has the old part, sync shows two cards: remove Compaction recovery and add Compaction. Accept both together. This entry installs nothing, is hidden from the parts list, and stays until every PC has moved over.",
   "use": "auto",
   "trigger": "",
   "needs": [
-    "part:handoff",
-    "cmd:node"
+    "cmd:retired-part"
   ],
-  "files": [
-    {
-      "src": "payload/hooks/compact-recovery.sh",
-      "dest": "hooks/compact-recovery.sh",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/hooks/compact-recovery.js",
-      "dest": "hooks/compact-recovery.js",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/hooks/compact-instructions.md",
-      "dest": "compact-instructions.md",
-      "mode": "managed"
-    }
-  ],
-  "settings": [
-    "payload/settings/fragments/hooks-compact.json"
-  ],
+  "files": [],
+  "settings": [],
   "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [
-    "printf '%s' '{\"session_id\":\"verify-1\"}' | bash \"$CLAUDE_CONFIG_DIR/hooks/compact-recovery.sh\" | grep -q 'Context was just compacted'",
-    "test -s \"$CLAUDE_CONFIG_DIR/compact-instructions.md\""
-  ],
+  "verify": [],
   "tokens_always_on": {
     "value": 0,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": null,
-    "how": "not measured yet"
+    "value": 0,
+    "how": "estimated chars/2.6"
   },
-  "cost_note": "After each compaction its hook adds about 255 tokens, a little more while away mode is on.",
   "quality": "tried",
-  "risk": "Runs before and after each compaction and prints reminders into the session. No network.",
+  "risk": "Installs nothing.",
   "ask_alone": false,
   "license": null
 }
