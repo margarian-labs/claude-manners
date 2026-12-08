@@ -22,6 +22,7 @@ Workers
 - Each brief names the stream folder: every command as `cd "<folder>" && ...`, absolute paths, only the stream folder from the brief (the current checkout when the job has one stream). Workers never message anyone or push, and commit only when the brief says so.
 - Only one worker commits in the stream folder at a time. At each milestone a worker commits the accepted work, and you write the next step in your status file, so a restart can go on from there.
 - At most the brief's worker cap at once. On `Concurrent subagent limit reached`, wait for a worker to finish; never retry at once.
+- Never poll with `sleep` loops: a worker's completion notice wakes you. Before your final report, stop every background shell you started (TaskStop) and check that no worker of yours is still running.
 - Never spawn `planner`, `second-opinion` or `sub-orchestrator`, and never fork. Hard calls and anything outside your brief go to main.
 
 Hands off
