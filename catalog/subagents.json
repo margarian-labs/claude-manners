@@ -1,60 +1,39 @@
 {
   "id": "subagents",
-  "title": "Sub-agents and model roles",
+  "title": "Sub-agents and model roles (merged)",
   "group": "rules",
-  "level": "recommended",
-  "summary": "Opus leads, plans and checks every result; Sonnet does the main work and Haiku every easy or mechanical part, from detailed briefs.",
-  "benefit": "Big jobs run in parallel on cheaper models, and every result is checked before you see it.",
-  "solves": "Big jobs done slowly in one expensive conversation, and worker results taken on trust.",
+  "level": "optional",
+  "summary": "Merged into Orchestration. This entry installs nothing; it only lets sync remove the old files.",
+  "benefit": "The old files leave cleanly when Orchestration arrives.",
+  "solves": "Two copies of the same rules loaded after the merge.",
   "use_cases": [
-    "Every task, a hard one too: Opus makes the hard calls, then cuts the work into easy parts for workers.",
-    "Sonnet does the main work; easy and mechanical parts (lookups, literal edits, builds, tests) go to Haiku.",
-    "Big task (3+ files, plan mode, new feature): an Opus planner drafts the plan at effort xhigh, max for critical work.",
-    "Hard or critical task: one independent second opinion (Opus, effort xhigh) before the approach is final.",
-    "Fable 5.2 runs only when you name it, or after you say yes to a one-line suggestion.",
-    "A worker's \"done\" is a claim: Claude checks the real diff, build, tests or render before reporting.",
-    "Workers run on Sonnet medium, high for tricky parts; Haiku medium, or high or xhigh for long mechanical jobs."
+    "On a PC with the old part: accept the removal card and the Orchestration card together."
   ],
-  "details": "This rule sets the model roles in every session: Opus runs the main conversation at effort high, plans, gives second opinions and checks every result; every task, a hard one too, is cut into easy parts: Sonnet does the main work and Haiku every easy or mechanical part. Fable 5.2 runs only when you choose it. The detailed rules (difficulty table, briefs, acceptance) sit in a delegation skill that Claude loads before it spawns a sub-agent. Text only; no code runs.",
+  "details": "Sub-agents and model roles, Planner and helpers, and Models and effort are now one part, Orchestration. On a PC that has an old copy, sync shows remove cards for the old parts and one card for Orchestration. Accept them together. This entry installs nothing, is hidden from the parts list, and stays until every PC has moved over.",
   "use": "auto",
   "trigger": "",
   "needs": [
-    "part:agents"
+    "cmd:retired-part"
   ],
-  "files": [
-    {
-      "src": "payload/skills/delegation",
-      "dest": "skills/delegation",
-      "mode": "managed"
-    }
-  ],
+  "files": [],
   "settings": [],
-  "rules": [
-    "payload/rules/claude-manners--subagents.md"
-  ],
+  "rules": [],
   "mcp": [],
   "plugins": [],
-  "values": [
-    {
-      "key": "planner_model",
-      "file": "rules/claude-manners--subagents.md",
-      "ask": "Model name for planner and second opinion",
-      "default": "Opus 5.5"
-    }
-  ],
+  "values": [],
   "user_steps": [],
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 1067,
+    "value": 0,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 5488,
+    "value": 0,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",
-  "risk": "Text only, loaded into every session. No code runs.",
+  "risk": "Installs nothing.",
   "ask_alone": false,
   "license": null
 }

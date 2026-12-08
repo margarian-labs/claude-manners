@@ -1,29 +1,26 @@
 {
   "id": "orchestration",
-  "title": "Orchestration with sub-orchestrators",
+  "title": "Orchestration: MO, SOs and workers",
   "group": "workflow",
-  "level": "optional",
-  "summary": "Before any big task Claude grills you, then the main session runs one Sonnet sub-orchestrator per stream, each with its own workers.",
-  "benefit": "Big tasks run in parallel streams at lower cost, and you talk only to the main session.",
-  "solves": "Big tasks planned on guesses, and long jobs where one expensive session does every step itself.",
+  "level": "recommended",
+  "summary": "One main Opus session decides and briefs; Sonnet and Haiku workers do the work; big jobs get sub-orchestrators.",
+  "benefit": "Big tasks run in parallel at lower cost, and you talk only to the main session.",
+  "solves": "Big tasks planned on guesses, and one expensive session doing every step itself.",
   "use_cases": [
-    "Every big task (3+ files, a new feature or 2+ streams): Claude grills you with questions before it plans.",
-    "Each plan has an Orchestration: line with the sub-orchestrators, their streams and effort, or workers directly.",
-    "The main Opus session runs one Sonnet sub-orchestrator per stream and does no hands-on work itself.",
-    "Each sub-orchestrator leads its own Sonnet and Haiku workers and checks their results.",
-    "Sub-orchestrators message each other about interfaces and shared files, and send main milestones and questions.",
-    "Only the main session talks to you; under -away it answers the sub-orchestrators' questions itself.",
-    "Parallel code streams get their own worktree and branch; main merges them through its own sub-agents.",
-    "The main session of a big task is named <KEY> Orchestrator <job title> (with the Session namer part).",
-    "Push, merging into your branch and pull requests happen only after your yes in the main session."
+    "The main session (MO, Opus) thinks, writes briefs and checks results; sonnet-worker does the main work.",
+    "haiku-worker takes every easy, mechanical or trivial part; effort is set per part.",
+    "Big task (3+ files): clarify questions first, then planner drafts the plan; a hard task gets one second-opinion.",
+    "Sub-orchestrators (SOs) only for 2+ independent streams or 8+ parts in one stream; only MO talks to you.",
+    "Names: session \"<KEY> MO <job title>\", SO spawn \"SO<n> <stream>\", workers \"<owner>-W<n> <part>\".",
+    "A worker's \"done\" is checked against the real diff, build, tests or render before it counts.",
+    "Models: Opus main at effort high, sub-agents on Sonnet 5.5; Fable 5.2 only when you name it.",
+    "Push, merging into your branch and pull requests happen only after your yes."
   ],
-  "details": "Before planning a big task, Claude interviews you with the grilling skill. After you approve the plan, the main session writes a job folder with one brief per stream and starts one Sonnet sub-orchestrator agent per stream. Each leads its own workers, keeps a status file, messages its siblings and reports to main, which answers or asks you, merges the streams and checks the result. It adds a rule loaded in every session, plus a skill and an agent file loaded when used. No code runs, no network.",
+  "details": "Adds a rule loaded in every session, an orchestration skill, and five agent files: sub-orchestrator, sonnet-worker, haiku-worker, planner and second-opinion. It also sets the main model and effort and sends sub-agents to Sonnet 5.5. It replaces the parts Sub-agents and model roles, Planner, second opinion and Haiku worker, and Models and effort. Text and settings only; no code runs, no network.",
   "use": "auto",
   "trigger": "",
   "needs": [
-    "part:subagents",
-    "part:agents",
-    "part:skill-grilling",
+    "part:skill-clarify",
     "claude>=2.1.339"
   ],
   "files": [
@@ -36,28 +33,71 @@
       "src": "payload/agents/sub-orchestrator.md",
       "dest": "agents/sub-orchestrator.md",
       "mode": "managed"
+    },
+    {
+      "src": "payload/agents/sonnet-worker.md",
+      "dest": "agents/sonnet-worker.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/haiku-worker.md",
+      "dest": "agents/haiku-worker.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/planner.md",
+      "dest": "agents/planner.md",
+      "mode": "rendered"
+    },
+    {
+      "src": "payload/agents/second-opinion.md",
+      "dest": "agents/second-opinion.md",
+      "mode": "rendered"
     }
   ],
-  "settings": [],
+  "settings": [
+    "payload/settings/fragments/models.json"
+  ],
   "rules": [
     "payload/rules/claude-manners--orchestration.md"
   ],
   "mcp": [],
   "plugins": [],
-  "values": [],
+  "values": [
+    {
+      "key": "planner_model",
+      "file": "rules/claude-manners--orchestration.md",
+      "ask": "Model name for planner and second opinion",
+      "default": "Opus 5.5"
+    },
+    {
+      "key": "planner_agent_model",
+      "file": "agents/planner.md",
+      "frontmatter": "model",
+      "ask": "Model for planner and second opinion",
+      "default": "opus"
+    },
+    {
+      "key": "planner_agent_model",
+      "file": "agents/second-opinion.md",
+      "frontmatter": "model",
+      "ask": "Model for planner and second opinion",
+      "default": "opus"
+    }
+  ],
   "user_steps": [],
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 568,
+    "value": 1932,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 4851,
+    "value": 12212,
     "how": "estimated chars/2.6"
   },
   "quality": "untested",
-  "risk": "Text only: a rule in every session, a skill and an agent file loaded when used; agents in one session message each other. No network.",
+  "risk": "Text and settings only: a rule in every session, a skill and agent files loaded when used, and the main model and effort. No network.",
   "ask_alone": false,
   "license": null
 }
