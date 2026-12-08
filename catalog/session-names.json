@@ -8,13 +8,13 @@
   "solves": "A session list of random names, and not knowing a session's id when a handoff or message needs it.",
   "use_cases": [
     "Each session gets a short name that starts with a project key, such as \"APP records export\".",
-    "The main session of a big task is always named <KEY> MO <job title>; older <KEY> Orchestrator names are left alone.",
+    "The main session of a job with sub-orchestrators (SOs) is named <KEY> MO <job title>; old Orchestrator names stay.",
     "The name stays on the session's overall job; it changes only when the session moves to a different job.",
     "A name you set yourself is kept while it still fits the work.",
     "You choose the projects folder and your own key per project, for example webshop = SHOP.",
     "Each session start, resume or /clear shows a line \"Session ID: ...\"; give that id in \"pass this to session <id>\"."
   ],
-  "details": "Each session gets a short name such as WEB fix login built from a project key; the main session of a big task is named <KEY> MO <job title>. At each session start, resume or clear it also shows the session id. It copies two hook scripts plus two launchers and adds a SessionStart and a UserPromptSubmit entry to your settings. The namer runs on prompts and makes a small background Haiku call, which costs a little usage; no other network.",
+  "details": "Each session gets a short name such as WEB fix login built from a project key; the main session of a job with sub-orchestrators (SOs) is named <KEY> MO <job title>. At each session start, resume or clear it also shows the session id. It copies two hook scripts plus two launchers and adds a SessionStart and a UserPromptSubmit entry to your settings. The namer runs on prompts and makes a small background Haiku call, which costs a little usage; no other network.",
   "use": "auto",
   "trigger": "",
   "needs": [

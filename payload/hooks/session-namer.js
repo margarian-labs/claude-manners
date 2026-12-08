@@ -364,8 +364,10 @@ function orchName(title, key) {
   const k = String(key || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase() || HOME_KEY;
   const t = String(title || '').replace(CONTROL, ' ').replace(DASHES, '-').replace(QUOTE_ENDS, '').replace(/,/g, '').replace(/\s+/g, ' ').trim();
   let words = t.split(' ').filter(Boolean);
-  if (words[0] && words[0].toLowerCase() === k.toLowerCase()) words.shift();
-  words = words.filter((w) => !['orchestrator', 'mo'].includes(w.toLowerCase()));
+  if (words[0] && words[0].toLowerCase() === k.toLowerCase()) {
+    words.shift();
+    if (words[0] && ['orchestrator', 'mo'].includes(words[0].toLowerCase())) words.shift();
+  }
   const out = [k, 'MO', ...words];
   while (out.length > 2 && (out.length > 6 || out.join(' ').length > 48)) out.pop();
   return out.join(' ');

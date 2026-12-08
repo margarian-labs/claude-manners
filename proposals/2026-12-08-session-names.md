@@ -24,7 +24,7 @@ ask_alone: false
 
 ## What changes
 
-Session id and Session namer become one part, Session names. It shows the session id at each session start and names each session with a project key and a short title. The main session of a big task is now named `<KEY> MO <job title>` (MO = main orchestrator) instead of `<KEY> Orchestrator <job title>`. Older `<KEY> Orchestrator ...` names stay protected.
+Session id and Session namer become one part, Session names. It shows the session id at each session start and names each session with a project key and a short title. The main session of a job with sub-orchestrators (SOs) is now named `<KEY> MO <job title>` (MO = main orchestrator), no longer `<KEY> Orchestrator <job title>`. Older `<KEY> Orchestrator ...` names stay protected.
 
 Accept this card together with the two removal cards (Session id and Session namer). Accepted together, nothing is deleted and your settings stay; if you accept a removal card alone, its hook files are deleted and its settings entry is removed.
 
