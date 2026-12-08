@@ -350,11 +350,11 @@ t('the namer cuts an orchestrator name to 6 words and 48 characters', () => {
   assert.equal(orchName('GEN Orchestrator Billing', 'GEN'), 'GEN Orchestrator Billing');
 });
 
-t('the namer leaves a lane session alone', () => {
-  const home = makeHome('namer-lane');
+t('the namer leaves an Orchestrator-named session alone', () => {
+  const home = makeHome('namer-orch-name');
   const lock = path.join(namerState(home), 'l1.lock');
   for (const prompt of ['add tests', 'run them', 'fix the lint', 'commit it']) {
-    const r = hookWithTitle(home, 'l1', prompt, 'GEN Lane 1 Calc functions');
+    const r = hookWithTitle(home, 'l1', prompt, 'GEN Orchestrator Calc functions');
     assert.equal(namerTitle(r), undefined, r.stdout);
     assert.ok(!fs.existsSync(lock), `no worker after "${prompt}"`);
   }

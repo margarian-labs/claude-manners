@@ -5,9 +5,9 @@ description: Use when cutting a task into worker parts and before the first sub-
 
 # Delegation: sub-agents and model roles (detail)
 
-Moved from the sub-agents rule on 2026-11-24. "The table" means the difficulty tables below. A lane session (orchestration skill) is the orchestrator of its part and follows all of this.
+Moved from the sub-agents rule on 2026-11-24. "The table" means the difficulty tables below. A sub-orchestrator (orchestration skill) leads its stream and follows all of this: where this skill says Opus, read the orchestrator of the part. It never spawns `planner` or `second-opinion`; hard calls go to main.
 
-- **Only Opus answers for results.** Every sub-agent result (Sonnet, Haiku or the planner model, at any effort) is Opus's own result, and only Opus is responsible for it to me. A worker's "done" is a claim, not a result.
+- **Only Opus answers for results.** Every sub-agent result (Sonnet, Haiku or the planner model, at any effort) is Opus's own result, and only Opus is responsible for it to me. A worker's "done" is a claim, not a result. With sub-orchestrators the chain is worker, sub-orchestrator, main: each level accepts the level below by its real artifacts.
   - Opus gives every agent all the context and instructions it needs, whatever model and effort it runs on: the facts Opus already has, the decisions made, exact paths and line ranges, the steps and the checks. The agent never has to rediscover what Opus knows.
   - The smaller the model, the more is written out: Haiku gets every fact and every step.
   - Opus also owns the choice of agent, model and effort for each part.
@@ -26,20 +26,20 @@ Moved from the sub-agents rule on 2026-11-24. "The table" means the difficulty t
   | Level | Worker for a part (a guide; effort is chosen per part) | Planner (task) | Second opinion (task) |
   |---|---|---|---|
   | trivial | `haiku-worker`, `medium` (`low` for a single command) | not used | not used |
-  | easy | `haiku-worker`, `medium`; Sonnet `medium` only when it needs understanding of code | not used | not used |
-  | medium | Sonnet `high`; mechanical steps to `haiku-worker` | `xhigh` | only if stuck: `xhigh` |
+  | easy | `haiku-worker`, `medium` (`high` or `xhigh` when long or error-prone); Sonnet `medium` only when it needs understanding of code | not used | not used |
+  | medium | Sonnet `medium` (`high` when tricky); mechanical steps to `haiku-worker` | `xhigh` | only if stuck: `xhigh` |
   | hard | never one part: Opus makes the hard calls and cuts it into the parts above | `xhigh` | required once: `xhigh` |
-  | critical | cut like hard; its Sonnet parts at `xhigh` (`max` only if `xhigh` fell short), mechanical steps to `haiku-worker` | `max` | required once: `xhigh` |
+  | critical | cut like hard; its Sonnet parts at `high`, mechanical steps to `haiku-worker` | `max` | required once: `xhigh` |
 
 - **Pass it explicitly on every spawn. This is my explicit request to set `effort`.** Every Agent call carries `effort`, chosen per part; the table is a guide. Sonnet is the default worker model (`CLAUDE_CODE_SUBAGENT_MODEL` in `~/.claude/settings.json` env); for Haiku spawn `haiku-worker` with `model: "haiku"` (it has no model line, so without `model` it would run on Sonnet). Built-in Explore and web-fetch get `model: "haiku"` for find-and-list and fetching, and Sonnet when the question needs judgment; claude-code-guide gets `model` and `effort` by the table. Pass `model` to `planner` or `second-opinion` only as `model: "fable"` when Fable was chosen on purpose (see Fable below). Say the split in one line when you spawn ("4 workers: 2 Haiku mechanical, 2 Sonnet (1 medium, 1 hard)"). Skills that pick their own sub-agent models (e.g. superpowers subagent-driven-development) follow this table instead.
-- **`max` is rare:** for the planner on a critical task, and for a critical worker part where `xhigh` fell short. Research and lookups are mechanical parts for Haiku unless they need judgment (comparing designs, tracing a cause), which makes them Sonnet parts.
+- **`max` is rare:** only for the planner on a critical task; Sonnet workers never run above `high`. Research and lookups are mechanical parts for Haiku unless they need judgment (comparing designs, tracing a cause), which makes them Sonnet parts.
 - **Keep each worker small.** One question or one change set per worker; split big jobs (one repo, module or flow per worker); tell it to search with Grep and read line ranges, not whole files or whole repos. Broad workers grow very large contexts and cost the most.
 - **Haiku 5.5 does every mechanical part.** When a task splits, cut it into judgment parts (Sonnet) and mechanical parts (`haiku-worker`: `~/.claude/agents/haiku-worker.md`, no CLAUDE.md, small tool set, spawned with `model: "haiku"`). A part is mechanical when every choice is already made: Opus can write out every fact, path and step, and the result can be checked objectively.
   - Mechanical: find and list; lookups and fact collection (exact quotes with `file:line`, not interpretations); literal edits from a design Opus or a Sonnet worker made (exact old and new text); running builds, tests, lint and other given commands with the output saved to a log file; copy, rename, reformat to a given format; fetching and summarizing a given page.
   - In acceptance too: a `haiku-worker` may run long check suites, but Opus reads the exit code and the log's failing lines itself, never only Haiku's report.
   - Inside a task Opus does itself: a mechanical step goes to Haiku when it means more than about 10k tokens of reading or output that Haiku can cut down to exact quotes or failing lines. Opus reads the lines a decision depends on.
   - Never: design, debugging, review, choosing between options, or code that needs understanding. Opus makes the design and the choices; code that needs understanding, a review or a focused investigation step is a Sonnet part.
-  - Effort: chosen per part, usually `medium`. A part that seems to need more than `high` on Haiku is a judgment part: give it to Sonnet.
+  - Effort: chosen per part, usually `medium`; `high` or `xhigh` for a long or error-prone mechanical part (many literal edits, a long log cut to failing lines). Never raise Haiku's effort for judgment: a judgment part goes to Sonnet.
   - Keep its context under 100k tokens (above that its price is 5x, counted with cached tokens): name the files and line ranges, one job per worker. It starts small (about 11k when tested), but reading a file in a folder with its own CLAUDE.md (e.g. `~/.claude/`, a project's docs folder) adds that CLAUDE.md to its context.
   - Failure: when the brief lacked a fact or a step was unclear, Opus fixes the brief and reruns Haiku once; when Haiku misread a complete brief, refused, or returned an empty or partial report, that part goes to Sonnet. Never a third Haiku try.
 - **Planner (the planner model, see the sub-agents rule):** for a big task (3+ files, plan mode, a new feature or project), spawn the `planner` agent (`~/.claude/agents/planner.md`) to draft the plan, instead of the built-in Plan agent. Effort `xhigh`; pass `effort: "max"` for a critical task (security, data or DB, architecture, anything pushed or deployed). Opus checks the draft, then presents the plan to me.
@@ -57,7 +57,7 @@ Moved from the sub-agents rule on 2026-11-24. "The table" means the difficulty t
   1. Goal and why it matters.
   2. What I already know: absolute paths, the relevant code quoted with `file:line`, findings, decisions made and why, what was tried.
   3. Scope: the exact files and paths it may touch, and what not to touch.
-  4. My hard rules restated (no em/en dash, never start an interpreter without a script, don't call the advisor or the second-opinion agent, don't spawn sub-agents, throwaway files only in my scratchpad (give the path), conventions that apply), plus the worker-only rule: no git commit or push unless the brief says so.
+  4. My hard rules restated (no em/en dash, never start an interpreter without a script, don't call the advisor or the second-opinion agent, don't spawn sub-agents, throwaway files only in my scratchpad (give the path), conventions that apply), plus the worker-only rules: no git commit or push unless the brief says so, and no messages to other agents.
   5. Steps: numbered, in order, each one concrete: which file and where, what to change (the exact code or text when it matters), which command to run and what output to expect. No step leaves a decision to the worker.
   6. Stop rule: if anything doesn't match the brief (a file, line or output differs), a step fails, or a choice is needed, stop and report back. Never guess or work around it.
   7. Done criteria: the exact checks the worker runs before reporting (build, tests, lint, screenshot) and the expected results.

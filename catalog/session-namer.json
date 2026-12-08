@@ -9,7 +9,7 @@
   "use_cases": [
     "Each session gets a short name that starts with a project key, such as \"APP records export\".",
     "The name stays on the session's overall job; it changes only when the session moves to a different job.",
-    "A main orchestrator session is always named <KEY> Orchestrator <job title>; lane names are never changed.",
+    "The main session of a big task is always named <KEY> Orchestrator <job title>.",
     "A name you set yourself is kept while it still fits the work.",
     "You choose the projects folder and your own key per project, for example webshop = SHOP."
   ],

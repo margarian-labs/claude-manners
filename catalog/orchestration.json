@@ -1,35 +1,40 @@
 {
   "id": "orchestration",
-  "title": "Multi-session orchestration",
+  "title": "Orchestration with sub-orchestrators",
   "group": "workflow",
   "level": "optional",
-  "summary": "For a big plan with independent streams, Claude asks you to open one session per stream and runs them from the main session.",
-  "benefit": "Big jobs run in parallel sessions while you talk only to the main one.",
-  "solves": "A big plan with separate streams worked one by one, or several sessions you must steer by hand.",
+  "summary": "Before any big task Claude grills you, then the main session runs one Sonnet sub-orchestrator per stream, each with its own workers.",
+  "benefit": "Big tasks run in parallel streams at lower cost, and you talk only to the main session.",
+  "solves": "Big tasks planned on guesses, and long jobs where one expensive session does every step itself.",
   "use_cases": [
-    "While planning a task with 2+ independent streams, Claude asks whether to run one extra session per stream, no cap.",
-    "After the plan is approved, it sets up the job, stops and asks you for the session ids.",
-    "You open them in the folders it names, run /rename in each and paste their session ids into the main session.",
-    "The main session is named <KEY> Orchestrator <job title>; lanes are named <KEY> Lane <n> <topic>.",
-    "Each lane session leads its own Sonnet and Haiku workers and sends its questions to the main session, never to you.",
-    "The main session's brief says it is an instruction, and a rule makes lanes follow it without asking you.",
-    "In a git repo each lane has its own worktree and branch; the main session merges them through its sub-agents.",
-    "Push, deploy, merging into your branch and messages to people happen only after your yes in the main session."
+    "Every big task (3+ files, a new feature or 2+ streams): Claude grills you with questions before it plans.",
+    "Each plan has an Orchestration: line with the sub-orchestrators, their streams and effort, or workers directly.",
+    "The main Opus session runs one Sonnet sub-orchestrator per stream and does no hands-on work itself.",
+    "Each sub-orchestrator leads its own Sonnet and Haiku workers and checks their results.",
+    "Sub-orchestrators message each other about interfaces and shared files, and send main milestones and questions.",
+    "Only the main session talks to you; under -away it answers the sub-orchestrators' questions itself.",
+    "Parallel code streams get their own worktree and branch; main merges them through its own sub-agents.",
+    "The main session of a big task is named <KEY> Orchestrator <job title> (with the Session namer part).",
+    "Push, merging into your branch and pull requests happen only after your yes in the main session."
   ],
-  "details": "When an approved plan has two or more independent work streams, the main session asks you to open one extra session per stream and paste their session ids. It writes a job folder with a brief per lane, sends each lane its brief, answers their questions or asks you, merges their branches through sub-agents and checks the result. It adds a rule loaded in every session and a skill loaded when used; sessions on this PC message each other. No network.",
+  "details": "Before planning a big task, Claude interviews you with the grilling skill. After you approve the plan, the main session writes a job folder with one brief per stream and starts one Sonnet sub-orchestrator agent per stream. Each leads its own workers, keeps a status file, messages its siblings and reports to main, which answers or asks you, merges the streams and checks the result. It adds a rule loaded in every session, plus a skill and an agent file loaded when used. No code runs, no network.",
   "use": "auto",
   "trigger": "",
   "needs": [
-    "cmd:node",
     "part:subagents",
-    "part:inbound-sessions",
-    "part:session-id",
-    "part:handoff"
+    "part:agents",
+    "part:skill-grilling",
+    "claude>=2.1.339"
   ],
   "files": [
     {
       "src": "payload/skills/orchestration",
       "dest": "skills/orchestration",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/sub-orchestrator.md",
+      "dest": "agents/sub-orchestrator.md",
       "mode": "managed"
     }
   ],
@@ -44,15 +49,15 @@
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 705,
+    "value": 426,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 3804,
+    "value": 4551,
     "how": "estimated chars/2.6"
   },
   "quality": "untested",
-  "risk": "Text only: a rule in every session and a skill loaded when used; sessions on this PC message each other. No network.",
+  "risk": "Text only: a rule in every session, a skill and an agent file loaded when used; agents in one session message each other. No network.",
   "ask_alone": false,
   "license": null
 }

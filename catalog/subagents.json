@@ -12,7 +12,8 @@
     "Big task (3+ files, plan mode, new feature): an Opus planner drafts the plan at effort xhigh, max for critical work.",
     "Hard or critical task: one independent second opinion (Opus, effort xhigh) before the approach is final.",
     "Fable 5.2 runs only when you name it, or after you say yes to a one-line suggestion.",
-    "A worker's \"done\" is a claim: Claude checks the real diff, build, tests or render before reporting."
+    "A worker's \"done\" is a claim: Claude checks the real diff, build, tests or render before reporting.",
+    "Workers run on Sonnet medium, high for tricky parts; Haiku medium, or high or xhigh for long mechanical jobs."
   ],
   "details": "This rule sets the model roles in every session: Opus runs the main conversation at effort high, plans, gives second opinions and checks every result; every task, a hard one too, is cut into easy parts: Sonnet does the main work and Haiku every easy or mechanical part. Fable 5.2 runs only when you choose it. The detailed rules (difficulty table, briefs, acceptance) sit in a delegation skill that Claude loads before it spawns a sub-agent. Text only; no code runs.",
   "use": "auto",
@@ -45,11 +46,11 @@
   "machine_steps": [],
   "verify": [],
   "tokens_always_on": {
-    "value": 937,
+    "value": 1049,
     "how": "estimated chars/2.6"
   },
   "tokens_on_use": {
-    "value": 5330,
+    "value": 5483,
     "how": "estimated chars/2.6"
   },
   "quality": "tried",

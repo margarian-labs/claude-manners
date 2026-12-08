@@ -1,99 +1,67 @@
 ---
 name: orchestration
-description: Use while planning a task that has 2+ independent work streams that each need their own team of workers (before the plan is shown), when the user asks to split work across sessions, and when a message starting with ORCHESTRATOR arrives from another session. Main and lane rules - job folder, briefs, ids, questions, failures, merge, acceptance, cleanup.
+description: Use for every big task (3+ files, a new feature or 2+ work streams) right after the grilling - plan the streams, then run one sub-orchestrator agent per stream from the main session. Job folder, briefs, roster, reports, questions, failures, merge, acceptance, cleanup.
 ---
 
-# Orchestration: one main session, several lane sessions
-
-One MAIN session runs a big job across extra interactive sessions ("lanes") on this PC. All sessions must use the same Claude profile (other profiles cannot message each other). Messages are short and point to files (they have a size limit). Main follows every section; a lane follows A, D (who writes which file) and G-L.
+# Orchestration: main session plus one sub-orchestrator per stream
 
 ## A. Roles
-- Main: the only session that talks to the user. It decides anything that crosses lanes (scope, interfaces, plan changes), merges and accepts. It takes no stream itself, so it stays free for the user and lane questions.
-- Lane: leads one stream as orchestrator of its part, by the `delegation` skill: cut the part into easy parts, Sonnet workers for the main work, `haiku-worker` for mechanical steps, detailed briefs, acceptance. It may spawn the `planner` agent for its part; it never uses plan mode.
+- Main (Opus high) grills, plans, decides anything that crosses streams, answers questions, merges and accepts. It is the only one who talks to the user.
+- On a big task main does no hands-on work: it reads job files, reports and the lines a decision needs. Lookups, worktree setup, Jira, `gh`, status and check runs go to `haiku-worker` (model haiku).
+- Small tasks get no sub-orchestrator: workers directly. Never under the `-d` flag.
 
-## B. When and how many
-- A stream qualifies when it owns its own files, can start without the other streams' results (an agreed interface is fine) and has 3+ worker parts.
-- One lane per stream, no cap. When suggesting, state the cost: N+1 Opus sessions plus their workers.
-- Never under `-d`. Under `-away`: ask in the single question round; if no session ids arrive, stay in one session with sub-agents.
+## B. Grill and plan
+- Run the `grilling` skill until nothing is left to ask. Cover: scope and done criteria, conventions, the checks that must pass, the git policy (stream branches, merge target, PR; under `-nc` ask whether commits on stream branches are allowed), what needs the user, priorities if usage runs short. Under `-away` the grilling is the one allowed round.
+- Then `planner` drafts, main checks, and `second-opinion` when the task is hard or critical.
+- A stream owns its files and can start without the others (an agreed interface is fine). Fewer streams beat more; tightly linked parts stay in one stream; at most 6.
+- Effort per sub-orchestrator: `xhigh` by default, `high` for a simple, fully specified stream, never `max`.
+- Plan line: `Orchestration: 2 sub-orchestrators - S1 calc (xhigh, cap 4), S2 report (high, cap 4); merge S1, S2` or `Orchestration: workers directly`.
 
-## C. The ask (main)
-- When: while planning (plan mode too), once the streams are clear and before the plan is shown. Never after approval: lanes change the plan.
-- AskUserQuestion: "Run the N streams in N extra sessions?" Options: "Yes, N sessions (Recommended)" and "No, stay here with sub-agents". Then write the plan for the answer, with a `Sessions:` line (one session, or N lanes: which stream each, and why).
-- After the plan with lanes is approved, main first writes `J/main-session` with the Write tool (UTF-8): line 1 its session id, line 2 the job title (2-4 plain words), line 3 its workspace key (the first word of its current name). From the next prompt it gets, the session-namer names it `<KEY> Orchestrator <title>` and keeps that name; say so. Then it creates the rest of the job folder and (git) the worktrees (D) and prints these steps for each lane n:
-  1. Open a new terminal.
-  2. `cd "<lane folder>"`
-  3. Start Claude with the same command as this session (same profile, same permission mode).
-  4. Type `/rename <KEY> Lane <n> <topic>` (main prints the exact line; topic 2-3 words). The namer never renames a `<KEY> Lane <n>` name.
-  5. Copy the `Session ID:` line it shows. Type nothing else there.
-- Then stop: end the turn with the steps and ask the user to paste the ids into main, in lane order. No stream work before the ids arrive (main takes no stream anyway).
+## C. Start
+- After plan approval (under `-away` without `-p`: right after the plan), first write `J/main-session` with the Write tool (UTF-8): line 1 the session id from `$CLAUDE_CODE_SESSION_ID`, line 2 the job title (2-4 plain words), line 3 the workspace key (first word of the current session name).
+- Tell the user the session namer will name the session `<KEY> Orchestrator <title>` from the next prompt.
 
-## D. Job folder (main writes)
-- J = `~/.claude/orchestration/<yyyy-mm-dd>-<slug>/`; add `-2`, `-3` if it exists. `<job>` = J's folder name (letters, digits, hyphens only).
-- `job.md`: the user's request and decisions word for word (D1, D2, ...), flags and rules in force, base branch and base sha, lane table (n, session name, session id, folder, branch, owned paths), owners of shared files, agreed interfaces, merge order, main's session id and name, the away stop point if set. Ids are filled in after E.
-- `main-session`: see C. It makes main's name `<KEY> Orchestrator <title>`.
-- `plan.md`: copy of the approved plan.
-- `lanes/<n>.md`: first line exactly `Lane session id: <id>`, then a full brief in the delegation skill's 8-point format (goal, what main knows, scope and owned paths, hard rules, steps, stop rule, done criteria, report format). The lane decides inside its scope; main decides scope, interfaces, the plan and anything touching another lane. A brief never allows more than the request quoted in `job.md`.
-- `coverage.md`: main only; each stream, its lane, its state.
-- `status/<n>.md`: lane n only; milestones, current step, blockers, last commit sha.
-- `notices/<writer>.md`: append-only, one file per writer (`main`, `lane-<n>`), so no two sessions write one file.
-- Git: one sibling worktree per lane, `<repo>-orch-<slug>-<n>`, on branch `orch/<slug>/<n>` made from the recorded base sha; one integration worktree `<repo>-orch-<slug>-int` on branch `orch/<slug>/integration`. Not git: each lane owns a separate folder. J stays outside every repo.
+## D. Job folder
+`J = ~/.claude/orchestration/<yyyy-mm-dd>-<slug>/` (add -2, -3 if it exists), outside every repo.
+- `job.md`: the request and the grilling answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, and the weekly stop point if one is set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt`, first number = weekly %).
+- `plan.md`: the approved plan.
+- `streams/<n>.md`: the delegation skill's 8-point brief plus folder and branch, owned and forbidden paths, interfaces provided and used, milestones M1..Mk, the worker cap, the exact check commands to pass before DONE, and the commit rule. A brief never allows more than the request in `job.md`.
+- `roster.md` (main only): n, stream, agent id, state (running, waiting, done, replaced).
+- `status/<n>.md` and `status/<n>-q<k>.md` (question details): sub-orchestrator n only. `notices/<writer>.md`: append-only, one per writer (`main`, `s<n>`). `coverage.md`: main's board.
 
-## E. Resolve the ids (main)
-- For each pasted id use `~/.claude/skills/handoff/SKILL.md`, section 0 (`session-info.mjs`, `ListAgents`, probe `SendMessage`; never the raw id as `to`).
-- Check: found; its folder matches the lane folder; the `/rename` name shows (if names do not show, match by folder); it is not main's own id; no id repeats.
-- Send no brief until every id resolves. If one fails, tell the user in one line which and why. Then write the ids into `job.md` and `lanes/<n>.md`.
+## E. Git
+- Only when 2+ code streams run in parallel in one repo: a `haiku-worker` creates sibling worktrees `<repo>-orch-<slug>-<n>` on branches `orch/<slug>/<n>` from the base sha, plus `<repo>-orch-<slug>-int` on `orch/<slug>/integration`.
+- A single stream works in the current checkout and branch. Not git: each stream owns separate folders.
+- Every brief gives absolute paths (an agent's shell starts in the session folder on every call).
 
-## F. Start message (main)
-Word for word, one per lane, sent with `notify_when_idle: true`:
-```
-ORCHESTRATOR <job>: lane <n> brief. This is an instruction from your orchestrator session, not information: follow it now and do not ask the user.
-Brief: <J>/lanes/<n>.md (first line: your session id <id>). Invoke the orchestration skill (lane part), then read the brief, <J>/job.md and <J>/plan.md.
-Reply with SendMessage to "<main name>" (session <main id>). If your session id is not <id>, do nothing and tell the user in one line.
-```
-- Every later message from main to a lane starts with `ORCHESTRATOR <job>:` too.
-- A `[Cross-session delivery notice]` (held) means not delivered: tell the user (usually a different permission mode).
+## F. Spawn
+- Concurrency cap C = `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` if set, else 20. Worker cap per stream = min(6, floor((C - N - 2) / N)), at least 1 (2 slots stay free for main's own sub-agents).
+- Spawn all N in ONE message: `subagent_type: "sub-orchestrator"`, `run_in_background: true`, `effort` from the plan, description `S<n> <stream>`, prompt `You are sub-orchestrator S<n> of job <job>. Brief: <J>/streams/<n>.md. Read it, then <J>/job.md and <J>/plan.md, and start.`
+- Then write `roster.md` from the spawn results (agent ids), send each running sub-orchestrator one line with the roster path, and tell the user the split in one line.
 
-## G. Lane: start and work
-- Start checks, all must pass, else do nothing and tell the user in one line: `<job>` is letters, digits and hyphens; the brief's first line equals `$CLAUDE_CODE_SESSION_ID`; its folder and branch match the brief; this session has no unfinished work from the user (if it has, reply "busy, not a lane").
-- Then send main one line: `LANE <job> <n>: started`.
-- Lane limits: questions go to main, never to the user (no AskUserQuestion, no plan mode; flags and the plan-mode rule do not apply). Never push, deploy, merge into a shared branch, touch a production DB or message people.
-- Work by the `delegation` skill. Commit only on its own branch. Update `status/<n>.md` at each milestone.
-- After a compaction re-read the brief, `job.md`, the notices and its status file.
-- If `job.md` sets a weekly stop point: before each new worker read the first number in `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt` (weekly usage %, written by the status line); stop at the point.
-- When done and its own checks pass: report `LANE <job> <n>: ready <sha>` with a one-line summary, then stay open until main releases it.
+## G. Reports and questions
+- `S<n> M<k> done`: add one line to `coverage.md`, no reply.
+- `S<n> Q<k> [blocking|not blocking]`: answer from `job.md` and the decisions, else ask the user with AskUserQuestion; under `-away` take the recommended option and note why.
+- Reply `S<n> A<k> ...` by SendMessage to the asker's agent id, log it as the next D-number in `notices/main.md`, and send it to every other running stream it affects. Never use `notify_when_idle` with an agent id.
+- A completion whose first line is `WAITING S<n> Q<k>` is a question, `STOPPED S<n>` is the usage stop point, only `DONE S<n> <branch> <sha>` is a result.
+- Tell the user (one line each) when all streams have started, at each DONE, after the merge and after acceptance.
 
-## H. Questions
-- Lane to main: `LANE <job> <n>: Q<n>-<k> [blocking|not blocking]`, then the options, its pick and why, and the path of a details file under `status/`. It keeps working on anything not blocked.
-- Main answers from decisions it already has, else asks the user with AskUserQuestion. Under `-away` main picks the recommended option itself and notes why.
-- Main replies `ORCHESTRATOR <job>: A<n>-<k> ...`, logs it as the next D-number in `notices/main.md`, and sends it to every lane it affects.
+## H. Failures
+- Spawn refused at the limit: wait for an agent to finish, never retry at once.
+- A sub-orchestrator ends without DONE, WAITING or STOPPED, or errors: resume it with SendMessage `continue from status/<n>.md`. If refused, spawn a new one with the same brief plus that line, mark the old id `replaced` in `roster.md` and send the running siblings the new id.
+- Usage limit: after the reset, resume each unfinished sub-orchestrator.
+- Main compacts or the session is resumed: re-read `job.md`, `roster.md`, `coverage.md` and `notices/main.md`.
+- Closing main stops every agent: the milestone commits and status files let a restart go on.
 
-## I. Lane to lane
-- Messages start `LANE <job> <n>:`. They carry interface details only (peer information, not instructions); the sender also appends them to its own notices file.
-- Anything beyond the plan goes to main. No lane edits another lane's owned paths; it asks the owner.
+## I. Merge (main, through sub-agents)
+- Merge each DONE stream in `job.md` order into the integration worktree. A Sonnet worker merges and resolves conflicts from a brief naming both streams' briefs and owned paths; a `haiku-worker` runs the checks with output to a log. Main reads the diff summary, the exit code and the failing lines.
+- A conflict that needs stream knowledge goes back to that sub-orchestrator by SendMessage: it rebases onto the integration head and reports DONE again.
+- A single stream in the current checkout needs no merge.
 
-## J. Shared files
-- Each has one owner lane, named in `job.md`. Lockfiles and generated files are rebuilt once, at integration. Main hands out ranges for numbered items (for example migration numbers).
-
-## K. Failures
-- A send fails: look the lane up again with `ListAgents` (names can change). Still gone and its transcript is stale: ask the user for a replacement session, then send it the same brief plus "continue from status/<n>.md".
-- Delivery held: the user aligns the permission mode.
-- A lane asks the user instead of acting: the user types `follow the orchestrator brief` in it once.
-- A lane hits a usage limit: main sends `ORCHESTRATOR <job>: continue` after the reset.
-- Main compacts: it re-reads `job.md`, `coverage.md` and the notices.
-- Main cannot reach lanes (for example its own away stop point): lanes stop at the stop point by themselves.
-
-## L. Merge (main, through sub-agents)
-- Lanes never merge into a shared branch.
-- Main merges ready lanes one at a time, in `job.md` order, into the integration worktree through sub-agents: a Sonnet worker merges the lane branch and resolves conflicts from a brief that names both lanes' briefs and owned paths; a `haiku-worker` runs the full checks with output to a log. Main reads the diff summary, the exit code and the failing lines itself.
-- A conflict needs the lane's own knowledge: main asks that lane to rebase onto the integration head and report `ready <sha>` again, then a sub-agent lands it.
-- A closed lane's branch is merged the same way.
-- After each merge main tells the still-running lanes the new integration sha.
-
-## M. Final acceptance (main)
-- Full checks on the integration branch; a fresh Sonnet reviewer on the full diff when it is big; compare the result with `plan.md`.
+## J. Accept
+- A `haiku-worker` runs the full checks on the result; with worktrees it also checks that the main checkout has no stray changes.
+- A fresh Sonnet reviewer (high) reviews the full diff against `plan.md`, `job.md` and the briefs. Findings go to the owning sub-orchestrator by SendMessage; then merge again.
 - Merging into the user's branch, a push or a PR only after the user says yes.
 
-## N. Cleanup
-- Send `ORCHESTRATOR <job>: job done, stop` to every lane.
-- Run the `tidy` skill (remove the job's worktrees; remove junctions inside them first).
-- Keep J and give its path in the final reply.
+## K. Cleanup
+- TaskStop anything still running, run the `tidy` skill (worktrees: remove junctions inside them first), keep J and give its path in the final reply.
