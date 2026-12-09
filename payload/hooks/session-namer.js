@@ -3,7 +3,7 @@ const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 
-const dir = () => path.join(os.homedir(), '.claude', 'claude-manners', 'state', 'session-namer');
+const dir = () => path.join(__dirname, '..', 'state', 'session-namer');
 const GAP_MIN = 3;
 const GAP_MAX = 12;
 const PAUSE_MS = 30 * 60 * 1000;

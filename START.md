@@ -45,9 +45,9 @@ Then invoke the `claude-manners-sync` skill (if it is not listed yet, tell the p
 
 1. **Everyone, about 20 seconds.**
    - A short intro: what claude-manners is, that it is a guest in their Claude Code folder, that nothing is written without approval, and that it all comes off cleanly.
-   - One question with three options: "Core + recommended", "Core only" or "Let me pick". The core is installed for everyone and is not a question. "Recommended" adds four parts: Clarify and Orchestration (together "Planning"), Compaction recovery and Systematic debugging.
+   - One question with three options: "Core + recommended", "Core only" or "Let me pick". The core is installed for everyone and is not a question. "Recommended" adds Planning (Clarify and Orchestration), Compaction recovery and Systematic debugging. The Update notice is on in every choice, and on Windows Core + recommended also adds Readable text in any language; the summary lists them all.
    - One summary screen that lists every file and setting it will touch, in plain words, and how to undo it. One yes applies everything.
-   - A short "try first" note: `-d` for discussion only, `-p` for a plan with questions first, `-o` to orchestrate a task.
+   - A short "try first" note: `-d` for discussion only, `-p` for a plan with questions first, `-o` to orchestrate a big task (with Planning).
 2. **Optional details.** "Show details" opens the card of each part. "Let me pick" walks through the 13 questions, each with its cards.
 3. **Later.** The index in the always-on core may suggest a part the person did not install, once, at the moment it would help.
 

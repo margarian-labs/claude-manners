@@ -2,7 +2,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const DIR = path.join(os.homedir(), '.claude', 'claude-manners', 'state', 'away');
+const DIR = path.join(__dirname, '..', 'state', 'away');
 const TTL_MS = 72 * 60 * 60 * 1000;
 const LEAD = /^\s*(?:-[a-z]+[\s,]+)*-away(?:[\s,]+(\d{1,3})%?)?(?=[\s,]|\.(?!\d)|$)/;
 const TRAIL = /(?:^|[\s,])-away(?:[\s,]+(\d{1,3})%?)?(?:[\s,]+-[a-z]+)*[\s,.]*$/;

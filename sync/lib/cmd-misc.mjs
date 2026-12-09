@@ -3,7 +3,7 @@ import path from 'node:path';
 import { readJson } from './fsx.mjs';
 import { headCommit, listTags, resolveVersion, showFileAt } from './repo.mjs';
 import { check, runVerify } from './conditions.mjs';
-import { absOf, mergedValues } from './install.mjs';
+import { absOf, mergedValues, retarget } from './install.mjs';
 import { applyRollback, catalogAt, planRollback, planUndo } from './rollback.mjs';
 import { coerceValue } from './values.mjs';
 import { findCrashedRun, save } from './state.mjs';
@@ -134,7 +134,7 @@ export function cmdVerify(b) {
       results.push({ part: id, cmd: 'installed files exist', pass: !missing.length, output: missing.length ? `missing: ${missing.join(', ')}` : '' });
     }
     for (const src of e?.settings ?? []) {
-      const frag = JSON.parse(showFileAt(b.repo, head, src).toString('utf8'));
+      const frag = retarget(JSON.parse(showFileAt(b.repo, head, src).toString('utf8')), b.cfg, b.home);
       for (const [event, groups] of Object.entries(frag.hooks ?? {})) {
         for (const h of groups.flatMap((g) => g.hooks ?? [])) {
           const command = fill(h.command, mergedValues(e, b.state.values));

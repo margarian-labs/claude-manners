@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { isDeepStrictEqual as deepEqual } from 'node:util';
 import { resolveConditions } from './conditional.mjs';
@@ -16,6 +17,16 @@ export const defaultMerge = await import('./settings-merge.mjs').catch((e) => {
 export const BUILTIN_SKILLS = ['fewer-permission-prompts', 'plugin-authoring', 'init', 'security-review', 'simplify', 'schedule', 'keybindings-help'];
 
 export { mergedValues };
+
+export function retarget(v, cfg, home) {
+  const main = path.join(home, '.claude');
+  if (path.relative(main, cfg) === '') return v;
+  const rel = path.relative(home, cfg);
+  const under = rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+  const dir = (under ? `~/${rel}` : cfg).replace(/\\/g, '/').replace(/\/+$/, '');
+  const walk = (x) => (typeof x === 'string' ? x.replaceAll('~/.claude/', `${dir}/`) : Array.isArray(x) ? x.map(walk) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, walk(y)])) : x);
+  return walk(v);
+}
 
 export function destKey(dest) {
   const d = path.posix.normalize(String(dest).replace(/\\/g, '/')).replace(/\/+$/, '');
@@ -221,7 +232,7 @@ export function planPart(entry, ctx) {
     planFile({ src: null, dest: s.dest, mode: 'rendered', exec: false, synthetic: true }, Buffer.isBuffer(s.bytes) ? s.bytes : Buffer.from(s.bytes, 'utf8'));
   }
 
-  const frags = (entry.settings || []).map((src) => ({ src, fragment: fillTyped(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), values) }));
+  const frags = (entry.settings || []).map((src) => ({ src, fragment: retarget(fillTyped(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), values), cfg, ctx.home ?? os.homedir()) }));
   for (const f of settingValueFragments(entry, values)) frags.push({ src: `value:${f.key}`, fragment: f.fragment });
   if (frags.length) {
     const merge = ctx.merge ?? defaultMerge;

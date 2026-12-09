@@ -8,7 +8,9 @@ const ENTRY = 'rules/claude-manners.md';
 const MARK = '<!-- claude-manners entry point';
 const UNDO = 'To remove everything: say "remove claude-manners". Anything it replaced is restored from backup.';
 const TRY = 'Try it first: ask Claude to explain a change before it is made (-d), to plan before editing (-p), or to ask you questions first (-q).';
+const TRY_O = 'Try it first: ask Claude to explain a change before it is made (-d), to plan before editing (-p), or to orchestrate a big task (-o).';
 const LINE = { type: 'command', command: 'bash ~/.claude/claude-manners/tools/statusline.sh', padding: 0 };
+const aim = (dir, s) => s.replace('~/.claude/', `${dir.replace(/\\/g, '/')}/`);
 const VERIFY = 'skills/verification-before-completion';
 const dash = (s) => s.includes(String.fromCharCode(0x2014)) || s.includes(String.fromCharCode(0x2013));
 
@@ -238,7 +240,7 @@ test('the plan summary has the undo line and the try-first line and writes nothi
   assert.ok(j.summary.some((l) => l.startsWith('- Part skill-clarify: rule text added to the entry point, skill clarify')));
   assert.ok(j.summary.some((l) => l.startsWith('- Part update-check: rule text added to the entry point, 1 file in claude-manners/, settings /hooks')));
   assert.ok(j.summary.some((l) => l.includes(ENTRY)));
-  assert.ok(j.summary.includes('Hook: SessionStart runs bash ~/.claude/claude-manners/hooks/update-check.sh.'));
+  assert.ok(j.summary.includes(`Hook: SessionStart runs ${aim(dir, 'bash ~/.claude/claude-manners/hooks/update-check.sh')}.`));
   assert.ok(j.summary.includes('Setting: /env/PYTHONUTF8 = "1".'));
   assert.equal(j.summary.some((l) => l.startsWith('Confirm step')), false);
   assert.ok(j.summary.some((l) => l.startsWith('Folders outside claude-manners/:') && l.includes('skills/clarify')));
@@ -304,11 +306,11 @@ test('an existing statusLine is kept without --accept-settings and replaced with
   assert.ok(plan2.settings.find((x) => x.conflict).accepted);
   assert.ok(plan2.summary.some((l) => l.includes('you already have a status line: yours is backed up and put back when you remove claude-manners')));
   const j = ok(cli(dir2, [...parts, '--accept-settings', '/statusLine']));
-  assert.deepEqual(JSON.parse(read(dir2, 'settings.json')).statusLine, LINE);
+  assert.deepEqual(JSON.parse(read(dir2, 'settings.json')).statusLine, { ...LINE, command: aim(dir2, LINE.command) });
   assert.deepEqual(j.result.settings_written, ['/statusLine/command']);
   const rec = stateOf(dir2).settings['/statusLine/command'];
   assert.equal(rec.prev, 'my-line');
-  assert.equal(rec.value, LINE.command);
+  assert.equal(rec.value, aim(dir2, LINE.command));
   const backups = find(path.join(dir2, 'claude-manners'), 'settings.json');
   assert.equal(backups.length, 1);
   assert.deepEqual(JSON.parse(fs.readFileSync(backups[0], 'utf8')).statusLine, mine);
@@ -320,7 +322,7 @@ test('a statusLine that is not an object is accepted with the plain pointer', ()
   const plan = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'status-line', '--plan']));
   assert.equal(plan.settings.find((x) => x.conflict).pointer, '/statusLine');
   ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'status-line', '--accept-settings', '/statusLine']));
-  assert.deepEqual(JSON.parse(read(dir, 'settings.json')).statusLine, LINE);
+  assert.deepEqual(JSON.parse(read(dir, 'settings.json')).statusLine, { ...LINE, command: aim(dir, LINE.command) });
   assert.equal(stateOf(dir).settings['/statusLine'].prev, 'old-line');
 });
 
@@ -492,4 +494,53 @@ test('catalog after an install marks the parts installed and first_run false', (
   assert.equal(j.first_run, false);
   const row = j.questions.find((q) => q.id === 'planning').parts.find((p) => p.id === 'skill-clarify');
   assert.equal(row.installed, true);
+});
+
+const startHooks = (dir) => (JSON.parse(read(dir, 'settings.json')).hooks?.SessionStart ?? []).flatMap((g) => g.hooks.map((h) => h.command));
+
+test('hook commands point into a config folder that is not ~/.claude, and uninstall removes them', () => {
+  const dir = fresh();
+  const cmd = aim(dir, 'bash ~/.claude/claude-manners/hooks/update-check.sh');
+  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  assert.deepEqual(startHooks(dir), [cmd]);
+  assert.deepEqual(Object.values(stateOf(dir).settings).filter((e) => e.pointer.startsWith('/hooks/')).map((e) => e.value.command), [cmd]);
+  assert.equal(read(dir, 'settings.json').includes('~/.claude/'), false);
+  ok(cli(dir, ['uninstall']));
+  assert.deepEqual(startHooks(dir), []);
+});
+
+test('a config folder under the home folder is written as ~/<folder>/ and ~/.claude is left unchanged', () => {
+  const under = path.join(env.home, '.claude-second');
+  fs.mkdirSync(under, { recursive: true });
+  ok(cli(under, ['install', '--choice', 'core-only']));
+  assert.deepEqual(startHooks(under), ['bash ~/.claude-second/claude-manners/hooks/update-check.sh']);
+  const main = path.join(env.home, '.claude');
+  fs.mkdirSync(main, { recursive: true });
+  ok(cli(main, ['install', '--choice', 'core-only']));
+  assert.deepEqual(startHooks(main), ['bash ~/.claude/claude-manners/hooks/update-check.sh']);
+});
+
+test('the try-first line suggests -o only when orchestration is installed after the run', () => {
+  const dir = fresh();
+  const without = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  assert.ok(without.summary.includes(TRY));
+  assert.equal(without.summary.includes(TRY_O), false);
+  const withOrch = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'orchestration', '--plan']));
+  assert.ok(withOrch.summary.includes(TRY_O));
+  assert.equal(withOrch.summary.includes(TRY), false);
+  ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'orchestration']));
+  const later = ok(cli(dir, ['install', '--choice', 'core-only', '--plan']));
+  assert.ok(later.summary.includes(TRY_O));
+});
+
+test('the plan summary leaves out installed parts that have nothing to write', () => {
+  const dir = fresh();
+  ok(cli(dir, ['install', '--choice', 'core-only']));
+  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  assert.equal(j.summary[0], 'claude-manners will install 2 new parts.');
+  assert.equal(j.summary.some((l) => l.includes('nothing to write')), false);
+  assert.equal(j.summary.some((l) => l.startsWith('- Sync engine:')), false);
+  assert.ok(j.summary.some((l) => l.startsWith('- Part update-check:')));
+  assert.ok(j.summary.some((l) => l.startsWith('- Part skill-clarify:')));
+  assert.ok(j.summary.some((l) => l.startsWith('- Part setting-utf8:')));
 });

@@ -10,6 +10,7 @@ const STATUS = 'claude-manners/tools/statusline.sh';
 const SKILL = 'skills/skill-research/SKILL.md';
 const IDS = ['core', 'sync-engine', 'status-line', 'skill-research', 'plugin-playwright', 'skill-liteparse', 'memohopper'];
 const LINE = { type: 'command', command: 'bash ~/.claude/claude-manners/tools/statusline.sh', padding: 0 };
+const lineAt = (dir) => ({ ...LINE, command: LINE.command.replace('~/.claude/', `${dir.replace(/\\/g, '/')}/`) });
 
 let env;
 let clone;
@@ -90,7 +91,7 @@ test('uninstall removes the entry point, files and state folder and keeps the ba
   await install();
   assert.equal(env.exists(ENTRY), true);
   assert.match(env.read(ENTRY), /Core rule text\./);
-  assert.deepEqual(settings().statusLine, LINE);
+  assert.deepEqual(settings().statusLine, lineAt(env.cfg));
   assert.deepEqual(env.fakeGet().mcp, { memo: { command: 'memo-server' } });
   const r = ok(runCli(env, ['uninstall']));
   assert.equal(r.command, 'uninstall');
@@ -141,7 +142,7 @@ test('uninstall restores a pre-existing statusLine exactly', async () => {
   setJson('settings.json', mine);
   const before = env.read('settings.json');
   const s = await install(undefined, { accept: ['/statusLine/command', '/statusLine/padding'] });
-  assert.equal(settings().statusLine.command, LINE.command);
+  assert.equal(settings().statusLine.command, lineAt(env.cfg).command);
   assert.equal(settings().statusLine.padding, 0);
   assert.equal(s.settings['/statusLine/command'].prev, 'echo mine');
   assert.equal(s.settings['/statusLine/padding'].prev, 2);

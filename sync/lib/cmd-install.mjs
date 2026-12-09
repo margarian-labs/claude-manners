@@ -15,6 +15,7 @@ const ALWAYS = [CORE, ENGINE];
 const CORE_ONLY = ['update-check'];
 const UNDO_LINE = 'To remove everything: say "remove claude-manners". Anything it replaced is restored from backup.';
 const TRY_LINE = 'Try it first: ask Claude to explain a change before it is made (-d), to plan before editing (-p), or to ask you questions first (-q).';
+const TRY_LINE_ORCH = 'Try it first: ask Claude to explain a change before it is made (-d), to plan before editing (-p), or to orchestrate a big task (-o).';
 
 const isIn = (b, id) => b.state.parts[id]?.installed === true;
 const reqs = (e) => [...(e.parent ? [e.parent] : []), ...e.needs.filter((n) => n.startsWith('part:')).map((n) => n.slice(5))];
@@ -249,7 +250,7 @@ const stepLine = (s) => (s.kind === 'machine' ? `- [${s.part}] ${s.ask} (needs y
 function installSummary({ b, items, set, skipped, settings, steps, cat, x }) {
   const fresh = items.filter((it) => !isIn(b, it.entry.id)).length;
   const lines = [fresh ? `claude-manners will install ${fresh} new part${fresh === 1 ? '' : 's'}.` : 'No new parts to install.'];
-  for (const it of items) lines.push(`- ${it.entry.title}: ${writesOf(it)}`);
+  for (const it of items) if (!isIn(b, it.entry.id) || writesOf(it) !== 'nothing to write') lines.push(`- ${it.entry.title}: ${writesOf(it)}`);
   lines.push(`The rule file ${ENTRY_POINT} is written: it holds the rules of the chosen parts and a short index of what else you can add.`);
   lines.push(...settingLines(settings), ...declinedLines(b, items, x), ...confirmLines(items));
   const outside = uniq(items.flatMap((it) => it.plan.ops.map((o) => /^(skills\/[^/]+|agents\/[^/]+)/.exec(o.dest)?.[1]).filter(Boolean)));
@@ -261,7 +262,7 @@ function installSummary({ b, items, set, skipped, settings, steps, cat, x }) {
   if (needYes.length) lines.push('Steps that need a separate yes:', ...needYes.map(stepLine));
   const own = steps.filter((s) => s.kind === 'user');
   if (own.length) lines.push('Steps for you:', ...own.map(stepLine));
-  lines.push(UNDO_LINE, TRY_LINE);
+  lines.push(UNDO_LINE, items.some((it) => it.entry.id === 'orchestration') ? TRY_LINE_ORCH : TRY_LINE);
   return lines;
 }
 

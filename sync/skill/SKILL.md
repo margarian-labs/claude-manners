@@ -41,7 +41,7 @@ Questions from the tool (exit 2), one at a time:
 - `local-edit-remove`: a file the tool is about to remove or put back was edited. Keep it or remove it: `--answers <dest>=keep` or `=revert`.
 - `risky`: sensitive settings (see `pointers`). Say what changes in plain words. This applies only to the part `bypass-mode`. The person must type confirm under Other. Then pass `--confirm-risky <part>`. Without it, do not apply: offer to leave that part out (`--without <part>` on install) or stop.
 - `settings-conflict` (uninstall only): the person changed a setting after the tool set it. Leave it (`--keep <pointer>`) or put back what it was (`--accept-settings <pointer>`, the leaf pointer as given).
-- `crash`: a run did not finish. Finish it (run the command again with `--crash finish`) or undo it (`rollback --crashed --plan`, show it, apply only after a yes).
+- `crash`: a run did not finish. Finish it (run the command again with `--crash finish`) or undo it (`rollback --crashed --plan`, show it: paste it unchanged in a code block, the person cannot see command output; apply only after a yes).
 - `entry-missing` (from `status`): the rule file is gone. Put it back (`status --entry restore`) or remove all of claude-manners (go to Remove everything).
 
 Existing settings: a `settings` row with `conflict: true` means the person already has that setting. Ask ONCE per top-level setting (the first word of `pointer`), for example: "You already have a status line. Replace it? Yours is saved and put back when you remove claude-manners." On yes pass `--accept-settings /statusLine` (install and update expand it to every leaf pointer of that setting). On no pass nothing: theirs stays.
@@ -69,7 +69,7 @@ Never do any of this when `CLAUDE_SETUP_TEST=1` is set.
 4. "Let me pick": walk `questions` in `order`. For each: its `title`, `intro` and the cards of its `parts`. By `kind`: `yes-no` is asked as one yes or no; a yes opens a multi-select of that question's parts and the person picks which, `multi` lets the person pick any parts at once, `one-of` lets them pick at most one (none is fine). A part whose `parent` is not null is shown only after its parent part is picked or already installed. Pre-tick only parts with `default_ticked: true` and parts with `installed: true`; never pre-tick `bypass-mode`, `skill-real-design` or `skill-design-md`, whatever their flags say. "setting-utf8" is pre-ticked here. Parts with `available: false` are shown as not available, with `unmet_needs`. A question with more than 4 parts is split over several AskUserQuestion questions. Also offer the parts in `outside`.
 5. Ask the `condition` sentences (see above) for parts that are in the chosen set or picked.
 6. `install --choice <choice> [--parts <picked>] [--without <ids>] --plan --json`. Exit 2 with `value` questions: ask them, run again with `--values`. For `choice` pick, `--parts` is every picked part.
-7. Show the `summary` lines as they are: this is the one summary screen (every file, every setting as `pointer = value`, every hook, a `Confirm step:` line when it applies, `Left alone:` and `Skipped` lines, how to undo, a try-first note, steps). Handle existing settings. Ask one question: "Install" or "Cancel". The try-first note is already in the summary: do not repeat it.
+7. The person cannot see command output. Paste the `summary` lines into your message unchanged, in one code block: this is the one summary screen (every file, every setting as `pointer = value`, every hook, a `Confirm step:` line when it applies, `Left alone:` and `Skipped` lines, how to undo, a try-first note, steps). Never shorten it or retell it in your own words. Handle existing settings. Then ask one question: "Install" or "Cancel". The try-first note is already in the summary: do not repeat it.
 8. On yes, run the same command without `--plan` and with the answer flags. Answer exit-2 questions one at a time.
 9. Handle `steps`. If `result.settings_skipped` is not empty, say which settings kept the person's value and offer the new one. End with the one-screen report.
 
@@ -85,7 +85,7 @@ Run `update --parts <id> --plan --json`, show it as in Update, one yes, then run
 
 1. `update --plan --json`.
 2. If `engine_update` is true: say the sync tool itself has an update (`engine_files`), ask yes, run `update --json` (it updates only the tool), then start Update again.
-3. Show in plain words, one short list: the move from `from_tag` to `tag`; for each entry of `changes` its tag, date, `lines` and Settings lines (`settings`); `rules_changed`; setting conflicts (ask once per setting); `retired` parts (left as they are); parts in `skipped` or `unavailable`. When `tag` is null there is no change list: say so.
+3. The person cannot see command output. Paste the plan unchanged in a code block, then show one short list in plain words: the move from `from_tag` to `tag`; for each entry of `changes` its tag, date, `lines` and Settings lines (`settings`); `rules_changed`; setting conflicts (ask once per setting); `retired` parts (left as they are); parts in `skipped` or `unavailable`. When `tag` is null there is no change list: say so.
 4. Offer `new_parts` without installing: title and `use_when`. Parts in `new_parts` with `selected: false` are installed only when the person says yes: add `--parts <id>` (see Add a part for one-of parts and conditions).
 5. Show diffs only when asked: `update --plan --diff <dest>` (or `all`), then show `diffs`.
 6. When `nothing_to_do` is true and there are no new parts, say it is all up to date and stop.
@@ -94,12 +94,12 @@ Run `update --parts <id> --plan --json`, show it as in Update, one yes, then run
 
 ## Remove one part
 
-For "remove <part>". Core and sync-engine cannot be removed this way. Run `uninstall --parts <id> --plan --json`. Show `parts`, `files`, `settings`, `mcp`, `outside` in plain words, and say the rest stays and the rule file `rules/claude-manners.md` is written again without this part. Answer questions as above. Ask yes or no, then run the same command without `--plan`. The result has `partial: true` and `removed_parts`. Offer the `outside` items as in Remove everything. One-screen report.
+For "remove <part>". Core and sync-engine cannot be removed this way. Run `uninstall --parts <id> --plan --json`. Show `parts`, `files`, `settings`, `mcp`, `outside` in plain words (paste the plan unchanged in a code block; the person cannot see command output), and say the rest stays and the rule file `rules/claude-manners.md` is written again without this part. Answer questions as above. Ask yes or no, then run the same command without `--plan`. The result has `partial: true` and `removed_parts`. Offer the `outside` items as in Remove everything. One-screen report.
 
 ## Roll back
 
 1. "Roll back my last sync": `rollback --last --plan --json` (said again, it goes one more run back). "Undo my rollback": `rollback --redo --plan --json`. "Go back to version X": `rollback --to X --plan --json`. Use `versions --json` (`tags`, `runs`, `current`) when the person is not sure which version.
-2. Show `plan` in plain words: `files` (what is put back, removed or restored), `settings.pointers` (reverted), `mcp`, `problems`, `target_tag`. Ask yes or no.
+2. Show `plan` in plain words (paste the plan unchanged in a code block; the person cannot see command output): `files` (what is put back, removed or restored), `settings.pointers` (reverted), `mcp`, `problems`, `target_tag`. Ask yes or no.
 3. On yes run the same command without `--plan`. A `rollback-ask` question is a file the person edited: keep it or revert it (a backup is kept): `--answers <dest>=keep` or `=revert`.
 4. One-screen report (`tag` is the version now).
 
@@ -108,7 +108,7 @@ For "remove <part>". Core and sync-engine cannot be removed this way. Run `unins
 For "remove claude-manners" and "uninstall my setup". Do only steps 1 to 3 of "Start of every run", then:
 
 1. `uninstall --plan --json`. If `nothing_installed` is true, say so and stop.
-2. Show in plain words with counts: `parts`; `files` by `action` (`delete`: removed, `put`: the file they had before comes back, `untrack`: already gone); `settings` (revert); `mcp`; `problems`. Then what stays: `stays.clone`, `stays.backups`, `stays.files`, and the folders `~/.claude/handoffs/`, `~/.claude/orchestration/` and `~/.claude/backups/` (they belong to the tidy and handoff tools, not to claude-manners). Name `warnings`. Say that the rule file `rules/claude-manners.md` goes too.
+2. The person cannot see command output. Paste the plan unchanged in a code block, then show in plain words with counts: `parts`; `files` by `action` (`delete`: removed, `put`: the file they had before comes back, `untrack`: already gone); `settings` (revert); `mcp`; `problems`. Then what stays: `stays.clone`, `stays.backups`, `stays.files`, and the folders `~/.claude/handoffs/`, `~/.claude/orchestration/` and `~/.claude/backups/` (they belong to the tidy and handoff tools, not to claude-manners). Name `warnings`. Say that the rule file `rules/claude-manners.md` goes too.
 3. Answer `questions` one at a time (edited files, changed settings). Then ask once: "Remove it all" or "Cancel". Do nothing without a yes. Backups stay unless the person asks to delete them too: then add `--delete-backups`.
 4. `uninstall --json` with the answer flags. The tool deletes its own files last, so it is gone afterwards. If it stops with an error and the tool is gone, run `node "<stays.clone>/sync/sync.mjs" uninstall --json` with the same flags.
 5. Report in at most 10 lines: `removed`, `restored`, `kept`, `settings_reverted`, `settings_conflicts` (left as the person has them), every warning.
