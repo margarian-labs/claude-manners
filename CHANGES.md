@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.09.3 - 2026-12-09
+
+- The README shows the guest promises as a checklist and daily use as chat examples.
+
 ## v2026.12.09.2 - 2026-12-09
 
 - The README is rewritten: what claude-manners is, what it promises, and how to install, update, roll back and remove it.
