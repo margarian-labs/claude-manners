@@ -1,5 +1,13 @@
 # Changes
 
+## v2026.12.09.2 - 2026-12-09
+
+- The README is rewritten: what claude-manners is, what it promises, and how to install, update, roll back and remove it.
+- Before you say yes, the install summary is now shown in full, word for word.
+- Hooks point at the folder claude-manners is installed in, also when that is not ~/.claude.
+- The "try it first" note suggests -o when Planning is installed, and the summary no longer lists parts that have nothing to install.
+- Hook state is kept next to the hook scripts.
+
 ## v2026.12.09.1 - 2026-12-09
 
 - If you installed an earlier claude-manners, say "remove claude-manners" in the old setup before you pull this version: this release changes where everything lives.

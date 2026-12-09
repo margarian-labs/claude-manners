@@ -233,7 +233,7 @@ const FALLBACK_PAGE = `<!doctype html>
 </head>
 <body>
 <main class="container">
-<section id="top"><h1><!-- site:stat:parts --> parts. You approve each one.</h1></section>
+<section id="top"><h1><!-- site:stat:parts --> parts. You see every change first.</h1></section>
 <section id="session"><h2>One session, moment by moment</h2><!-- include:session.html --></section>
 <section id="start"><h2>What you can start yourself</h2><!-- include:start.html --></section>
 <section id="yours"><h2>How it stays yours</h2><!-- include:flow.html --></section>
