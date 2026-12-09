@@ -1,23 +1,38 @@
 {
   "id": "plugin-playwright",
-  "title": "Playwright plugin",
-  "group": "plugins",
-  "level": "recommended",
-  "summary": "Lets Claude drive a real browser: open pages, click, fill forms and take screenshots.",
-  "benefit": "Claude can open, test and screenshot web pages itself.",
-  "solves": "Having to open the browser yourself to check what a page really does.",
-  "use_cases": [
-    "\"Open localhost:4200 and take a screenshot\": Claude drives a real browser itself.",
-    "Check a change end to end: click through a flow, fill a form, read the console and network calls.",
-    "The browser server starts only when it is used."
-  ],
-  "details": "Once installed, you can ask Claude to open a web page, click, fill a form and take a screenshot, and it drives a real browser to do it. It helps when you test a site or want to see how a page behaves. It is a plugin from the official marketplace; nothing ships with this pack, and a browser automation server starts only when it is used, which can open web pages.",
-  "use": "auto",
-  "trigger": "",
+  "title": "Playwright browser",
+  "question": "extra-abilities",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Gives Claude a real browser, for research on sites that need clicking through or JavaScript, testing web apps, and screenshots.",
+    "when": "When a task needs a page that plain text cannot show, a web app to click through, or a screenshot of a page.",
+    "gain": "Claude opens pages, clicks, fills forms and sees the result, instead of guessing how a page behaves.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Not measured (the plugin is stored by Claude Code, nothing is copied by this setup)",
+      "installs": [
+        "Node.js (npx starts the browser server)",
+        "A browser, downloaded on first use"
+      ],
+      "network": "Plugin from the official marketplace; the browser opens the pages you ask for",
+      "writes_to_projects": []
+    },
+    "example": "You say: open localhost:4200, log in with the test user and take a screenshot of the dashboard. Claude opens a real browser, clicks through the login and shows you the screenshot."
+  },
+  "use_when": "The user asks Claude to open a web page, click through a site, test a web app in a browser or take a screenshot of a page.",
+  "always_on": null,
   "needs": [],
   "files": [],
   "settings": [],
-  "rules": [],
   "mcp": [],
   "plugins": [
     {
@@ -29,18 +44,7 @@
   "user_steps": [],
   "machine_steps": [],
   "verify": [
-    "bash -c \"claude plugin list | grep -q playwright\""
+    "claude plugin list | grep -q playwright"
   ],
-  "tokens_always_on": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": null,
-    "how": "not measured yet"
-  },
-  "quality": "tried",
-  "risk": "Installed from the official marketplace; starts a browser automation server when used, which can open web pages.",
-  "ask_alone": false,
   "license": null
 }

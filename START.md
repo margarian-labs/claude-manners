@@ -2,6 +2,12 @@
 
 You are Claude Code, and the person opened you inside a clone of this repo. Follow these steps in order. Ask every question with AskUserQuestion. Plain, short English. Do not change anything outside what a step says.
 
+claude-manners is a guest in the person's own Claude Code folder. It keeps its files in its own folder, never edits a file it did not create, writes nothing the person has not seen and approved, and all of it comes off cleanly.
+
+## If the person installed an older claude-manners
+
+There is no upgrade from the older version. Before this install they must say "remove claude-manners" in their current install, which uses the old version's own remove step. Wait until that is done, then start again from step 1 of this file.
+
 ## 1. Check the PC
 
 Run each check with Bash and tell the person what is missing. If anything is missing, stop and say how to fix it. Do not install anything yourself.
@@ -17,7 +23,7 @@ Run each check with Bash and tell the person what is missing. If anything is mis
 
 ## 2. Install the sync tool
 
-First tell the person what this step does, then run it: it installs the sync tool and the claude-manners-sync skill, nothing else. Read `catalog/sync-engine.json` and say its `summary` and its always-on cost (`tokens_always_on.value` tokens in every session).
+First tell the person what this step does, then run it: it installs the sync tool and the claude-manners-sync skill, nothing else. Read the `card` in `catalog/sync-engine.json` and say what it is (`card.what`) and what it costs (`card.cost`), including `card.cost.tokens_always_on`. If its `value` is null, say the cost is not measured yet.
 
 From the root of this clone, run:
 
@@ -31,17 +37,24 @@ If it exits with code 2, read `questions`, ask the person, and run it again with
 
 ## 3. Start the skill
 
-Tell the person: "The sync tool is installed. I will now show you the menu of parts. Nothing is installed until you say so."
+Tell the person: "The sync tool is installed. I will now show you what claude-manners is and what I can add. Nothing is written until you say yes."
 
-Then invoke the `claude-manners-sync` skill (if it is not listed yet, tell the person to start a new Claude Code session in this clone and say "sync my setup"). Follow it: it first lists the parts you already have, then asks about every other part on its own. Each question says what the part is, what it solves, its use cases, what it changes on the PC and what it costs. Then it installs what you chose and gives a short report.
+Then invoke the `claude-manners-sync` skill (if it is not listed yet, tell the person to start a new Claude Code session in this clone and say "sync my setup"). Follow it. The person sees this, in three layers:
 
-## If the person already used the older setup pack
+1. **Everyone, about 20 seconds.**
+   - A short intro: what claude-manners is, that it is a guest in their Claude Code folder, that nothing is written without approval, and that it all comes off cleanly.
+   - One question with three options: "Core + recommended", "Core only" or "Let me pick". The core is installed for everyone and is not a question. "Recommended" adds four parts: Clarify and Orchestration (together "Planning"), Compaction recovery and Systematic debugging.
+   - One summary screen that lists every file and setting it will touch, in plain words, and how to undo it. One yes applies everything.
+   - A short "try first" note: `-d` for discussion only, `-p` for a plan with questions first, `-o` to orchestrate a task.
+2. **Optional details.** "Show details" opens the card of each part. "Let me pick" walks through the 13 questions, each with its cards.
+3. **Later.** The index in the always-on core may suggest a part the person did not install, once, at the moment it would help.
 
-If the folder `rules/setup-pack` exists in their Claude config folder, they installed the older pack. After step 2, run `node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/tools/claude-manners/sync/sync.mjs" adopt --plan --json`, name every part it found (the `part_list` in the result: title, what it is, how many files it brings up to date), say what it would keep, and ask whether to take it over. If yes, run the same command without `--plan` before the menu. It keeps their files and edits, backs up and removes the old rules folder, installs the new rule files and brings the files of the parts it takes over up to date.
+When the install is done, the skill gives a short report.
 
 ## Later
 
 - Update: say "sync my setup".
+- Add a part: say "sync my setup, add <part>".
 - Go back: say "roll back my last sync", or "go back to version <tag>".
 - Remove everything claude-manners installed: say "remove claude-manners".
 - Suggest a change, an idea or a bug: say "suggest this to claude-manners" (needs the Contribute part).

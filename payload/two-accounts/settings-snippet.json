@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$HOME/.claude/tools/sync-second-profile.mjs\" --profile-dir {{SECOND_DIR}} --quiet >/dev/null 2>&1 &"
+            "command": "node \"$HOME/.claude/claude-manners/tools/two-accounts/sync-second-profile.mjs\" --profile-dir {{SECOND_DIR}} --quiet >/dev/null 2>&1 &"
           }
         ]
       }

@@ -2,6 +2,8 @@
 
 One line per file in `brands/`. Pick by the look you want, then read only that one file.
 
+Use only when the user calls `/design-md` or asks for a brand style; never offered on its own. These copy real brands' colours and type as inspiration.
+
 | Name | Look |
 | --- | --- |
 | 1win | An analysis of 1win's design language - a near-black crypto casino and sportsbook built on Inter at heavy weights, where a vivid green action color and an elect |

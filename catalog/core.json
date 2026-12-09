@@ -1,0 +1,41 @@
+{
+  "id": "core",
+  "title": "Core rules",
+  "question": "core",
+  "parent": null,
+  "level": "core",
+  "default_ticked": false,
+  "card": {
+    "what": "The always-on core: seven working rules, short prompt flags, an index of all parts, and a check Claude must run before it says work is done.",
+    "when": "Always. It is part of every setup and loads into every session. A project's own rules win where they differ.",
+    "gain": "Honest answers, small code changes, proof before done, and one short flag to steer a single message.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "About 20 KB, plus the core text in the rules file (loaded into every session)",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": "You write: fix the login bug -nc -q. Claude asks first if anything is unclear and makes no commit. Other flags: -d discussion only, -w search the web first, -a analyze deeply, -rc extra rigor."
+  },
+  "use_when": "Always on in every session. The user puts a flag such as -d, -w, -nc, -q or -rc at the start or end of a message, or Claude is about to say work is done.",
+  "always_on": "payload/core/core.md",
+  "needs": [],
+  "files": [
+    { "src": "payload/scripts", "dest": "claude-manners/scripts", "mode": "managed" },
+    { "src": "payload/skills/verification-before-completion", "dest": "skills/verification-before-completion", "mode": "managed" }
+  ],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "node --check \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/scripts/extract-user-messages.mjs\"",
+    "node --check \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/scripts/session-info.mjs\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/verification-before-completion/SKILL.md\""
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "compact-summary",
+  "title": "Compaction summary template",
+  "question": "long-sessions",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Before every compaction, a hook gives Claude a template for the summary: your instructions word for word, the task, decisions, status and what failed.",
+    "when": "Long sessions that get compacted, by itself or when you run /compact.",
+    "gain": "The summary keeps what you told Claude and the next steps, so work goes on without asking you again.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "About 3 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "A compaction is about to start (by itself or after /compact) and the summary should keep the user's instructions word for word.",
+  "always_on": null,
+  "needs": [],
+  "files": [
+    { "src": "payload/hooks/compact-instructions.md", "dest": "claude-manners/hooks/compact-instructions.md", "mode": "managed" }
+  ],
+  "settings": ["payload/settings/fragments/hooks-compact-summary.json"],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "grep -q . \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/compact-instructions.md\""
+  ],
+  "license": null
+}

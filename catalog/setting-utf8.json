@@ -1,0 +1,46 @@
+{
+  "id": "setting-utf8",
+  "title": "Readable text in any language",
+  "question": "cc-settings",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": true,
+  "card": {
+    "what": "Sets PYTHONUTF8=1 for the commands Claude runs, so Python programs read and write text as UTF-8 on Windows.",
+    "when": "When Claude runs Python scripts on Windows that handle accented letters or non-Latin scripts, such as Armenian or Russian.",
+    "gain": "Fewer garbled characters and encoding errors from Python on Windows.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "Claude is about to run a Python script that reads or writes non-English text on Windows.",
+  "always_on": null,
+  "needs": [
+    "windows"
+  ],
+  "files": [],
+  "settings": [
+    "payload/settings/fragments/setting-utf8.json"
+  ],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "grep -q PYTHONUTF8 \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
+  ],
+  "license": null
+}

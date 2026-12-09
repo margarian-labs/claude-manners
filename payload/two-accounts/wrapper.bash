@@ -1,6 +1,6 @@
 # >>> claude accounts >>>
 claude() {
-  local second_flag='-P' second_dir='.claude-personal'
+  local second_flag='{{SECOND_FLAG}}' second_dir='{{SECOND_DIR}}'
   local a second= after= rest=() rc
   for a in "$@"; do
     if [ -z "$after" ] && [ "$a" = "$second_flag" ]; then second=1; continue; fi
@@ -15,7 +15,7 @@ claude() {
     echo "[claude accounts] node not found on PATH; second profile not launched" >&2
     return 1
   fi
-  node "$(cygpath -m "$USERPROFILE")/.claude/tools/sync-second-profile.mjs" --profile-dir "$second_dir" --quiet
+  node "$(cygpath -m "$USERPROFILE")/.claude/claude-manners/tools/two-accounts/sync-second-profile.mjs" --profile-dir "$second_dir" --quiet
   rc=$?
   if [ "$rc" -eq 2 ]; then
     echo "[claude accounts] second profile not launched (see the message above)" >&2

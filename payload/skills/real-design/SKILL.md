@@ -3,8 +3,6 @@ name: real-design
 description: "Use whenever the user asks to build or design a new website, landing page or marketing page, but ask first: suggest /real-design (about 4-6 min per page) and invoke it only after the user says yes. Also /real-design redesign <path> or audit <path> when the user names Real Design. Not for app screens or Angular admin UIs."
 argument-hint: "<prompt> | redesign <path> | audit <path>"
 version: 2.1.0
-metadata:
-  opencode/slash: "true"
 ---
 
 # Real Design
@@ -30,7 +28,7 @@ Binds every output in every harness, none of it waivable, even when nothing else
 13. About 80 words on any one screen; the hero's text is the headline, one sentence and its actions. (58)
 14. The container is capped and centred: at 1920 the gutters grow, the measure and the grids do not. (44d)
 15. The first non-empty line of the CSS source is the Real Design stamp, then the critique line, then any waivers. (20)
-16. If Node is available, run `node <skill-dir>/scripts/sloplint.mjs <output> --render` before handing back. Fix every `FAIL`; fix or waive every `REFLEX`.
+16. If Node is available, run `node <skill-dir>/scripts/sloplint.mjs <output> --render` before handing back. The rendered checks need `puppeteer-core` (its own yes/no, `npm i -g puppeteer-core`); without it they are skipped, and the static checks still run. Fix every `FAIL`; fix or waive every `REFLEX`.
 
 Above the Floor, a **Reflex** gate is a default a model falls into, waivable on the record with a real reason, and a **Finish** check is craft detail, answered, never blocking ([`references/gates.md`](references/gates.md) § 1 and § 2).
 
@@ -47,13 +45,15 @@ Above the Floor, a **Reflex** gate is a default a model falls into, waivable on 
 
 **Verbs,** only when the user names Real Design: `redesign <target>` (a full redesign keeping content and wiring) and `audit <target>` (a report); read [`references/redesign.md`](references/redesign.md) first. Any other change to an existing design is not a Real Design run: do it as asked, in the project's own system.
 
-Codex CLI and OpenCode read `references/flow.md` § Harnesses first; other harnesses run this file as written.
+Codex CLI reads `references/flow.md` § Harnesses first; other harnesses run this file as written.
 
 ### 0. Pre-flight
 
 Signals, in order: `design.md` or `DESIGN.md` at the root (a locked system: it overrides everything below, and pages share it); `.real-design/brand-spec.md` or a prompt naming a real brand (run [`references/brand-truth.md`](references/brand-truth.md); never theme a real brand from memory); the project's fonts, palette, spacing, motion libraries and framework (`package.json`, Tailwind config, `:root`, tokens, font links); **the product itself**: a URL, a running dev server, a project that starts with one command or an app on the machine, which the build captures with `scripts/capture.mjs` (`imagery.md` § 4); an Inspo MCP server (`mcp__inspo__*` tools: signal 8, `flow.md` § Signal 8; a `/real-design` prompt, Real Design named or a custom ask beats it). A project from before the rename: rename its .hallmark/ folder to .real-design/ and each stamp prefix "Hallmark ·" to "Real Design ·" first, so the log, the waivers and the record still count.
 
 Output one block (file:line citations, what is preserved, what is introduced), cached in `.real-design/preflight.json` (`flow.md` § Pre-flight).
+
+The `.real-design/` working folder: on first use create it together with `.real-design/.gitignore` containing the single line `*`, so the folder ignores itself and is never committed by accident.
 
 ### 1. Ask once
 

@@ -132,7 +132,7 @@ function syncMcp() {
 function main() {
   const existed = fs.existsSync(SECOND);
   if (existed && !fs.existsSync(MARKER)) {
-    console.error(`[second profile] ${SECOND} already exists but was not set up by this pack; nothing changed. See SETUP-PROMPT.md, step "existing second folder".`);
+    console.error(`[second profile] ${SECOND} already exists but was not created by this script; nothing changed. Move it away or use another folder name.`);
     process.exit(2);
   }
   if (!existed) {
@@ -142,7 +142,10 @@ function main() {
   }
   for (const name of LINKED) ensureLink(name, true);
   for (const name of LINKED_IF_PRESENT) ensureLink(name, false);
-  writeIfChanged(`${SECOND}/CLAUDE.md`, Buffer.from(CLAUDE_MD), 'CLAUDE.md import');
+  let md = null;
+  try { md = fs.readFileSync(`${SECOND}/CLAUDE.md`, 'utf8'); } catch {}
+  if (md === null) writeIfChanged(`${SECOND}/CLAUDE.md`, Buffer.from(CLAUDE_MD), 'CLAUDE.md import');
+  else if (!md.includes(CLAUDE_MD.trim())) warnings.push('CLAUDE.md has your own text and no import line, left as is; add the line @~/.claude/CLAUDE.md to it yourself');
   for (const name of COPIED) {
     const src = `${MAIN}/${name}`;
     if (fs.existsSync(src)) writeIfChanged(`${SECOND}/${name}`, fs.readFileSync(src), `copied ${name}`);

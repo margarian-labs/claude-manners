@@ -1,0 +1,47 @@
+{
+  "id": "compact-window",
+  "title": "Compaction window",
+  "question": "long-sessions",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "condition": "1M model only",
+  "card": {
+    "what": "Sets how many tokens a conversation can reach before Claude Code compacts it by itself. Only useful with a model that has a 1M-token window.",
+    "when": "You use a 1M-token model and want compaction to start before the window is full.",
+    "gain": "A smaller window saves usage. The cost: it compacts sooner, so less of the conversation is kept in one go.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "Under 1 KB (one setting in settings.json)",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user asks when or why Claude compacts by itself, or wants the automatic compaction to start earlier or later.",
+  "always_on": null,
+  "needs": [],
+  "files": [],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [
+    {
+      "key": "AUTO_COMPACT_WINDOW",
+      "type": "number",
+      "default": 600000,
+      "ask": "At how many tokens should automatic compaction start? Offer 400000, 600000 or your own number (at least 100000). A smaller window saves usage.",
+      "target": { "setting": "/autoCompactWindow" },
+      "min": 100000,
+      "whole": true
+    }
+  ],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "grep -q autoCompactWindow \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
+  ],
+  "license": null
+}

@@ -12,7 +12,7 @@ const args = process.argv.slice(2);
 const dry = args.includes('--dry-run');
 const at = args.indexOf('--seconds');
 const forced = at === -1 ? null : Number(args[at + 1]);
-const dir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+const dir = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'claude-manners', 'state');
 const nowS = () => Math.floor(Date.now() / 1000);
 
 function read(name) {

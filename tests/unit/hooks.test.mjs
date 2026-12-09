@@ -6,7 +6,6 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { runVerify } from '../../sync/lib/conditions.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const fwd = (p) => p.replace(/\\/g, '/');
@@ -41,9 +40,6 @@ const linkOrCopy = (src, dst) => {
   try { fs.linkSync(src, dst); } catch { fs.copyFileSync(src, dst); }
 };
 
-const catalogDir = path.join(REPO, 'catalog');
-const catalog = () => fs.readdirSync(catalogDir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(catalogDir, f), 'utf8')));
-
 let root;
 let stub;
 let sample;
@@ -57,33 +53,32 @@ function mergeInto(dst, src) {
   }
 }
 
-function makeHome(name, { skills = false } = {}) {
-  const home = path.join(root, `${name}-${counter++}`);
-  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
-  const settings = {};
-  for (const entry of catalog()) {
-    for (const s of entry.settings || []) {
-      const file = path.join(REPO, s);
-      if (fs.existsSync(file)) mergeInto(settings, JSON.parse(fs.readFileSync(file, 'utf8')));
-    }
-    for (const f of entry.files || []) {
-      if ((f.dest.startsWith('skills/') && !skills) || f.dest.includes('{memory_dir}')) continue;
-      const src = path.join(REPO, f.src);
-      if (!fs.existsSync(src)) continue;
-      const dst = path.join(home, '.claude', f.dest);
-      fs.mkdirSync(path.dirname(dst), { recursive: true });
-      fs.cpSync(src, dst, { recursive: true });
-    }
-    for (const rule of entry.rules || []) {
-      const src = path.join(REPO, rule);
-      if (!fs.existsSync(src)) continue;
-      fs.mkdirSync(path.join(home, '.claude', 'rules'), { recursive: true });
-      fs.copyFileSync(src, path.join(home, '.claude', 'rules', path.basename(rule)));
-    }
+function copyFiles(srcDir, dstDir, keep = () => true) {
+  fs.mkdirSync(dstDir, { recursive: true });
+  for (const e of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    if (e.isFile() && keep(e.name)) fs.copyFileSync(path.join(srcDir, e.name), path.join(dstDir, e.name));
   }
-  fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify(settings, null, 2));
+}
+
+function makeHome(name) {
+  const home = path.join(root, `${name}-${counter++}`);
+  const base = path.join(home, '.claude');
+  const guest = path.join(base, 'claude-manners');
+  const payload = path.join(REPO, 'payload');
+  copyFiles(path.join(payload, 'hooks'), path.join(guest, 'hooks'));
+  copyFiles(path.join(payload, 'tools'), path.join(guest, 'tools'));
+  copyFiles(path.join(payload, 'scripts'), path.join(guest, 'scripts'));
+  copyFiles(path.join(payload, 'settings'), path.join(guest, 'tools'), (n) => n === 'statusline.sh');
+  fs.mkdirSync(path.join(guest, 'state'), { recursive: true });
+  const settings = {};
+  const fragDir = path.join(payload, 'settings', 'fragments');
+  for (const f of fs.readdirSync(fragDir).sort()) mergeInto(settings, JSON.parse(fs.readFileSync(path.join(fragDir, f), 'utf8')));
+  fs.writeFileSync(path.join(base, 'settings.json'), JSON.stringify(settings, null, 2));
   return home;
 }
+
+const setParts = (home, ...ids) => fs.writeFileSync(path.join(home, '.claude', 'claude-manners', 'state', 'parts.json'), JSON.stringify({ parts: ids }));
+const guestHook = (home, name) => fwd(path.join(home, '.claude', 'claude-manners', 'hooks', name));
 
 const newDir = (prefix) => fs.mkdtempSync(path.join(root, prefix));
 
@@ -94,8 +89,6 @@ before(() => {
   fs.copyFileSync(path.join(REPO, 'tests', 'fixtures', 'handoff-transcript.jsonl'), sample);
   stub = path.join(root, 'stub-claude.js');
   fs.writeFileSync(stub, 'process.stdout.write(JSON.stringify({ structured_output: { name: "Orders page CSV export", currentStillFits: false }, total_cost_usd: 0 }));\n');
-  fs.mkdirSync(path.join(root, 'bin'));
-  fs.writeFileSync(path.join(root, 'bin', 'curl'), '#!/usr/bin/env bash\necho "curl $*" >> "$CURL_LOG"\ncat > /dev/null\n', { mode: 0o755 });
 });
 
 after(() => {
@@ -120,8 +113,7 @@ const HOOK_EXPECTATIONS = [
 
 t('every registered hook command runs', () => {
   const home = makeHome('hooks');
-  const dropped = new Set(fs.readdirSync(path.join(REPO, 'catalog')).filter((n) => n.endsWith('.json')).flatMap((n) => JSON.parse(fs.readFileSync(path.join(REPO, 'catalog', n), 'utf8')).drop_settings ?? []).map((p) => path.basename(p)));
-  const fragments = fs.readdirSync(path.join(REPO, 'payload', 'settings', 'fragments')).filter((f) => /^hooks-.*\.json$/.test(f) && !dropped.has(f)).sort();
+  const fragments = fs.readdirSync(path.join(REPO, 'payload', 'settings', 'fragments')).filter((f) => /^hooks-.*\.json$/.test(f)).sort();
   assert.ok(fragments.length > 0);
   const covered = new Set();
   const failures = [];
@@ -133,7 +125,6 @@ t('every registered hook command runs', () => {
         for (const hook of group.hooks) {
           covered.add(frag);
           const command = hook.command;
-          if (command.includes('telegram-')) continue;
           const exp = HOOK_EXPECTATIONS.find((e) => e.match.test(command)) || {};
           const extra = typeof exp.env === 'function' ? exp.env() : exp.env || {};
           const input = {
@@ -158,59 +149,9 @@ t('every registered hook command runs', () => {
   assert.deepEqual(failures, [], failures.join('\n'));
 });
 
-const SKIPPED_VERIFY = {
-  'plugin-playwright': 'needs the claude CLI',
-  'disk-watchdog': 'sweeps the real PC',
-  'sync-engine': 'needs a sync state',
-};
-
-const verifyEnv = (home, id) => cleanEnv(home, id === 'session-names' ? { SESSION_NAMER_CLAUDE_CMD: stub } : {});
-
-t('every catalog verify command passes on a fresh copy', () => {
-  const home = makeHome('verify', { skills: true });
-  const cfg = fwd(path.join(home, '.claude'));
-  assert.ok(fs.existsSync(path.join(home, '.claude', 'tools', 'sync-second-profile.mjs')), 'two-accounts file is copied under tools/');
-  assert.ok(fs.existsSync(path.join(home, '.claude', 'statusline.sh')), 'statusline.sh is copied');
-  const failures = [];
-  let ran = 0;
-  for (const entry of catalog()) {
-    if (!entry.verify || !entry.verify.length || SKIPPED_VERIFY[entry.id]) continue;
-    for (const cmd of entry.verify) {
-      const r = runVerify(cmd, { cfg, repo: fwd(REPO), env: verifyEnv(home, entry.id) });
-      ran++;
-      if (r.status !== 0) failures.push(`${entry.id}: ${cmd}\n  exit ${r.status} ${r.error ? r.error.message : ''}\n  stdout: ${r.stdout.slice(0, 500)}\n  stderr: ${r.stderr.slice(0, 800)}`);
-    }
-  }
-  assert.ok(ran > 0);
-  assert.deepEqual(failures, [], failures.join('\n'));
-});
-
-const DEAD_HOOKS = {
-  'session-names': ['session-id.js', 'session-namer.js'],
-  'bypass-mode': ['auto-approve-shell.js'],
-  'compaction': ['compact-recovery.js'],
-  'notifications-telegram': ['telegram-process.js'],
-  'update-check': ['update-check.js'],
-};
-
-t('a dead hook makes its verify fail', () => {
-  const byId = Object.fromEntries(catalog().map((e) => [e.id, e]));
-  for (const [id, scripts] of Object.entries(DEAD_HOOKS)) {
-    for (const script of scripts) {
-      const home = makeHome('dead-' + id + '-' + script);
-      const cfg = fwd(path.join(home, '.claude'));
-      const file = path.join(home, '.claude', 'hooks', script);
-      assert.ok(fs.existsSync(file), `${script} exists`);
-      fs.writeFileSync(file, 'process.exit(0)\n');
-      const results = byId[id].verify.map((cmd) => runVerify(cmd, { cfg, repo: fwd(REPO), env: verifyEnv(home, id) }));
-      assert.ok(results.some((r) => r.status !== 0), `${id}: a verify command must fail once ${script} is dead`);
-    }
-  }
-});
-
 function namerCheck(home, { pathValue, cwd, extra = {} }) {
   const env = cleanEnv(home, { PATH: pathValue, ...extra });
-  return run(process.execPath, [path.join(home, '.claude', 'hooks', 'session-namer.js'), '--check'], { env, cwd });
+  return run(process.execPath, [path.join(home, '.claude', 'claude-manners', 'hooks', 'session-namer.js'), '--check'], { env, cwd });
 }
 
 t('the namer finds an npm-installed claude and never one in the project folder', { skip: process.platform !== 'win32' ? 'win32 only' : SKIP }, () => {
@@ -245,7 +186,7 @@ t('the namer finds an npm-installed claude and never one in the project folder',
   assert.ok(!d.stdout.includes(execExe), `--check ignores CLAUDE_CODE_EXECPATH: ${d.stdout}`);
 });
 
-const hookPrompt = (home, sid, prompt, extra) => run('bash', [fwd(path.join(home, '.claude', 'hooks', 'session-namer.sh'))], {
+const hookPrompt = (home, sid, prompt, extra) => run('bash', [guestHook(home, 'session-namer.sh')], {
   env: cleanEnv(home, { SESSION_NAMER_SYNC: '1', ...extra }),
   cwd: home,
   input: JSON.stringify({ session_id: sid, hook_event_name: 'UserPromptSubmit', cwd: home, prompt }),
@@ -263,7 +204,7 @@ t('the namer names a session end to end', () => {
   const missing = path.join(root, 'no-such-dir', 'claude-missing.exe');
   const n2 = hookPrompt(home, 'n2', 'Add a CSV export to the orders page', { SESSION_NAMER_CLAUDE_CMD: missing });
   assert.equal(n2.status, 0, n2.stderr);
-  const lines = fs.readFileSync(path.join(home, '.claude', 'state', 'session-namer', 'namer.log'), 'utf8').trim().split('\n');
+  const lines = fs.readFileSync(path.join(home, '.claude', 'claude-manners', 'state', 'session-namer', 'namer.log'), 'utf8').trim().split('\n');
   const cols = lines[lines.length - 1].split('\t');
   assert.equal(cols[2], 'done');
   assert.equal(cols[8], 'fail');
@@ -271,7 +212,7 @@ t('the namer names a session end to end', () => {
 });
 
 const namerModule = () => createRequire(import.meta.url)(path.join(REPO, 'payload', 'hooks', 'session-namer.js'));
-const namerState = (home) => path.join(home, '.claude', 'state', 'session-namer');
+const namerState = (home) => path.join(home, '.claude', 'claude-manners', 'state', 'session-namer');
 const writeMarker = (home, job, sid, title, key = 'GEN') => {
   const file = path.join(home, '.claude', 'orchestration', job, 'main-session');
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -283,7 +224,7 @@ const namerTitle = (r) => {
   const text = r.stdout.trim();
   return text ? JSON.parse(text).hookSpecificOutput?.sessionTitle : undefined;
 };
-const hookWithTitle = (home, sid, prompt, sessionTitle) => run('bash', [fwd(path.join(home, '.claude', 'hooks', 'session-namer.sh'))], {
+const hookWithTitle = (home, sid, prompt, sessionTitle) => run('bash', [guestHook(home, 'session-namer.sh')], {
   env: cleanEnv(home, { SESSION_NAMER_SYNC: '1', SESSION_NAMER_CLAUDE_CMD: stub }),
   cwd: home,
   input: JSON.stringify({ session_id: sid, hook_event_name: 'UserPromptSubmit', cwd: home, prompt, session_title: sessionTitle }),
@@ -298,6 +239,7 @@ t('the namer does not count cross-session notices and interrupts as user message
 
 t('the namer gives the main orchestrator session its fixed name and starts no worker', () => {
   const home = makeHome('namer-orch');
+  setParts(home, 'orchestration');
   const state = namerState(home);
   const forced = 'GEN MO Billing rework';
   writeMarker(home, 'billing', 'o1', 'Billing rework');
@@ -329,6 +271,56 @@ t('the namer gives the main orchestrator session its fixed name and starts no wo
     const title = namerTitle(r);
     assert.ok(!title || !/^\S+ MO\b/.test(title), r.stdout);
   }
+});
+
+t('the namer gives no MO title unless the orchestration part is installed', () => {
+  const asked = (home) => namerTitle(hookPrompt(home, 'o1', 'start the job', { SESSION_NAMER_CLAUDE_CMD: stub }));
+  const without = makeHome('namer-no-orch');
+  writeMarker(without, 'billing', 'o1', 'Billing rework');
+  setParts(without, 'session-names');
+  const title = asked(without);
+  assert.ok(!title || !/^\S+ MO\b/.test(title), String(title));
+  const missing = makeHome('namer-no-parts');
+  writeMarker(missing, 'billing', 'o1', 'Billing rework');
+  const none = asked(missing);
+  assert.ok(!none || !/^\S+ MO\b/.test(none), String(none));
+  const withPart = makeHome('namer-orch-part');
+  writeMarker(withPart, 'billing', 'o1', 'Billing rework');
+  setParts(withPart, 'session-names', 'orchestration');
+  assert.equal(asked(withPart), 'GEN MO Billing rework');
+});
+
+t('away-guard denies EnterPlanMode with or without the habit-plan-mode part', () => {
+  const home = makeHome('guard-plan');
+  const awayState = path.join(home, '.claude', 'claude-manners', 'state', 'away');
+  fs.mkdirSync(awayState, { recursive: true });
+  fs.writeFileSync(path.join(awayState, 'g1.json'), JSON.stringify({ since: new Date().toISOString(), cwd: '', cap: null, plan: false }));
+  const guard = () => run('bash', [guestHook(home, 'away-guard.sh')], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ session_id: 'g1', tool_name: 'EnterPlanMode', tool_input: {} }) });
+  const denies = (r) => { assert.equal(r.status, 0, r.stderr); return r.stdout.includes('"permissionDecision":"deny"'); };
+  assert.equal(denies(guard()), true, 'no parts.json');
+  setParts(home, 'away-mode');
+  assert.equal(denies(guard()), true, 'without the part');
+  setParts(home, 'away-mode', 'habit-plan-mode');
+  assert.equal(denies(guard()), true, 'with the part');
+});
+
+t('-away 85 sets no stop point without the status-line part', () => {
+  const home = makeHome('away-cap');
+  const prompt = (sid) => run(process.execPath, [path.join(home, '.claude', 'claude-manners', 'hooks', 'away-mode.js')], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ session_id: sid, prompt: '-away 85 do X', cwd: home }) });
+  const capOf = (sid) => JSON.parse(fs.readFileSync(path.join(home, '.claude', 'claude-manners', 'state', 'away', sid + '.json'), 'utf8')).cap;
+  setParts(home, 'away-mode');
+  const a = prompt('c1');
+  assert.ok(a.stdout.includes('status line is not installed'), a.stdout);
+  assert.equal(capOf('c1'), null);
+  setParts(home, 'away-mode', 'status-line');
+  const b = prompt('c2');
+  assert.ok(b.stdout.includes('Weekly stop point: 85%'), b.stdout);
+  assert.equal(capOf('c2'), 85);
+});
+
+t('the away hook test script passes', () => {
+  const r = run(process.execPath, [path.join(REPO, 'payload', 'hooks', 'tests', 'away-hook-test.js')], { timeout: 300000 });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
 t('the namer reads session markers in UTF-16LE and UTF-8 with a BOM', () => {
@@ -394,57 +386,20 @@ t('the namer prompt asks for the overall job', () => {
   assert.ok(!SYSTEM_PROMPT.includes('most recent main topic'));
 });
 
-t('the Telegram stop hook creates its folder and sends once', () => {
-  const home = makeHome('telegram');
-  assert.ok(!fs.existsSync(path.join(home, '.claude', 'session')));
-  fs.writeFileSync(path.join(home, '.claude', 'telegram.conf'), 'TELEGRAM_BOT_TOKEN=123:abc\nTELEGRAM_CHAT_ID=1\nMACHINE_NAME=T\n');
-  const curlLog = path.join(root, 'curl.log');
-  const env = cleanEnv(home, { HOOK_BG: '1', CURL_LOG: fwd(curlLog), PATH: path.join(root, 'bin') + path.delimiter + process.env.PATH });
-  const input = JSON.stringify({ session_id: 's1', cwd: fwd(home), last_assistant_message: 'hello' });
-  const script = fwd(path.join(home, '.claude', 'hooks', 'telegram-stop.sh'));
-  for (let i = 0; i < 2; i++) {
-    const r = run('bash', [script], { env, cwd: home, input });
-    assert.equal(r.status, 0, r.stderr);
-  }
-  assert.ok(fs.existsSync(path.join(home, '.claude', 'session', 'last_stop_s1')));
-  const sent = fs.readFileSync(curlLog, 'utf8').split('\n').filter(Boolean);
-  assert.equal(sent.length, 1, sent.join('\n'));
-});
-
-t('usage tools print local time', () => {
-  const home = newDir('usage-home-');
-  const proj = path.join(home, '.claude', 'projects', 'p');
-  fs.mkdirSync(proj, { recursive: true });
-  const record = {
-    type: 'assistant', timestamp: '2026-11-20T10:00:00.000Z', requestId: 'r1', uuid: 'u1',
-    message: { id: 'm1', model: 'claude-sonnet-5', usage: { input_tokens: 100, output_tokens: 50 } },
-  };
-  fs.writeFileSync(path.join(proj, '0a1b2c3d-0000-4000-8000-000000000001.jsonl'), JSON.stringify(record) + '\n');
-  const script = path.join(makeHome('usage'), '.claude', 'tools', 'usage-audit.mjs');
-  const audit = (tz) => {
-    const r = run(process.execPath, [script, '--start', '2026-11-20T00:00:00Z', '--end', '2026-11-21T00:00:00Z'], { env: { ...cleanEnv(home), TZ: tz } });
-    assert.equal(r.status, 0, r.stderr);
-    return JSON.parse(r.stdout);
-  };
-  const tokyo = audit('Asia/Tokyo');
-  assert.deepEqual(Object.keys(tokyo.personal.byHourLocal), ['11-20 19:00']);
-  assert.equal(tokyo.personal.sessions[0].from, '11-20 19:00');
-  const utc = audit('UTC');
-  assert.deepEqual(Object.keys(utc.personal.byHourLocal), ['11-20 10:00']);
-  assert.equal(utc.personal.sessions[0].from, '11-20 10:00');
-});
+const GIT_ID = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false'];
 
 t('the status line shows the account only with the Two accounts part', () => {
   const home = makeHome('statusline-account');
   fs.writeFileSync(path.join(home, '.claude.json'), JSON.stringify({ oauthAccount: { emailAddress: 'me@example.com' } }));
-  const script = fwd(path.join(home, '.claude', 'statusline.sh'));
+  const script = fwd(path.join(home, '.claude', 'claude-manners', 'tools', 'statusline.sh'));
   const input = fs.readFileSync(path.join(REPO, 'payload', 'settings', 'sample-statusline-input.json'), 'utf8');
   const statusline = () => {
     const r = run('bash', [script], { env: cleanEnv(home), cwd: home, input });
     assert.equal(r.status, 0, r.stderr);
     return r.stdout;
   };
-  const accounts = path.join(home, '.claude', 'tools', 'two-accounts', 'accounts.sh');
+  const accounts = path.join(home, '.claude', 'claude-manners', 'tools', 'two-accounts', 'accounts.sh');
+  fs.mkdirSync(path.dirname(accounts), { recursive: true });
   fs.rmSync(accounts, { force: true });
   const without = statusline();
   assert.ok(without.includes('Opus'), without);
@@ -458,7 +413,7 @@ t('the status line shows the account only with the Two accounts part', () => {
 
 t('the status line shows the auto-compact point instead of the window when it is smaller', () => {
   const home = makeHome('statusline-compact');
-  const script = fwd(path.join(home, '.claude', 'statusline.sh'));
+  const script = fwd(path.join(home, '.claude', 'claude-manners', 'tools', 'statusline.sh'));
   const input = fs.readFileSync(path.join(REPO, 'payload', 'settings', 'sample-statusline-input.json'), 'utf8');
   const limit = (settings) => {
     const file = path.join(home, '.claude', 'settings.json');

@@ -1,20 +1,32 @@
 {
   "id": "tidy",
   "title": "Tidy",
-  "group": "tools",
-  "level": "recommended",
-  "summary": "At the end of a task, finds what the session left behind and removes only its own throwaway files.",
-  "benefit": "Tasks leave no stray files, worktrees or containers behind.",
-  "solves": "Helper scripts, logs, worktrees and containers left behind after a task.",
-  "use_cases": [
-    "End of any task that created files, worktrees or containers: Claude cleans up before its final reply.",
-    "\"tidy\", \"clean up\" or \"leftovers\": run it yourself at any time.",
-    "Only its own throwaways from this session are deleted; anything tracked by git or not made by it stays.",
-    "The final reply says what was removed and what was kept, and why."
-  ],
-  "details": "Before finishing a task that created files, worktrees or containers, Claude runs /tidy: a read-only node report lists what the session may have left behind, then Claude deletes only its own throwaways by explicit path, removes clean merged worktrees it made and stops containers it started. Your final reply then says what was removed and what was kept, so your disk and branches stay clean. It installs a skill, a rule loaded every session and a tool script; the report runs only when used.",
-  "use": "auto",
-  "trigger": "",
+  "question": "coding-skills",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "After a task Claude lists what the session left behind and removes only its own throwaway files, worktrees and containers.",
+    "when": "After any task that created files, worktrees or containers, or when you say tidy, clean up or leftovers.",
+    "gain": "Tasks leave no stray helper files, worktrees or containers. The final reply says what was removed and what was kept.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "About 14 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "Claude finished a task that created files, worktrees or containers, or the user says tidy, clean up or leftovers.",
+  "always_on": "payload/always-on/tidy.md",
   "needs": [
     "cmd:node"
   ],
@@ -26,32 +38,18 @@
     },
     {
       "src": "payload/tools/claude-tidy.mjs",
-      "dest": "tools/claude-tidy.mjs",
+      "dest": "claude-manners/tools/claude-tidy.mjs",
       "mode": "managed"
     }
   ],
   "settings": [],
-  "rules": [
-    "payload/rules/claude-manners--tidy.md"
-  ],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
   "verify": [
-    "d=$(mktemp -d) || exit 1; mkdir -p \"$d/s/scratchpad\"; node \"$CLAUDE_CONFIG_DIR/tools/claude-tidy.mjs\" --scratchpad \"$d/s/scratchpad\" --cwd \"$d\" | grep -q '^== 1\\. '; s=$?; rm -rf \"$d\"; exit $s"
+    "d=$(mktemp -d) || exit 1; mkdir -p \"$d/s/scratchpad\"; node \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/claude-tidy.mjs\" --scratchpad \"$d/s/scratchpad\" --cwd \"$d\" | grep -q '^== 1\\. '; s=$?; rm -rf \"$d\"; exit $s"
   ],
-  "tokens_always_on": {
-    "value": 177,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 1140,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "Runs only when asked; it lists leftovers and deletes only files this session created.",
-  "ask_alone": false,
   "license": null
 }

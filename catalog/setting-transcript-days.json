@@ -1,0 +1,54 @@
+{
+  "id": "setting-transcript-days",
+  "title": "Transcript retention",
+  "question": "cc-settings",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Sets how many days Claude Code keeps old session transcripts (cleanupPeriodDays). Older ones are deleted.",
+    "when": "When you want to choose how long old sessions stay on disk.",
+    "gain": "You pick the time. Compaction recovery and handoff can read back only that many days.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user asks how long transcripts are kept, or a handoff or compaction recovery needs a session older than the set days.",
+  "always_on": null,
+  "needs": [],
+  "files": [],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [
+    {
+      "key": "TRANSCRIPT_DAYS",
+      "type": "number",
+      "default": 30,
+      "ask": "How many days to keep session transcripts (a whole number, at least 1). Older transcripts are deleted.",
+      "target": {
+        "setting": "/cleanupPeriodDays"
+      },
+      "min": 1,
+      "whole": true
+    }
+  ],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "grep -q cleanupPeriodDays \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
+  ],
+  "license": null
+}

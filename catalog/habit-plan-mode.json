@@ -1,0 +1,40 @@
+{
+  "id": "habit-plan-mode",
+  "title": "Plan mode for big tasks",
+  "question": "work-habits",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "One short rule in the always-on file: Claude switches to plan mode by itself when a task touches 3 or more files.",
+    "when": "Every session. It applies when a task touches 3 or more files, a big bug fix included. Never while you are away (-away).",
+    "gain": "Big changes are planned and agreed before any file is edited.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "Claude is about to start a task that touches 3 or more files, a big bug fix included, and the user is not away.",
+  "always_on": "payload/always-on/habit-plan-mode.md",
+  "needs": [],
+  "files": [],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [],
+  "license": null
+}

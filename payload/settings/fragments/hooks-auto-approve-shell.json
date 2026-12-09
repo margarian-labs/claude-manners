@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/auto-approve-shell.sh"
+            "command": "~/.claude/claude-manners/hooks/auto-approve-shell.sh"
           }
         ]
       }

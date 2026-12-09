@@ -1,6 +1,6 @@
 ---
 name: clarify
-description: Ask the user questions in rounds until a plan or design has nothing left assumed. Use before planning a big task (3+ files), and when the user says clarify or ask me everything, or uses -p. Optional: browser mockups, a written design in docs/specs/.
+description: Ask the user questions in rounds until a plan or design has nothing left assumed. Use when the user says "clarify" or "ask me everything", uses the flag -p or -o, or enters plan mode (Shift+Tab or Claude switches into it); and on its own before a big task only when something important is really unclear. Optional: browser mockups, a written design in docs/specs/ if the user asks.
 ---
 
 # Clarify
@@ -9,7 +9,8 @@ You find out what the user really wants, and why, before you plan or build. Peop
 
 ## When it runs
 
-- It runs when the user asks ("clarify", "ask me everything", "-p"), or when you are about to plan a big task (3+ files, a new feature, an architecture or data-model choice, anything costly to undo) and something non-trivial is still open or assumed.
+- It runs when the user says "clarify" or "ask me everything", uses the flag `-p`, uses the flag `-o`, or enters plan mode (Shift+Tab or Claude switches into it). With `-p`, `-o` or plan mode it runs first, before anything is planned.
+- On its own, before a big task, it runs only when something important is really unclear. File count is not a trigger.
 - It is not for small tasks. If everything that matters is already in the request (example: "make the icon cornflower blue"), skip this skill, do the task and say what you did.
 - When you start it yourself, first say in one line which open points or assumptions made you start. If the user does not want the questions, stop and carry on with the task.
 - An instruction not to ask or wait (away mode, "-away") wins over this skill: ask all your questions in one round at most, then go on with your best assumptions and list them.
@@ -59,7 +60,7 @@ Whenever seeing helps more than reading, sketch it in text: a few lines of what 
 
 Browser mockups (the "visual companion") are optional. Offer them just in time, only when the look itself is theirs to decide, as a message of its own with nothing else in it: "This might be easier if I show you. Want me to open a browser tab with some mockups?" If they decline, stay in text and do not offer again unless they raise it.
 
-If they accept, read `visual-companion.md` in this skill's folder before you start the server (`scripts/start-server.sh`; it is local only, on 127.0.0.1, and writes its files to `.brainstorm/` in the project). Then ask per question: would they understand it better by seeing it? Layouts and mockups go to the browser. Requirements, scope and trade-offs stay in text. A question about a UI topic is not automatically a visual question.
+If they accept, read `visual-companion.md` in this skill's folder before you start the server (`scripts/start-server.sh`; it is local only, on 127.0.0.1, and writes its files to `.brainstorm/` inside the session scratchpad). Then ask per question: would they understand it better by seeing it? Layouts and mockups go to the browser. Requirements, scope and trade-offs stay in text. A question about a UI topic is not automatically a visual question.
 
 A quick throwaway build (a "spike") is sometimes the cheapest way to learn what they want or whether something works. Offer one only when it helps, and label it throwaway. Keeping what it produced is a new request.
 
@@ -73,7 +74,7 @@ Only what they said goes in as theirs. Anything you filled in goes in as your pr
 
 Once you understand what they want and they picked an approach, say in plain words how big the work is: a small change or a project. They can override it. If it grows mid-task, stop, say so and step up a size.
 
-A design doc is optional. Write one when the user asks, or when the work is a project that others (or a later session) will build from. A small change gets a short doc: what you covered together, a line or two per point. A project gets a full doc.
+A design doc is optional. Write one only if the user asks for it. For a project that others (or a later session) will build from, you may offer one in a line, but never write it unasked. A small change gets a short doc: what you covered together, a line or two per point. A project gets a full doc.
 
 - Where: in a software repo, `docs/specs/YYYY-MM-DD-<topic>-design.md` (commit it only if the user wants that). Otherwise pick a sensible place and say where. The user's preferences win.
 - Contents: intent and the why; goals, non-goals, anti-goals; constraints; the approaches (the two or three considered, what each trades off, which they picked and why); the parts of the how they decided, as they decided them; what is left to the builder.
@@ -93,6 +94,9 @@ If the work is really several independent projects, say so, agree on an order an
 
 You are done when the open points are settled and nothing is silently assumed. Play the result back as one short summary: decisions, your calls, and what is left open.
 
-Do not act on it (no building, no plan) until the user confirms you share the same understanding. If a design doc was written, wait for their approval of the doc. After that the next step is the plan: write it in plan mode (a big task always gets plan mode) and get it approved.
+Do not act on it (no building, no plan) until the user confirms you share the same understanding. If a design doc was written, wait for their approval of the doc. After that the next step is the plan: use plan mode only if the user uses it, and get the plan approved.
+<!-- if part:habit-plan-mode -->
+A task touching 3 or more files also gets plan mode.
+<!-- endif -->
 
 If the user says to stop asking, or "just go", stop at once. State any significant choice (platform, language, medium) in one plain line, and carry on with the task.

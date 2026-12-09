@@ -1,103 +1,63 @@
 {
   "id": "orchestration",
-  "title": "Orchestration: MO, SOs and workers",
-  "group": "workflow",
+  "title": "Orchestration",
+  "question": "planning",
+  "parent": null,
   "level": "recommended",
-  "summary": "One main Opus session decides and briefs; Sonnet and Haiku workers do the work; big jobs get sub-orchestrators.",
-  "benefit": "Big tasks run in parallel at lower cost, and you talk only to the main session.",
-  "solves": "Big tasks planned on guesses, and one expensive session doing every step itself.",
-  "use_cases": [
-    "The main session (MO, Opus) thinks, writes briefs and checks results; sonnet-worker does the main work.",
-    "haiku-worker takes every easy, mechanical or trivial part; effort is set per part.",
-    "Big task (3+ files): clarify questions first, then planner drafts the plan; a hard task gets one second-opinion.",
-    "Sub-orchestrators (SOs) only for 2+ independent streams or 8+ worker parts; only MO talks to you.",
-    "Names: session \"<KEY> MO <job title>\", SO spawn \"SO<n> <stream>\", workers \"<owner>-W<n> <part>\".",
-    "A worker's \"done\" is checked against the real diff, build, tests or render before it counts.",
-    "Models: Opus main at effort high, sub-agents on Sonnet 5.5; Fable 5.2 only when you name it.",
-    "Push, merging into your branch and pull requests happen only after your yes."
-  ],
-  "details": "Adds a rule loaded in every session, an orchestration skill, and five agent files: sub-orchestrator, sonnet-worker, haiku-worker, planner and second-opinion. It also sets the main model and effort and sends sub-agents to Sonnet 5.5. It replaces the parts Sub-agents and model roles, Planner, second opinion and Haiku worker, and Models and effort. Text and settings only; no code runs, no network.",
-  "use": "auto",
-  "trigger": "",
-  "needs": [
-    "part:skill-clarify",
-    "claude>=2.1.339"
-  ],
+  "default_ticked": false,
+  "card": {
+    "what": "A skill and five agents: the main session decides and writes briefs, Sonnet and Haiku workers do the work, sub-orchestrators lead big streams.",
+    "when": "Only when you use -o or accept Claude's one-line offer to orchestrate a big task. It never starts on its own.",
+    "gain": "Big tasks run in parallel and you talk to one session. It costs more usage in total, because workers run in their own contexts.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "About 32 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user uses -o or accepts the offer to orchestrate; Claude is cutting a big task into worker parts, writing a worker brief or accepting a worker result.",
+  "always_on": null,
+  "needs": ["claude>=2.1.339"],
   "files": [
-    {
-      "src": "payload/skills/orchestration",
-      "dest": "skills/orchestration",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/agents/sub-orchestrator.md",
-      "dest": "agents/sub-orchestrator.md",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/agents/sonnet-worker.md",
-      "dest": "agents/sonnet-worker.md",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/agents/haiku-worker.md",
-      "dest": "agents/haiku-worker.md",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/agents/planner.md",
-      "dest": "agents/planner.md",
-      "mode": "rendered"
-    },
-    {
-      "src": "payload/agents/second-opinion.md",
-      "dest": "agents/second-opinion.md",
-      "mode": "rendered"
-    }
+    { "src": "payload/skills/orchestration", "dest": "skills/orchestration", "mode": "managed" },
+    { "src": "payload/agents/sub-orchestrator.md", "dest": "agents/sub-orchestrator.md", "mode": "managed" },
+    { "src": "payload/agents/sonnet-worker.md", "dest": "agents/sonnet-worker.md", "mode": "managed" },
+    { "src": "payload/agents/haiku-worker.md", "dest": "agents/haiku-worker.md", "mode": "managed" },
+    { "src": "payload/agents/planner.md", "dest": "agents/planner.md", "mode": "rendered" },
+    { "src": "payload/agents/second-opinion.md", "dest": "agents/second-opinion.md", "mode": "rendered" }
   ],
-  "settings": [
-    "payload/settings/fragments/models.json"
-  ],
-  "rules": [
-    "payload/rules/claude-manners--orchestration.md"
-  ],
+  "settings": [],
   "mcp": [],
   "plugins": [],
   "values": [
     {
-      "key": "planner_model",
-      "file": "rules/claude-manners--orchestration.md",
-      "ask": "Model name for planner and second opinion",
-      "default": "Opus 5.5"
+      "key": "planner_agent_model",
+      "type": "string",
+      "default": "opus",
+      "ask": "Model for the planner and second-opinion agents (opus, sonnet, haiku or a full model id)",
+      "target": { "file": "agents/planner.md", "frontmatter": "model" }
     },
     {
       "key": "planner_agent_model",
-      "file": "agents/planner.md",
-      "frontmatter": "model",
-      "ask": "Model for planner and second opinion",
-      "default": "opus"
-    },
-    {
-      "key": "planner_agent_model",
-      "file": "agents/second-opinion.md",
-      "frontmatter": "model",
-      "ask": "Model for planner and second opinion",
-      "default": "opus"
+      "type": "string",
+      "default": "opus",
+      "ask": "Model for the planner and second-opinion agents (opus, sonnet, haiku or a full model id)",
+      "target": { "file": "agents/second-opinion.md", "frontmatter": "model" }
     }
   ],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 1909,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 12189,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "untested",
-  "risk": "Text and settings only: a rule in every session, a skill and agent files loaded when used, and the main model and effort. No network.",
-  "ask_alone": false,
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/orchestration/SKILL.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/sub-orchestrator.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/sonnet-worker.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/haiku-worker.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/planner.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/second-opinion.md\""
+  ],
   "license": null
 }

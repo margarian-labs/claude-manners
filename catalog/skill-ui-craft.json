@@ -1,21 +1,32 @@
 {
   "id": "skill-ui-craft",
   "title": "UI craft",
-  "group": "skills",
-  "level": "recommended",
-  "summary": "Rules for making app screens, dashboards, forms and sites look designed rather than AI-generated, plus a redesign audit.",
-  "benefit": "Screens and pages look designed by a person, and redesigns follow a checklist.",
-  "solves": "Screens that look AI-generated: purple gradients, identical cards and the same shadow under everything.",
-  "use_cases": [
-    "Building or restyling an app screen, dashboard, form, website or HTML report, in any stack.",
-    "\"Review this screen\": Claude looks at a screenshot, lists what is wrong and fixes it in passes.",
-    "Your project has a design system (Angular Material, PrimeNG, tokens): it is kept and worked inside.",
-    "A good screen gets \"it is fine\" plus at most 2-3 refinements, never change for its own sake.",
-    "Concrete rules: one accent colour, a 4px spacing scale, a label above every field, one main chart."
-  ],
-  "details": "When you design, build, redesign or review a UI in code, Claude applies rules that keep screens, dashboards, forms and sites looking designed rather than generated: quiet chrome, one accent, spacing on a 4px scale, clear hierarchy and states, plus a redesign audit. Use it in any stack, from Angular and React to plain HTML, and the project's own design system wins where one exists. It installs as a skill that loads only when used; instructions only, no code, no packages and no network.",
-  "use": "auto",
-  "trigger": "",
+  "question": "design",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "A skill with rules that keep screens, dashboards, forms and sites from looking AI-generated, plus a checklist for redesigns.",
+    "when": "You build, restyle or review the look of an app screen, dashboard, form, website or HTML report.",
+    "gain": "Screens look designed by a person. Your project's own design system is kept and worked inside.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "About 12 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user designs, builds, restyles or reviews a UI in code: app screen, dashboard, form, website or HTML report.",
+  "always_on": null,
   "needs": [],
   "files": [
     {
@@ -25,23 +36,13 @@
     }
   ],
   "settings": [],
-  "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 151,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 3603,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "Instructions only; loads when used. No code runs on its own.",
-  "ask_alone": false,
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/ui-craft/SKILL.md\""
+  ],
   "license": "CC-BY-4.0"
 }

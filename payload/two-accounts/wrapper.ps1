@@ -1,7 +1,7 @@
 # >>> claude accounts >>>
 function claude {
-    $secondFlag = '-P'
-    $secondDir = '.claude-personal'
+    $secondFlag = '{{SECOND_FLAG}}'
+    $secondDir = '{{SECOND_DIR}}'
     $exe = Get-Command claude -All -CommandType Application, ExternalScript -ErrorAction SilentlyContinue |
         Where-Object { $_.Source -match '\.(exe|cmd|ps1)$' } |
         Select-Object -First 1 -ExpandProperty Source
@@ -17,7 +17,7 @@ function claude {
         $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue |
             Select-Object -First 1 -ExpandProperty Source
         if (-not $node) { Write-Warning '[claude accounts] node not found on PATH; second profile not launched'; return }
-        & $node "$env:USERPROFILE\.claude\tools\sync-second-profile.mjs" --profile-dir $secondDir --quiet
+        & $node "$env:USERPROFILE\.claude\claude-manners\tools\two-accounts\sync-second-profile.mjs" --profile-dir $secondDir --quiet
         $syncExit = $LASTEXITCODE
         if ($syncExit -eq 2) { Write-Warning '[claude accounts] second profile not launched (see the message above)'; return }
         if ($syncExit -ne 0) { Write-Warning "[claude accounts] profile sync failed (exit $syncExit), launching anyway" }

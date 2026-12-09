@@ -1,40 +1,45 @@
 {
   "id": "remote-control",
-  "title": "Remote Control at startup",
-  "group": "settings",
-  "level": "recommended",
-  "summary": "Every session can be reached from the Claude app on your phone or another computer.",
-  "benefit": "You can follow and steer any session from your phone or another computer.",
-  "solves": "A long task you cannot watch or steer once you leave the PC.",
-  "use_cases": [
-    "Open the Claude app on your phone or another computer and follow or continue any session.",
-    "Trade-off: Claude Code's own usage-limit auto-continue then does not start."
-  ],
-  "details": "With this setting on, every session you start can be reached from the Claude app on your phone or another computer, so you can look in or continue from elsewhere. It is for you if you move between machines or want to watch a long task from your phone. It adds one settings key, remoteControlAtStartup, with no files or code; your sessions are then reachable through your Claude account, and Claude Code's own usage-limit auto-continue does not start.",
-  "use": "auto",
-  "trigger": "",
+  "title": "Notify sessions on all my machines",
+  "question": "sessions",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Every session becomes reachable through your Claude account. Claude Code's own auto-continue after a usage limit does not start.",
+    "when": "When you work on more than one machine and want your sessions to message each other, or to follow a session from another device.",
+    "gain": "Notices and handoffs reach your sessions on other machines too. It includes what the PC-only choice does.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "Sessions connect via your Claude account; other machines need Remote Control and claude.ai sign-in",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user says notify sessions meaning other machines, or wants to follow or steer a session from another device.",
+  "always_on": "payload/always-on/remote-control.md",
   "needs": [],
   "files": [],
   "settings": [
     "payload/settings/fragments/remote-control.json"
   ],
-  "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "Settings only. Each session becomes reachable from your Claude account, and Claude Code's own usage-limit auto-continue then does not start.",
-  "ask_alone": false,
+  "verify": [
+    "grep -q crossSessionInbound \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\"",
+    "grep -q remoteControlAtStartup \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
+  ],
   "license": null
 }

@@ -443,7 +443,7 @@ footer p { margin: 0; color: var(--muted); }
           <p>This part appears only when the Two accounts part is installed. If the login matches neither account, the raw email is shown. If you are not logged in, this part is hidden.</p>
           <dl class="kv">
             <dt>Source</dt><dd>The login email of the active profile.</dd>
-            <dt>Change</dt><dd>The labels and emails come from your Two accounts answers, kept in <code>~/.claude/tools/two-accounts/accounts.sh</code>. The colors are the <code>ACCT1_COLOR</code> and <code>ACCT2_COLOR</code> lines at the top of <code>~/.claude/statusline.sh</code>.</dd>
+            <dt>Change</dt><dd>The labels and emails come from your Two accounts answers, kept in <code>~/.claude/claude-manners/tools/two-accounts/accounts.sh</code>. The colors are the <code>ACCT1_COLOR</code> and <code>ACCT2_COLOR</code> lines at the top of <code>~/.claude/claude-manners/tools/statusline.sh</code>.</dd>
           </dl>
         </div>
       </details>
@@ -466,7 +466,7 @@ footer p { margin: 0; color: var(--muted); }
             <li><span class="dot d-red"></span><b>Red</b><span class="m">remote control is off</span></li>
           </ul>
           <dl class="kv">
-            <dt>Change</dt><dd>Put <code>SHOW_RC=0</code> at the top of <code>~/.claude/statusline.sh</code> to hide it.</dd>
+            <dt>Change</dt><dd>Put <code>SHOW_RC=0</code> at the top of <code>~/.claude/claude-manners/tools/statusline.sh</code> to hide it.</dd>
           </dl>
         </div>
       </details>
@@ -602,7 +602,7 @@ footer p { margin: 0; color: var(--muted); }
         <div class="more">
           <p>The number is the weekly usage at which the session stops, set with <code>-away 85</code>. After 72 hours away mode ends by itself and this part disappears.</p>
           <dl class="kv">
-            <dt>Source</dt><dd>The session's away file in <code>~/.claude/state/away</code>, which the away mode hooks write.</dd>
+            <dt>Source</dt><dd>The session's away file in <code>~/.claude/claude-manners/state/away</code>, which the away mode hooks write.</dd>
           </dl>
         </div>
       </details>
@@ -614,7 +614,7 @@ footer p { margin: 0; color: var(--muted); }
 </main>
 
 <footer>
-  <p>Change labels, colors or hide <code>rc</code>: top of <code>~/.claude/statusline.sh</code>.</p>
+  <p>Change labels, colors or hide <code>rc</code>: top of <code>~/.claude/claude-manners/tools/statusline.sh</code>.</p>
 </footer>
 
 </div>

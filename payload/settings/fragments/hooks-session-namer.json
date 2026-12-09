@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/session-namer.sh",
+            "command": "~/.claude/claude-manners/hooks/session-namer.sh",
             "timeout": 10
           }
         ]

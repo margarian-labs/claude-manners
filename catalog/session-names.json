@@ -1,44 +1,54 @@
 {
   "id": "session-names",
   "title": "Session names",
-  "group": "hooks",
-  "level": "recommended",
-  "summary": "Shows the session id at each session start and names each session with a short project key and title such as \"WEB fix login\".",
-  "benefit": "You can find a session by its name and give its id to another session.",
-  "solves": "A session list of random names, and not knowing a session's id when a handoff or message needs it.",
-  "use_cases": [
-    "Each session gets a short name that starts with a project key, such as \"APP records export\".",
-    "The main session of a job with sub-orchestrators (SOs) is named <KEY> MO <job title>; old Orchestrator names stay.",
-    "The name stays on the session's overall job; it changes only when the session moves to a different job.",
-    "A name you set yourself is kept while it still fits the work.",
-    "You choose the projects folder and your own key per project, for example webshop = SHOP.",
-    "Each session start, resume or /clear shows a line \"Session ID: ...\"; give that id in \"pass this to session <id>\"."
-  ],
-  "details": "Each session gets a short name such as WEB fix login built from a project key; the main session of a job with sub-orchestrators (SOs) is named <KEY> MO <job title>. At each session start, resume or clear it also shows the session id. It copies two hook scripts plus two launchers and adds a SessionStart and a UserPromptSubmit entry to your settings. The namer runs on prompts and makes a small background Haiku call, which costs a little usage; no other network.",
-  "use": "auto",
-  "trigger": "",
+  "question": "terminal-look",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Shows the session id at each session start and gives each session a short name that starts with a project key, such as WEB fix login.",
+    "when": "When you run many sessions and want to find one by name, or need a session id to pass work to another session.",
+    "gain": "A readable session list. The main session title with MO appears only with Orchestration.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "About 31 KB",
+      "installs": [],
+      "network": "Background Haiku call on prompt 1, 3, then every 3 to 12 prompts and after a pause; uses your usage",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user starts, resumes or clears a session, asks what a session is called or its id, or says pass this to session <id>.",
+  "always_on": null,
   "needs": [
     "cmd:node"
   ],
   "files": [
     {
       "src": "payload/hooks/session-id.sh",
-      "dest": "hooks/session-id.sh",
+      "dest": "claude-manners/hooks/session-id.sh",
       "mode": "managed"
     },
     {
       "src": "payload/hooks/session-id.js",
-      "dest": "hooks/session-id.js",
+      "dest": "claude-manners/hooks/session-id.js",
       "mode": "managed"
     },
     {
       "src": "payload/hooks/session-namer.sh",
-      "dest": "hooks/session-namer.sh",
+      "dest": "claude-manners/hooks/session-namer.sh",
       "mode": "managed"
     },
     {
       "src": "payload/hooks/session-namer.js",
-      "dest": "hooks/session-namer.js",
+      "dest": "claude-manners/hooks/session-namer.js",
       "mode": "rendered"
     }
   ],
@@ -46,41 +56,34 @@
     "payload/settings/fragments/hooks-session-id.json",
     "payload/settings/fragments/hooks-session-namer.json"
   ],
-  "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [
     {
       "key": "PROJECTS_ROOT",
-      "file": "hooks/session-namer.js",
-      "ask": "Folder that holds your projects, full path or inside your home folder; several as a JSON list, for example [\"Desktop/code\",\"Desktop/Projects\"] (leave empty for Desktop/Projects)",
-      "default": ""
+      "type": "string",
+      "default": "",
+      "ask": "Folder that holds your projects, as a full path or inside your home folder. Several folders as a JSON list, for example [\"Desktop/code\",\"Desktop/Projects\"]. Leave empty for Desktop/Projects.",
+      "target": {
+        "file": "claude-manners/hooks/session-namer.js"
+      }
     },
     {
       "key": "LABELS",
-      "file": "hooks/session-namer.js",
-      "ask": "Project folder name (lower case) to a key of at most 4 capital letters, as JSON, for example {\"webshop\":\"SHOP\"} (leave {} to derive keys from folder names)",
-      "default": "{}"
+      "type": "string",
+      "default": "{}",
+      "ask": "Short key per project folder, as JSON: folder name in lower case, then a key of at most 4 capital letters, for example {\"webshop\":\"SHOP\"}. Leave {} to derive keys from folder names.",
+      "target": {
+        "file": "claude-manners/hooks/session-namer.js"
+      }
     }
   ],
   "user_steps": [],
   "machine_steps": [],
   "verify": [
-    "printf '%s' '{\"session_id\":\"verify-1\"}' | bash \"$CLAUDE_CONFIG_DIR/hooks/session-id.sh\" | grep -q 'Session ID: verify-1'",
-    "node \"$CLAUDE_CONFIG_DIR/hooks/session-namer.js\" --check | grep -q '^ok '",
-    "printf '%s' '{}' | bash \"$CLAUDE_CONFIG_DIR/hooks/session-namer.sh\""
+    "printf '%s' '{\"session_id\":\"verify-1\"}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/session-id.sh\" | grep -q 'Session ID: verify-1'",
+    "node \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/session-namer.js\" --check | grep -q '^ok '",
+    "printf '%s' '{}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/session-namer.sh\""
   ],
-  "tokens_always_on": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": null,
-    "how": "not measured yet"
-  },
-  "cost_note": "Each naming makes a small background Haiku call, and verify makes one too; both use a little of your usage.",
-  "quality": "tried",
-  "risk": "Runs once at session start to print the id, and on prompts, where it starts a small background Haiku call to name each session, which costs a little usage. No other network.",
-  "ask_alone": false,
   "license": null
 }

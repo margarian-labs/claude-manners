@@ -1,51 +1,38 @@
 {
   "id": "handoff",
   "title": "Handoff",
-  "group": "workflow",
-  "level": "recommended",
-  "summary": "Writes a full handoff for a fresh session when you ask for one.",
-  "benefit": "You can move a long task to a fresh session without losing decisions or context.",
-  "solves": "A session that got too big, and a fresh one that would have to ask you everything again.",
-  "use_cases": [
-    "\"write a handoff\": the job, every decision, your own words, status and next steps go to ~/.claude/handoffs.",
-    "\"pass this to session <id>\": Claude checks it can reach that session, sends the handoff and checks it arrived.",
-    "No target session: you get one start line to paste into a new session in the same folder.",
-    "Background work still running: the handoff is sent right after the last result lands."
-  ],
-  "details": "When you say write a handoff, Claude writes the job, every decision, your own words and answers word for word, the status and the next steps to ~/.claude/handoffs, and can pass it to another session if you give its id. It is for jobs too big for one session. It adds a skill loaded only when used; local files only, no network.",
-  "use": "you",
-  "trigger": "Say \"write a handoff\" (add a session id to pass it on).",
-  "needs": [
-    "cmd:node"
-  ],
+  "question": "long-sessions",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "A skill that writes a full handoff of the job (decisions, your own words, status, next steps) so a fresh session can carry on.",
+    "when": "A session has grown too big, or you want to move a job to a new session.",
+    "gain": "A fresh session continues without asking again. Sending to another session needs Notify sessions; without it you paste the start line.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "About 12 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": ["A handoff/ folder in the job's own working folder, only if the job has one"]
+    },
+    "example": "You say: write a handoff. Claude saves the job, every decision and your own words to ~/.claude/handoffs/<date>-<slug>/ and gives you one start line to paste into a new session."
+  },
+  "use_when": "The user says write a handoff, hand off, pass this to session <id>, or asks whether to compact or start fresh because the session is too big.",
+  "always_on": null,
+  "needs": ["cmd:node"],
   "files": [
-    {
-      "src": "payload/skills/handoff",
-      "dest": "skills/handoff",
-      "mode": "managed"
-    }
+    { "src": "payload/skills/handoff", "dest": "skills/handoff", "mode": "managed" }
   ],
   "settings": [],
-  "drop_settings": [
-    "payload/settings/fragments/hooks-handoff-prompt.json"
-  ],
-  "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 243,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 3460,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "The skill writes files under ~/.claude/handoffs when you ask for a handoff. No network.",
-  "ask_alone": false,
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/handoff/SKILL.md\""
+  ],
   "license": null
 }

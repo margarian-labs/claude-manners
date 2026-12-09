@@ -1,39 +1,39 @@
 {
   "id": "compact-recovery",
-  "title": "Compaction recovery (merged into Compaction)",
-  "group": "workflow",
-  "level": "optional",
-  "summary": "Merged into Compaction. This entry installs nothing; it only lets sync remove the old entry.",
-  "benefit": "The old entry leaves cleanly when the Compaction part arrives.",
-  "solves": "Two entries for the same compaction hooks after the merge.",
-  "use_cases": [
-    "On a PC with the old part: accept the removal card and the Compaction card together."
+  "title": "Compaction recovery",
+  "question": "long-sessions",
+  "parent": null,
+  "level": "recommended",
+  "default_ticked": false,
+  "card": {
+    "what": "After a compaction, a hook tells Claude where the full transcript is and how to read your own words back. With Away mode on, it also says you are away.",
+    "when": "Long sessions, when the conversation is compacted by itself or when you run /compact.",
+    "gain": "Claude keeps your exact wording and instructions after a compaction, not only a short summary of them.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "About 2 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The conversation was just compacted (by itself or after /compact) and Claude must get the user's exact words and the full history back.",
+  "always_on": null,
+  "needs": ["cmd:node"],
+  "files": [
+    { "src": "payload/hooks/compact-recovery.sh", "dest": "claude-manners/hooks/compact-recovery.sh", "mode": "managed" },
+    { "src": "payload/hooks/compact-recovery.js", "dest": "claude-manners/hooks/compact-recovery.js", "mode": "managed" }
   ],
-  "details": "Compaction recovery is now part of Compaction. On a PC that has the old part, sync shows two cards: remove Compaction recovery and add Compaction. Accept both together. This entry installs nothing, is hidden from the parts list, and stays until every PC has moved over.",
-  "use": "auto",
-  "trigger": "",
-  "needs": [
-    "cmd:retired-part"
-  ],
-  "files": [],
-  "settings": [],
-  "rules": [],
+  "settings": ["payload/settings/fragments/hooks-compact-recovery.json"],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "Installs nothing.",
-  "ask_alone": false,
+  "verify": [
+    "printf '%s' '{\"session_id\":\"verify-1\"}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/compact-recovery.sh\" | grep -q 'Context was just compacted'"
+  ],
   "license": null
 }
