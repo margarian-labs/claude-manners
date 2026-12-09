@@ -10,19 +10,11 @@ A Claude Code setup that adds good habits without taking over your machine.
 ✓ **Nothing overwritten.** Your CLAUDE.md, settings and skills stay yours, and you see every change before it is made.<br>
 ✓ **Clean removal.** Say "remove claude-manners" and it takes everything off and puts back what it replaced.
 
-A few examples, a small part of what the setup does:
+Two examples, a small part of what the setup does:
 
-> **You:** Add caching to every API call.
+> **You:** Add dark mode to all settings screens `-o`
 >
-> **Claude:** Most of these calls already answer in under 50 ms, so caching them only adds the risk of stale data. I'd cache the two slow report endpoints. Just those?
-
-> **You:** Is the login bug fixed?
->
-> **Claude:** Yes. I ran the login tests after the change: 14 passed, 0 failed. The output is below.
-
-> **You:** Add dark mode to the settings screens `-p`
->
-> **Claude:** Plan: 1) one theme file with the colours, 2) switch the 4 settings screens to it, 3) add the toggle. 5 files, nothing changed yet. Approve?
+> **Claude:** Two questions first: follow the system theme, and should the PDF export stay light? *(You answer. Later:)* I split it into 4 parts and 3 workers ran them in parallel. I checked each diff and sent one part back with a better brief. Done: 9 files changed, tests pass.
 
 > **You:** Move the settings page to the new API `-away`
 >
