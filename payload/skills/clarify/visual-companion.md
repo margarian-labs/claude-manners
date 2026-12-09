@@ -34,13 +34,13 @@ The server watches a directory for HTML files and serves the newest one to the b
 
 ```bash
 # Start AFTER the user approves the companion. --open auto-opens their browser on
-# the first screen; --project-dir persists mockups and enables same-port restart.
-bash scripts/start-server.sh --project-dir /path/to/project --open
+# the first screen. Always set --project-dir to the session scratchpad directory (named in the system prompt as "Scratchpad directory"), never to the user's project; mockups persist there and the same port can be reused on restart.
+bash scripts/start-server.sh --project-dir /path/to/scratchpad --open
 
 # Returns: {"type":"server-started","port":52341,
 #           "url":"http://localhost:52341/?key=ab12…",
-#           "screen_dir":"/path/to/project/.brainstorm/12345-1706000000/content",
-#           "state_dir":"/path/to/project/.brainstorm/12345-1706000000/state"}
+#           "screen_dir":"/path/to/scratchpad/.brainstorm/12345-1706000000/content",
+#           "state_dir":"/path/to/scratchpad/.brainstorm/12345-1706000000/state"}
 ```
 
 Save `screen_dir` and `state_dir` from the response. With `--open`, the browser opens itself when you push the first screen - you don't need to ask the user to open it, but still share the URL as a fallback (headless/remote setups won't auto-open).
@@ -53,16 +53,16 @@ the network can't read the screens or inject events. After the first load the
 browser remembers the key via a cookie, so reloads and `/files/*` assets work
 without repeating it.
 
-**Finding connection info:** The server writes its startup JSON to `$STATE_DIR/server-info`. If you launched the server in the background and didn't capture stdout, read that file to get the URL and port. When using `--project-dir`, check `<project>/.brainstorm/` for the session directory.
+**Finding connection info:** The server writes its startup JSON to `$STATE_DIR/server-info`. If you launched the server in the background and didn't capture stdout, read that file to get the URL and port. Check `<scratchpad>/.brainstorm/` for the session directory.
 
-**Note:** Pass the project root as `--project-dir` so mockups persist in `.brainstorm/` and survive server restarts. Without it, files go to `/tmp` and get cleaned up. Remind the user to add `.brainstorm/` to `.gitignore` if it's not already there.
+**Note:** Always pass the session scratchpad directory as `--project-dir`, so `.brainstorm/` is created inside the scratchpad and never in the user's project. Mockups persist there and survive server restarts. Without it, files go to `/tmp` and get cleaned up. Never write `.brainstorm/` into the project and never add it to the project's `.gitignore`.
 
 **Launching the server by platform:**
 
 **Claude Code:**
 ```bash
 # Default mode works - the script backgrounds the server itself.
-bash scripts/start-server.sh --project-dir /path/to/project --open
+bash scripts/start-server.sh --project-dir /path/to/scratchpad --open
 ```
 
 On Windows, the script auto-detects and switches to foreground mode (which blocks the tool call). Use `run_in_background: true` on the Bash tool call so the server survives across conversation turns, then read `$STATE_DIR/server-info` on the next turn to get the URL and port.
@@ -71,14 +71,14 @@ On Windows, the script auto-detects and switches to foreground mode (which block
 ```bash
 # Codex reaps background processes. The script auto-detects CODEX_CI and
 # switches to foreground mode. Run it normally - no extra flags needed.
-bash scripts/start-server.sh --project-dir /path/to/project --open
+bash scripts/start-server.sh --project-dir /path/to/scratchpad --open
 ```
 
 **Gemini CLI:**
 ```bash
 # Use --foreground and set is_background: true on your shell tool call
 # so the process survives across turns
-bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
+bash scripts/start-server.sh --project-dir /path/to/scratchpad --open --foreground
 ```
 
 **Copilot CLI:**
@@ -87,7 +87,7 @@ bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
 # server survives across turns. Keep --foreground so the harness, not the
 # script, owns backgrounding. The launcher is a .sh, so invoke it via bash
 # (on Windows, call Git Bash's bash.exe from the PowerShell tool).
-bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
+bash scripts/start-server.sh --project-dir /path/to/scratchpad --open --foreground
 ```
 
 **Other environments:** The server must keep running in the background across conversation turns. If your environment reaps detached processes, use `--foreground` and launch the command with your platform's background execution mechanism.
@@ -96,7 +96,7 @@ If the URL is unreachable from your browser (common in remote/containerized setu
 
 ```bash
 bash scripts/start-server.sh \
-  --project-dir /path/to/project \
+  --project-dir /path/to/scratchpad \
   --host 0.0.0.0 \
   --url-host localhost
 ```
@@ -291,7 +291,7 @@ If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser 
 bash scripts/stop-server.sh $SESSION_DIR
 ```
 
-If the session used `--project-dir`, mockup files persist in `.brainstorm/` for later reference. Only `/tmp` sessions get deleted on stop.
+If the session used `--project-dir`, mockup files persist in `.brainstorm/` inside the scratchpad for later reference. Only `/tmp` sessions get deleted on stop.
 
 ## Reference
 

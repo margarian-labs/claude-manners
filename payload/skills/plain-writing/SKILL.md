@@ -5,7 +5,7 @@ description: Use when writing or editing prose other people will read - docs, RE
 
 # Plain writing
 
-Write so it reads like a careful person wrote it. The user's CLAUDE.md wins on any conflict (dash ban, brevity, PR description format).
+Write so it reads like a careful person wrote it. If the user has rules on these, theirs win.
 ## Structure tells: fix on one sighting
 
 1. **Not X but Y.** "not just X, but Y", "it's not X, it's Y", "X rather than Y", the same contrast split over two sentences, a clipped tail (", no guessing"). State the point. Keep a contrast only when the reader really holds the opposite belief. Applies in every language.
@@ -40,7 +40,7 @@ Correct grammar, plain "is" and "has", "in order to" now and then, a list of thr
 ## Voice
 
 - If the user gives a writing sample, match it (the dash ban still applies).
-- Technical, legal and tender text stays plain and factual; posts may keep opinion.
+- Technical and legal text (a tender is one example) stays plain and factual; posts may keep opinion.
 - One term per thing. Numbers with units, inside the sentence they prove. Short common words; no invented abbreviations (cfg, impl).
 - Buttons and calls to action: a verb plus what the reader gets.
 

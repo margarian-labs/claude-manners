@@ -9,7 +9,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/away-mode.sh",
+            "command": "~/.claude/claude-manners/hooks/away-mode.sh",
             "timeout": 10
           }
         ]
@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/away-guard.sh",
+            "command": "~/.claude/claude-manners/hooks/away-guard.sh",
             "timeout": 5
           }
         ]
@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/away-stop.sh",
+            "command": "~/.claude/claude-manners/hooks/away-stop.sh",
             "timeout": 10
           }
         ]

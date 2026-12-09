@@ -3,7 +3,7 @@ const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 
-const dir = () => path.join(os.homedir(), '.claude', 'state', 'session-namer');
+const dir = () => path.join(os.homedir(), '.claude', 'claude-manners', 'state', 'session-namer');
 const GAP_MIN = 3;
 const GAP_MAX = 12;
 const PAUSE_MS = 30 * 60 * 1000;
@@ -14,7 +14,7 @@ const TAIL = 1024 * 1024;
 const NOT_THE_USER = /^(?:continue$|<|\[(?:cross-session|request interrupted)|another claude session sent|your claude\.ai usage |you can continue now\.)/i;
 const PROTECTED = /^\S+ (?:MO|Orchestrator)\b/;
 const LOCAL_CMD = /^\/(clear|compact|rename|resume|model|exit|help)\b/i;
-const FLAG_NAMES = ['d', 'w', 'nc', 'q', 'rc', 'a', 'p', 'm', 'nb', 'back'];
+const FLAG_NAMES = ['d', 'w', 'nc', 'q', 'rc', 'a', 'p', 'm', 'nb', 'o', 'back'];
 const FLAG = '-(?:away(?:[\\s,]+\\d{1,3}%?)?|(?:' + FLAG_NAMES.join('|') + '))(?=[\\s,]|$)';
 const FLAG_LEAD = new RegExp('^[\\s,]*' + FLAG + '[\\s,]*');
 const FLAG_TRAIL = new RegExp('(?:^|[\\s,]+)' + FLAG + '[\\s,]*$');
@@ -343,7 +343,10 @@ function readMarker(file) {
   return text.replace(/^\uFEFF/, '').split(/\r?\n/).map((l) => l.trim());
 }
 
+function hasPart(id) { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'state', 'parts.json'), 'utf8')).parts.includes(id); } catch { return false; } }
+
 function orchMain(sid) {
+  if (!hasPart('orchestration')) return null;
   let names;
   const root = path.join(os.homedir(), '.claude', 'orchestration');
   try { names = fs.readdirSync(root); } catch { return null; }

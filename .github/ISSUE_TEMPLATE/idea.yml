@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Plain words are enough. If you already have a finished change, say "suggest this to claude-manners" to your Claude instead: it sends the change as a suggestion and a bot opens the pull request.
+        Plain words are enough.
   - type: textarea
     id: what
     attributes:

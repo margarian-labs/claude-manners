@@ -3,7 +3,7 @@
 
 # ── 0. Settings ──
 # The account segment shows only with the Two accounts part, which writes the labels
-# to ~/.claude/tools/two-accounts/accounts.sh (ACCTn_MATCH: email or glob, case-insensitive).
+# to ~/.claude/claude-manners/tools/two-accounts/accounts.sh (ACCTn_MATCH: email or glob, case-insensitive).
 # ACCTn_COLOR: RED GREEN YELLOW GRAY BLUE PINK TEAL ORANGE. SHOW_RC=0 hides the rc segment.
 ACCT1_COLOR='BLUE'
 ACCT2_COLOR='PINK'
@@ -44,11 +44,12 @@ else
   : "${ctx_size:=0}" "${lim5_rst:=0}" "${lim7_rst:=0}"
 fi
 
+mkdir -p "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/state" 2>/dev/null
 if [[ -n "$lim7_pct" && "$lim7_pct" != "null" ]]; then
-  printf '%s %s %s\n' "$lim7_pct" "$lim7_rst" "$(date +%s)" > "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt" 2>/dev/null
+  printf '%s %s %s\n' "$lim7_pct" "$lim7_rst" "$(date +%s)" > "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/state/usage-weekly.txt" 2>/dev/null
 fi
 if [[ "$lim5_rst" =~ ^[0-9]+$ ]] && (( lim5_rst > 0 )); then
-  printf '%s %s %s\n' "${lim5_pct:-0}" "$lim5_rst" "$(date +%s)" > "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-5h.txt" 2>/dev/null
+  printf '%s %s %s\n' "${lim5_pct:-0}" "$lim5_rst" "$(date +%s)" > "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/state/usage-5h.txt" 2>/dev/null
 fi
 
 # ── 3. Fallback: compute used tokens from percentage if not provided ──
@@ -126,7 +127,7 @@ seg_lim5=$(fmt_limit 5h "$lim5_pct" "$lim5_rst")
 seg_lim7=$(fmt_limit 7d "$lim7_pct" "$lim7_rst")
 
 seg_acct=""
-accts_file="$HOME/.claude/tools/two-accounts/accounts.sh"
+accts_file="$HOME/.claude/claude-manners/tools/two-accounts/accounts.sh"
 if [[ -f "$accts_file" ]]; then
   ACCT1_MATCH="" ACCT1_LABEL="" ACCT2_MATCH="" ACCT2_LABEL=""
   source "$accts_file"
@@ -145,7 +146,7 @@ if [[ -n "${CLAUDE_CODE_BRIDGE_SESSION_ID:-}" ]]; then seg_rc="${GREEN}rc${RST}"
 
 # Away mode: the away hooks keep one state file per session; 72 h is their limit
 seg_away=""
-afile="$HOME/.claude/state/away/${sid//[^A-Za-z0-9_-]/_}.json"
+afile="$HOME/.claude/claude-manners/state/away/${sid//[^A-Za-z0-9_-]/_}.json"
 if [[ -n "$sid" && -f "$afile" ]]; then
   astate=$(<"$afile")
   [[ "$astate" =~ \"since\":\"([^\"]+)\" ]] && since=$(date -d "${BASH_REMATCH[1]}" +%s 2>/dev/null) || since=0
@@ -193,7 +194,7 @@ if [[ -n "$tpath" && -f "$tpath" ]]; then
   # Compactions in this session: real compact_boundary records (escaped copies in tool text don't match).
   # Counted incrementally: a cache keeps "bytes-read count", so each refresh scans only the new bytes.
   pat='"subtype":"compact_boundary"'
-  cdir="$HOME/.claude/state/statusline"; cfile="$cdir/compacts-${tpath##*/}.txt"
+  cdir="$HOME/.claude/claude-manners/state/statusline"; cfile="$cdir/compacts-${tpath##*/}.txt"
   off=0 ncompact=0
   [[ -f "$cfile" ]] && read -r off ncompact < "$cfile"
   [[ "$off" =~ ^[0-9]+$ && "$ncompact" =~ ^[0-9]+$ ]] && (( off <= tsize )) || { off=0 ncompact=0; }

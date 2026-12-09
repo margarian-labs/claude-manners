@@ -19,6 +19,8 @@ NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST
 
 If you haven't completed Phase 1, you cannot propose fixes.
 
+**Obvious cause, clear error:** if the cause is obvious and the error is clear (for example a one-line typo with a stack trace pointing at it), fix it directly. The four phases are for anything not immediately clear.
+
 ## When to Use
 
 Use for ANY technical issue:
@@ -169,12 +171,14 @@ You MUST complete each phase before proceeding to the next.
 
 **Fix the root cause, not the symptom:**
 
-1. **Create Failing Test Case**
-   - Simplest possible reproduction
-   - Automated test if possible
-   - One-off test script if no framework
-   - MUST have before fixing
-   - Use the `test-driven-development` skill (if installed) for writing proper failing tests
+1. **Add a Test Case (if the project has tests)**
+   - Simplest possible reproduction, written to fail before the fix
+   - Automated test if the project has a test setup
+   - No test setup? A one-off check or script is enough
+   - For how to write honest tests, read ~/.claude/claude-manners/scripts/writing-good-tests.md
+<!-- if part:skill-test-driven-development -->
+   - The `test-driven-development` skill covers the full test-first cycle
+<!-- endif -->
 
 2. **Implement Single Fix**
    - Address the root cause identified
@@ -207,7 +211,7 @@ You MUST complete each phase before proceeding to the next.
    - Are we "sticking with it through sheer inertia"?
    - Should we refactor architecture vs. continue fixing symptoms?
 
-   **Discuss with your human partner before attempting more fixes**
+   **Discuss with the user before attempting more fixes**
 
    This is NOT a failed hypothesis - this is a wrong architecture.
 
@@ -230,7 +234,7 @@ If you catch yourself thinking:
 
 **If 3+ fixes failed:** Question the architecture (see Phase 4.5)
 
-## your human partner's Signals You're Doing It Wrong
+## The User's Signals You're Doing It Wrong
 
 **Watch for these redirections:**
 - "Is that not happening?" - You assumed without verifying

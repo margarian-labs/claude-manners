@@ -1,12 +1,26 @@
 ---
 name: orchestration
-description: Use before the first sub-agent spawn in a task, when cutting a task into worker parts, writing a worker brief or accepting a worker result (Part 1, MO and SOs: names, difficulty table, model and effort, Haiku, planner, second-opinion, briefs, acceptance). For MO only, when a job needs SOs (2+ independent streams or 8+ worker parts): Part 2, job folder, roster, reports, merge, cleanup.
+description: Use when the user uses -o, or accepts the suggestion to orchestrate a big task; when cutting a task into worker parts, writing a worker brief or accepting a worker result (Part 1, MO and SOs: names, difficulty table, model and effort, Haiku, planner, second-opinion, briefs, acceptance). Part 2 is for MO only when a job needs SOs (2+ independent streams or 8+ worker parts): job folder, roster, reports, merge, cleanup.
 ---
 
 # Orchestration: MO, SOs and workers
 
+## When it runs
+- It runs when the user uses the flag `-o`, or accepts your suggestion to orchestrate a big task. It does not run by itself on every task. Never start orchestrating without a yes or `-o`.
+<!-- if part:skill-clarify -->
+- Run the `clarify` skill first (it also runs on `-p`, `-o` and plan mode), then plan.
+<!-- endif -->
+<!-- if part:habit-plan-mode -->
+- A big task uses plan mode.
+<!-- endif -->
+
+## When to suggest it
+- Only after a quick look at the code (never before), and only if the task is really big (for example many files across several modules).
+- Ask ONCE, with a concrete reason: "this touches about 15 files across 3 modules, want me to orchestrate it?" If the user says no, never ask again for that task.
+
 ## Part 1: workers (MO and SOs)
-"You" in this skill is the one reading it: MO (the main session, Opus at effort high) or an SO (a `sub-orchestrator` agent, Sonnet) for its stream. An SO follows Part 1 only.
+"You" in this skill is the one reading it: MO (the main session) or an SO (a `sub-orchestrator` agent) for its stream. An SO follows Part 1 only.
+- Roles: MO decides and writes briefs; an SO leads one stream; workers execute and decide nothing.
 
 ### 1. Roles and answerability
 - MO is the team lead and the user is the CEO. Only MO talks to the user and answers for the whole result: a bad split, a thin brief, missing context or any agent's mistake is MO's miss. Report only what was checked; never blame an agent.
@@ -18,7 +32,7 @@ description: Use before the first sub-agent spawn in a task, when cutting a task
 - You own the choice of agent, model and effort. A weak result means the brief or the choice was wrong: add the missing fact, clarify the step or pick a stronger model, and rerun.
 - Workers execute, they don't decide. You read the code, find the cause, design and make every choice, hard and critical tasks too. Research workers may collect facts: give them exact questions, where to look and the answer format; you draw the conclusions.
 - Every task is cut into easy parts, a hard one too, until each is trivial, easy or medium. Dependent parts run in order with the earlier results; independent parts go to parallel workers in one message. Never hand a whole task with open choices to one worker. Planner, `second-opinion`, reviewers, check runs and fix workers are outside this cut.
-- MO does a part itself only on a small task, when that is faster than a brief; never on a big task (3+ files, plan mode).
+- MO does a part itself only on a small task, when that is faster than a brief; never on a big task.
 - Keep each worker small: one question or one change set (split big jobs by repo, module or flow); tell it to search with Grep and read line ranges, not whole files.
 - No permission prompts to the user from agent work: name the allowed paths so no hook "ask" fires (a project's area guard asks even in bypass mode); the agent reports a needed change elsewhere.
 
@@ -44,7 +58,7 @@ Rate the whole task (it sets planner and `second-opinion`) and, before every spa
 ### 4. Agent, model, effort
 - Every Agent call carries `effort`, chosen per part (the table is a guide); this is the user's explicit request to set `effort`. Say the split in one line when you spawn.
 - Sonnet parts: `subagent_type: "sonnet-worker"` (its file sets the model). Haiku parts: `haiku-worker` with `model: "haiku"` (its file has no model line).
-- Explore and web-fetch: `model: "haiku"` for find-and-list and fetching, `"sonnet"` when judgment is needed. claude-code-guide: `model` and `effort` by the table. `model` on `planner` or `second-opinion` only as `"fable"` when Fable was chosen (see 6).
+- Explore and web-fetch: `model: "haiku"` for find-and-list and fetching, `"sonnet"` when judgment is needed. claude-code-guide: `model` and `effort` by the table. `model` on `planner` or `second-opinion` only as `"fable"` when the user named Fable (see 6).
 - `max` only for `planner` on a critical task; `sonnet-worker` never above `high`; `haiku-worker` as in section 5. Research and lookups are Haiku parts unless they need judgment (comparing designs, tracing a cause): then `sonnet-worker`, which reads the nearby code and matches its style but decides no design.
 - Skills that pick their own sub-agent models follow this table.
 
@@ -59,11 +73,11 @@ Rate the whole task (it sets planner and `second-opinion`) and, before every spa
 - Extra detail in a Haiku brief: one job, one result; literal old and new text, never "change it like the others"; exact commands, each with expected output and what to do when it differs (stop and report); one action per step; an explicit do-not list (files, refactoring, extra fixes, installs, git); raw command output in the report.
 
 ### 6. Planner, second-opinion, Fable, advisor
-- Planner: for a big task (3+ files, plan mode, a new feature or project) spawn `planner` instead of the built-in Plan agent, `effort: "xhigh"`, `"max"` for a critical task (see the table). MO checks the draft, then presents the plan to the user. Only MO spawns `planner` and `second-opinion`.
+- Planner: for a big task (a new feature or project, many files) spawn `planner` instead of the built-in Plan agent, `effort: "xhigh"`, `"max"` for a critical task (see the table). MO checks the draft, then presents the plan to the user. Only MO spawns `planner` and `second-opinion`.
 - `second-opinion`: always `xhigh`; it replaces the built-in advisor and sees only the brief. Hard and critical tasks: required once, before the plan or approach is final. Medium: only when stuck after two failed tries. Easy and trivial: never. At most 2 calls per task; never to confirm "done".
   - Brief, at most about 400 words: the question, facts and constraints, absolute paths to read, the options, the answer needed.
   - Avoid anchoring: list options neutrally, don't say which you prefer, ask it to try to break each one. Its answer is advice; the decision stays with MO.
-- Fable only on purpose: the user names it, or MO suggests it in one line (at most once per task, when an Opus result fell short on a very hard case) and the user says yes. Then `model: "fable"` on that spawn. Never pick it yourself.
+- Fable only when the user names it; then `model: "fable"` on that spawn. Never pick it yourself.
 - Built-in advisor: off by default (each call re-sends the whole conversation uncached). If the user turns it on: at most once per task, early, under about 100k tokens of context, never before "done".
 
 ### 7. The brief
@@ -92,8 +106,11 @@ Check every result before relying on it or reporting it.
 - SOs only for 2+ independent streams or 8+ worker parts. Any other task, big ones too: MO briefs workers directly (Part 1 only, no job folder). Never under the `-d` flag.
 - MO does no hands-on work, even when it looks faster: it writes only job-folder files and reads job files, reports and the lines a decision needs. Lookups, worktree setup, Jira, `gh`, status and check runs go to `haiku-worker`; a failed part to a new worker with a better brief.
 
-### B. Clarify and plan
-- Run the `clarify` skill until nothing is left to ask. Cover: scope and done criteria, conventions, the checks that must pass, the git policy (stream branches, merge target, PR; under `-nc` ask whether commits on stream branches are allowed), what needs the user, priorities if usage runs short. Under `-away` the clarify round is the one allowed round.
+### B. Questions and plan
+- Ask until nothing is left to ask. Cover: scope and done criteria, conventions, the checks that must pass, the git policy (stream branches, merge target, PR; under `-nc` ask whether commits on stream branches are allowed), what needs the user, priorities if usage runs short. Under `-away` the clarify round is the one allowed round.
+<!-- if part:skill-clarify -->
+- Use the `clarify` skill for these questions.
+<!-- endif -->
 - Then `planner` drafts, MO checks, and `second-opinion` when hard or critical.
 - A stream owns its files and can start without the others (an agreed interface is fine). Fewer streams beat more; tightly linked parts stay in one stream; at most 6. Effort per SO: `xhigh` by default, `high` for a simple, fully specified stream, never `max`.
 - Plan line: `Orchestration: 2 SOs - SO1 calc (xhigh, cap 4), SO2 report (high, cap 4); merge SO1, SO2` or `Orchestration: workers directly`.
@@ -103,7 +120,7 @@ After plan approval (under `-away` without `-p`: right after the plan) write `J/
 
 ### D. Job folder
 `J = ~/.claude/orchestration/<yyyy-mm-dd>-<slug>/` (add -2, -3 if it exists), outside every repo.
-- `job.md`: the request and the clarify answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, a progress table (each milestone, the merge and the acceptance, with weights adding up to 100%), and the weekly stop point if set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt`, first number = weekly %).
+- `job.md`: the request and the user answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, a progress table (each milestone, the merge and the acceptance, with weights adding up to 100%), and the weekly stop point if set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt`, first number = weekly %).
 - `plan.md`: the approved plan.
 - `streams/<n>.md`: the Part 1 brief plus folder and branch, owned and forbidden paths, interfaces provided and used, milestones M1..Mk (at most 3, each worth a report), the worker cap, the exact check commands to pass before DONE, and the commit rule. A brief never allows more than the request in `job.md`.
 - `roster.md` (MO only): n, stream, agent id, state (running, waiting, done, replaced).

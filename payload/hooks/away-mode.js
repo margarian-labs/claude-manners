@@ -2,7 +2,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const DIR = path.join(os.homedir(), '.claude', 'state', 'away');
+const DIR = path.join(os.homedir(), '.claude', 'claude-manners', 'state', 'away');
 const TTL_MS = 72 * 60 * 60 * 1000;
 const LEAD = /^\s*(?:-[a-z]+[\s,]+)*-away(?:[\s,]+(\d{1,3})%?)?(?=[\s,]|\.(?!\d)|$)/;
 const TRAIL = /(?:^|[\s,])-away(?:[\s,]+(\d{1,3})%?)?(?:[\s,]+-[a-z]+)*[\s,.]*$/;
@@ -51,10 +51,12 @@ function prune() {
   } catch {}
 }
 
+function hasPart(id) { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'state', 'parts.json'), 'utf8')).parts.includes(id); } catch { return false; } }
+
 function weekly() {
   try {
     const dir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
-    const file = process.env.CLAUDE_AWAY_USAGE_FILE || path.join(dir, 'usage-weekly.txt');
+    const file = process.env.CLAUDE_AWAY_USAGE_FILE || path.join(dir, 'claude-manners', 'state', 'usage-weekly.txt');
     const parts = fs.readFileSync(file, 'utf8').trim().split(/\s+/);
     const [pct, resetsAt] = parts.map(Number);
     if (!parts[0] || !Number.isFinite(pct)) return null;
@@ -89,7 +91,9 @@ function run(input) {
     if (num) {
       const n = Number(num);
       const w = weekly();
-      if (n < 1 || n > 100) {
+      if (!hasPart('status-line')) {
+        note = ' No stop point set: the status line is not installed, so weekly usage is not known. Tell the user in your first-round questions.';
+      } else if (n < 1 || n > 100) {
         note = ` The number ${n} after -away was ignored: a weekly stop point must be 1-100.`;
       } else if (w && w.pct >= n) {
         note = ` No stop point set: weekly usage is already ${w.pct}%, at or past ${n}%. Tell the user in your first-round questions.`;
@@ -122,7 +126,7 @@ function run(input) {
   console.log(`Away mode still ON (since ${state.since}): the user wrote without -back. Answer this message or do what it says${state.stopped ? ' as far as the stop point allows' : ', then carry on with the unfinished work'}. Do not ask or wait. If they seem to be staying, tell them -back ends away mode. ${RULES}${capText(state)}`);
 }
 
-module.exports = { liveState, save, weekly, capText, timerNote, RULES };
+module.exports = { liveState, save, weekly, hasPart, capText, timerNote, RULES };
 
 if (require.main === module) {
   let data = '';

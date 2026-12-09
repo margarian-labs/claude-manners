@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 set -euo pipefail
-exec node "$HOME/.claude/hooks/compact-recovery.js"
+exec node "$HOME/.claude/claude-manners/hooks/compact-recovery.js"

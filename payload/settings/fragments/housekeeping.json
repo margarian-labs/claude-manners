@@ -1,8 +1,0 @@
-{
-  "cleanupPeriodDays": 365,
-  "autoDreamEnabled": false,
-  "worktree": {
-    "baseRef": "fresh"
-  },
-  "disableWorkflows": true
-}

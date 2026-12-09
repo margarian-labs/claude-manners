@@ -87,7 +87,7 @@ Before anything else, look for an existing design system: a component library (A
 
 ## 10. Redesign or review an existing screen
 
-1. Render it and look at a screenshot, not only the code.
+1. Render it and look at a screenshot, not only the code (if a browser tool is available).
 2. List what is wrong against sections 1-9, each with where it lives.
 3. Decide how much to change: heavy problems get the full pass; light ones get polish; a good screen gets "it is fine" plus at most 2-3 refinements. Never change a good screen just to make it different. Keep the sections, their order, the product name and the data.
 4. Fix in passes across the whole screen: spacing, colour, icons, copy, type, layout, details, motion.
@@ -95,4 +95,10 @@ Before anything else, look for an existing design system: a component library (A
 
 ## 11. New screen from scratch
 
-Name the subject, the audience and the main job first. Write a short plan: a neutral ramp plus one accent (named hex values), type roles, a one-sentence layout idea. Then ask: "does any part read like the default I would produce for any similar page?" and change that part. For a marketing website the user may prefer `/real-design`; for a ready brand-like look, `/design-md`.
+Name the subject, the audience and the main job first. Write a short plan: a neutral ramp plus one accent (named hex values), type roles, a one-sentence layout idea. Then ask: "does any part read like the default I would produce for any similar page?" and change that part.
+<!-- if part:skill-real-design -->
+For a marketing website the user may prefer `/real-design`.
+<!-- endif -->
+<!-- if part:skill-design-md -->
+For a ready brand-like look, `/design-md`.
+<!-- endif -->

@@ -311,32 +311,60 @@ section('4. Files over 50 MB in the session folder', () => {
 
 // ---- 5. containers ----
 section('5. Containers created since start', () => {
-  let raw;
-  try {
-    raw = execFileSync('podman', ['ps', '-a', '--format', 'json'], {
-      encoding: 'utf8',
-      timeout: 5000,
-      windowsHide: true,
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-  } catch (e) {
-    const reason = e && e.code === 'ENOENT' ? 'podman not found' : e && e.killed ? 'timeout' : String(e && e.message || e).split('\n')[0];
-    return [`podman: skipped (${reason})`];
-  }
-  let list;
-  try {
-    list = JSON.parse(raw || '[]');
-  } catch {
-    return ['podman: skipped (unparsable output)'];
-  }
   const out = [];
-  for (const c of list || []) {
-    let created = c.Created;
-    if (typeof created === 'string') created = Date.parse(created) / 1000;
-    if (!Number.isFinite(created) || created * 1000 < start) continue;
-    const name = Array.isArray(c.Names) ? c.Names.join(',') : c.Names || c.Id;
-    out.push(`${name}  image ${c.Image}  state ${c.State}  created ${fmtDate(created * 1000)}`);
+  for (const tool of ['podman', 'docker']) {
+    let raw;
+    try {
+      raw = execFileSync(tool, ['ps', '-a', '--format', 'json'], {
+        encoding: 'utf8',
+        timeout: 5000,
+        windowsHide: true,
+        maxBuffer: 64 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (e) {
+      const reason = e && e.code === 'ENOENT' ? `${tool} not found` : e && e.killed ? 'timeout' : String(e && e.message || e).split('\n')[0];
+      out.push(`${tool}: skipped (${reason})`);
+      continue;
+    }
+    let list;
+    try {
+      const text = (raw || '').trim();
+      list = text.startsWith('[') || !text ? JSON.parse(text || '[]') : text.split('\n').map((l) => JSON.parse(l));
+    } catch {
+      out.push(`${tool}: skipped (unparsable output)`);
+      continue;
+    }
+    for (const c of list || []) {
+      let created = c.Created;
+      if (created === undefined && c.CreatedAt) created = c.CreatedAt.replace(/ [A-Z]{3,5}$/, '');
+      if (typeof created === 'string') created = Date.parse(created) / 1000;
+      if (!Number.isFinite(created) || created * 1000 < start) continue;
+      const name = Array.isArray(c.Names) ? c.Names.join(',') : c.Names || c.Id;
+      out.push(`${tool}: ${name}  image ${c.Image}  state ${c.State}  created ${fmtDate(created * 1000)}`);
+    }
+  }
+  return out;
+});
+
+// ---- 6. old handoff folders (report only, the user deletes them) ----
+section('6. Handoff folders older than 30 days (for the user to delete)', () => {
+  const dir = path.join(home, '.claude', 'handoffs');
+  const out = [];
+  let names;
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return out;
+  }
+  for (const n of names) {
+    const p = path.join(dir, n);
+    try {
+      const st = fs.lstatSync(p);
+      if (st.isDirectory() && st.mtimeMs < Date.now() - 30 * 86400 * 1000) out.push(entryLine(p, st));
+    } catch {
+      // ignore
+    }
   }
   return out;
 });
