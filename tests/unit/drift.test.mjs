@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { drift, main } from '../../owner/drift.mjs';
+import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 function write(dir, rel, content) {
   fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
@@ -18,24 +19,22 @@ function makeFixture() {
   write(dir, 'payload/hooks/h.js', 'hook\n');
   write(dir, 'payload/tpl/r.json', '{"v": "{{VALUE}}"}\n');
   write(dir, 'payload/seed/s.md', 'seed\n');
-  write(dir, 'payload/rules/claude-manners--x.md', 'rule\n');
-  const entry = {
-    id: 'a', title: 'A', group: 'tools', level: 'optional', summary: 's', needs: [],
+  write(dir, 'payload/always-on/skill-clarify.md', 'rule\n');
+  const entry = entryV2('skill-clarify', {
+    always_on: 'payload/always-on/skill-clarify.md',
     files: [
       { src: 'payload/skills/x', dest: 'skills/x', mode: 'managed' },
-      { src: 'payload/hooks/h.js', dest: 'hooks/h.js', mode: 'managed' },
-      { src: 'payload/tpl/r.json', dest: 'tpl/r.json', mode: 'rendered' },
-      { src: 'payload/seed/s.md', dest: 'seed/s.md', mode: 'seed' },
+      { src: 'payload/hooks/h.js', dest: 'claude-manners/hooks/h.js', mode: 'managed' },
+      { src: 'payload/tpl/r.json', dest: 'claude-manners/tools/r.json', mode: 'rendered' },
+      { src: 'payload/seed/s.md', dest: 'claude-manners/tools/s.md', mode: 'seed' },
     ],
-    settings: [], rules: ['payload/rules/claude-manners--x.md'],
-    tokens_always_on: { value: null, how: 'not measured yet' },
-  };
-  write(dir, 'catalog/a.json', JSON.stringify(entry, null, 2) + '\n');
+  });
+  write(dir, 'catalog/skill-clarify.json', JSON.stringify(entry, null, 2) + '\n');
   write(cfg, 'skills/x/SKILL.md', 'line one\r\nline two\r\n');
   write(cfg, 'skills/x/notes.md', 'live notes\n');
   write(cfg, 'skills/x/extra.md', 'only live\n');
-  write(cfg, 'tpl/r.json', '{"v": "filled"}\n');
-  write(cfg, 'seed/s.md', 'changed seed\n');
+  write(cfg, 'claude-manners/tools/r.json', '{"v": "filled"}\n');
+  write(cfg, 'claude-manners/tools/s.md', 'changed seed\n');
   return { dir, cfg };
 }
 
@@ -51,12 +50,12 @@ test('drift reports every status, skips seed and lists rules', () => {
       'skills/x/SKILL.md': 'same',
       'skills/x/notes.md': 'differs',
       'skills/x/extra.md': 'live-only',
-      'hooks/h.js': 'missing-live',
-      'tpl/r.json': 'differs (rendered, check by hand)',
+      'claude-manners/hooks/h.js': 'missing-live',
+      'claude-manners/tools/r.json': 'differs (rendered, check by hand)',
     });
-    assert.equal(r.parts[0].files.find((f) => f.dest === 'hooks/h.js').src, 'payload/hooks/h.js');
-    assert.ok(!('seed/s.md' in byDest));
-    assert.deepEqual(r.rules, [{ id: 'a', src: 'payload/rules/claude-manners--x.md', dest: 'rules/claude-manners--x.md' }]);
+    assert.equal(r.parts[0].files.find((f) => f.dest === 'claude-manners/hooks/h.js').src, 'payload/hooks/h.js');
+    assert.ok(!('claude-manners/tools/s.md' in byDest));
+    assert.deepEqual(r.rules, [{ id: 'skill-clarify', src: 'payload/always-on/skill-clarify.md', dest: 'rules/claude-manners.md' }]);
     assert.deepEqual(r.summary, { differ: 2, missingLive: 1, liveOnly: 1, same: 1, rules: 1 });
   } finally { clean(dir, cfg); }
 });
@@ -77,8 +76,8 @@ test('main prints json with --json, hides same lines unless --all, and never wri
     logs.length = 0;
     assert.equal(main(['--repo', dir, '--config-dir', cfg]), 0);
     assert.ok(!logs.some((l) => l.includes('SKILL.md')));
-    assert.ok(logs.includes('  generalized, compare by hand: payload/rules/claude-manners--x.md -> rules/claude-manners--x.md'));
-    assert.equal(logs.at(-1), 'drift: 2 differ, 1 missing-live, 1 live-only, 1 same; 1 rule files to compare by hand');
+    assert.ok(logs.includes('  rendered into the entry point, compare by hand: payload/always-on/skill-clarify.md -> rules/claude-manners.md'));
+    assert.equal(logs.at(-1), 'drift: 2 differ, 1 missing-live, 1 live-only, 1 same; 1 always-on texts to compare by hand');
 
     logs.length = 0;
     assert.equal(main(['--repo', dir, '--config-dir', cfg, '--all']), 0);

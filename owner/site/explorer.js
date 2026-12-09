@@ -1,8 +1,8 @@
 const DEFAULTS = { q: '', group: 'all', use: 'all', level: 'all', sort: 'catalog' };
 const USE_TEXT = { you: 'you start it', auto: 'works on its own' };
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, ' ');
 const words = (q) => q.toLowerCase().split(/\s+/).filter(Boolean);
-const haystack = (p) => [p.title, p.id, p.summary, p.solves, p.trigger, ...p.use_cases].join('\n').toLowerCase();
+const haystack = (p) => [p.title, p.id, p.summary, p.gain, p.trigger, ...p.use_cases].join('\n').toLowerCase();
 const blockers = (p, s) => [
   s.group !== 'all' && p.group !== s.group && 'group',
   s.use !== 'all' && p.use !== s.use && 'use',

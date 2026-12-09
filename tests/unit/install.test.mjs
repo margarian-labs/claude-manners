@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import * as merge from '../../sync/lib/settings-merge.mjs';
-import { applyPlan, bytesFor, destKey, expandFiles, planDropped, planPart, render, renderBytes, setConstLine, setFrontmatter } from '../../sync/lib/install.mjs';
+import { applyPlan, bytesFor, destKey, expandFiles, findCollisions, planDropped, planPart, render, renderBytes, setConstLine, setFrontmatter } from '../../sync/lib/install.mjs';
 import { git, headCommit } from '../../sync/lib/repo.mjs';
 import { catalogAt } from '../../sync/lib/rollback.mjs';
 import { finishRun, newRun, runDirOf, save } from '../../sync/lib/state.mjs';
@@ -627,4 +627,167 @@ test('setting-target values: an empty list writes nothing and a differing existi
   const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
   assert.equal(doc.cleanupPeriodDays, 99);
   assert.equal(doc.skillOverrides, undefined);
+});
+
+const EP = 'rules/claude-manners.md';
+
+function coreFixture(name) {
+  const c = path.join(root, `config-core-${name}`);
+  const st = emptyState();
+  const run = newRun(st, 'apply', null, c1, c);
+  save(st, c);
+  const core = entry('core', { question: 'core', level: 'core' });
+  const ctx = (text, extra = {}) => ({ repo, commit: c1, configDir: c, state: st, runDir: runDirOf(run, c), merge, synthetic: [{ dest: EP, bytes: Buffer.from(text) }], ...extra });
+  return { c, st, core, ctx, p: path.join(c, EP) };
+}
+
+test('synthetic entry point is planned and applied like a managed file of the part', () => {
+  const { st, core, ctx, p, c } = coreFixture('apply');
+  const plan = planPart(core, ctx('entry v1\n'));
+  assert.deepEqual(plan.ops.map((o) => [o.kind, o.dest, o.why, o.part, o.mode]), [['write', EP, 'new', 'core', 'rendered']]);
+  assert.doesNotThrow(() => JSON.stringify(plan));
+  const res = applyPlan(plan, ctx('entry v1\n'));
+  assert.deepEqual(res.written, [EP]);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry v1\n');
+  assert.equal(st.files[EP].part, 'core');
+  assert.equal(st.files[EP].hash, raw(p));
+  assert.equal(st.files[EP].existed_before, false);
+  assert.equal(st.files[EP].held, false);
+  assert.equal(st.parts.core.installed, true);
+  assert.ok(readJournal(runDirOf(st.runs[0], c)).some((e) => e.ev === 'file' && e.dest === EP && e.action === 'write' && e.existed === false));
+});
+
+test('synthetic entry point: second run is a no-op, a changed text is an update', () => {
+  const { st, core, ctx, p } = coreFixture('noop');
+  applyPlan(planPart(core, ctx('entry v1\n')), ctx('entry v1\n'));
+  const before = JSON.stringify(st.files);
+  const again = planPart(core, ctx('entry v1\n'));
+  assert.deepEqual(again.ops, []);
+  assert.equal(again.unchanged, 1);
+  assert.deepEqual(applyPlan(again, ctx('entry v1\n')).written, []);
+  assert.equal(JSON.stringify(st.files), before);
+  const upd = planPart(core, ctx('entry v2\n'));
+  assert.deepEqual(upd.ops.map((o) => [o.kind, o.why]), [['write', 'update']]);
+  applyPlan(upd, ctx('entry v2\n'));
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry v2\n');
+});
+
+test('synthetic entry point: an existing identical file is adopted, a different untracked one is replaced with a backup', () => {
+  const a = coreFixture('adopt');
+  fs.mkdirSync(path.dirname(a.p), { recursive: true });
+  fs.writeFileSync(a.p, 'same\n');
+  assert.deepEqual(planPart(a.core, a.ctx('same\n')).ops.map((o) => [o.kind, o.why]), [['adopt', 'same-as-existing']]);
+  const b = coreFixture('user-file');
+  fs.mkdirSync(path.dirname(b.p), { recursive: true });
+  fs.writeFileSync(b.p, 'mine\n');
+  const plan = planPart(b.core, b.ctx('entry\n'));
+  assert.deepEqual(plan.ops.map((o) => [o.kind, o.why]), [['write', 'replaces-user-file']]);
+  applyPlan(plan, b.ctx('entry\n'));
+  assert.equal(b.st.files[EP].existed_before, true);
+  assert.equal(fs.readFileSync(path.join(b.c, ...b.st.files[EP].backup.split('/')), 'utf8'), 'mine\n');
+});
+
+test('synthetic entry point: a local edit is a keep/overwrite conflict; overwrite backs up the old bytes', () => {
+  const { st, core, ctx, p, c } = coreFixture('edit');
+  applyPlan(planPart(core, ctx('entry v1\n')), ctx('entry v1\n'));
+  fs.writeFileSync(p, 'entry v1\nmy line\n');
+
+  const plan = planPart(core, ctx('entry v2\n'));
+  assert.deepEqual(plan.conflicts.map((x) => [x.dest, x.reason, x.part]), [[EP, 'local-edit', 'core']]);
+  assert.throws(() => applyPlan(plan, ctx('entry v2\n')), /unresolved local edits/);
+
+  const keep = ctx('entry v2\n', { keep: [EP] });
+  const kp = planPart(core, keep);
+  assert.deepEqual(kp.ops.map((o) => o.kind), ['hold']);
+  assert.deepEqual(applyPlan(kp, keep).held, [EP]);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry v1\nmy line\n');
+  assert.equal(st.files[EP].held, true);
+
+  const ow = ctx('entry v2\n', { overwrite: [EP] });
+  const op = planPart(core, ow);
+  assert.equal(op.ops[0].why, 'overwrite-local-edit');
+  applyPlan(op, ow);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry v2\n');
+  assert.equal(st.files[EP].held, false);
+  assert.equal(st.files[EP].existed_before, false);
+  assert.equal(fs.readFileSync(path.join(runDirOf(st.runs[0], c), 'files', ...EP.split('/')), 'utf8'), 'entry v1\nmy line\n');
+});
+
+test('synthetic entry point is never written through a file symlink', (t) => {
+  const { st, core, ctx, p, c } = coreFixture('link');
+  const target = path.join(root, 'elsewhere.md');
+  fs.writeFileSync(target, 'user target\n');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  try {
+    fs.symlinkSync(target, p, 'file');
+  } catch (e) {
+    return t.skip(`no file symlinks here: ${e.code}`);
+  }
+  const plan = planPart(core, ctx('entry\n'));
+  assert.deepEqual(plan.ops.map((o) => [o.kind, o.why]), [['write', 'replaces-user-file']]);
+  applyPlan(plan, ctx('entry\n'));
+  assert.equal(fs.lstatSync(p).isSymbolicLink(), false);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry\n');
+  assert.equal(fs.readFileSync(target, 'utf8'), 'user target\n');
+  assert.equal(fs.readFileSync(path.join(c, ...st.files[EP].backup.split('/')), 'utf8'), 'user target\n');
+});
+
+test('synthetic entry point: a directory is replaced with a backup of its content', () => {
+  const { st, core, ctx, p, c } = coreFixture('dir');
+  fs.mkdirSync(p, { recursive: true });
+  fs.writeFileSync(path.join(p, 'inner.txt'), 'inside\n');
+  const plan = planPart(core, ctx('entry\n'));
+  assert.deepEqual(plan.ops.map((o) => [o.kind, o.why]), [['write', 'replaces-user-file']]);
+  applyPlan(plan, ctx('entry\n'));
+  assert.equal(fs.statSync(p).isFile(), true);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry\n');
+  assert.equal(fs.readFileSync(path.join(runDirOf(st.runs[0], c), 'files', ...EP.split('/'), 'inner.txt'), 'utf8'), 'inside\n');
+  assert.equal(planPart(core, ctx('entry\n')).ops.length, 0);
+});
+
+test('synthetic entry point: a link to a directory is removed, its target is left alone', (t) => {
+  const { core, ctx, p } = coreFixture('dirlink');
+  const target = path.join(root, 'elsewhere-dir');
+  fs.mkdirSync(target);
+  fs.writeFileSync(path.join(target, 'keep.txt'), 'kept\n');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  try {
+    fs.symlinkSync(target, p, 'junction');
+  } catch (e) {
+    return t.skip(`no directory links here: ${e.code}`);
+  }
+  applyPlan(planPart(core, ctx('entry\n')), ctx('entry\n'));
+  assert.equal(fs.lstatSync(p).isSymbolicLink(), false);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry\n');
+  assert.equal(fs.readFileSync(path.join(target, 'keep.txt'), 'utf8'), 'kept\n');
+});
+
+test('synthetic dest must pass destAllowed unless it is the entry point', () => {
+  const { core, ctx } = coreFixture('allowed');
+  assert.throws(() => planPart(core, ctx('x\n', { synthetic: [{ dest: 'rules/other.md', bytes: 'x' }] })), /synthetic dest not allowed/);
+  assert.throws(() => planPart(core, ctx('x\n', { synthetic: [{ dest: 'claude-manners/state/x.json', bytes: 'x' }] })), /synthetic dest not allowed/);
+  assert.deepEqual(planPart(core, ctx('x\n', { synthetic: [{ dest: 'claude-manners/docs/x.md', bytes: 'x' }] })).ops.map((o) => o.dest), ['claude-manners/docs/x.md']);
+});
+
+test('findCollisions: an untracked skill folder or agent file is reported, a tracked one is not', () => {
+  const c = path.join(root, 'config-collide');
+  write('skills/s1/SKILL.md', 'mine\n', c);
+  write('agents/ag.md', 'mine\n', c);
+  write('skills/other/SKILL.md', 'mine\n', c);
+  const st = emptyState();
+  const e = entry('x', {
+    files: [
+      { src: 'a', dest: 'skills/s1', mode: 'managed' },
+      { src: 'b', dest: 'skills/s1/ref/a.md', mode: 'managed' },
+      { src: 'c', dest: 'skills/new/SKILL.md', mode: 'managed' },
+      { src: 'd', dest: 'agents/ag.md', mode: 'rendered' },
+      { src: 'e', dest: 'agents/fresh.md', mode: 'rendered' },
+      { src: 'f', dest: 'claude-manners/hooks/h.sh', mode: 'managed' },
+    ],
+  });
+  assert.deepEqual(findCollisions(e, c, st), [{ dest: 'skills/s1', reason: 'skill-exists' }, { dest: 'agents/ag.md', reason: 'agent-exists' }]);
+  st.files['skills/s1/SKILL.md'] = { hash: 'h', part: 'x' };
+  st.files['agents/ag.md'] = { hash: 'h', part: 'x' };
+  assert.deepEqual(findCollisions(e, c, st), []);
+  assert.deepEqual(findCollisions(entry('y', { files: [{ src: 'a', dest: 'skills/other', mode: 'managed' }] }), c, emptyState()), [{ dest: 'skills/other', reason: 'skill-exists' }]);
 });

@@ -30,7 +30,7 @@ if (ask) {
     const part = parts[i];
     at('q').textContent = part ? `Install ${part.title}?` : `All ${parts.length} answered`;
     at('what').textContent = part ? part.summary : `You would install ${chosen} and skip ${parts.length - chosen}.`;
-    at('solves').textContent = part ? `Solves: ${part.solves}` : 'When you join, your agent checks your PC first and asks these questions for real.';
+    at('solves').textContent = part ? `Gain: ${part.gain}` : 'When you join, your agent checks your PC first and asks these questions for real.';
     at('cost').textContent = part ? `Cost: ${part.cost}` : '';
     at('count').textContent = part ? `${i + 1} of ${parts.length}${i ? `, ${chosen} chosen, ${i - chosen} skipped` : ''}` : '';
     yes.textContent = part ? 'Install' : 'Start over';

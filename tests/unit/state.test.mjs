@@ -28,6 +28,9 @@ test('load returns the default v1 state when nothing is saved', () => {
   assert.deepEqual(s, emptyState());
   assert.equal(s.version, 1);
   assert.deepEqual(s.runs, []);
+  assert.deepEqual(s.steps, []);
+  assert.deepEqual(s.seen, []);
+  assert.equal('answers' in s, false);
 });
 
 test('save writes state.json and keeps the previous version as state.json.bak', () => {
@@ -61,6 +64,7 @@ test('newRun makes a started run with a backup dir, snapshot and a unique id', (
   assert.equal(r2.id, '20261123-090808');
   assert.equal(r1.status, 'started');
   assert.equal(r1.kind, 'apply');
+  assert.equal('proposals' in r1, false);
   assert.equal(r1.backup, 'claude-manners/backups/2026-11-23/20261123-090807');
   assert.equal(runDirOf(r1, cfg), path.join(cfg, 'claude-manners', 'backups', '2026-11-23', r1.id));
   assert.deepEqual(s.runs.map((r) => r.id), [r1.id, r2.id]);

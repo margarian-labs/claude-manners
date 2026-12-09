@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ENTRY_POINT } from '../sync/lib/layout.mjs';
 
 const HOW = 'estimated chars/2.6';
 const NOT_MEASURED = 'not measured yet';
@@ -93,21 +94,20 @@ export function estimateOnUse(repoDir, id) {
 export function estimate(repoDir, id) {
   const entry = readEntry(repoDir, id);
   const breakdown = [];
-  for (const rel of entry.rules ?? []) {
-    breakdown.push({ kind: 'rule', path: rel, tokens: tok(readText(repoDir, rel)) });
-  }
+  if (entry.always_on) breakdown.push({ kind: 'always-on', path: entry.always_on, tokens: tok(readText(repoDir, entry.always_on)) });
   for (const x of loaded(repoDir, entry)) breakdown.push({ ...x, tokens: descTokens(readText(repoDir, x.path), x.path) });
   const tokens = breakdown.reduce((a, b) => a + b.tokens, 0);
-  return { id, tokens, how: HOW, breakdown };
+  return { id, tokens, how: HOW, recorded: entry.card?.cost?.tokens_always_on?.value ?? null, breakdown };
 }
 
 export function writeEstimate(repoDir, id, tokens, onUse) {
   const p = path.join(repoDir, 'catalog', `${id}.json`);
   const raw = fs.readFileSync(p, 'utf8');
   const obj = JSON.parse(raw);
-  obj.tokens_always_on = { value: tokens, how: HOW };
-  const keepByHand = onUse?.tokens === 0 && obj.tokens_on_use?.value === null;
-  if (onUse && 'tokens_on_use' in obj && !keepByHand) obj.tokens_on_use = { value: onUse.tokens, how: onUse.how };
+  const cost = obj.card.cost;
+  cost.tokens_always_on = { value: tokens, how: HOW };
+  const keepByHand = onUse?.tokens === 0 && cost.tokens_on_use?.value === null;
+  if (onUse && 'tokens_on_use' in cost && !keepByHand) cost.tokens_on_use = { value: onUse.tokens, how: onUse.how };
   const nl = raw.endsWith('\n') ? '\n' : '';
   fs.writeFileSync(p, JSON.stringify(obj, null, 2) + nl);
 }
@@ -123,7 +123,7 @@ export function destsFor(entries, file) {
       if (f === src) out.add(dest);
       else if (f.startsWith(`${src}/`)) out.add(`${dest}/${f.slice(src.length + 1)}`);
     }
-    if ((e.rules ?? []).some((r) => norm(r) === f)) out.add(`rules/${path.posix.basename(f)}`);
+    if (e.always_on && norm(e.always_on) === f) out.add(ENTRY_POINT);
     if ((e.settings ?? []).some((s) => norm(s) === f)) out.add('settings.json');
   }
   return [...out];

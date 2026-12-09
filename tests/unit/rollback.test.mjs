@@ -43,7 +43,7 @@ const snap = (dir = cfg) => {
   for (const rel of walk(dir)) if (!rel.startsWith('claude-manners/state/') && !rel.startsWith('claude-manners/backups/')) out[rel] = raw(path.join(dir, rel));
   return out;
 };
-const trackedCopy = (s) => JSON.parse(JSON.stringify({ repo: s.repo, parts: s.parts, answers: s.answers, files: s.files, settings: s.settings }));
+const trackedCopy = (s) => JSON.parse(JSON.stringify({ repo: s.repo, parts: s.parts, files: s.files, settings: s.settings }));
 
 const alpha = (v) => entry('alpha', {
   files: [
@@ -203,12 +203,6 @@ test('v3 changes a setting value: accepted conflict keeps history; rollback to v
 });
 
 test('rollback --to v1: exact bytes, v2 additions removed, user original restored, user data untouched', () => {
-  state.answers = {
-    p0: { answer: 'accept', at: 'x', commit: c1, run: 'r' },
-    p1: { answer: 'accept', at: 'x', commit: c2, run: 'r' },
-    p2: { answer: 'skip', at: 'x', commit: c3, run: 'r' },
-  };
-  save(state, cfg);
   tracked2 = trackedCopy(state);
 
   const plan = planRollback(state, c1, rctx());
@@ -230,9 +224,6 @@ test('rollback --to v1: exact bytes, v2 additions removed, user original restore
   assert.equal(state.repo.commit, c1);
   assert.equal(state.repo.tag, 'v1');
   assert.deepEqual(state.parts.alpha, { installed: true, at_commit: c1 });
-  assert.equal(state.answers.p0.answer, 'accept');
-  assert.equal(state.answers.p1.answer, 'rolled-back');
-  assert.equal(state.answers.p2.answer, 'rolled-back');
   const last = state.runs.at(-1);
   assert.equal(last.kind, 'rollback');
   assert.equal(last.status, 'done');
@@ -256,7 +247,6 @@ test('rollback of the rollback returns to the v2 state exactly', () => {
   assert.deepEqual(now.settings, tracked2.settings);
   assert.deepEqual(now.parts, tracked2.parts);
   assert.deepEqual(now.repo, tracked2.repo);
-  assert.deepEqual(now.answers, tracked2.answers);
   assert.equal(fs.readFileSync(path.join(cfg, 'claude-manners/hooks/new.js'), 'utf8'), "console.log('new v2');\n");
   const statuses = Object.fromEntries(state.runs.map((r) => [r.id, r.status]));
   assert.equal(state.runs.filter((r) => r.status === 'rolled-back').length, 2);
@@ -340,7 +330,7 @@ test('a crash mid-run leaves a started run that can be found and undone exactly'
 test('test-mode guard: rollback refuses a config dir outside the test root', () => {
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-out-'));
   try {
-    const plan = { kind: 'rollback', target: null, from: null, ops: [], asks: [], settings: null, mcp: [], problems: [], parts: { remove: [], update: [] }, answers: [], runs: [], suffix: [] };
+    const plan = { kind: 'rollback', target: null, from: null, ops: [], asks: [], settings: null, mcp: [], problems: [], parts: { remove: [], update: [] }, runs: [], suffix: [] };
     assert.throws(() => applyRollback(plan, rctx({ configDir: outside })), /refusing/);
     assert.deepEqual(fs.readdirSync(outside), []);
   } finally {
@@ -413,4 +403,19 @@ test('expected content resolves conditions with the installed parts that stay in
   const op = planRollback(st, c4, ctx).ops.find((o) => o.dest === 'claude-manners/docs/cond.md');
   assert.deepEqual([op.kind, op.why], ['put', 'target-content']);
   assert.equal(op.bytes.toString('utf8'), 'Base\n');
+});
+
+test('partial apply leaves state.repo and the status of earlier runs alone', () => {
+  const { dir, st, ctx } = tailScenario('config-partial');
+  const repoBefore = { ...st.repo };
+  const plan = planRollback(st, null, ctx);
+  assert.ok(plan.runs.length > 0);
+  const res = applyRollback(plan, ctx, {}, { partial: true });
+  assert.ok(res.removed.length > 0);
+  assert.deepEqual(st.repo, repoBefore);
+  assert.deepEqual(st.runs.slice(0, -1).map((r) => r.status), ['done']);
+  assert.equal(st.runs.at(-1).kind, 'rollback');
+  assert.equal(st.runs.at(-1).status, 'done');
+  assert.deepEqual(st.parts, {});
+  assert.equal(fs.existsSync(path.join(dir, 'agents/ag.md')), false);
 });

@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { assertAllowed, backupFile, configDir, hashBuffer, hashFile, journal, readJournal, readJson, relInside, removeFile, writeFileAtomic } from './fsx.mjs';
+import { ENTRY_POINT } from './layout.mjs';
+import { renderEntry } from './entry.mjs';
 import { isAfter, listTags, lsTree, showFileAt } from './repo.mjs';
 import { absOf, bytesFor, defaultMerge, expandFiles, mergedValues, revertEntry } from './install.mjs';
 import { finishRun, installedIds, newRun, runDirOf, save } from './state.mjs';
@@ -24,7 +26,7 @@ const withBytes = (op, bytes) => {
 };
 
 const newPlan = (kind, target, from) => ({
-  kind, target, from, ops: [], asks: [], settings: null, mcp: [], problems: [], parts: { remove: [], update: [] }, answers: [], runs: [], suffix: [], unchanged: 0,
+  kind, target, from, ops: [], asks: [], settings: null, mcp: [], problems: [], parts: { remove: [], update: [] }, runs: [], suffix: [], unchanged: 0,
 });
 
 export function planRollback(state, targetCommit, ctx) {
@@ -48,6 +50,12 @@ export function planRollback(state, targetCommit, ctx) {
           if (item.mode === 'seed') continue;
           const bytes = bytesFor(e, item, repo, target, values, [], chosen);
           m.set(item.dest, { item, bytes, hash: hashBuffer(bytes) });
+        }
+        if (partId === 'core') {
+          const all = Object.assign({}, ...[...chosen].map((id) => mergedValues(tcat.get(id), ctx.values ?? state.values)));
+          const readText = (x) => { try { return showFileAt(repo, target, x.always_on).toString('utf8'); } catch { return null; } };
+          const bytes = Buffer.from(renderEntry({ cat: tcat, chosen, values: all, readText }), 'utf8');
+          m.set(ENTRY_POINT, { item: { dest: ENTRY_POINT, mode: 'rendered', exec: false }, bytes, hash: hashBuffer(bytes) });
         }
       }
       cache.set(partId, m);
@@ -105,7 +113,6 @@ export function planRollback(state, targetCommit, ctx) {
     if (!tcat.get(m.part)?.mcp?.some((x) => x.name === name)) plan.mcp.push({ name, part: m.part, action: isAbsentMark(m.prev) ? 'remove' : 'restore', prev: m.prev });
   }
   for (const id of Object.keys(state.parts)) (tcat.has(id) ? plan.parts.update : plan.parts.remove).push(id);
-  for (const [pid, a] of Object.entries(state.answers)) if (after(a.commit)) plan.answers.push(pid);
   for (const r of state.runs) if (r.kind !== 'rollback' && r.status === 'done' && after(r.to)) plan.runs.push(r.id);
   return plan;
 }
@@ -229,14 +236,14 @@ function applyOp(op, state, cfg, runDir, answers, res) {
   setState();
 }
 
-export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSettings } = {}) {
+export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSettings, partial = false, kind = 'rollback' } = {}) {
   const { state } = ctx;
   const cfg = ctx.configDir ?? configDir();
   assertAllowed(cfg);
   const open = plan.asks.filter((a) => !a.options.includes(answers[a.dest]));
   if (open.length) throw new Error(`no answer for: ${open.map((a) => a.dest).join(', ')}`);
 
-  const run = newRun(state, 'rollback', plan.from, plan.target, cfg);
+  const run = newRun(state, kind, plan.from, plan.target, cfg);
   run.undoes = [...plan.runs];
   save(state, cfg);
   const runDir = runDirOf(run, cfg);
@@ -279,7 +286,7 @@ export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSett
 
     if (plan.kind === 'undo') {
       const snap = plan.snapshot;
-      for (const k of ['repo', 'parts', 'answers', 'files']) state[k] = structuredClone(snap[k]);
+      for (const k of ['repo', 'parts', 'files']) state[k] = structuredClone(snap[k]);
       state.settings = structuredClone(snap.settings);
       for (const dest of res.kept) if (state.files[dest]) state.files[dest].held = true;
       const inSuffix = new Set(plan.suffix);
@@ -298,10 +305,11 @@ export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSett
         if (!used) delete state.parts[id];
       }
       for (const id of plan.parts.update) if (state.parts[id]) state.parts[id] = { installed: true, at_commit: plan.target };
-      for (const pid of plan.answers) state.answers[pid] = { answer: 'rolled-back', at: new Date().toISOString(), commit: plan.target, run: run.id };
-      for (const id of plan.runs) finishRun(state, id, 'rolled-back');
-      const tag = plan.target ? (listTags(ctx.repo).find((t) => t.sha === plan.target) ?? {}).tag ?? null : null;
-      state.repo = { ...state.repo, commit: plan.target, tag: ctx.tag ?? tag };
+      if (!partial) {
+        for (const id of plan.runs) finishRun(state, id, 'rolled-back');
+        const tag = plan.target ? (listTags(ctx.repo).find((t) => t.sha === plan.target) ?? {}).tag ?? null : null;
+        state.repo = { ...state.repo, commit: plan.target, tag: ctx.tag ?? tag };
+      }
     }
     finishRun(state, run, 'done');
   } finally {

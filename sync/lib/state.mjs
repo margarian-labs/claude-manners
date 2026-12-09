@@ -14,10 +14,11 @@ export const emptyState = () => ({
   facts: {},
   values: {},
   parts: {},
-  answers: {},
   files: {},
   settings: {},
   mcp: {},
+  steps: [],
+  seen: [],
   runs: [],
 });
 
@@ -55,7 +56,7 @@ export function newRun(state, kind, from, to, cfg = configDir(), now = new Date(
   fs.mkdirSync(dir, { recursive: true });
   const { runs, ...rest } = state;
   writeJsonAtomic(path.join(dir, 'state-before.json'), rest);
-  const run = { id, kind, at: now.toISOString(), from: from ?? null, to: to ?? null, proposals: [], status: 'started', backup: relInside(cfg, dir) };
+  const run = { id, kind, at: now.toISOString(), from: from ?? null, to: to ?? null, status: 'started', backup: relInside(cfg, dir) };
   state.runs.push(run);
   return run;
 }

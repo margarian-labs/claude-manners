@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { resolveConditions } from './conditional.mjs';
 import { assertAllowed, backupFile, configDir, hashBuffer, hashFile, journal, readJson, relInside, writeFileAtomic } from './fsx.mjs';
-import { isEngineOwned } from './layout.mjs';
+import { ENTRY_POINT, destAllowed, isEngineOwned } from './layout.mjs';
 import { lsTree, showFileAt } from './repo.mjs';
 import { installedIds, save } from './state.mjs';
 import { fillText, fillTyped, mergedValues, settingValueFragments, valueText } from './values.mjs';
@@ -130,13 +130,29 @@ function recordSetting(state, w, part, run) {
   state.settings[key] = entry;
 }
 
-function stat(p) {
+function stat(p, fn = fs.statSync) {
   try {
-    return fs.statSync(p);
+    return fn(p);
   } catch (e) {
     if (e.code === 'ENOENT') return null;
     throw e;
   }
+}
+
+export function findCollisions(entry, cfg, state) {
+  const owned = Object.keys(state.files || {});
+  const out = [];
+  const seen = new Set();
+  for (const f of entry.files || []) {
+    const d = destKey(f.dest);
+    const skill = /^skills\/([^/]+)(\/|$)/.exec(d);
+    const dest = skill ? `skills/${skill[1]}` : /^agents\/[^/]+$/.test(d) ? d : null;
+    if (!dest || seen.has(dest)) continue;
+    seen.add(dest);
+    if (!stat(absOf(cfg, dest), fs.lstatSync) || owned.some((k) => k === dest || k.startsWith(`${dest}/`))) continue;
+    out.push({ dest, reason: skill ? 'skill-exists' : 'agent-exists' });
+  }
+  return out;
 }
 
 export function planPart(entry, ctx) {
@@ -156,18 +172,19 @@ export function planPart(entry, ctx) {
     plan.ops.push(op);
   };
 
-  for (const item of expandFiles(entry, repo, commit)) {
+  const planFile = (item, bytes) => {
     const abs = absOf(cfg, item.dest);
-    const bytes = bytesFor(entry, item, repo, commit, values, plan.warnings, chosen);
     const hash = hashBuffer(bytes);
     const tracked = state.files[item.dest];
+    const base = { hash, exec: item.exec };
+    const lst = item.synthetic ? stat(abs, fs.lstatSync) : null;
+    if (lst && (lst.isSymbolicLink() || lst.isDirectory())) return mk('write', item, { ...base, why: 'replaces-user-file', replace: true }, bytes);
     const st = stat(abs);
     if (st?.isDirectory()) throw new Error(`${abs} is a directory, expected a file`);
-    const base = { hash, exec: item.exec };
     if (item.mode === 'seed') {
       if (!tracked && !st) mk('write', item, { ...base, why: 'seed' }, bytes);
       else plan.unchanged++;
-      continue;
+      return;
     }
     const cur = st ? hashFile(abs) : null;
     if (cur === hash) {
@@ -175,17 +192,23 @@ export function planPart(entry, ctx) {
       else if (tracked.hash !== hash || tracked.held) mk('track', item, { ...base, why: 'matches-incoming' });
       else if (tracked.part !== entry.id) mk('track', item, { ...base, why: 'owner-moved' });
       else plan.unchanged++;
-      continue;
+      return;
     }
     if (tracked && st && cur !== tracked.hash) {
       if (overwrite.has(item.dest)) mk('write', item, { ...base, why: 'overwrite-local-edit', overwrite: true }, bytes);
       else if (keep.has(item.dest) && !tracked.held) mk('hold', item, { why: 'keep-local-edit' });
       else if (keep.has(item.dest) || tracked.held) plan.held.push(item.dest);
       else plan.conflicts.push({ dest: item.dest, part: entry.id, reason: 'local-edit', current: cur, installed: tracked.hash, incoming: hash });
-      continue;
+      return;
     }
     const why = tracked ? (st ? 'update' : 'restore-missing') : st ? 'replaces-user-file' : 'new';
     mk('write', item, { ...base, why }, bytes);
+  };
+
+  for (const item of expandFiles(entry, repo, commit)) planFile(item, bytesFor(entry, item, repo, commit, values, plan.warnings, chosen));
+  for (const s of ctx.synthetic || []) {
+    if (s.dest !== ENTRY_POINT && !destAllowed(s.dest)) throw new Error(`synthetic dest not allowed: ${s.dest}`);
+    planFile({ src: null, dest: s.dest, mode: 'rendered', exec: false, synthetic: true }, Buffer.isBuffer(s.bytes) ? s.bytes : Buffer.from(s.bytes, 'utf8'));
   }
 
   const frags = (entry.settings || []).map((src) => ({ src, fragment: fillTyped(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), values) }));
@@ -236,6 +259,12 @@ export function planDropped(entry, ctx) {
   return out;
 }
 
+function backupDir(runDir, abs, cfg) {
+  const dest = path.join(runDir, 'files', ...relInside(cfg, abs).split('/'));
+  if (!fs.existsSync(dest)) fs.cpSync(abs, dest, { recursive: true, dereference: true });
+  return dest;
+}
+
 function applyFileOp(op, ctx, runDir, result) {
   const { state, commit } = ctx;
   const cfg = ctx.configDir ?? configDir();
@@ -251,15 +280,16 @@ function applyFileOp(op, ctx, runDir, result) {
     return save(state, cfg);
   }
   if (op.kind === 'write') {
-    if (prev && exists && curHash !== prev.hash && curHash !== op.hash && !op.overwrite) throw new Error(`${op.dest} changed after the plan was made; plan again`);
+    if (prev && exists && curHash !== prev.hash && curHash !== op.hash && !op.overwrite && !op.replace) throw new Error(`${op.dest} changed after the plan was made; plan again`);
   } else if (curHash !== op.hash) {
     throw new Error(`${op.dest} changed after the plan was made; plan again`);
   }
 
-  const backupAbs = exists ? backupFile(runDir, abs, cfg) : null;
+  const backupAbs = exists ? (fs.statSync(abs).isDirectory() ? backupDir(runDir, abs, cfg) : backupFile(runDir, abs, cfg)) : null;
   const backupRel = backupAbs ? relInside(cfg, backupAbs) : null;
   journal(runDir, { ev: 'file', action: op.kind, dest: op.dest, existed: exists, backup: backupRel, hashBefore: curHash, hashAfter: op.hash });
   if (op.kind === 'write') {
+    if (op.replace) fs.rmSync(abs, { recursive: true, force: true });
     writeFileAtomic(abs, op.bytes, { exec: op.exec });
     if (hashFile(abs) !== op.hash) throw new Error(`${op.dest}: written file does not match the expected hash`);
   }

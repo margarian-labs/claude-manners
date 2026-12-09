@@ -8,20 +8,16 @@
       "actor": "setup",
       "parts": [
         {
-          "id": "core-rules",
-          "does": "Tells Claude to answer briefly, say what it has not verified and push back when a plan looks wrong."
+          "id": "core",
+          "does": "Brief answers, honest limits, pushback on weak plans, and flags like -d or -p that steer a message."
         },
         {
-          "id": "flags",
-          "does": "Defines the flags, so -d, -nc or -p at the start or end of a message changes how Claude handles it."
+          "id": "habit-plan-mode",
+          "does": "Tells Claude to use plan mode when a task touches 3 or more files."
         },
         {
-          "id": "workflow",
-          "does": "Tells Claude to use plan mode when a task touches 3 or more files and to pick fitting skills itself."
-        },
-        {
-          "id": "style-and-coding",
-          "does": "Tells Claude to write the minimum code that solves the request, in the project's existing style."
+          "id": "habit-use-skills",
+          "does": "Tells Claude to pick fitting skills itself instead of waiting for you to name one."
         },
         {
           "id": "orchestration",
@@ -45,7 +41,7 @@
       "actor": "setup",
       "parts": [
         {
-          "id": "compaction",
+          "id": "compact-recovery",
           "does": "Only after a compaction: tells Claude where the full transcript and your exact words are."
         },
         {
@@ -105,14 +101,6 @@
         {
           "id": "skill-systematic-debugging",
           "does": "Loads on a bug, a failing test or odd behavior: Claude finds the root cause before it proposes a fix."
-        },
-        {
-          "id": "skill-verification-before-completion",
-          "does": "Loads before Claude says work is done, fixed or passing: it runs the checks and shows the output first."
-        },
-        {
-          "id": "skill-design-lookup",
-          "does": "Searches a local design database before Claude picks a style, palette, font pairing or chart type."
         }
       ]
     },
@@ -126,10 +114,6 @@
         {
           "id": "away-mode",
           "does": "In away mode, denies a second question dialog and, past your stop point, everything but reads and notes."
-        },
-        {
-          "id": "notifications-telegram",
-          "does": "Only when the tool is AskUserQuestion: sends the question and its options to your Telegram chat."
         }
       ]
     },
@@ -152,12 +136,7 @@
       "title": "Claude needs your attention",
       "what": "Claude Code raises a notice, for example when Claude waits for your input.",
       "actor": "setup",
-      "parts": [
-        {
-          "id": "notifications-telegram",
-          "does": "Sends the notice to your Telegram chat, unless it logged a finished turn here in the last 5 minutes."
-        }
-      ]
+      "parts": []
     },
     {
       "id": "compaction",
@@ -167,7 +146,7 @@
       "actor": "setup",
       "parts": [
         {
-          "id": "compaction",
+          "id": "compact-recovery",
           "does": "Prints the summary instructions: keep your instructions, answers and decisions word for word, numbered."
         }
       ]
@@ -182,12 +161,46 @@
         {
           "id": "away-mode",
           "does": "If a usage limit was hit and no wake-up timer runs, tells Claude to start one that waits for the reset."
-        },
-        {
-          "id": "notifications-telegram",
-          "does": "Sends \"Claude Responded\" and the last answer to your Telegram chat, at most once per 20 seconds."
         }
       ]
+    }
+  ],
+  "flags": [
+    {
+      "flag": "-d",
+      "does": "discussion only, no edits or state-changing commands."
+    },
+    {
+      "flag": "-w",
+      "does": "search the web first and cite what was found."
+    },
+    {
+      "flag": "-nc",
+      "does": "no commits until you say so."
+    },
+    {
+      "flag": "-q",
+      "does": "Claude asks before acting if anything is unclear."
+    },
+    {
+      "flag": "-rc",
+      "does": "extra rigor: verify end to end, re-run checks, say what could not be verified."
+    },
+    {
+      "flag": "-a",
+      "does": "analyze deeply first: read files, trace logic, weigh options."
+    },
+    {
+      "flag": "-p",
+      "does": "plan mode and a plan for approval, even for a small task."
+    },
+    {
+      "flag": "-m",
+      "does": "keep it for good: a rule goes to CLAUDE.md, a fact to memory."
+    },
+    {
+      "flag": "-away",
+      "does": "leave and let Claude finish alone; \"-back\" ends it. Both come with the Away mode part."
     }
   ]
 }

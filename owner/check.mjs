@@ -2,19 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { git, previousTag } from './tag-release.mjs';
-import { destsFor } from './estimate-tokens.mjs';
+import { versionTags } from './tag-release.mjs';
+import { parseChanges, compareTags } from '../sync/lib/changes.mjs';
 import { listFiles, scanFiles } from './dash-scan.mjs';
 import { render, problems } from './build-site.mjs';
-
-const asList = (x) => (Array.isArray(x) ? x : x instanceof Map ? [...x.values()] : x && typeof x === 'object' ? Object.values(x) : []);
-function errorsOf(r) {
-  if (Array.isArray(r)) return r.map(String);
-  if (r && Array.isArray(r.errors)) return r.errors.map(String);
-  if (typeof r === 'string') return [r];
-  if (r === false) return ['invalid'];
-  return [];
-}
 
 async function loadLib(repoDir, file) {
   return import(pathToFileURL(path.join(repoDir, 'sync', 'lib', file)).href);
@@ -44,95 +35,40 @@ export async function checkSite(repoDir, fix) {
 export function missingSrc(entries, repoDir) {
   const out = [];
   for (const e of entries) {
-    const srcs = [...(e.files ?? []).map((f) => f.src), ...(e.settings ?? []), ...(e.drop_settings ?? []), ...(e.rules ?? [])];
+    const srcs = [...(e.files ?? []).map((f) => f.src), ...(e.settings ?? []), ...(e.always_on ? [e.always_on] : [])];
     for (const s of srcs) if (!fs.existsSync(path.join(repoDir, s))) out.push(`${e.id}: missing ${s}`);
   }
   return out;
 }
 
-const hookCommands = (repoDir, rel) => {
-  const p = path.join(repoDir, rel);
-  if (!fs.existsSync(p)) return [];
-  const frag = JSON.parse(fs.readFileSync(p, 'utf8'));
-  return Object.values(frag.hooks ?? {}).flat().flatMap((g) => g?.hooks ?? []).map((h) => h?.command).filter((c) => typeof c === 'string');
-};
-
-const isRetired = (e) => (e.needs ?? []).includes('cmd:retired-part');
-
-function fragmentIds(json) {
-  const ids = new Set();
-  const walk = (v, p) => {
-    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, x] of Object.entries(v)) walk(x, `${p}/${k}`);
-    else ids.add(`set:${p}`);
+export function doubleShipped(entries, questions = new Map()) {
+  const out = [];
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const shareOk = (a, b) => {
+    const q = byId.get(a)?.question;
+    return q !== undefined && q === byId.get(b)?.question && questions.get(q)?.kind === 'one-of';
   };
-  for (const [key, val] of Object.entries(json ?? {})) {
-    if (key !== 'hooks') { walk(val, `/${key}`); continue; }
-    for (const [event, groups] of Object.entries(val ?? {})) for (const g of Array.isArray(groups) ? groups : []) for (const h of g?.hooks ?? []) {
-      if (typeof h?.command === 'string') ids.add(`hook:${event}|${g.matcher ?? ''}|${h.command}`);
-    }
-  }
-  return ids;
-}
-
-const movedAway = (entries, repoDir, prev, old, s) => {
-  let ids;
-  try { ids = fragmentIds(JSON.parse(git(repoDir, ['show', `${prev}:${s}`]))); } catch { return false; }
-  const held = new Set();
-  for (const o of entries) {
-    if (isRetired(o) || o.id === old.id) continue;
-    for (const f of o.settings ?? []) {
-      const p = path.join(repoDir, f);
-      if (!fs.existsSync(p)) continue;
-      try { for (const id of fragmentIds(JSON.parse(fs.readFileSync(p, 'utf8')))) held.add(id); } catch {}
-    }
-  }
-  return [...ids].every((id) => held.has(id));
-};
-
-export function droppedDeclared(entries, repoDir, prev) {
-  const out = [];
-  const now = new Map(entries.map((e) => [e.id, e]));
-  const before = prev
-    ? lines(git(repoDir, ['ls-tree', '--name-only', prev, 'catalog/'])).filter((n) => n.endsWith('.json')).map((n) => JSON.parse(git(repoDir, ['show', `${prev}:${n}`])))
-    : [];
-  for (const old of before) {
-    const e = now.get(old.id);
-    if (!e) continue;
-    for (const s of old.settings ?? []) if (![...(e.settings ?? []), ...(e.drop_settings ?? [])].includes(s) && !movedAway(entries, repoDir, prev, old, s)) out.push(`${old.id}: ${s} was in settings at ${prev} and is in neither settings nor drop_settings now`);
-  }
-  const live = new Set(entries.flatMap((e) => (e.settings ?? []).flatMap((s) => hookCommands(repoDir, s))));
-  for (const e of entries) for (const s of e.drop_settings ?? []) for (const c of hookCommands(repoDir, s)) if (live.has(c)) out.push(`${e.id}: ${s} drops the hook ${c}, but a current settings fragment still adds it`);
-  return out;
-}
-
-export function doubleShipped(entries) {
-  const out = [];
   const seen = (what, list) => {
     const owners = new Map();
-    for (const e of entries) if (!isRetired(e)) for (const x of new Set(list(e))) owners.set(x, [...(owners.get(x) ?? []), e.id]);
-    for (const [x, ids] of owners) for (let i = 1; i < ids.length; i++) out.push(`${what} ${x} is shipped by both ${ids[0]} and ${ids[i]}`);
+    for (const e of entries) for (const x of new Set(list(e))) owners.set(x, [...(owners.get(x) ?? []), e.id]);
+    for (const [x, ids] of owners) for (let i = 1; i < ids.length; i++) if (!shareOk(ids[0], ids[i])) out.push(`${what} ${x} is shipped by both ${ids[0]} and ${ids[i]}`);
   };
   seen('file', (e) => (e.files ?? []).map((f) => f.dest));
   seen('settings fragment', (e) => e.settings ?? []);
   return out.sort();
 }
 
-export function untouchedPayload(repoDir, prev, entries, touches) {
-  const changed = new Set([
-    ...lines(git(repoDir, ['diff', '--name-only', prev])),
-    ...lines(git(repoDir, ['ls-files', '--others', '--exclude-standard'])),
-  ]);
-  const ids = new Set(entries.map((e) => e.id));
-  const before = lines(git(repoDir, ['ls-tree', '--name-only', prev, 'catalog/']))
-    .filter((n) => n.endsWith('.json'))
-    .map((n) => JSON.parse(git(repoDir, ['show', `${prev}:${n}`])))
-    .filter((e) => ids.has(e.id));
-  const dests = (f) => [...destsFor(entries, f), ...destsFor(before, f)];
-  const covers = (t, x) => t === x || x.startsWith(t.endsWith('/') ? t : `${t}/`);
-  const pointers = touches.some((t) => t.startsWith('/'));
-  const covered = (f) => [f, ...dests(f)].some((x) =>
-    touches.some((t) => covers(t.replace(/\/\*{1,2}$/, '/'), x)) || (x === 'settings.json' && pointers));
-  return [...changed].filter((f) => f.startsWith('payload/') && dests(f).length && !covered(f)).sort();
+export function changesProblems(repoDir) {
+  const p = path.join(repoDir, 'CHANGES.md');
+  if (!fs.existsSync(p)) return ['CHANGES.md not found'];
+  const list = parseChanges(fs.readFileSync(p, 'utf8'));
+  if (!list.length) return ['CHANGES.md has no entries'];
+  const out = list.filter((e) => !e.lines.length).map((e) => `${e.tag}: no lines`);
+  const tags = versionTags(repoDir);
+  const latest = tags[tags.length - 1];
+  const newest = list.reduce((a, b) => (compareTags(b.tag, a.tag) > 0 ? b : a));
+  if (latest && compareTags(newest.tag, latest) < 0) out.push(`newest entry ${newest.tag} is older than the latest tag ${latest}`);
+  return out;
 }
 
 async function steps(repoDir, fixSite) {
@@ -146,32 +82,21 @@ async function steps(repoDir, fixSite) {
     }
   };
   let entries = [];
-  const catalogErrors = [];
   await run('catalog entries valid', async () => {
     entries = readCatalog(repoDir);
-    const { loadCatalog, validateEntry } = await loadLib(repoDir, 'catalog.mjs');
-    const loaded = asList(await loadCatalog(repoDir));
-    const ids = loaded.map((e) => e.id);
-    for (const e of loaded) for (const m of errorsOf(validateEntry(e, ids))) catalogErrors.push(`${e.id}: ${m}`);
-    return catalogErrors;
-  });
-  await run('proposals valid', async () => {
-    const { loadProposals, validateProposal } = await loadLib(repoDir, 'proposals.mjs');
-    const ids = entries.map((e) => e.id);
+    const { loadCatalog, loadQuestions, validateEntry, validateCatalog } = await loadLib(repoDir, 'catalog.mjs');
+    const catalog = loadCatalog(repoDir);
+    const ids = [...catalog.keys()];
     const out = [];
-    for (const p of asList(await loadProposals(repoDir))) for (const m of errorsOf(validateProposal(p, ids))) out.push(`${p.id ?? p.file ?? '?'}: ${m}`);
-    return out;
+    for (const [id, e] of catalog) for (const m of validateEntry(e, ids)) out.push(`${id}: ${m}`);
+    return [...out, ...validateCatalog(catalog, loadQuestions(repoDir))];
   });
   await run('catalog src paths exist', () => missingSrc(entries, repoDir));
-  await run('dropped settings declared', () => droppedDeclared(entries, repoDir, previousTag(repoDir)));
-  await run('no file or settings fragment shipped by two parts', () => doubleShipped(entries));
-  await run('changed payload files listed in proposals', async () => {
-    const prev = previousTag(repoDir);
-    if (!prev) return [];
-    const { loadProposals } = await loadLib(repoDir, 'proposals.mjs');
-    const touches = asList(await loadProposals(repoDir)).flatMap((p) => p.meta?.touches ?? []);
-    return untouchedPayload(repoDir, prev, entries, touches).map((f) => `${f}: not in any proposal's touches (changed since ${prev})`);
+  await run('no file or settings fragment shipped by two parts', async () => {
+    const { loadQuestions } = await loadLib(repoDir, 'catalog.mjs');
+    return doubleShipped(entries, loadQuestions(repoDir));
   });
+  await run('CHANGES.md valid', () => changesProblems(repoDir));
   const site = await checkSite(repoDir, fixSite).catch((e) => ({ ok: false, details: [String(e.message || e)] }));
   results.push({ name: 'guide page up to date', ok: site.ok, details: site.details });
   await run('no em or en dash', () => scanFiles(repoDir, listFiles(repoDir)).map((h) => `${h.file}:${h.line}: ${h.char}`));

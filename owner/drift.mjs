@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { allIds, readEntry } from './estimate-tokens.mjs';
+import { ENTRY_POINT } from '../sync/lib/layout.mjs';
 
 const USAGE = 'usage: drift.mjs [--all] [--json] [--repo dir] [--config-dir dir]';
 const norm = (p) => p.replace(/\\/g, '/');
@@ -55,7 +56,7 @@ export function drift(repoDir, configDir) {
         files.push({ dest, src, status: compare(srcAbs, path.join(configDir, dest), rendered) });
       }
     }
-    for (const r of entry.rules ?? []) rules.push({ id, src: norm(r), dest: `rules/${path.posix.basename(norm(r))}` });
+    if (entry.always_on) rules.push({ id, src: norm(entry.always_on), dest: ENTRY_POINT });
     parts.push({ id, files });
   }
   const count = (fn) => parts.reduce((n, p) => n + p.files.filter((f) => fn(f.status)).length, 0);
@@ -79,10 +80,10 @@ export function format(result, all) {
   }
   if (result.rules.length) {
     out.push('rules');
-    for (const r of result.rules) out.push(`  generalized, compare by hand: ${r.src} -> ${r.dest}`);
+    for (const r of result.rules) out.push(`  rendered into the entry point, compare by hand: ${r.src} -> ${r.dest}`);
   }
   const s = result.summary;
-  out.push(`drift: ${s.differ} differ, ${s.missingLive} missing-live, ${s.liveOnly} live-only, ${s.same} same; ${s.rules} rule files to compare by hand`);
+  out.push(`drift: ${s.differ} differ, ${s.missingLive} missing-live, ${s.liveOnly} live-only, ${s.same} same; ${s.rules} always-on texts to compare by hand`);
   return out;
 }
 

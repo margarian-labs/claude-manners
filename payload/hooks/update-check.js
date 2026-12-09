@@ -3,7 +3,7 @@ const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 
-const DIR = path.join(os.homedir(), '.claude', 'state', 'claude-manners');
+const DIR = path.join(os.homedir(), '.claude', 'claude-manners', 'state');
 const STATE = path.join(DIR, 'state.json');
 const NOTE = path.join(DIR, 'update-check.json');
 const DAY_MS = 24 * 3600 * 1000;

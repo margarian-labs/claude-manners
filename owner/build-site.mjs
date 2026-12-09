@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PART_QUESTIONS } from '../sync/lib/catalog.mjs';
 
-const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
+const GROUPS = Object.keys(PART_QUESTIONS);
+const ORDER = Object.values(PART_QUESTIONS).flat();
 const SITE = path.join('owner', 'site');
 const OUT = path.join('docs', 'index.html');
-export const hiddenFromSite = (e) => e.id === 'sync-engine' || (e.needs ?? []).includes('cmd:retired-part');
+export const hiddenFromSite = (e) => e.id === 'sync-engine';
 const NEED_LABEL = { node: 'Node', python: 'Python', git: 'Git', pwsh: 'PowerShell 7' };
 const SKILL_DOC = /^skills\/[^/]+\/(?!(?:SKILL|VENDOR|SOURCES|LICENSE|README)\.md$).+\.md$/;
 const MOMENTS = [
@@ -27,11 +29,11 @@ const readIf = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r
 
 export function readCatalog(repoDir) {
   const dir = path.join(repoDir, 'catalog');
-  const rank = (g) => { const i = GROUPS.indexOf(g); return i < 0 ? GROUPS.length : i; };
+  const rank = (id) => { const i = ORDER.indexOf(id); return i < 0 ? ORDER.length : i; };
   return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()
     .map((n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')))
     .filter((e) => !hiddenFromSite(e))
-    .sort((a, b) => rank(a.group) - rank(b.group) || a.title.localeCompare(b.title));
+    .sort((a, b) => rank(a.id) - rank(b.id) || a.title.localeCompare(b.title));
 }
 
 function walk(abs, rel = '') {
@@ -44,7 +46,7 @@ export function footprint(repoDir, e, byId) {
   const dests = (e.files ?? []).flatMap((f) => walk(path.join(repoDir, f.src)).map((r) => (r ? `${f.dest}/${r}` : f.dest)));
   return {
     files: dests.length,
-    rules: (e.rules ?? []).length,
+    rules: e.always_on ? 1 : 0,
     settings: uniq((e.settings ?? []).flatMap((f) => Object.keys(JSON.parse(fs.readFileSync(path.join(repoDir, f), 'utf8'))))),
     mcp: (e.mcp ?? []).map((m) => m.name),
     plugins: (e.plugins ?? []).map((x) => x.name),
@@ -80,6 +82,8 @@ export function validateStory(repoDir, story, entries) {
   const got = moments.map((m) => m?.id);
   if (got.join() !== want.join()) errs.push(`story.json: moments must be ${want.join(', ')} in that order (got ${got.join(', ')})`);
   const known = new Set(entries.map((e) => e.id));
+  const flags = story.flags ?? [];
+  if (!Array.isArray(flags) || flags.some((x) => !/^-[a-z]+$/.test(x?.flag) || typeof x.does !== 'string' || !x.does.trim())) errs.push('story.json: flags must be a list of { flag, does }');
   const events = hookEvents(repoDir, entries);
   const text = (v, max) => typeof v === 'string' && v.trim() !== '' && v.length <= max;
   for (const m of moments.map((x) => x ?? {})) {
@@ -108,23 +112,38 @@ export function validateStory(repoDir, story, entries) {
   return errs;
 }
 
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+function affects(foot) {
+  const out = [];
+  if (foot.rules) out.push('Adds text to the rule file.');
+  if (foot.files) out.push(`Writes ${count(foot.files, 'file', 'files')}.`);
+  if (foot.settings.length) out.push(`Changes settings (${foot.settings.join(', ')}).`);
+  if (foot.mcp.length) out.push(`Adds the MCP ${foot.mcp.length === 1 ? 'server' : 'servers'} ${foot.mcp.join(', ')}.`);
+  if (foot.plugins.length) out.push(`Installs the ${foot.plugins.join(', ')} ${foot.plugins.length === 1 ? 'plugin' : 'plugins'}.`);
+  if (foot.outside) out.push(`Has ${count(foot.outside, 'step', 'steps')} outside the Claude folder.`);
+  if (foot.user) out.push(`Leaves ${count(foot.user, 'step', 'steps')} for you to do.`);
+  return out.join(' ');
+}
+
 export async function model(repoDir) {
   const { partCard } = await import(pathToFileURL(path.join(repoDir, 'sync', 'lib', 'display.mjs')).href);
   const entries = readCatalog(repoDir);
   const byId = new Map(entries.map((e) => [e.id, e]));
   const line = (card, label) => (card.split('\n').find((l) => l.startsWith(`${label}: `)) ?? '').slice(label.length + 2);
   const parts = entries.map((e) => {
-    const card = partCard(e, footprint(repoDir, e, byId));
+    const foot = footprint(repoDir, e, byId);
+    const card = partCard(e);
     return {
-      id: e.id, title: e.title, group: e.group, level: e.level, use: e.use === 'you' ? 'you' : 'auto', trigger: e.trigger || '',
-      summary: e.summary, solves: e.solves ?? '', benefit: e.benefit ?? '', use_cases: e.use_cases ?? [],
-      affects: line(card, 'Affects'), cost: line(card, 'Cost'), needs: line(card, 'Needs'),
-      tokens_always_on: e.tokens_always_on?.value ?? null, tokens_on_use: e.tokens_on_use?.value ?? null,
+      id: e.id, title: e.title, group: e.question, level: e.level, use: e.always_on || e.settings.length ? 'auto' : 'you', trigger: e.use_when,
+      summary: e.card.what, when: e.card.when, gain: e.card.gain, use_cases: e.card.example ? [e.card.example] : [],
+      affects: affects(foot), cost: line(card, 'Cost'), needs: foot.needs.join(', '),
+      tokens_always_on: e.card.cost.tokens_always_on.value, tokens_on_use: e.card.cost.tokens_on_use.value,
     };
   });
   const story = loadStory(repoDir, entries);
   const moments = story.moments.map((m) => ({ ...m, parts: m.parts.map((p) => ({ ...p, title: byId.get(p.id)?.title ?? p.id })) }));
-  const flags = (byId.get('flags')?.use_cases ?? []).map((u) => /^"(-[a-z]+)": (.+)$/.exec(u)).filter(Boolean).map((m) => ({ flag: m[1], does: m[2] }));
+  const flags = story.flags ?? [];
   const sum = (list) => list.reduce((n, p) => n + (p.tokens_always_on ?? 0), 0);
   const rec = parts.filter((p) => p.level === 'recommended');
   const stats = {
@@ -145,14 +164,14 @@ export function partsHtml(parts) {
     '<summary>',
     `<span class="part__title">${esc(p.title)}</span>`,
     `<span class="part__chips"><span class="chip chip--level">${esc(p.level)}</span><span class="chip chip--${esc(p.use)}">${esc(USE_LABEL[p.use])}</span></span>`,
-    `<span class="part__solves">${esc(p.solves)}</span>`,
+    `<span class="part__solves">${esc(p.gain)}</span>`,
     `<span class="part__cost measured">${esc(tokenText(p))}</span>`,
     '</summary>',
     '<div class="part__body"><dl class="part__facts">',
     fact('What it is', esc(p.summary)),
-    fact('Solves', esc(p.solves)),
-    fact('Improves', esc(p.benefit)),
-    fact('Use cases', p.use_cases.length ? `<ul class="part__cases">${p.use_cases.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''),
+    fact('When', esc(p.when)),
+    fact('Gain', esc(p.gain)),
+    fact('Example', p.use_cases.length ? `<ul class="part__cases">${p.use_cases.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''),
     fact('You start it by', esc(p.trigger)),
     fact('Affects', esc(p.affects)),
     fact('Cost', esc(p.cost)),
@@ -194,7 +213,7 @@ export function askHtml(parts) {
     '<div class="ask" id="ask" role="group" aria-label="Preview of the install question">',
     '<div class="ask__stone" aria-live="polite">',
     `<div><p class="ask__q">Install ${esc(p.title)}?</p><p class="ask__what">${esc(p.summary)}</p></div>`,
-    `<div class="ask__facts"><p class="ask__solves">Solves: ${esc(p.solves)}</p><p class="ask__cost">Cost: ${esc(p.cost)}</p></div>`,
+    `<div class="ask__facts"><p class="ask__solves">Gain: ${esc(p.gain)}</p><p class="ask__cost">Cost: ${esc(p.cost)}</p></div>`,
     '</div>',
     '<button class="ask__btn ask__yes" type="button" hidden>Install</button>',
     '<button class="ask__btn ask__no" type="button" hidden>Skip</button>',
@@ -249,7 +268,7 @@ export async function render(repoDir) {
     'site:css': `<style>\n${css}\n</style>`,
     'site:data': `<script type="application/json" id="site-data">${data}</script>`,
     'site:js': js ? `<script>\n${js}\n</script>` : '',
-    'site:ask': askHtml(m.parts),
+    'site:ask': askHtml(m.parts.filter((p) => p.level !== 'core')),
     'site:parts': partsHtml(m.parts),
     'site:starts': startsHtml(m.parts),
     'site:flags': flagsHtml(m.flags),
