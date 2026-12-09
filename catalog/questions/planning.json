@@ -1,0 +1,8 @@
+{
+  "id": "planning",
+  "title": "Planning",
+  "order": 1,
+  "kind": "multi",
+  "intro": "Tools for big tasks. Clarify finds the questions you did not know were open. Orchestration splits a large task into parts that helpers work on.",
+  "condition": null
+}

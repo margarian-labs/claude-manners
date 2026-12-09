@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseFrontmatter } from './estimate-tokens.mjs';
+import { entryFor, changesSummary } from '../sync/lib/changes.mjs';
 
 export function git(repoDir, args, input) {
   return execFileSync('git', args, { cwd: repoDir, encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).trim();
@@ -36,27 +36,19 @@ export function nextTag(repoDir, now = new Date()) {
   return `v${d}.${n + 1}`;
 }
 
-export function changedProposals(repoDir, prev) {
-  const raw = prev
-    ? git(repoDir, ['diff', '--name-only', '--diff-filter=AM', prev, 'HEAD', '--', 'proposals'])
-    : git(repoDir, ['ls-tree', '-r', '--name-only', 'HEAD', 'proposals']);
-  return lines(raw).filter((f) => /^proposals\/[^/]+\.md$/.test(f) && !/\/(TEMPLATE|README)\.md$/.test(f)).sort();
-}
-
-export function buildMessage(repoDir, prev) {
-  const items = changedProposals(repoDir, prev).map((f) => {
-    const fm = parseFrontmatter(git(repoDir, ['show', `HEAD:${f}`]), { comments: true });
-    const id = fm.id || path.basename(f, '.md');
-    return `- ${id}: ${fm.title || ''}`.trimEnd();
-  });
-  return ['Proposals in this version:', ...(items.length ? items : ['(none)'])].join('\n');
+export function buildMessage(repoDir, prev, tag) {
+  let text = '';
+  try { text = git(repoDir, ['show', 'HEAD:CHANGES.md']); } catch {}
+  const entry = entryFor(text, tag);
+  if (!entry) throw new Error(`CHANGES.md has no entry for ${tag}`);
+  return changesSummary([entry]).slice(1).join('\n');
 }
 
 export function release(repoDir, { dryRun = false, now = new Date() } = {}) {
   const existing = headTag(repoDir);
   if (existing) return { tag: existing, created: false, message: null };
   const tag = nextTag(repoDir, now);
-  const message = buildMessage(repoDir, previousTag(repoDir));
+  const message = buildMessage(repoDir, previousTag(repoDir), tag);
   if (!dryRun) git(repoDir, ['tag', '-a', tag, '-F', '-'], message + '\n');
   return { tag, created: !dryRun, message };
 }

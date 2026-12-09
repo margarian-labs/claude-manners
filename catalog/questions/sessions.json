@@ -1,0 +1,8 @@
+{
+  "id": "sessions",
+  "title": "Sessions and remote access",
+  "order": 11,
+  "kind": "one-of",
+  "intro": "Whether other Claude sessions can send messages to this one: none, this PC only, or all your sessions.",
+  "condition": null
+}

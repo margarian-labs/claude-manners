@@ -309,6 +309,17 @@ test('CLI: allow-list strings, emails and path globs with rule limits', () => {
   ]);
 });
 
+test('CLI: a plans/** path entry limited to the word rule silences word hits there only', () => {
+  const d = tmp();
+  const words = write(d, 'words.txt', 'zorblax\n');
+  write(d, 'plans/x.md', 'zorblax\n');
+  write(d, 'docs/y.md', 'zorblax\n');
+  write(d, 'allow.json', JSON.stringify({ paths: [{ glob: 'plans/**', rules: ['word'], why: 'test' }] }));
+  const args = ['--root', d, '--allow', path.join(d, 'allow.json'), '--json', '--files', path.join(d, 'plans/x.md'), path.join(d, 'docs/y.md')];
+  const json = JSON.parse(cli(args, { env: { CLAUDE_SETUP_PRIVACY_WORDS: words } }).out);
+  assert.deepEqual(json.findings.map((x) => `${x.file}:${x.rule}`), ['docs/y.md:word']);
+});
+
 test('CLI: allow-list that is not valid is a usage error', () => {
   const d = tmp();
   const f = write(d, 'a.txt', 'hi\n');

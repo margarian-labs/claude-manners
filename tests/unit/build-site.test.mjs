@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { footprint, validateStory, model, render, partsHtml, startsHtml, flagsHtml, momentsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
+import { footprint, validateStory, model, render, problems, partsHtml, startsHtml, flagsHtml, momentsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
+import { PART_IDS } from '../../sync/lib/catalog.mjs';
+import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -19,7 +21,7 @@ function makeRepo(files) {
 
 const part = (over = {}) => ({
   id: 'p1', title: 'A <b> & "c"', group: 'rules', level: 'recommended', use: 'you', trigger: 'Say <go> & "now"',
-  summary: 'sum', solves: 'x < y', benefit: 'b & c', use_cases: ['case "1" <i>'], affects: 'aff', cost: 'cost', needs: '',
+  summary: 'sum', when: 'b & c', gain: 'x < y', use_cases: ['case "1" <i>'], affects: 'aff', cost: 'cost', needs: '',
   tokens_always_on: 12, tokens_on_use: null, ...over,
 });
 
@@ -60,6 +62,8 @@ test('footprint counts files, settings keys and skill references', () => {
   assert.equal(footprint(dir, { files: [{ src: 'src/skill', dest: 'skills/s' }] }, byId).references, true);
   assert.equal(footprint(dir, { files: [{ src: 'src/bare', dest: 'skills/b' }] }, byId).references, false);
   assert.equal(footprint(dir, { files: [{ src: 'src/folder', dest: 'tools/f' }] }, byId).references, false);
+  assert.equal(footprint(dir, { always_on: 'payload/always-on/x.md' }, byId).rules, 1);
+  assert.equal(footprint(dir, { always_on: null }, byId).rules, 0);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -82,33 +86,104 @@ test('validateStory accepts a correct story and names each mistake', () => {
   has(check((m) => { [m[0], m[1]] = [m[1], m[0]]; }), /in that order/);
   has(check((m) => { m[0].parts[0].does = 'x'.repeat(111); }), /every-session: c does must be/);
   has(check((m) => { m[3].parts.push({ id: 'zzz', does: 'D' }); }), /skill-fits: unknown part zzz/);
+  const flagged = (flags) => validateStory(dir, { ...goodStory(), flags }, entries);
+  assert.deepEqual(flagged([{ flag: '-d', does: 'Discuss only.' }]), []);
+  has(flagged([{ flag: 'd', does: 'x' }]), /flags must be a list/);
+  has(flagged([{ flag: '-d', does: ' ' }]), /flags must be a list/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('model on the real repo: one part per catalog file, unique ids, consistent stats', async () => {
-  const ids = fs.readdirSync(path.join(ROOT, 'catalog')).filter((n) => n.endsWith('.json'))
-    .map((n) => JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', n), 'utf8'))).filter((e) => !hiddenFromSite(e)).map((e) => e.id);
-  const m = await model(ROOT);
-  assert.deepEqual(m.parts.map((p) => p.id).sort(), ids.sort());
-  assert.equal(new Set(m.parts.map((p) => p.id)).size, m.parts.length);
-  assert.ok(m.flags.length >= 8);
-  assert.equal(m.stats.parts, m.parts.length);
-  assert.equal(m.stats.auto + m.stats.you, m.stats.parts);
-  const html = partsHtml(m.parts);
-  for (const p of m.parts) assert.equal(html.split(`id="part-${p.id}"`).length, 2, p.id);
+const FRAGMENT = (events) => JSON.stringify({ hooks: Object.fromEntries(events.map((ev) => [ev, []])) });
+
+function siteRepo() {
+  const story = JSON.parse(fs.readFileSync(path.join(ROOT, 'owner/site/story.json'), 'utf8'));
+  const events = new Map();
+  for (const m of story.moments) for (const p of m.parts) if (m.event) events.set(p.id, [...(events.get(p.id) ?? []), m.event]);
+  const ids = new Set(['core', 'sync-engine', ...story.moments.flatMap((m) => m.parts.map((p) => p.id))]);
+  const dir = makeRepo({});
+  for (const id of ids) {
+    const extra = { title: `Title of ${id}` };
+    if (events.has(id)) {
+      fs.mkdirSync(path.join(dir, 'payload/settings/fragments'), { recursive: true });
+      fs.writeFileSync(path.join(dir, `payload/settings/fragments/${id}.json`), FRAGMENT(events.get(id)));
+      extra.settings = [`payload/settings/fragments/${id}.json`];
+    }
+    if (id === 'core') extra.level = 'core';
+    fs.mkdirSync(path.join(dir, 'catalog'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'catalog', `${id}.json`), JSON.stringify(entryV2(id, extra)));
+  }
+  fs.cpSync(path.join(ROOT, 'owner/site'), path.join(dir, 'owner/site'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
+  return { dir, ids };
+}
+
+test('story.json uses only part ids of the v2 catalog and carries the flags', () => {
+  const story = JSON.parse(fs.readFileSync(path.join(ROOT, 'owner/site/story.json'), 'utf8'));
+  for (const m of story.moments) for (const p of m.parts) assert.ok(PART_IDS.has(p.id), `${m.id}: ${p.id}`);
+  assert.ok(story.flags.length >= 8);
+  assert.ok(story.flags.every((x) => /^-[a-z]+$/.test(x.flag) && x.does));
 });
 
-test('hiddenFromSite hides sync-engine and retired stubs only', () => {
-  assert.equal(hiddenFromSite({ id: 'sync-engine', needs: [] }), true);
-  assert.equal(hiddenFromSite({ id: 'skill-x', needs: ['cmd:retired-part'] }), true);
-  assert.equal(hiddenFromSite({ id: 'skill-x', needs: ['cmd:python'] }), false);
-  assert.equal(hiddenFromSite({ id: 'skill-x' }), false);
+test('model from v2 entries: card fields, question groups in catalog order, sync-engine hidden, no problems', async () => {
+  const { dir, ids } = siteRepo();
+  try {
+    const m = await model(dir);
+    assert.deepEqual(m.parts.map((p) => p.id).sort(), [...ids].filter((id) => id !== 'sync-engine').sort());
+    assert.equal(new Set(m.parts.map((p) => p.id)).size, m.parts.length);
+    assert.equal(m.parts[0].id, 'core');
+    assert.deepEqual(m.groups.slice(0, 2), ['core', 'outside']);
+    const p = m.parts.find((x) => x.id === 'away-mode');
+    assert.equal(p.group, 'away-mode');
+    assert.equal(p.summary, 'Does one small thing for the person.');
+    assert.equal(p.when, 'Used when the person asks for it.');
+    assert.equal(p.gain, 'Saves a few minutes each time.');
+    assert.equal(p.trigger, 'The user asks for this part by name.');
+    assert.equal(p.use, 'auto');
+    assert.equal(p.cost, 'session cost not measured, cost when used not measured. Disk: Not measured.');
+    assert.equal(p.tokens_always_on, null);
+    assert.equal(m.parts.find((x) => x.id === 'skill-clarify').use, 'you');
+    assert.ok(m.flags.length >= 8);
+    assert.equal(m.stats.parts, m.parts.length);
+    assert.equal(m.stats.auto + m.stats.you, m.stats.parts);
+    const html = partsHtml(m.parts);
+    for (const x of m.parts) assert.equal(html.split(`id="part-${x.id}"`).length, 2, x.id);
+    assert.deepEqual(await problems(dir), []);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('render on the real repo is deterministic and has no carriage returns', async () => {
-  const a = await render(ROOT);
-  assert.equal(await render(ROOT), a);
-  assert.ok(!a.includes('\r'));
+test('model carries measured tokens and the card cost into the page data', async () => {
+  const dir = makeRepo({});
+  fs.mkdirSync(path.join(dir, 'catalog'));
+  const base = entryV2('skill-clarify');
+  const cost = { ...base.card.cost, tokens_always_on: { value: 1200, how: 'measured /context' }, tokens_on_use: { value: 300, how: 'estimated chars/4' }, installs: ['Python'] };
+  fs.writeFileSync(path.join(dir, 'catalog/skill-clarify.json'), JSON.stringify(entryV2('skill-clarify', { level: 'recommended', card: { ...base.card, cost, example: 'You say: go.' } })));
+  fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
+  try {
+    const m = await model(dir);
+    assert.equal(m.parts[0].tokens_always_on, 1200);
+    assert.equal(m.parts[0].tokens_on_use, 300);
+    assert.deepEqual(m.parts[0].use_cases, ['You say: go.']);
+    assert.ok(m.parts[0].cost.startsWith('about 1,200 tokens in every session, about 300 tokens when it is used.'));
+    assert.equal(m.stats['tokens-recommended'], 1200);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('hiddenFromSite hides sync-engine only', () => {
+  assert.equal(hiddenFromSite({ id: 'sync-engine' }), true);
+  assert.equal(hiddenFromSite({ id: 'core' }), false);
+  assert.equal(hiddenFromSite({ id: 'skill-clarify', needs: [] }), false);
+});
+
+test('render from v2 entries is deterministic, has no carriage returns and no preview of core', async () => {
+  const { dir } = siteRepo();
+  try {
+    const a = await render(dir);
+    assert.equal(await render(dir), a);
+    assert.ok(!a.includes('\r'));
+    assert.ok(!a.includes('Install Title of core?'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('attribute values and ids are escaped too', () => {
@@ -124,15 +199,14 @@ test('attribute values and ids are escaped too', () => {
   assert.ok(html.includes('href="#part-a&quot;&gt;&lt;img'));
 });
 
-test('render escapes a script tag in a catalog summary and in every other catalog string', async () => {
+test('render escapes a script tag in a catalog text and in every other catalog string', async () => {
   const hostile = '<script>alert(1)</script>';
-  const dir = makeRepo({
-    'catalog/x.json': JSON.stringify({
-      id: 'x', title: hostile, group: 'rules', level: 'optional', summary: hostile, solves: hostile, benefit: hostile, use: 'you', trigger: hostile,
-      use_cases: [hostile], risk: hostile, cost_note: hostile, needs: [], files: [], settings: [], rules: [], mcp: [], plugins: [],
-      user_steps: [], machine_steps: [], tokens_always_on: { value: 5, how: 'x' },
-    }),
+  const base = entryV2('skill-clarify');
+  const entry = entryV2('skill-clarify', {
+    title: hostile, use_when: hostile,
+    card: { what: hostile, when: hostile, gain: hostile, cost: { ...base.card.cost, disk: hostile, installs: [hostile], network: hostile, writes_to_projects: [hostile] }, example: hostile },
   });
+  const dir = makeRepo({ 'catalog/skill-clarify.json': JSON.stringify(entry) });
   fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
   const html = await render(dir);

@@ -59,6 +59,13 @@
         "entropy"
       ],
       "why": "Bundled design data tables: long font and URL strings and sample names trip the entropy and word-list rules. Email, key and home-path rules stay on."
+    },
+    {
+      "glob": "plans/**",
+      "rules": [
+        "word"
+      ],
+      "why": "The planning documents name the owner by first name on purpose; only the first-name rule is skipped here."
     }
   ]
 }

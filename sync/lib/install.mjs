@@ -1,10 +1,11 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { resolveConditions } from './conditional.mjs';
 import { assertAllowed, backupFile, configDir, hashBuffer, hashFile, journal, readJson, relInside, writeFileAtomic } from './fsx.mjs';
-import { aliasRule, isForwarderSrc, renameBytes } from './legacy.mjs';
+import { ENTRY_POINT, destAllowed, isEngineOwned } from './layout.mjs';
 import { lsTree, showFileAt } from './repo.mjs';
-import { save } from './state.mjs';
+import { installedIds, save } from './state.mjs';
+import { fillText, fillTyped, mergedValues, settingValueFragments, valueText } from './values.mjs';
 
 export const defaultMerge = await import('./settings-merge.mjs').catch((e) => {
   if (e.code === 'ERR_MODULE_NOT_FOUND' && /settings-merge/.test(e.message)) return null;
@@ -13,16 +14,12 @@ export const defaultMerge = await import('./settings-merge.mjs').catch((e) => {
 
 export const BUILTIN_SKILLS = ['fewer-permission-prompts', 'plugin-authoring', 'init', 'security-review', 'simplify', 'schedule', 'keybindings-help'];
 
-const PLACEHOLDER = /\{\{([A-Za-z_][A-Za-z0-9_]*)\}\}/g;
+export { mergedValues };
 
-export const encodeHome = (home) => home.replace(/[^A-Za-z0-9]/g, '-');
-
-export function destKey(dest, home = os.homedir()) {
-  let d = String(dest).replace(/\\/g, '/');
-  if (d.startsWith('{memory_dir}')) d = `projects/${encodeHome(home)}/memory${d.slice('{memory_dir}'.length)}`;
-  d = path.posix.normalize(d).replace(/\/+$/, '');
+export function destKey(dest) {
+  const d = path.posix.normalize(String(dest).replace(/\\/g, '/')).replace(/\/+$/, '');
   const bad = !d || d === '.' || d === '..' || d.startsWith('../') || path.posix.isAbsolute(d) || /^[A-Za-z]:/.test(d);
-  const reserved = d === 'settings.json' || d === '.claude.json' || /^(state\/claude-(setup|manners)|backups)(\/|$)/.test(d);
+  const reserved = d === 'settings.json' || d === '.claude.json' || isEngineOwned(d);
   if (bad || reserved) throw new Error(`bad or reserved dest: ${dest}`);
   return d;
 }
@@ -33,12 +30,7 @@ export function absOf(cfg, key) {
   return path.join(cfg, ...parts);
 }
 
-export function render(text, values) {
-  return text.replace(PLACEHOLDER, (m, k) => {
-    if (values[k] === undefined || values[k] === null) throw new Error(`no value for ${m}`);
-    return String(values[k]);
-  });
-}
+export const render = fillText;
 
 export function setFrontmatter(text, key, value) {
   const m = /^(---\r?\n)([\s\S]*?)(\r?\n---)/.exec(text);
@@ -62,50 +54,50 @@ export function setConstLine(text, key, value, where) {
   return text.replace(re, () => `const ${key} = ${jsLiteral(value)};`);
 }
 
-export function mergedValues(entry, given) {
-  const out = {};
-  for (const v of entry.values || []) out[v.key] = v.default;
-  for (const [k, v] of Object.entries(given || {})) if (v !== undefined && v !== null) out[k] = v;
-  return out;
-}
+const isMd = (dest) => dest.endsWith('.md');
 
-export function renderBytes(entry, item, raw, values, warnings = [], home) {
+export function renderBytes(entry, item, raw, values, warnings = [], chosen = new Set()) {
   if (raw.includes(0)) return raw;
   let text = raw.toString('utf8');
+  if (isMd(item.dest)) text = resolveConditions(text, chosen, item.dest);
   for (const def of entry.values || []) {
-    if (!def.file || destKey(def.file, home) !== item.dest) continue;
+    const target = def.target;
+    if (typeof target?.file !== 'string' || destKey(target.file) !== item.dest) continue;
     const val = values[def.key];
-    if (def.frontmatter) {
-      if (val !== '') text = setFrontmatter(text, def.frontmatter, val);
+    if (target.frontmatter) {
+      if (valueText(val) !== '') text = setFrontmatter(text, target.frontmatter, valueText(val));
     } else if (item.dest.endsWith('.js')) {
       text = setConstLine(text, def.key, val, item.dest);
     } else if (!text.includes(`{{${def.key}}}`)) {
       warnings.push(`value ${def.key} has no {{${def.key}}} placeholder in ${item.dest}; it has no effect`);
     }
   }
-  return Buffer.from(render(text, values), 'utf8');
+  return Buffer.from(fillText(text, values), 'utf8');
 }
 
-export function expandFiles(entry, repo, commit, { home, lenient = false } = {}) {
+export function expandFiles(entry, repo, commit, { lenient = false } = {}) {
   const out = [];
-  const add = (srcRaw, base, mode, rule) => {
+  const add = (srcRaw, base, mode) => {
     const src = srcRaw.replace(/\/+$/, '');
     const tree = lsTree(repo, commit, src);
     if (!tree.length) {
       if (lenient) return;
       throw new Error(`${entry.id}: ${srcRaw} does not exist at ${commit}`);
     }
-    if (tree.length === 1 && tree[0].path === src) out.push({ src, dest: base, mode, rule, exec: tree[0].mode === '100755' });
-    else for (const t of tree) out.push({ src: t.path, dest: `${base}/${t.path.slice(src.length + 1)}`, mode, rule, exec: t.mode === '100755' });
+    if (tree.length === 1 && tree[0].path === src) out.push({ src, dest: base, mode, exec: tree[0].mode === '100755' });
+    else for (const t of tree) out.push({ src: t.path, dest: `${base}/${t.path.slice(src.length + 1)}`, mode, exec: t.mode === '100755' });
   };
-  for (const f of entry.files || []) if (!isForwarderSrc(f.src)) add(f.src, destKey(f.dest, home), f.mode, false);
-  for (const r of entry.rules || []) add(r, aliasRule(`rules/${path.posix.basename(r)}`), 'managed', true);
+  for (const f of entry.files || []) add(f.src, destKey(f.dest), f.mode);
   return out;
 }
 
-export function bytesFor(entry, item, repo, commit, values, warnings, home) {
-  const raw = item.rule ? renameBytes(showFileAt(repo, commit, item.src)) : showFileAt(repo, commit, item.src);
-  return item.mode === 'rendered' || item.rule ? renderBytes(entry, item, raw, values, warnings, home) : raw;
+export function bytesFor(entry, item, repo, commit, values, warnings, chosen = new Set()) {
+  const raw = showFileAt(repo, commit, item.src);
+  if (item.mode === 'rendered') return renderBytes(entry, item, raw, values, warnings, chosen);
+  if (item.mode !== 'managed' || !isMd(item.dest) || raw.includes(0)) return raw;
+  const text = raw.toString('utf8');
+  const out = resolveConditions(text, chosen, item.dest);
+  return out === text ? raw : Buffer.from(out, 'utf8');
 }
 
 export function installedSkills(cfg, state) {
@@ -118,13 +110,6 @@ export function installedSkills(cfg, state) {
     if (m) s.add(m[1]);
   }
   return s;
-}
-
-function deepRender(v, values) {
-  if (typeof v === 'string') return v.includes('{{') ? render(v, values) : v;
-  if (Array.isArray(v)) return v.map((x) => deepRender(x, values));
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deepRender(x, values)]));
-  return v;
 }
 
 export const settingKey = (w) => (w.match ? `${w.pointer}#${w.match.command ?? JSON.stringify(w.match)}` : w.pointer);
@@ -145,74 +130,36 @@ function recordSetting(state, w, part, run) {
   state.settings[key] = entry;
 }
 
-export function settingIdentity(x) {
-  if (x.match && typeof x.match.command === 'string') return `hook:${x.pointer.split('/')[2]}|${x.match.matcher ?? ''}|${x.match.command}`;
-  return `set:${x.pointer}`;
-}
-
-export function shippedSettingIds(entry, { repo, commit, values, merge }) {
-  const ids = new Set();
-  const given = mergedValues(entry, values);
-  for (const src of entry.settings || []) {
-    const frag = deepRender(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), given);
-    for (const op of merge.planMerge({}, frag)) {
-      if (!op.match) ids.add(settingIdentity(op));
-      else if (Array.isArray(op.value?.hooks)) {
-        const event = op.pointer.split('/')[2];
-        for (const h of op.value.hooks) if (typeof h?.command === 'string') ids.add(settingIdentity({ pointer: `/hooks/${event}`, match: { matcher: op.match.matcher, command: h.command } }));
-      }
-    }
-  }
-  return ids;
-}
-
-const matcherEq = (a, b) => (a ?? '') === (b ?? '');
-
-function ownerOf(state, op, part) {
-  const key = settingKey(op);
-  if (!op.match) return Object.hasOwn(state.settings, key) && !state.settings[key].match && state.settings[key].part !== part ? key : null;
-  if (typeof op.match.command !== 'string') return null;
-  const event = op.pointer.split('/')[2];
-  for (const [k, e] of Object.entries(state.settings)) {
-    if (e.part !== part && e.match && e.match.command === op.match.command && matcherEq(e.match.matcher, op.match.matcher) && e.pointer.split('/')[2] === event) return k;
-  }
-  return null;
-}
-
-function moveOwners(state, ops, part, run, movable) {
-  let moved = false;
-  for (const op of ops) {
-    if (op.op !== 'keep' || !movable.includes(settingIdentity(op))) continue;
-    const from = ownerOf(state, op, part);
-    if (from === null) continue;
-    const old = state.settings[from];
-    const to = settingKey(op);
-    if (to !== from && Object.hasOwn(state.settings, to)) continue;
-    const entry = { part, pointer: op.pointer, value: op.value, prev: old.prev, run };
-    if (old.match) entry.match = old.match;
-    if (old.created) entry.created = old.created;
-    entry.history = [...(old.history || []), { run: old.run, value: old.value }];
-    delete state.settings[from];
-    state.settings[to] = entry;
-    moved = true;
-  }
-  return moved;
-}
-
-function stat(p) {
+function stat(p, fn = fs.statSync) {
   try {
-    return fs.statSync(p);
+    return fn(p);
   } catch (e) {
     if (e.code === 'ENOENT') return null;
     throw e;
   }
 }
 
+export function findCollisions(entry, cfg, state) {
+  const owned = Object.keys(state.files || {});
+  const out = [];
+  const seen = new Set();
+  for (const f of entry.files || []) {
+    const d = destKey(f.dest);
+    const skill = /^skills\/([^/]+)(\/|$)/.exec(d);
+    const dest = skill ? `skills/${skill[1]}` : /^agents\/[^/]+$/.test(d) ? d : null;
+    if (!dest || seen.has(dest)) continue;
+    seen.add(dest);
+    if (!stat(absOf(cfg, dest), fs.lstatSync) || owned.some((k) => k === dest || k.startsWith(`${dest}/`))) continue;
+    out.push({ dest, reason: skill ? 'skill-exists' : 'agent-exists' });
+  }
+  return out;
+}
+
 export function planPart(entry, ctx) {
   const { repo, commit, state } = ctx;
   const cfg = ctx.configDir ?? configDir();
-  const home = ctx.home ?? os.homedir();
   const values = mergedValues(entry, ctx.values ?? state.values);
+  const chosen = ctx.chosen ?? new Set([...installedIds(state), entry.id]);
   const overwrite = new Set(ctx.overwrite || []);
   const keep = new Set(ctx.keep || []);
   const plan = {
@@ -225,18 +172,19 @@ export function planPart(entry, ctx) {
     plan.ops.push(op);
   };
 
-  for (const item of expandFiles(entry, repo, commit, { home })) {
+  const planFile = (item, bytes) => {
     const abs = absOf(cfg, item.dest);
-    const bytes = bytesFor(entry, item, repo, commit, values, plan.warnings, home);
     const hash = hashBuffer(bytes);
     const tracked = state.files[item.dest];
+    const base = { hash, exec: item.exec };
+    const lst = item.synthetic ? stat(abs, fs.lstatSync) : null;
+    if (lst && (lst.isSymbolicLink() || lst.isDirectory())) return mk('write', item, { ...base, why: 'replaces-user-file', replace: true }, bytes);
     const st = stat(abs);
     if (st?.isDirectory()) throw new Error(`${abs} is a directory, expected a file`);
-    const base = { hash, exec: item.exec };
     if (item.mode === 'seed') {
       if (!tracked && !st) mk('write', item, { ...base, why: 'seed' }, bytes);
       else plan.unchanged++;
-      continue;
+      return;
     }
     const cur = st ? hashFile(abs) : null;
     if (cur === hash) {
@@ -244,20 +192,28 @@ export function planPart(entry, ctx) {
       else if (tracked.hash !== hash || tracked.held) mk('track', item, { ...base, why: 'matches-incoming' });
       else if (tracked.part !== entry.id) mk('track', item, { ...base, why: 'owner-moved' });
       else plan.unchanged++;
-      continue;
+      return;
     }
     if (tracked && st && cur !== tracked.hash) {
       if (overwrite.has(item.dest)) mk('write', item, { ...base, why: 'overwrite-local-edit', overwrite: true }, bytes);
       else if (keep.has(item.dest) && !tracked.held) mk('hold', item, { why: 'keep-local-edit' });
       else if (keep.has(item.dest) || tracked.held) plan.held.push(item.dest);
       else plan.conflicts.push({ dest: item.dest, part: entry.id, reason: 'local-edit', current: cur, installed: tracked.hash, incoming: hash });
-      continue;
+      return;
     }
     const why = tracked ? (st ? 'update' : 'restore-missing') : st ? 'replaces-user-file' : 'new';
     mk('write', item, { ...base, why }, bytes);
+  };
+
+  for (const item of expandFiles(entry, repo, commit)) planFile(item, bytesFor(entry, item, repo, commit, values, plan.warnings, chosen));
+  for (const s of ctx.synthetic || []) {
+    if (s.dest !== ENTRY_POINT && !destAllowed(s.dest)) throw new Error(`synthetic dest not allowed: ${s.dest}`);
+    planFile({ src: null, dest: s.dest, mode: 'rendered', exec: false, synthetic: true }, Buffer.isBuffer(s.bytes) ? s.bytes : Buffer.from(s.bytes, 'utf8'));
   }
 
-  if ((entry.settings || []).length) {
+  const frags = (entry.settings || []).map((src) => ({ src, fragment: fillTyped(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), values) }));
+  for (const f of settingValueFragments(entry, values)) frags.push({ src: `value:${f.key}`, fragment: f.fragment });
+  if (frags.length) {
     const merge = ctx.merge ?? defaultMerge;
     if (!merge) throw new Error('settings-merge.mjs is not available');
     const cur = readJson(path.join(cfg, 'settings.json'), {});
@@ -266,22 +222,10 @@ export function planPart(entry, ctx) {
       const m = /^skills\/([^/]+)(\/|$)/.exec(op.dest);
       if (m) have.add(m[1]);
     }
-    const shipped = new Map();
-    for (const src of entry.settings) {
-      const frag = merge.pruneSkillOverrides(deepRender(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), values), have);
+    for (const { src, fragment } of frags) {
+      const frag = merge.pruneSkillOverrides(fragment, have);
       const ops = merge.planMerge(cur, frag);
-      const movable = [];
-      if (ctx.catalog) {
-        for (const o of ops) {
-          const from = o.op === 'keep' ? ownerOf(state, o, entry.id) : null;
-          if (from === null) continue;
-          const id = settingIdentity(o);
-          const owner = ctx.catalog.get(state.settings[from].part);
-          if (owner && !shipped.has(owner.id)) shipped.set(owner.id, shippedSettingIds(owner, { repo, commit, values: ctx.values ?? state.values, merge }));
-          if (!owner || (owner.needs || []).includes('cmd:retired-part') || !shipped.get(owner.id).has(id)) movable.push(id);
-        }
-      }
-      plan.settings.push({ src, fragment: frag, ops, movable });
+      plan.settings.push({ src, fragment: frag, ops });
       for (const o of ops) if (o.op === 'conflict') plan.settingsConflicts.push({ src, pointer: o.pointer, current: o.prev, wanted: o.value });
     }
   }
@@ -294,13 +238,12 @@ export function planPart(entry, ctx) {
 export function planDropped(entry, ctx) {
   const { repo, commit, state } = ctx;
   const cfg = ctx.configDir ?? configDir();
-  const home = ctx.home ?? os.homedir();
-  const out = { ops: [], asks: [], entries: [] };
-  const now = new Set(expandFiles(entry, repo, commit, { home }).map((i) => i.dest));
+  const out = { ops: [], asks: [] };
+  const now = new Set(expandFiles(entry, repo, commit).map((i) => i.dest));
   const gone = Object.entries(state.files).filter(([dest, f]) => f.part === entry.id && f.mode !== 'seed' && !now.has(dest));
   if (gone.length) {
     const others = new Set();
-    for (const o of ctx.catalog.values()) if (o.id !== entry.id) for (const i of expandFiles(o, repo, commit, { home, lenient: true })) others.add(i.dest);
+    for (const o of ctx.catalog.values()) if (o.id !== entry.id) for (const i of expandFiles(o, repo, commit, { lenient: true })) others.add(i.dest);
     for (const [dest, tr] of gone) {
       if (others.has(dest)) continue;
       const cur = hashFile(absOf(cfg, dest));
@@ -313,25 +256,13 @@ export function planDropped(entry, ctx) {
       if (ask) out.asks.push({ dest, reason: 'local-edit', action: 'dropped', current: cur, installed: tr.hash, options: ['keep', 'revert'] });
     }
   }
-  if ((entry.drop_settings || []).length) {
-    const merge = ctx.merge ?? defaultMerge;
-    if (!merge) throw new Error('settings-merge.mjs is not available');
-    const cur = readJson(path.join(cfg, 'settings.json'), {});
-    const values = mergedValues(entry, ctx.values ?? state.values);
-    for (const src of entry.drop_settings) {
-      const frag = deepRender(JSON.parse(showFileAt(repo, commit, src).toString('utf8')), values);
-      for (const o of merge.planMerge(cur, frag)) {
-        if (o.op !== 'keep') continue;
-        const key = settingKey(o);
-        const tr = Object.hasOwn(state.settings, key) ? state.settings[key] : null;
-        const e = { pointer: o.pointer, value: o.prev, prev: tr ? tr.prev : { $absent: true } };
-        if (o.match) Object.assign(e, { match: o.match, created: [o.pointer.split('/').slice(0, 4).join('/')] });
-        else if (tr?.created) e.created = tr.created;
-        out.entries.push({ key, entry: e });
-      }
-    }
-  }
   return out;
+}
+
+function backupDir(runDir, abs, cfg) {
+  const dest = path.join(runDir, 'files', ...relInside(cfg, abs).split('/'));
+  if (!fs.existsSync(dest)) fs.cpSync(abs, dest, { recursive: true, dereference: true });
+  return dest;
 }
 
 function applyFileOp(op, ctx, runDir, result) {
@@ -349,15 +280,16 @@ function applyFileOp(op, ctx, runDir, result) {
     return save(state, cfg);
   }
   if (op.kind === 'write') {
-    if (prev && exists && curHash !== prev.hash && curHash !== op.hash && !op.overwrite) throw new Error(`${op.dest} changed after the plan was made; plan again`);
+    if (prev && exists && curHash !== prev.hash && curHash !== op.hash && !op.overwrite && !op.replace) throw new Error(`${op.dest} changed after the plan was made; plan again`);
   } else if (curHash !== op.hash) {
     throw new Error(`${op.dest} changed after the plan was made; plan again`);
   }
 
-  const backupAbs = exists ? backupFile(runDir, abs, cfg) : null;
+  const backupAbs = exists ? (fs.statSync(abs).isDirectory() ? backupDir(runDir, abs, cfg) : backupFile(runDir, abs, cfg)) : null;
   const backupRel = backupAbs ? relInside(cfg, backupAbs) : null;
   journal(runDir, { ev: 'file', action: op.kind, dest: op.dest, existed: exists, backup: backupRel, hashBefore: curHash, hashAfter: op.hash });
   if (op.kind === 'write') {
+    if (op.replace) fs.rmSync(abs, { recursive: true, force: true });
     writeFileAtomic(abs, op.bytes, { exec: op.exec });
     if (hashFile(abs) !== op.hash) throw new Error(`${op.dest}: written file does not match the expected hash`);
   }
@@ -397,7 +329,6 @@ export function applyPlan(plan, ctx) {
       const ops = merge.planMerge(readJson(sp, {}), f.fragment);
       if (!ops.some((o) => o.op === 'add' || (o.op === 'conflict' && accept.has(o.pointer)))) {
         result.settings.skipped.push(...ops.filter((o) => o.op === 'conflict').map((o) => o.pointer));
-        if (moveOwners(state, ops, plan.part, runId, f.movable ?? [])) save(state, cfg);
         continue;
       }
       const existed = fs.existsSync(sp);
@@ -405,7 +336,6 @@ export function applyPlan(plan, ctx) {
       journal(runDir, { ev: 'settings-begin', part: plan.part, src: f.src, existed, backup: backupAbs ? relInside(cfg, backupAbs) : null, hashBefore: hashFile(sp) });
       const res = merge.applyOps(sp, ops, { accept: [...accept] });
       for (const w of res.written) recordSetting(state, w, plan.part, runId);
-      moveOwners(state, ops, plan.part, runId, f.movable ?? []);
       journal(runDir, { ev: 'settings-end', part: plan.part, hashAfter: hashFile(sp), written: res.written.map(settingKey) });
       result.settings.written.push(...res.written.map((w) => w.pointer));
       result.settings.skipped.push(...res.skipped);

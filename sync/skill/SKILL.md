@@ -1,98 +1,128 @@
 ---
 name: claude-manners-sync
-description: Use when the user says sync my setup, update my setup, roll back my setup, go back to version, remove claude-manners, uninstall my setup, or follow START.md. Drives the claude-manners sync tool: first-run menu, one-by-one updates, rollback, removing everything, adding parts.
+description: Use when the user says sync my setup, update my setup, add <part>, remove <part>, roll back my setup, go back to version, remove claude-manners, uninstall my setup, or follow START.md. Drives the claude-manners sync tool for the first run, updates, adding and removing parts, rollback and removing everything.
 ---
 
 # claude-manners sync
 
-You drive a command line tool. The tool changes files, you talk to the person. Never edit settings.json, rules, hooks or any other config file by hand for this job. Never run git yourself in the config folder.
+You drive a command line tool. The tool changes files, you talk to the person. Never edit settings.json, rules, hooks, the rule file `rules/claude-manners.md` or any other config file by hand for this job. Never run git yourself in the config folder.
 
 ## The tool
 
 Run it with Bash. Resolve the path on every call (shell state does not persist). In a second-profile session (`CLAUDE_CONFIG_DIR` set to another folder) the tool is not there, so the second line falls back to the main `~/.claude` and unsets the variable for this call:
 
 ```
-SYNC="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/tools/claude-manners/sync/sync.mjs"
-[ -f "$SYNC" ] || { unset CLAUDE_CONFIG_DIR; SYNC="$HOME/.claude/tools/claude-manners/sync/sync.mjs"; }
+SYNC="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/sync/sync.mjs"
+[ -f "$SYNC" ] || { unset CLAUDE_CONFIG_DIR; SYNC="$HOME/.claude/claude-manners/sync/sync.mjs"; }
 node "$SYNC" <command> --json
 ```
 
-Always add `--json` and read the JSON. Exit codes: 0 done, 2 the tool needs an answer (the `questions` list says what to ask and which flag carries the answer), 1 error (show `error` in plain words, stop). If a result has `renamed`, do what its `note` says.
+Always add `--json` and read the JSON. Exit codes: 0 done, 2 the tool needs an answer (`questions`: each has a `kind` and the flag that carries the answer), 1 error (show `error` in plain words and stop, unless the fix is obvious).
 
-Commands: `status`, `catalog`, `plan`, `install --parts a,b`, `apply`, `rollback`, `uninstall`, `versions`, `adopt`, `repair`, `verify`, `values`, `bootstrap --repo <clone>`.
+Commands (START.md runs `bootstrap`, you do not):
+- `status`, `catalog`, `versions`, `verify`
+- `install --choice core-recommended|core-only|pick [--parts a,b] [--without a,b]`
+- `update [--parts new-ids] [--only ids] [--diff <dest>|all]`
+- `uninstall [--parts ids] [--delete-backups]`
+- `rollback --last | --redo | --runs N | --to <tag> | --crashed`
+- `values` and `values set key=value`; `steps --done part:index,part:index`
 
-Answer flags (repeat the command with them): `--proposals a,b` (accept), `--answers a=skip,b=later`, `--keep <dest>`, `--overwrite <dest>`, `--accept-settings <pointer>`, `--confirm-risky <id>`, `--values key=value` (repeatable), `--crash finish`.
+`--plan` on `install`, `update`, `uninstall` and `rollback` shows the plan and writes nothing. `--no-fetch` skips the git fetch. The tool knows the clone; add `--repo <clone>` only when status says the clone is missing.
+
+Answer flags (run the same command again with them): `--keep <dest>`, `--overwrite <dest>`, `--accept-settings <pointer>`, `--answers dest=keep|revert,...`, `--confirm-risky <part>`, `--values key=value` (repeat the flag, one per key), `--crash finish`.
 
 ## Asking
 
-Ask every question with AskUserQuestion (at most 4 questions per call, at most 4 options each; the person can always type under Other). Use plain, short English. Never write em or en dashes. Never use the words "risk" or "risky" in a question. Quote `card`, `part_card` and `changes` text exactly as the tool gives it.
+Ask every question with AskUserQuestion (at most 4 questions per call, at most 4 options each; the person can always type under Other). Use plain, short English. Never write em or en dashes. Never use the words "risk" or "risky" in a question. Show the fields of a `card` (what, when, gain, cost, example) as the tool gives them; do not reword numbers.
+
+Questions from the tool (exit 2), one at a time:
+- `value`: ask the `ask` text. Numbers must respect `min`, `max` and `whole`. A list is words separated by commas. Pass `--values key=value`. One question per key, even when several parts use it. A value with a default is asked only when the person wants to change it.
+- `local-edit`: the person edited a file the tool wrote. Keep theirs or overwrite it (a backup is kept): `--keep <dest>` or `--overwrite <dest>`.
+- `local-edit-remove`: a file the tool is about to remove or put back was edited. Keep it or remove it: `--answers <dest>=keep` or `=revert`.
+- `risky`: sensitive settings (see `pointers`). Say what changes in plain words. The person must type confirm under Other. Then pass `--confirm-risky <part>`. Without it, do not apply: offer to leave that part out (`--without <part>` on install) or stop.
+- `settings-conflict` (uninstall only): the person changed a setting after the tool set it. Leave it (`--keep <pointer>`) or put back what it was (`--accept-settings <pointer>`, the leaf pointer as given).
+- `crash`: a run did not finish. Finish it (run the command again with `--crash finish`) or undo it (`rollback --crashed --plan`, show it, apply only after a yes).
+- `entry-missing` (from `status`): the rule file is gone. Put it back (`status --entry restore`) or remove all of claude-manners (go to Remove everything).
+
+Existing settings: a `settings` row with `conflict: true` means the person already has that setting. Ask ONCE per top-level setting (the first word of `pointer`), for example: "You already have a status line. Replace it? Yours is saved and put back when you remove claude-manners." On yes pass `--accept-settings /statusLine` (install and update expand it to every leaf pointer of that setting). On no pass nothing: theirs stays.
+
+Condition: a part whose `condition` is not null has a plain sentence the tool does not check. Ask that sentence first as yes or no. Offer the part only on yes. When the part is in a ready set, on no pass `--without <id>`.
+
+Steps: the tool never runs a step. For each entry in `steps` (from `install` or `update`):
+- `machine`: say what it is (`ask`), run `run` with Bash only after a yes, then `steps --done <part>:<index>`.
+- `plugin`: say it (`text`); install it with Claude Code's own plugin commands only after a yes.
+- `user`: tell the person; they do it themselves.
+Never do any of this when `CLAUDE_SETUP_TEST=1` is set.
 
 ## Start of every run
 
-1. `status --json`. If there is no `repo.path`, the person has not run START.md yet: tell them to follow START.md, stop.
-2. If `crashed` is set: say a run did not finish. Ask: finish it (run the next command with `--crash finish`) or undo it (`rollback --crashed --plan`, show the list, apply only after a yes).
-3. If `parts` is 1 or less, only the sync tool is installed: go to First run.
-4. If `engine_update` is true: run `apply --json`, say the sync tool itself has an update and name the files in `engine.files` (offer the diff in `engine.card`), ask yes, run `apply --update-engine --json`, then start again.
-5. If `files_check` is `"pending"`: run `repair --plan --json`. If `files` is empty, go on. Otherwise say which parts taken over from the old pack miss files or have outdated ones (count per part), ask yes, run `repair --json`, and say what it wrote.
+1. `status --json`. If `repo.path` is null, the person has not run START.md: tell them to follow START.md and stop. If a problem is `clone-missing`, ask where the clone is and pass `--repo`.
+2. If `crashed_run` is set, handle it as the `crash` question above.
+3. If `entry.state` is `missing`, handle it as `entry-missing`; if `not-a-file`, run `status --entry restore`.
+4. If `installed` holds nothing except `sync-engine`: go to First run. Otherwise go to the section that matches the request ("sync my setup" is Update).
 
-## First run (no answers yet, or the person asks to install parts)
+## First run
 
-Ask about every part on its own. Never offer a whole group in one question ("install the recommended ones").
+1. `catalog --json`. Say in a few lines: claude-manners is a guest in their Claude Code folder, nothing is written until they say yes, and all of it comes off cleanly with "remove claude-manners". The core is installed for everyone and is not a question.
+2. Ask ONE question with options "Core + recommended", "Core only", "Let me pick", "Show details". Under "Core + recommended" list the titles of `choices.core-recommended` without `core` and `sync-engine` (titles come from the part rows in `questions[].parts` and `outside`).
+3. "Show details": for each part show its card (what, when, gain, cost including `cost.tokens_always_on`, example; say "not measured yet" when `value` is null), then ask the question again.
+4. "Let me pick": walk `questions` in `order`. For each: its `title`, `intro` and the cards of its `parts`. By `kind`: `yes-no` is one yes or no for all its parts, `multi` lets the person pick any, `one-of` lets them pick at most one (none is fine). Pre-tick `default_ticked` parts, parts with `installed: true`, and the parts of the set they chose before if they came from "Core + recommended". Parts with `available: false` are shown as not available, with `unmet_needs`. A question with more than 4 parts is split over several AskUserQuestion questions. Also offer the parts in `outside`.
+5. Ask the `condition` sentences (see above) for parts that are in the chosen set or picked.
+6. `install --choice <choice> [--parts <picked>] [--without <ids>] --plan --json`. Exit 2 with `value` questions: ask them, run again with `--values`. For `choice` pick, `--parts` is every picked part.
+7. Show the `summary` lines as they are: this is the one summary screen (every file and setting, how to undo, a try-first note, steps). Handle existing settings. Ask one question: "Install" or "Cancel". The try-first note is already in the summary: do not repeat it.
+8. On yes, run the same command without `--plan` and with the answer flags. Answer exit-2 questions one at a time.
+9. Handle `steps`. If `result.settings_skipped` is not empty, say which settings kept the person's value and offer the new one. End with the one-screen report.
 
-1. `catalog --json` gives the short list (id, title, summary, level, use, trigger, installed, ask_alone, requires_parts) grouped. Parts in `hidden` are not offered; if the person asks why one is missing, give its `unmet` list.
-   Parts already installed get no install question, but the person must see them first. When at least one part has `installed: true` (and you did not just list them in a takeover), print them grouped, one line each (title, then `summary`), then ask one question that stands on its own: "You already have these N parts: <titles>. They stay as they are. Next I ask about the M parts you do not have yet." Options: "Continue" and "Show each one's card" (get them with `catalog --parts`, print each `card` as text, then continue). When every part is installed, say so and stop.
-2. Order: first every part with `use: "auto"` (it works in every session without the person doing anything), then every part with `use: "you"` (it does nothing until the person uses it). Say which of the two sets you are starting, in one line, before its first question. Inside each set go group by group, and put a part after the parts it requires (`requires_parts`), so the base parts are asked first.
-3. For the next parts (at most 4 per AskUserQuestion call), get their details with `catalog --parts a,b,c,d --json` and ask ONE question per part. The question text is that part's `card`, word for word and with its line breaks: what it is, what it solves, what it improves, its use cases, what it affects on the PC, what it costs and what it needs. Add nothing, cut nothing and do not reword it.
-   Options: "Install" and "Skip" (add "(Recommended)" to Install for recommended parts), plus "Show the diff" (`plan --parts <id> --cards --json`, show the card it returns, then ask again).
-4. Parts that cannot work well without each other are asked together, and only those: when a part's `requires_parts` names a part the person skipped or that is not yet chosen, ask about the pair (or chain) in one question: one line that says plainly why they belong together ("Away mode reads the files the status line writes"), then each part's `card` in full, with options "Install both", "Skip both". Never bundle parts that merely fit the same topic.
-5. A part with `ask_alone: true` is installed only when the person types the word confirm under Other in its own question; its Affects line says why. Options: "Skip" and "Show the diff". For other parts with `changes` set, choosing Install counts as the confirmation. Pass every such id with `--confirm-risky`.
-6. Right after a part is chosen, ask its `values` (one question each, showing the `ask` text and the default). Pass answers as `--values key=value`. A value for a .js file must be valid JSON when it is a list or object (for example `["a","b"]`). Leave empty ones empty.
-7. When every part has an answer, show a short list (chosen, skipped) and ask one last yes/no before installing. Then run `plan --parts <chosen> --json` for the remaining questions.
-8. Answer other `questions` from the plan (a file the person edited: keep or overwrite). For each entry in `settings_conflicts` say the person already has a different value and ask: keep mine, or take the new one (`--accept-settings <pointer>`).
-9. `install --parts a,b --values ... --confirm-risky ... --json`. A part that replaces a file the person already had keeps a backup; say so.
-10. Show `result.steps`. User steps are for the person: tell them. Machine steps and plugin installs: read each in one line and ask yes or no before doing it, and do nothing without a yes. For a plugin, use Claude Code's own plugin commands (add the marketplace, then install the plugin); run `claude plugin --help` first if you are unsure of the syntax. Never do any of this when `CLAUDE_SETUP_TEST=1` is set. If `result.settings_skipped` is not empty, say which settings kept the person's value and offer the new one.
-11. End with the one-screen report below.
+## Add a part
 
-## Sync (update)
+"sync my setup, add <part>": find the part in `catalog` (match `id` or `title`). If `installed`, say so. If `available` is false, give `unmet_needs` and stop. Ask its `condition` if it has one. Show its card.
 
-1. `apply --json` (no answers) fetches the repo and lists the pending proposals (cards are left out when `cards_omitted` is true). If `engine.update` is true, handle that first (see Start) and run again. When nothing is pending, it records the new version as synced.
-2. Proposals with `noop: true` change nothing on this PC: accept them without a question, and name them in the final report ("did not apply to this PC: <titles>").
-3. For every other proposal, one at a time, run `plan --proposals <id> --json` to get its `card`, and show it: title, why (the advantage, first), what changes, how it affects the agent, how to undo it, tokens always on and how it was measured, quality, the Changes line, the diffs, and every warning. Show the card text as given, do not shorten the diffs. When the proposal has a `part_card` (it adds a part the person does not have), show that too, word for word, under the heading "About this part". Then ask in one short question: accept, skip or later. When a part was merged into another, its remove card and the add card of the new part belong together: show them one after another, then accept both in the same `apply --proposals` run (any order works, the engine only moves ownership and deletes nothing the new part ships). If you postpone or skip an add card, postpone its remove cards too.
-4. `risky` pointers (env, permissions, apiKeyHelper, MCP servers) or `ask_alone`: the person must type confirm (Other field) to accept. Without it, treat the answer as later. A hook is not in `risky`: Accept is enough, after the card with its diff and warning.
-5. `held` files and `settings_conflicts` in a card: say the person's own file or setting differs and ask whether to keep theirs or take the new one (`--keep`/`--overwrite`, `--accept-settings`). A `local-edit-remove` question (a file the part no longer ships, which the person edited): ask whether to keep it or remove it (`--answers <dest>=keep|revert`).
-6. `apply --proposals a,b --answers c=skip,d=later --confirm-risky a ...`. If exit 2, answer the questions and run again. A proposal answered later comes back next time; skip does not.
-7. Show `result.steps` and `result.settings_skipped` as in the first run, and name what `result.removed`, `result.kept` and `result.warnings` list.
-8. One-screen report.
+One-of questions (`kind: one-of`, for example sessions): at most one of the parts may be installed, never pass two. If a part of the same question is installed, tell the person the new one replaces it and ask yes. Then see Remove one part for the old one (`uninstall --parts <old> --plan`, then apply) and then continue with the add.
+
+Run `update --parts <id> --plan --json`, show it as in Update, one yes, then run it without `--plan`. This also brings the other installed parts up to date; the plan says what changes.
+
+## Update
+
+1. `update --plan --json`.
+2. If `engine_update` is true: say the sync tool itself has an update (`engine_files`), ask yes, run `update --json` (it updates only the tool), then start Update again.
+3. Show in plain words, one short list: the move from `from_tag` to `tag`; for each entry of `changes` its tag, date, `lines` and Settings lines (`settings`); `rules_changed`; setting conflicts (ask once per setting); `retired` parts (left as they are); parts in `skipped` or `unavailable`. When `tag` is null there is no change list: say so.
+4. Offer `new_parts` without installing: title and `use_when`. Parts in `new_parts` with `selected: false` are installed only when the person says yes: add `--parts <id>` (see Add a part for one-of parts and conditions).
+5. Show diffs only when asked: `update --plan --diff <dest>` (or `all`), then show `diffs`.
+6. When `nothing_to_do` is true and there are no new parts, say it is all up to date and stop.
+7. Ask one question: "Update" or "Not now". On yes run `update --json` with the flags (`--parts`, answers). Answer exit-2 questions one at a time.
+8. Handle `steps`. If `repo_advanced` is false, say the recorded version stays until the parts in `pending` or the kept files are dealt with. One-screen report.
+
+## Remove one part
+
+For "remove <part>". Core and sync-engine cannot be removed this way. Run `uninstall --parts <id> --plan --json`. Show `parts`, `files`, `settings`, `mcp`, `outside` in plain words, and say the rest stays and the rule file `rules/claude-manners.md` is written again without this part. Answer questions as above. Ask yes or no, then run the same command without `--plan`. The result has `partial: true` and `removed_parts`. Offer the `outside` items as in Remove everything. One-screen report.
 
 ## Roll back
 
-1. "Roll back my last sync": `rollback --last --plan --json` (said again, it goes one more run back). "Undo my rollback": `rollback --redo --plan --json`. "Go back to version X": `rollback --to X --plan --json`. Use `versions --json` to list versions and runs when the person is not sure.
-2. Show the plan in plain words: files that change back, settings that revert, MCP servers removed, proposals that will be offered again. Ask yes or no. Apply only after a yes.
-3. For each local edit in `asks` ask: keep my file, or revert it (a backup is kept). Pass `--answers path=keep` or `path=revert`.
-4. Run the same command without `--plan`, with the answers.
-5. One-screen report.
+1. "Roll back my last sync": `rollback --last --plan --json` (said again, it goes one more run back). "Undo my rollback": `rollback --redo --plan --json`. "Go back to version X": `rollback --to X --plan --json`. Use `versions --json` (`tags`, `runs`, `current`) when the person is not sure which version.
+2. Show `plan` in plain words: `files` (what is put back, removed or restored), `settings.pointers` (reverted), `mcp`, `problems`, `target_tag`. Ask yes or no.
+3. On yes run the same command without `--plan`. A `rollback-ask` question is a file the person edited: keep it or revert it (a backup is kept): `--answers <dest>=keep` or `=revert`.
+4. One-screen report (`tag` is the version now).
 
 ## Remove everything
 
-For "remove claude-manners", "uninstall my setup" and the like. Do only steps 1 and 2 of "Start of every run", then:
+For "remove claude-manners" and "uninstall my setup". Do only steps 1 to 3 of "Start of every run", then:
 
 1. `uninstall --plan --json`. If `nothing_installed` is true, say so and stop.
-2. Show the plan in plain words with counts: parts (`parts`), files deleted (`plan.files` with action delete), files put back to what the person had before (action put), settings reverted (`plan.settings.pointers`), MCP servers removed (`plan.mcp`), settings entries that run a removed file (`orphan_settings`), and files the person edited (`plan.asks`). Then say what stays: the clone (`left.clone`), the state folder with every backup (`left.state_folder`), seed files that may hold their tokens (`left.seed_files`), lines in their own CLAUDE.md or rules that still mention it (`mentions`), what the parts did outside the Claude folder (`outside`) and MCP servers the tool did not record (`mcp_unrecorded`). Name `warnings` too.
-3. Ask once with AskUserQuestion. With edited files (`plan.asks` not empty): "Remove it all, keep my edited files (Recommended)", "Remove it all, my edited files too", "Cancel". Without: "Remove it all", "Cancel". Do nothing without a yes.
-4. `uninstall --json --answers <dest>=keep|revert ...`, one pair per edited file (keep for the first option, revert for the second). The tool deletes its own files last, so it is gone afterwards. If it stops with an error and the tool is gone, run `node "<left.clone>/sync/sync.mjs" uninstall --json` with the same answers instead.
-5. Report in at most 10 lines: what was removed, what came back, what was kept, every warning. Say that the `redo` command in the result brings everything back at once.
-6. Then offer, one by one, each only after a yes: every `mcp_unrecorded` server (`claude mcp remove <name>`), every `outside` item (a scheduled task first, then plugins with Claude Code's own plugin commands, npm globals, environment variables), and the `mentions` lines (show the line, edit it only after a yes). Never do any of this when `CLAUDE_SETUP_TEST=1` is set.
-7. Say what stays and how to delete the clone and the state folder, only if the person asks for that. Tell them to start a new Claude Code session.
+2. Show in plain words with counts: `parts`; `files` by `action` (`delete`: removed, `put`: the file they had before comes back, `untrack`: already gone); `settings` (revert); `mcp`; `problems`. Then what stays: `stays.clone`, `stays.backups`, `stays.files`. Name `warnings`. Say that the rule file `rules/claude-manners.md` goes too.
+3. Answer `questions` one at a time (edited files, changed settings). Then ask once: "Remove it all" or "Cancel". Do nothing without a yes. Backups stay unless the person asks to delete them too: then add `--delete-backups`.
+4. `uninstall --json` with the answer flags. The tool deletes its own files last, so it is gone afterwards. If it stops with an error and the tool is gone, run `node "<stays.clone>/sync/sync.mjs" uninstall --json` with the same flags.
+5. Report in at most 10 lines: `removed`, `restored`, `kept`, `settings_reverted`, `settings_conflicts` (left as the person has them), every warning.
+6. Then offer, one by one and only after a yes, each item of `outside`: show `text` and `undo`, run `undo` yourself only when it is a command. Never do this when `CLAUDE_SETUP_TEST=1` is set.
+7. Say what stays. Tell the person to start a new Claude Code session.
 
 ## Other commands
 
-- `values --json` lists fill-ins; `values set key=value` stores one. Say it takes effect on the next update of that part, or now with `install --parts <part>`.
-- `verify --json` runs each installed part's checks and looks for missing files; report passes and failures. `notes` names hooks that are not in settings.json: say it and offer `install --parts <part>`; it is fine when the person removed them.
-- `adopt --plan --json` shows what taking over an older setup-pack install (a rules/setup-pack folder) would do. First name every part it found, from `part_list`: one line each with the title, the `summary` and how many files it brings up to date (`files_written`; say "nothing changes" for 0). Then say which files are kept because the person edited or made them, and which settings it leaves alone. Say it backs up and replaces that folder, ask yes, then run `adopt --json`. If `settings_not_applied` is not empty, offer `install --parts <those parts>` for them.
+- `values --json` lists fill-ins; `values set key=value` stores one. It takes effect on the next update of that part.
+- `verify --json` runs each installed part's checks; report passes and failures. `notes` names hooks that are not in settings.json: say it; it is fine when the person removed them.
 - `versions --json` shows tags and the person's runs.
 
 ## One-screen report
 
-Plain list, at most 10 lines: what was installed or changed, what was skipped or postponed, what was rolled back, files held because of the person's edits, steps still waiting for them, and the version now. No file-by-file retelling.
+Plain list, at most 10 lines: what was installed or changed, what was skipped, what was rolled back, files held because of the person's edits (`held`), steps still waiting for them, and the version now. No file-by-file retelling.
 
-When the run lists `held` files (the person edited them) and the skill `claude-manners-contribute` is installed, offer once, in one line, to suggest them to claude-manners ("suggest this to claude-manners"). Skip a file whose current sha256 is already in `<config>/state/claude-manners/contribute-seen.json` with any answer. When the person declines, add `{ "<dest>": { "hash": "<sha256 hex>", "answer": "no", "at": "<ISO>" } }` to that file (create it if missing, keep the other entries).
+When the run lists `held` files and the skill `claude-manners-contribute` is installed, offer once, in one line, to suggest them to claude-manners ("suggest this to claude-manners"). That skill keeps its own record of what the person already answered.

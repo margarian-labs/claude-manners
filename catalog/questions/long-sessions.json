@@ -1,0 +1,8 @@
+{
+  "id": "long-sessions",
+  "title": "Long sessions",
+  "order": 2,
+  "kind": "multi",
+  "intro": "Help for sessions that grow long: recovery after compaction, a better compaction summary, a smaller compaction window, and handoff to a new session.",
+  "condition": null
+}

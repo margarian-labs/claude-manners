@@ -15,6 +15,7 @@ const fragments = [
   ['settings-snippet.json', readJson(snippetFile)],
 ];
 const fragment = (name) => fragments.find(([n]) => n === name)[1];
+const fixtureFragment = (name) => readJson(path.join(repo, 'tests', 'fixtures', 'settings-merge', name));
 
 let root;
 let saved;
@@ -65,7 +66,7 @@ const base = () => ({
 
 test('add into a missing file', () => {
   const file = newFile();
-  const frag = fragment('env-basics.json');
+  const frag = fixtureFragment('env-basics.json');
   const { ops, written, skipped } = run(file, frag);
   assert.deepEqual(kinds(ops), ['add', 'add']);
   assert.deepEqual(read(file), frag);
@@ -150,7 +151,7 @@ test('hooks: a group without matcher matches matcher ""', () => {
 
 test('hooks: new group for a new matcher, new event, existing no-matcher group reused', () => {
   const file = newFile(base());
-  const { ops, written } = run(file, fragment('hooks-telegram.json'));
+  const { ops, written } = run(file, fixtureFragment('hooks-two-events.json'));
   assert.deepEqual(kinds(ops), ['add', 'add', 'add']);
   assert.equal(ops[2].pointer, '/hooks/PreToolUse/-');
   assert.deepEqual(ops[2].match, { matcher: 'AskUserQuestion' });
@@ -266,7 +267,7 @@ test('a created container the user filled meanwhile is not pruned', () => {
 
 test('revert with a changed value is a conflict and leaves it untouched', () => {
   const file = newFile({ other: true });
-  const { written } = run(file, fragment('env-basics.json'));
+  const { written } = run(file, fixtureFragment('env-basics.json'));
   const s = read(file);
   s.env.PYTHONUTF8 = '0';
   fs.writeFileSync(file, JSON.stringify(s));
@@ -290,7 +291,7 @@ test('revert of a changed hook is a conflict and leaves it untouched', () => {
 
 test('revert keeps an unrelated key the user added later', () => {
   const file = newFile({ a: 1 });
-  const { written } = run(file, fragment('env-basics.json'));
+  const { written } = run(file, fixtureFragment('env-basics.json'));
   const s = read(file);
   s.env.MINE = 'keep';
   s.extra = { x: 1 };
@@ -302,7 +303,7 @@ test('revert keeps an unrelated key the user added later', () => {
 
 test('revert of a hook finds it by match even when indexes shifted', () => {
   const file = newFile(base());
-  const { written } = run(file, fragment('hooks-telegram.json'));
+  const { written } = run(file, fixtureFragment('hooks-two-events.json'));
   const s = read(file);
   s.hooks.Stop.unshift({ matcher: 'zzz', hooks: [{ type: 'command', command: 'z.sh' }] });
   s.hooks.PreToolUse.unshift({ matcher: 'new', hooks: [{ type: 'command', command: 'n.sh' }] });
@@ -392,7 +393,7 @@ test('plan does not mutate its inputs, ops do not alias the fragment', () => {
 });
 
 test('pruneSkillOverrides keeps only installed skills', () => {
-  const frag = fragment('skill-overrides.json');
+  const frag = fixtureFragment('skill-overrides.json');
   const before = Object.keys(frag.skillOverrides).length;
   const out = pruneSkillOverrides(frag, new Set(['architecture', 'plugin-authoring', 'not-in-fragment']));
   assert.deepEqual(out, { skillOverrides: { architecture: 'off', 'plugin-authoring': 'off' } });

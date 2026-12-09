@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { emptyState, finishRun, findCrashedRun, load, newRun, runDirOf, save, stateFile } from '../../sync/lib/state.mjs';
+import { emptyState, finishRun, findCrashedRun, installedIds, load, newRun, runDirOf, save, stateFile } from '../../sync/lib/state.mjs';
 
 let root;
 let cfg;
@@ -28,6 +28,9 @@ test('load returns the default v1 state when nothing is saved', () => {
   assert.deepEqual(s, emptyState());
   assert.equal(s.version, 1);
   assert.deepEqual(s.runs, []);
+  assert.deepEqual(s.steps, []);
+  assert.deepEqual(s.seen, []);
+  assert.equal('answers' in s, false);
 });
 
 test('save writes state.json and keeps the previous version as state.json.bak', () => {
@@ -39,7 +42,7 @@ test('save writes state.json and keeps the previous version as state.json.bak', 
   save(s);
   assert.equal(JSON.parse(fs.readFileSync(stateFile() + '.bak', 'utf8')).values.k, 'one');
   assert.equal(load().values.k, 'two');
-  assert.equal(stateFile(), path.join(cfg, 'state', 'claude-manners', 'state.json'));
+  assert.equal(stateFile(), path.join(cfg, 'claude-manners', 'state', 'state.json'));
 });
 
 test('load rejects an unknown version and fills missing keys', () => {
@@ -61,8 +64,9 @@ test('newRun makes a started run with a backup dir, snapshot and a unique id', (
   assert.equal(r2.id, '20261123-090808');
   assert.equal(r1.status, 'started');
   assert.equal(r1.kind, 'apply');
-  assert.equal(r1.backup, 'state/claude-manners/backups/2026-11-23/20261123-090807');
-  assert.equal(runDirOf(r1, cfg), path.join(cfg, 'state', 'claude-manners', 'backups', '2026-11-23', r1.id));
+  assert.equal('proposals' in r1, false);
+  assert.equal(r1.backup, 'claude-manners/backups/2026-11-23/20261123-090807');
+  assert.equal(runDirOf(r1, cfg), path.join(cfg, 'claude-manners', 'backups', '2026-11-23', r1.id));
   assert.deepEqual(s.runs.map((r) => r.id), [r1.id, r2.id]);
   const snap = JSON.parse(fs.readFileSync(path.join(runDirOf(r1, cfg), 'state-before.json'), 'utf8'));
   assert.deepEqual(snap.files, { 'a/b.txt': { hash: 'h' } });
@@ -88,8 +92,28 @@ test('state functions refuse a config dir outside the test root', () => {
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-out-'));
   try {
     assert.throws(() => save(emptyState(), outside), /refusing/);
-    assert.equal(fs.existsSync(path.join(outside, 'state')), false);
+    assert.equal(fs.existsSync(path.join(outside, 'claude-manners')), false);
   } finally {
     fs.rmSync(outside, { recursive: true, force: true });
   }
+});
+
+test('installedIds lists the parts that are not marked uninstalled', () => {
+  assert.deepEqual(installedIds({ parts: { a: { installed: true }, b: { installed: false }, c: {} } }), ['a', 'c']);
+  assert.deepEqual(installedIds({}), []);
+});
+
+test('save writes parts.json with the installed ids and leaves an identical file alone', () => {
+  const file = path.join(cfg, 'claude-manners', 'state', 'parts.json');
+  const s = emptyState();
+  s.parts = { zeta: { installed: true, at_commit: 'x' }, alpha: { installed: true, at_commit: 'x' }, gone: { installed: false, at_commit: 'x' } };
+  save(s);
+  assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify({ parts: ['alpha', 'zeta'] }, null, 2) + '\n');
+  const before = fs.statSync(file).mtimeMs;
+  s.values.other = 1;
+  save(s);
+  assert.equal(fs.statSync(file).mtimeMs, before);
+  delete s.parts.zeta;
+  save(s);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { parts: ['alpha'] });
 });

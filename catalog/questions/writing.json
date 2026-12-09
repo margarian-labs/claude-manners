@@ -1,0 +1,8 @@
+{
+  "id": "writing",
+  "title": "Writing",
+  "order": 7,
+  "kind": "multi",
+  "intro": "Skills for text other people will read.",
+  "condition": null
+}

@@ -1,0 +1,8 @@
+{
+  "id": "answer-style",
+  "title": "Answer style",
+  "order": 6,
+  "kind": "multi",
+  "intro": "How Claude words its answers.",
+  "condition": null
+}

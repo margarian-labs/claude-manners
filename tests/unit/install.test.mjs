@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import * as merge from '../../sync/lib/settings-merge.mjs';
-import { applyPlan, destKey, expandFiles, planDropped, planPart, render, setConstLine, setFrontmatter, settingIdentity, shippedSettingIds } from '../../sync/lib/install.mjs';
+import { applyPlan, bytesFor, destKey, expandFiles, findCollisions, planDropped, planPart, render, renderBytes, setConstLine, setFrontmatter } from '../../sync/lib/install.mjs';
 import { git, headCommit } from '../../sync/lib/repo.mjs';
 import { catalogAt } from '../../sync/lib/rollback.mjs';
 import { finishRun, newRun, runDirOf, save } from '../../sync/lib/state.mjs';
@@ -17,7 +17,6 @@ let cfg;
 let repo;
 let c1;
 let state;
-const HOME = 'C:\\Users\\some.one';
 const saved = { ...process.env };
 
 const raw = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -27,9 +26,10 @@ const write = (rel, text, base = repo) => {
   fs.writeFileSync(p, text);
 };
 const entry = (id, extra) => ({
-  id, title: id, group: 'tools', level: 'optional', summary: 's', needs: [], files: [], settings: [], rules: [], mcp: [], plugins: [], values: [],
-  user_steps: [], machine_steps: [], verify: [], tokens_always_on: { value: null, how: 'not measured yet' }, quality: 'tried', risk: 'r', ask_alone: false, license: null, ...extra,
+  id, title: id, question: 'planning', parent: null, level: 'optional', default_ticked: false, needs: [], files: [], settings: [], mcp: [], plugins: [], values: [],
+  user_steps: [], machine_steps: [], verify: [], license: null, ...extra,
 });
+const val = (key, type, def, target, extra) => ({ key, type, default: def, ask: key, target, ...extra });
 const putEntry = (e) => write(`catalog/${e.id}.json`, JSON.stringify(e, null, 2));
 const commit = (msg) => {
   git(['add', '-A'], repo);
@@ -39,24 +39,24 @@ const commit = (msg) => {
 
 const ALPHA = entry('alpha', {
   files: [
-    { src: 'payload/hooks/alpha.js', dest: 'hooks/alpha.js', mode: 'rendered' },
-    { src: 'payload/hooks/plain.sh', dest: 'hooks/plain.sh', mode: 'managed' },
+    { src: 'payload/hooks/alpha.js', dest: 'claude-manners/hooks/alpha.js', mode: 'rendered' },
+    { src: 'payload/hooks/plain.sh', dest: 'claude-manners/hooks/plain.sh', mode: 'managed' },
     { src: 'payload/skills/s1', dest: 'skills/s1', mode: 'managed' },
-    { src: 'payload/seed/seed.json', dest: 'tools/seed.json', mode: 'seed' },
+    { src: 'payload/seed/seed.json', dest: 'claude-manners/tools/seed.json', mode: 'seed' },
+    { src: 'payload/docs/alpha.md', dest: 'claude-manners/docs/alpha.md', mode: 'rendered' },
   ],
-  rules: ['payload/rules/alpha.md'],
   settings: ['payload/settings/frag.json', 'payload/settings/skills.json'],
   mcp: [{ name: 'srv', config: { command: 'x' } }],
-  machine_steps: ['do a thing outside the config dir'],
+  machine_steps: [{ run: 'do a thing', undo: 'undo it', ask: 'Do a thing outside the config dir?' }],
   user_steps: ['log in'],
   values: [
-    { key: 'LABELS', file: 'hooks/alpha.js', ask: 'labels', default: '{}' },
-    { key: 'who', file: 'rules/alpha.md', ask: 'who', default: 'World' },
+    val('LABELS', 'string', '{}', { file: 'claude-manners/hooks/alpha.js' }),
+    val('who', 'string', 'World', { file: 'claude-manners/docs/alpha.md' }),
   ],
 });
 const BETA = entry('beta', {
   files: [{ src: 'payload/agents/ag.md', dest: 'agents/ag.md', mode: 'rendered' }],
-  values: [{ key: 'agent_model', file: 'agents/ag.md', frontmatter: 'model', ask: 'model', default: 'fable' }],
+  values: [val('agent_model', 'string', 'fable', { file: 'agents/ag.md', frontmatter: 'model' })],
 });
 
 before(() => {
@@ -76,7 +76,7 @@ before(() => {
   write('payload/skills/s1/SKILL.md', 'skill v1\n');
   write('payload/skills/s1/ref/a.md', 'ref v1\n');
   write('payload/seed/seed.json', '{"seed":1}\n');
-  write('payload/rules/alpha.md', 'Hello {{who}} v1\n');
+  write('payload/docs/alpha.md', 'Hello {{who}} v1\n');
   write('payload/settings/frag.json', JSON.stringify({ env: { A_KEY: '1', B_KEY: 'x' } }));
   write('payload/settings/skills.json', JSON.stringify({ skillOverrides: { s1: 'off', ghost: 'off' } }));
   write('payload/agents/ag.md', '---\nname: ag\nmodel: opus\n---\nbody v1\n');
@@ -85,7 +85,7 @@ before(() => {
   c1 = commit('v1');
 
   write('notes/user.txt', 'user notes\r\n', cfg);
-  write('hooks/plain.sh', 'user plain\r\nsecond line\r\n', cfg);
+  write('claude-manners/hooks/plain.sh', 'user plain\r\nsecond line\r\n', cfg);
   write('settings.json', JSON.stringify({ theme: 'dark', env: { USER_KEY: '1' } }, null, 2) + '\n', cfg);
   state = emptyState();
   state.values = { LABELS: '{"web":"WEB"}', who: 'Alex', agent_model: 'opus' };
@@ -99,7 +99,7 @@ after(() => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-const ctxFor = (run, extra = {}) => ({ repo, commit: c1, configDir: cfg, state, values: state.values, runDir: runDirOf(run, cfg), home: HOME, merge, ...extra });
+const ctxFor = (run, extra = {}) => ({ repo, commit: c1, configDir: cfg, state, values: state.values, runDir: runDirOf(run, cfg), merge, ...extra });
 function applyAll(extra = {}, ids = ['alpha', 'beta']) {
   const run = newRun(state, 'apply', state.repo.commit, c1, cfg);
   save(state, cfg);
@@ -117,8 +117,11 @@ function applyAll(extra = {}, ids = ['alpha', 'beta']) {
 
 test('helpers: destKey, render, setFrontmatter, setConstLine', () => {
   assert.equal(destKey('hooks\\a.js'), 'hooks/a.js');
-  assert.equal(destKey('{memory_dir}/note.md', HOME), 'projects/C--Users-some-one/memory/note.md');
-  for (const bad of ['../x', '/abs', 'C:/x', 'settings.json', 'backups/x', 'state/claude-manners/state.json', 'state/claude-setup/state.json', 'a/../../x']) assert.throws(() => destKey(bad), /bad or reserved/, bad);
+  assert.equal(destKey('claude-manners/hooks/a.js'), 'claude-manners/hooks/a.js');
+  assert.equal(destKey('state/claude-manners/state.json'), 'state/claude-manners/state.json');
+  assert.equal(destKey('backups/x'), 'backups/x');
+  const reserved = ['../x', '/abs', 'C:/x', 'settings.json', '.claude.json', 'a/../../x', 'rules/claude-manners.md', 'claude-manners/state', 'claude-manners/state/state.json', 'claude-manners\\state\\parts.json', 'claude-manners/backups', 'claude-manners/backups/2026-01-01/x'];
+  for (const bad of reserved) assert.throws(() => destKey(bad), /bad or reserved/, bad);
   assert.equal(render('a {{k}} b {{k}}', { k: 1 }), 'a 1 b 1');
   assert.equal(render('{{ not a key }} {{9}}', {}), '{{ not a key }} {{9}}');
   assert.throws(() => render('{{missing}}', {}), /no value for/);
@@ -131,9 +134,9 @@ test('helpers: destKey, render, setFrontmatter, setConstLine', () => {
   assert.throws(() => setConstLine('const Other = 1;\n', 'K', 'x', 'f.js'), /not found/);
 });
 
-test('expandFiles expands folders per file and rules flat', () => {
-  const items = expandFiles(ALPHA, repo, c1, { home: HOME });
-  assert.deepEqual(items.map((i) => i.dest), ['hooks/alpha.js', 'hooks/plain.sh', 'skills/s1/SKILL.md', 'skills/s1/ref/a.md', 'tools/seed.json', 'rules/alpha.md']);
+test('expandFiles expands folders per file', () => {
+  const items = expandFiles(ALPHA, repo, c1);
+  assert.deepEqual(items.map((i) => i.dest), ['claude-manners/hooks/alpha.js', 'claude-manners/hooks/plain.sh', 'skills/s1/SKILL.md', 'skills/s1/ref/a.md', 'claude-manners/tools/seed.json', 'claude-manners/docs/alpha.md']);
   assert.throws(() => expandFiles(entry('x', { files: [{ src: 'payload/none', dest: 'n', mode: 'managed' }] }), repo, c1), /does not exist/);
 });
 
@@ -142,11 +145,11 @@ test('plan for a first install: writes, existing user file, mcp and machine step
   const plan = planPart(ALPHA, ctxFor(run));
   assert.deepEqual(plan.conflicts, []);
   const by = Object.fromEntries(plan.ops.map((o) => [o.dest, o]));
-  assert.equal(by['hooks/plain.sh'].why, 'replaces-user-file');
-  assert.equal(by['hooks/alpha.js'].why, 'new');
-  assert.equal(by['tools/seed.json'].why, 'seed');
+  assert.equal(by['claude-manners/hooks/plain.sh'].why, 'replaces-user-file');
+  assert.equal(by['claude-manners/hooks/alpha.js'].why, 'new');
+  assert.equal(by['claude-manners/tools/seed.json'].why, 'seed');
   assert.deepEqual(plan.mcp, [{ name: 'srv', config: { command: 'x' }, part: 'alpha', action: 'add' }]);
-  assert.deepEqual(plan.machine_steps, ['do a thing outside the config dir']);
+  assert.deepEqual(plan.machine_steps, ALPHA.machine_steps);
   assert.ok(plan.settingsConflicts.length === 0);
   assert.doesNotThrow(() => JSON.stringify(plan));
   assert.equal('bytes' in JSON.parse(JSON.stringify(plan)).ops[0], false);
@@ -156,28 +159,28 @@ test('plan for a first install: writes, existing user file, mcp and machine step
 
 test('first install: exact files, existed_before backup, tracking, settings, user data untouched', () => {
   const userNotes = raw(path.join(cfg, 'notes', 'user.txt'));
-  const userPlain = fs.readFileSync(path.join(cfg, 'hooks', 'plain.sh'));
+  const userPlain = fs.readFileSync(path.join(cfg, 'claude-manners', 'hooks', 'plain.sh'));
   const { run, out } = applyAll();
 
-  assert.equal(fs.readFileSync(path.join(cfg, 'hooks/alpha.js'), 'utf8'), 'const LABELS = {"web":"WEB"};\nconst ROOT = 1;\nmodule.exports = { LABELS, ROOT };\n');
-  assert.equal(fs.readFileSync(path.join(cfg, 'rules/alpha.md'), 'utf8'), 'Hello Alex v1\n');
+  assert.equal(fs.readFileSync(path.join(cfg, 'claude-manners/hooks/alpha.js'), 'utf8'), 'const LABELS = {"web":"WEB"};\nconst ROOT = 1;\nmodule.exports = { LABELS, ROOT };\n');
+  assert.equal(fs.readFileSync(path.join(cfg, 'claude-manners/docs/alpha.md'), 'utf8'), 'Hello Alex v1\n');
   assert.equal(fs.readFileSync(path.join(cfg, 'agents/ag.md'), 'utf8'), '---\nname: ag\nmodel: opus\n---\nbody v1\n');
-  assert.equal(fs.readFileSync(path.join(cfg, 'hooks/plain.sh'), 'utf8'), 'echo plain v1\n');
+  assert.equal(fs.readFileSync(path.join(cfg, 'claude-manners/hooks/plain.sh'), 'utf8'), 'echo plain v1\n');
   assert.equal(fs.readFileSync(path.join(cfg, 'skills/s1/ref/a.md'), 'utf8'), 'ref v1\n');
-  assert.equal(fs.readFileSync(path.join(cfg, 'tools/seed.json'), 'utf8'), '{"seed":1}\n');
+  assert.equal(fs.readFileSync(path.join(cfg, 'claude-manners/tools/seed.json'), 'utf8'), '{"seed":1}\n');
 
   const f = state.files;
-  assert.equal(f['hooks/plain.sh'].existed_before, true);
-  assert.ok(f['hooks/plain.sh'].backup.startsWith('state/claude-manners/backups/'));
-  assert.deepEqual(fs.readFileSync(path.join(cfg, ...f['hooks/plain.sh'].backup.split('/'))), userPlain);
-  for (const k of ['hooks/alpha.js', 'rules/alpha.md', 'skills/s1/SKILL.md', 'skills/s1/ref/a.md', 'agents/ag.md']) {
+  assert.equal(f['claude-manners/hooks/plain.sh'].existed_before, true);
+  assert.ok(f['claude-manners/hooks/plain.sh'].backup.startsWith('claude-manners/backups/'));
+  assert.deepEqual(fs.readFileSync(path.join(cfg, ...f['claude-manners/hooks/plain.sh'].backup.split('/'))), userPlain);
+  for (const k of ['claude-manners/hooks/alpha.js', 'claude-manners/docs/alpha.md', 'skills/s1/SKILL.md', 'skills/s1/ref/a.md', 'agents/ag.md']) {
     assert.equal(f[k].existed_before, false, k);
     assert.equal(f[k].backup, null, k);
     assert.equal(f[k].commit, c1);
   }
-  assert.equal(f['tools/seed.json'].mode, 'seed');
-  assert.equal(f['hooks/alpha.js'].mode, 'rendered');
-  assert.equal(f['rules/alpha.md'].mode, 'managed');
+  assert.equal(f['claude-manners/tools/seed.json'].mode, 'seed');
+  assert.equal(f['claude-manners/hooks/alpha.js'].mode, 'rendered');
+  assert.equal(f['claude-manners/docs/alpha.md'].mode, 'rendered');
   assert.equal(f['agents/ag.md'].part, 'beta');
 
   assert.equal(raw(path.join(cfg, 'notes', 'user.txt')), userNotes);
@@ -192,9 +195,10 @@ test('first install: exact files, existed_before backup, tracking, settings, use
   assert.equal(state.mcp.srv, undefined);
 
   const events = readJournal(runDirOf(run, cfg));
-  assert.ok(events.some((e) => e.ev === 'file' && e.dest === 'hooks/plain.sh' && e.existed === true && e.backup));
+  assert.ok(events.some((e) => e.ev === 'file' && e.dest === 'claude-manners/hooks/plain.sh' && e.existed === true && e.backup));
   assert.ok(events.some((e) => e.ev === 'settings-begin') && events.some((e) => e.ev === 'settings-end'));
-  assert.equal(JSON.parse(fs.readFileSync(path.join(cfg, 'state', 'claude-manners', 'state.json'), 'utf8')).parts.alpha.installed, true);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(cfg, 'claude-manners', 'state', 'state.json'), 'utf8')).parts.alpha.installed, true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(cfg, 'claude-manners', 'state', 'parts.json'), 'utf8')), { parts: ['alpha', 'beta'] });
 });
 
 test('second install is a no-op', () => {
@@ -214,51 +218,51 @@ test('second install is a no-op', () => {
 });
 
 test('seed files are never rewritten or reported', () => {
-  fs.writeFileSync(path.join(cfg, 'tools/seed.json'), '{"mine":true}\n');
+  fs.writeFileSync(path.join(cfg, 'claude-manners/tools/seed.json'), '{"mine":true}\n');
   const run = newRun(state, 'apply', c1, c1, cfg);
   const plan = planPart(ALPHA, ctxFor(run));
-  assert.ok(!plan.ops.some((o) => o.dest === 'tools/seed.json'));
+  assert.ok(!plan.ops.some((o) => o.dest === 'claude-manners/tools/seed.json'));
   assert.deepEqual(plan.conflicts, []);
-  fs.rmSync(path.join(cfg, 'tools/seed.json'));
-  assert.ok(!planPart(ALPHA, ctxFor(run)).ops.some((o) => o.dest === 'tools/seed.json'));
+  fs.rmSync(path.join(cfg, 'claude-manners/tools/seed.json'));
+  assert.ok(!planPart(ALPHA, ctxFor(run)).ops.some((o) => o.dest === 'claude-manners/tools/seed.json'));
   finishRun(state, run);
 });
 
 test('local edit is a conflict; apply refuses; keep marks held; overwrite backs up and writes', () => {
-  const p = path.join(cfg, 'hooks/alpha.js');
+  const p = path.join(cfg, 'claude-manners/hooks/alpha.js');
   const mine = fs.readFileSync(p, 'utf8') + '// my edit\n';
   fs.writeFileSync(p, mine);
   const run = newRun(state, 'apply', c1, c1, cfg);
 
   let plan = planPart(ALPHA, ctxFor(run));
   assert.equal(plan.conflicts.length, 1);
-  assert.equal(plan.conflicts[0].dest, 'hooks/alpha.js');
+  assert.equal(plan.conflicts[0].dest, 'claude-manners/hooks/alpha.js');
   assert.equal(plan.conflicts[0].reason, 'local-edit');
   assert.throws(() => applyPlan(plan, ctxFor(run)), /unresolved local edits/);
   assert.equal(fs.readFileSync(p, 'utf8'), mine);
 
-  const keepCtx = ctxFor(run, { keep: ['hooks/alpha.js'] });
+  const keepCtx = ctxFor(run, { keep: ['claude-manners/hooks/alpha.js'] });
   plan = planPart(ALPHA, keepCtx);
   assert.deepEqual(plan.conflicts, []);
   assert.deepEqual(plan.ops.map((o) => o.kind), ['hold']);
   const res = applyPlan(plan, keepCtx);
-  assert.deepEqual(res.held, ['hooks/alpha.js']);
-  assert.equal(state.files['hooks/alpha.js'].held, true);
+  assert.deepEqual(res.held, ['claude-manners/hooks/alpha.js']);
+  assert.equal(state.files['claude-manners/hooks/alpha.js'].held, true);
   assert.equal(fs.readFileSync(p, 'utf8'), mine);
 
   plan = planPart(ALPHA, ctxFor(run));
   assert.deepEqual(plan.conflicts, []);
-  assert.deepEqual(plan.held, ['hooks/alpha.js']);
+  assert.deepEqual(plan.held, ['claude-manners/hooks/alpha.js']);
   assert.deepEqual(plan.ops, []);
 
-  const owCtx = ctxFor(run, { overwrite: ['hooks/alpha.js'] });
+  const owCtx = ctxFor(run, { overwrite: ['claude-manners/hooks/alpha.js'] });
   plan = planPart(ALPHA, owCtx);
   assert.equal(plan.ops[0].why, 'overwrite-local-edit');
   applyPlan(plan, owCtx);
   assert.equal(fs.readFileSync(p, 'utf8'), 'const LABELS = {"web":"WEB"};\nconst ROOT = 1;\nmodule.exports = { LABELS, ROOT };\n');
-  assert.equal(state.files['hooks/alpha.js'].held, false);
-  assert.equal(fs.readFileSync(path.join(runDirOf(run, cfg), 'files/hooks/alpha.js'), 'utf8'), mine);
-  assert.equal(state.files['hooks/alpha.js'].existed_before, false);
+  assert.equal(state.files['claude-manners/hooks/alpha.js'].held, false);
+  assert.equal(fs.readFileSync(path.join(runDirOf(run, cfg), 'files/claude-manners/hooks/alpha.js'), 'utf8'), mine);
+  assert.equal(state.files['claude-manners/hooks/alpha.js'].existed_before, false);
   finishRun(state, run);
 });
 
@@ -267,9 +271,9 @@ test('a changed value rewrites the rendered file; a deleted managed file is rest
   const run = newRun(state, 'apply', c1, c1, cfg);
   let ctx = ctxFor(run);
   let plan = planPart(ALPHA, ctx);
-  assert.deepEqual(plan.ops.map((o) => [o.dest, o.why]), [['rules/alpha.md', 'update']]);
+  assert.deepEqual(plan.ops.map((o) => [o.dest, o.why]), [['claude-manners/docs/alpha.md', 'update']]);
   applyPlan(plan, ctx);
-  assert.equal(fs.readFileSync(path.join(cfg, 'rules/alpha.md'), 'utf8'), 'Hello Bob v1\n');
+  assert.equal(fs.readFileSync(path.join(cfg, 'claude-manners/docs/alpha.md'), 'utf8'), 'Hello Bob v1\n');
   fs.rmSync(path.join(cfg, 'skills/s1/SKILL.md'));
   ctx = ctxFor(run);
   plan = planPart(ALPHA, ctx);
@@ -284,9 +288,9 @@ test('a plan that went stale (file changed after planning) is refused', () => {
   state.values.who = 'Carol';
   const ctx = ctxFor(run);
   const plan = planPart(ALPHA, ctx);
-  fs.writeFileSync(path.join(cfg, 'rules/alpha.md'), 'edited meanwhile\n');
+  fs.writeFileSync(path.join(cfg, 'claude-manners/docs/alpha.md'), 'edited meanwhile\n');
   assert.throws(() => applyPlan(plan, ctx), /changed after the plan/);
-  fs.writeFileSync(path.join(cfg, 'rules/alpha.md'), 'Hello Bob v1\n');
+  fs.writeFileSync(path.join(cfg, 'claude-manners/docs/alpha.md'), 'Hello Bob v1\n');
   state.values.who = 'Bob';
   finishRun(state, run);
 });
@@ -321,10 +325,8 @@ test('test-mode guard: applyPlan refuses a config dir outside the test root and 
   }
 });
 
-const DROP_HOOK = { type: 'command', command: '~/.claude/hooks/drp.sh', timeout: 10 };
-const DROP_FRAG = { env: { DRP_KEY: '1' }, hooks: { Stop: [{ matcher: '', hooks: [DROP_HOOK] }] } };
-const DROP_USER = { theme: 'dark', hooks: { Stop: [{ matcher: '', hooks: [{ type: 'command', command: '~/.claude/hooks/other.sh' }] }] } };
-const dropDest = (f) => `tools/drp/${f}.txt`;
+
+const dropDest = (f) => `claude-manners/tools/drp/${f}.txt`;
 const dropFile = (f, mode = 'managed') => ({ src: `payload/drp/${f}.txt`, dest: dropDest(f), mode });
 let drop;
 
@@ -332,27 +334,25 @@ function dropFixture(name) {
   if (!drop) {
     for (const f of ['keep', 'old1', 'old2', 'old3', 'shared', 'seed']) write(`payload/drp/${f}.txt`, `${f} v1\n`);
     write('payload/oth/shared.txt', 'oth shared\n');
-    write('payload/drp/frag.json', JSON.stringify(DROP_FRAG));
-    const v1 = entry('drp', { files: ['keep', 'old1', 'old2', 'old3', 'shared'].map((f) => dropFile(f)).concat(dropFile('seed', 'seed')), settings: ['payload/drp/frag.json'] });
+    const v1 = entry('drp', { files: ['keep', 'old1', 'old2', 'old3', 'shared'].map((f) => dropFile(f)).concat(dropFile('seed', 'seed')) });
     putEntry(v1);
     putEntry(entry('oth'));
     const cA = commit('drop v1');
-    const v2 = entry('drp', { files: [dropFile('keep')], drop_settings: ['payload/drp/frag.json'] });
+    const v2 = entry('drp', { files: [dropFile('keep')] });
     const oth = entry('oth', { files: [{ src: 'payload/oth/shared.txt', dest: dropDest('shared'), mode: 'managed' }] });
     putEntry(v2);
     putEntry(oth);
     drop = { v1, v2, oth, cA, cB: commit('drop v2') };
   }
   const c = path.join(root, `config-drop-${name}`);
-  write('settings.json', JSON.stringify(DROP_USER, null, 2) + '\n', c);
   const st = emptyState();
   const run = newRun(st, 'apply', null, drop.cA, c);
   save(st, c);
-  const ctxA = { repo, commit: drop.cA, configDir: c, state: st, runDir: runDirOf(run, c), home: HOME, merge };
+  const ctxA = { repo, commit: drop.cA, configDir: c, state: st, runDir: runDirOf(run, c), merge };
   applyPlan(planPart(drop.v1, ctxA), ctxA);
   finishRun(st, run);
-  const ctx = { repo, commit: drop.cB, configDir: c, state: st, home: HOME, merge, catalog: new Map([['drp', drop.v2], ['oth', drop.oth]]) };
-  return { c, st, ctx, sp: path.join(c, 'settings.json') };
+  const ctx = { repo, commit: drop.cB, configDir: c, state: st, merge, catalog: new Map([['drp', drop.v2], ['oth', drop.oth]]) };
+  return { c, st, ctx };
 }
 
 test('planDropped files: a dropped file is deleted, a missing one untracked, an edited or held one asks; seeds and files another part ships are left', () => {
@@ -376,62 +376,26 @@ test('planDropped files: a dropped file is deleted, a missing one untracked, an 
   const alone = planDropped(drop.v2, { ...ctx, catalog: new Map([['drp', drop.v2]]) });
   assert.ok(alone.ops.some((o) => o.dest === dropDest('shared') && o.kind === 'delete'));
   assert.ok(!alone.ops.some((o) => o.dest === dropDest('seed') || o.dest === dropDest('keep')));
-  assert.deepEqual(planDropped(drop.v1, ctx), { ops: [], asks: [], entries: [] });
+  assert.deepEqual(planDropped(drop.v1, ctx), { ops: [], asks: [] });
 });
 
-test('planDropped settings: entries come from the present fragment hooks and values; a tracked entry brings its recorded prev and created', () => {
-  const { st, ctx, sp } = dropFixture('settings');
-  const hookKey = '/hooks/Stop/0/hooks/1#~/.claude/hooks/drp.sh';
-  assert.ok(st.settings[hookKey] && st.settings['/env/DRP_KEY']);
-  const d = planDropped(drop.v2, ctx);
-  assert.equal(d.ops.length, 3);
-  assert.deepEqual(d.entries, [
-    { key: '/env/DRP_KEY', entry: { pointer: '/env/DRP_KEY', value: '1', prev: { $absent: true }, created: ['/env'] } },
-    { key: hookKey, entry: { pointer: '/hooks/Stop/0/hooks/1', value: DROP_HOOK, prev: { $absent: true }, match: { matcher: '', command: DROP_HOOK.command }, created: ['/hooks/Stop/0'] } },
-  ]);
-  const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
-  assert.deepEqual(doc.hooks.Stop[0].hooks, [DROP_USER.hooks.Stop[0].hooks[0], DROP_HOOK]);
-
-  st.settings['/env/DRP_KEY'].prev = 'old';
-  assert.equal(planDropped(drop.v2, ctx).entries[0].entry.prev, 'old');
-  st.settings['/env/DRP_KEY'].prev = { $absent: true };
-
-  const out = merge.revert(sp, d.entries.map((e) => e.entry));
-  assert.deepEqual(out.conflicts, []);
-  assert.deepEqual(JSON.parse(fs.readFileSync(sp, 'utf8')), DROP_USER);
-
-  assert.deepEqual(planDropped(drop.v2, ctx).entries, []);
-  fs.writeFileSync(sp, JSON.stringify({ env: { DRP_KEY: 'mine' }, hooks: { Stop: [{ matcher: 'x', hooks: [DROP_HOOK] }] } }));
-  assert.deepEqual(planDropped(drop.v2, ctx).entries, []);
-});
-
-const MV_HOOK = { type: 'command', command: '~/.claude/hooks/mv.sh' };
-const MV_FRAGS = {
-  plain: { env: { MV_A: '1' } },
-  hook: { hooks: { Stop: [{ matcher: '', hooks: [MV_HOOK] }] } },
-  mixed: { env: { MV_A: '1', MV_NEW: '2' } },
-  other: { env: { MV_OTHER: '1' } },
-  multi: { env: { MV_A: '1' }, hooks: { Stop: [{ matcher: '', hooks: [MV_HOOK] }], PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'b1.sh' }, { type: 'command', command: 'b2.sh' }] }] } },
-};
-const mvRetired = () => new Map([['mvold', entry('mvold', { needs: ['cmd:retired-part'] })]]);
-const mvDest = (f) => `tools/mv/${f}.txt`;
+const mvDest = (f) => `claude-manners/tools/mv/${f}.txt`;
 const mvFiles = ['a', 'b'].map((f) => ({ src: `payload/mv/${f}.txt`, dest: mvDest(f), mode: 'managed' }));
 let mv;
 
-function mvFixture(name, fragKey, userSettings = { theme: 'dark' }) {
+function mvFixture(name) {
   if (!mv) {
     for (const f of ['a', 'b']) write(`payload/mv/${f}.txt`, `${f} v1\n`);
-    for (const [k, v] of Object.entries(MV_FRAGS)) write(`payload/mv/${k}.json`, JSON.stringify(v));
+    write('payload/mv/plain.json', JSON.stringify({ env: { MV_A: '1' } }));
     mv = { commit: commit('move fixtures') };
   }
   const c = path.join(root, `config-mv-${name}`);
-  const sp = path.join(c, 'settings.json');
-  write('settings.json', JSON.stringify(userSettings, null, 2) + '\n', c);
+  write('settings.json', JSON.stringify({ theme: 'dark' }, null, 2) + '\n', c);
   write(mvDest('a'), 'user a\n', c);
   const st = emptyState();
-  const old = entry('mvold', { files: mvFiles, settings: [`payload/mv/${fragKey}.json`] });
-  const nu = entry('mvnew', { files: mvFiles, settings: [`payload/mv/${fragKey}.json`] });
-  const ctxAt = (run, extra = {}) => ({ repo, commit: mv.commit, configDir: c, state: st, runDir: runDirOf(run, c), home: HOME, merge, ...extra });
+  const old = entry('mvold', { files: mvFiles, settings: ['payload/mv/plain.json'] });
+  const nu = entry('mvnew', { files: mvFiles, settings: ['payload/mv/plain.json'] });
+  const ctxAt = (run, extra = {}) => ({ repo, commit: mv.commit, configDir: c, state: st, runDir: runDirOf(run, c), merge, ...extra });
   const run = newRun(st, 'apply', null, mv.commit, c);
   save(st, c);
   const ctxOld = ctxAt(run);
@@ -439,11 +403,11 @@ function mvFixture(name, fragKey, userSettings = { theme: 'dark' }) {
   finishRun(st, run);
   const run2 = newRun(st, 'apply', mv.commit, mv.commit, c);
   save(st, c);
-  return { c, sp, st, old, nu, ctx: (extra) => ctxAt(run2, extra) };
+  return { c, st, old, nu, ctx: (extra) => ctxAt(run2, extra) };
 }
 
 test('move: an unchanged file owned by another part gets a track op, the new owner keeps existed_before and backup, bytes untouched', () => {
-  const { c, st, nu, ctx } = mvFixture('files', 'plain');
+  const { c, st, nu, ctx } = mvFixture('files');
   const a = st.files[mvDest('a')];
   assert.equal(a.part, 'mvold');
   assert.equal(a.existed_before, true);
@@ -466,7 +430,7 @@ test('move: an unchanged file owned by another part gets a track op, the new own
 });
 
 test('move: a held file with a user edit and keep goes to the new part and stays held', () => {
-  const { c, st, nu, ctx } = mvFixture('hold', 'plain');
+  const { c, st, nu, ctx } = mvFixture('hold');
   const p = path.join(c, mvDest('a'));
   fs.writeFileSync(p, 'a v1\nmy edit\n');
   const extra = { keep: [mvDest('a')] };
@@ -483,7 +447,7 @@ test('move: a held file with a user edit and keep goes to the new part and stays
 });
 
 test('move: the same owner stays a no-op and an unchanged untracked file is still adopted', () => {
-  const { st, old, nu, ctx } = mvFixture('same', 'plain');
+  const { st, old, nu, ctx } = mvFixture('same');
   const plan = planPart(old, ctx());
   assert.deepEqual(plan.ops, []);
   assert.equal(plan.unchanged, 2);
@@ -498,146 +462,332 @@ test('move: the same owner stays a no-op and an unchanged untracked file is stil
   assert.deepEqual(adopt.ops.map((o) => [o.kind, o.why]), [['adopt', 'same-as-existing'], ['adopt', 'same-as-existing']]);
 });
 
-test('move: a plain setting owned by another part with all keep ops moves to the new part, prev kept, settings.json untouched', () => {
-  const { sp, st, nu, ctx } = mvFixture('plain', 'plain');
-  const before = st.settings['/env/MV_A'];
-  assert.equal(before.part, 'mvold');
-  assert.deepEqual(before.prev, { $absent: true });
-  const bytes = fs.readFileSync(sp);
-  const plan = planPart(nu, ctx({ catalog: mvRetired() }));
-  assert.ok(plan.settings.every((s) => s.ops.every((o) => o.op === 'keep')));
-  assert.deepEqual(plan.settings[0].movable, ['set:/env/MV_A']);
-  const res = applyPlan(plan, ctx());
-  assert.deepEqual(res.settings.written, []);
-  assert.deepEqual(fs.readFileSync(sp), bytes);
-  const e = st.settings['/env/MV_A'];
-  assert.equal(e.part, 'mvnew');
-  assert.equal(e.pointer, '/env/MV_A');
-  assert.equal(e.value, '1');
-  assert.deepEqual(e.prev, { $absent: true });
-  assert.deepEqual(e.created, before.created);
-  assert.equal(e.run, path.basename(ctx().runDir));
-  assert.deepEqual(e.history, [{ run: before.run, value: '1' }]);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(path.dirname(sp), 'state', 'claude-manners', 'state.json'), 'utf8')).settings['/env/MV_A'].part, 'mvnew');
-});
+const NOTE = 'Line one\n<!-- if part:extra -->\nExtra line\n<!-- endif -->\n<!-- if !part:extra -->\nNo extra\n<!-- endif -->\nDone\n';
+const NOTE_EXTRA = 'Line one\nExtra line\nDone\n';
+const NOTE_PLAIN = 'Line one\nNo extra\nDone\n';
+const PLAIN_MD = 'Hello {{who}} <!-- a note -->\r\nsecond\r\n';
+const GDEST = { note: 'claude-manners/docs/note.md', plain: 'claude-manners/docs/plain.md', typed: 'claude-manners/docs/typed.md', js: 'claude-manners/hooks/typed.js' };
+const TYPED_MD = '---\nname: t\nlimit: 1\n---\nMax {{MAX}} tags {{TAGS}}\n';
+const TYPED_JS = 'const MAX = 1;\nconst TAGS = [];\nmodule.exports = { MAX, TAGS };\n';
+let gamma;
 
-test('move: a hook at a different array index is matched by event, matcher and command; the entry and key follow the new index', () => {
-  const { sp, st, nu, ctx } = mvFixture('hook', 'hook');
-  const oldKey = `/hooks/Stop/0/hooks/0#${MV_HOOK.command}`;
-  const before = st.settings[oldKey];
-  assert.equal(before.part, 'mvold');
-  const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
-  doc.hooks.Stop.unshift({ matcher: 'x', hooks: [{ type: 'command', command: 'other.sh' }] });
-  fs.writeFileSync(sp, JSON.stringify(doc, null, 2) + '\n');
-  const bytes = fs.readFileSync(sp);
-  const plan = planPart(nu, ctx({ catalog: mvRetired() }));
-  assert.deepEqual(plan.settings[0].ops.map((o) => [o.op, o.pointer]), [['keep', '/hooks/Stop/1/hooks/0']]);
-  assert.deepEqual(plan.settings[0].movable, [`hook:Stop||${MV_HOOK.command}`]);
-  applyPlan(plan, ctx());
-  assert.deepEqual(fs.readFileSync(sp), bytes);
-  const newKey = `/hooks/Stop/1/hooks/0#${MV_HOOK.command}`;
-  assert.equal(st.settings[oldKey], undefined);
-  const e = st.settings[newKey];
-  assert.equal(e.part, 'mvnew');
-  assert.equal(e.pointer, '/hooks/Stop/1/hooks/0');
-  assert.deepEqual(e.match, before.match);
-  assert.deepEqual(e.prev, before.prev);
-  assert.deepEqual(e.created, before.created);
-  assert.deepEqual(e.value, MV_HOOK);
-  assert.deepEqual(e.history, [{ run: before.run, value: MV_HOOK }]);
-  assert.equal(Object.keys(st.settings).filter((k) => k.includes('mv.sh')).length, 1);
-});
-
-test('move: a keep op for a setting sync never tracked creates no state entry', () => {
-  const { st, nu, ctx } = mvFixture('untracked', 'plain', { env: { MV_A: '1' } });
-  assert.deepEqual(Object.keys(st.settings), []);
-  const plan = planPart(nu, ctx({ catalog: mvRetired() }));
-  assert.ok(plan.settings.every((s) => s.ops.every((o) => o.op === 'keep')));
-  applyPlan(plan, ctx());
-  assert.deepEqual(Object.keys(st.settings), []);
-});
-
-test('move: a conflict op that is not accepted does not move the owner', () => {
-  const { sp, st, nu, ctx } = mvFixture('conflict', 'plain');
-  const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
-  doc.env.MV_A = 'mine';
-  fs.writeFileSync(sp, JSON.stringify(doc, null, 2) + '\n');
-  const before = JSON.stringify(st.settings);
-  const plan = planPart(nu, ctx({ catalog: mvRetired() }));
-  assert.deepEqual(plan.settingsConflicts.map((x) => x.pointer), ['/env/MV_A']);
-  const res = applyPlan(plan, ctx());
-  assert.deepEqual(res.settings.skipped, ['/env/MV_A']);
-  assert.equal(JSON.stringify(st.settings), before);
-  assert.equal(st.settings['/env/MV_A'].part, 'mvold');
-  assert.equal(JSON.parse(fs.readFileSync(sp, 'utf8')).env.MV_A, 'mine');
-});
-
-test('move: a mixed fragment writes and records the add and moves the keep entry', () => {
-  const { sp, st, nu, ctx } = mvFixture('mixed', 'plain');
-  const nuMixed = { ...nu, settings: ['payload/mv/mixed.json'] };
-  const before = st.settings['/env/MV_A'];
-  const plan = planPart(nuMixed, ctx({ catalog: mvRetired() }));
-  assert.deepEqual(plan.settings[0].ops.map((o) => [o.op, o.pointer]), [['keep', '/env/MV_A'], ['add', '/env/MV_NEW']]);
-  const res = applyPlan(plan, ctx());
-  assert.deepEqual(res.settings.written, ['/env/MV_NEW']);
-  assert.deepEqual(JSON.parse(fs.readFileSync(sp, 'utf8')).env, { MV_A: '1', MV_NEW: '2' });
-  assert.equal(st.settings['/env/MV_NEW'].part, 'mvnew');
-  assert.deepEqual(st.settings['/env/MV_NEW'].prev, { $absent: true });
-  assert.equal(st.settings['/env/MV_A'].part, 'mvnew');
-  assert.deepEqual(st.settings['/env/MV_A'].prev, before.prev);
-  assert.equal(st.settings['/env/MV_A'].history.length, 1);
-});
-
-test('move: an old owner that is a current part still shipping the setting keeps it (plain key and hook)', () => {
-  for (const key of ['plain', 'hook']) {
-    const { st, old, nu, ctx } = mvFixture(`ships-${key}`, key);
-    const before = JSON.stringify(st.settings);
-    const plan = planPart(nu, ctx({ catalog: new Map([['mvold', old]]) }));
-    assert.deepEqual(plan.settings[0].movable, [], key);
-    applyPlan(plan, ctx());
-    assert.equal(JSON.stringify(st.settings), before, key);
-    assert.ok(Object.values(st.settings).every((e) => e.part === 'mvold'), key);
+function gammaFixture(name) {
+  if (!gamma) {
+    write('payload/g/note.md', NOTE);
+    write('payload/g/plain.md', PLAIN_MD);
+    write('payload/g/typed.md', TYPED_MD);
+    write('payload/g/typed.js', TYPED_JS);
+    write('payload/g/frag.json', JSON.stringify({ numberKey: '{{MAX}}', listKey: '{{TAGS}}', env: { TEXT: 'n={{MAX}} t={{TAGS}}' } }));
+    const g = entry('gamma', {
+      files: [
+        { src: 'payload/g/note.md', dest: GDEST.note, mode: 'managed' },
+        { src: 'payload/g/plain.md', dest: GDEST.plain, mode: 'managed' },
+        { src: 'payload/g/typed.md', dest: GDEST.typed, mode: 'rendered' },
+        { src: 'payload/g/typed.js', dest: GDEST.js, mode: 'rendered' },
+      ],
+      settings: ['payload/g/frag.json'],
+      values: [
+        val('MAX', 'number', 3, { file: GDEST.js }),
+        val('MAX', 'number', 3, { file: GDEST.typed }),
+        val('TAGS', 'list', ['a', 'b'], { file: GDEST.js }),
+        val('TAGS', 'list', ['a', 'b'], { file: GDEST.typed }),
+        val('LIMIT', 'number', 7, { file: GDEST.typed, frontmatter: 'limit' }, { min: 1, max: 50, whole: true }),
+      ],
+    });
+    const d = entry('delta', {
+      files: [{ src: 'payload/skills/s1', dest: 'skills/s1', mode: 'managed' }],
+      values: [
+        val('DAYS', 'number', 30, { setting: '/cleanupPeriodDays' }, { min: 1, whole: true }),
+        val('PY', 'string', '1', { setting: '/env/PYTHONUTF8' }),
+        val('OFF', 'list', ['s1', 'ghost'], { setting: '/skillOverrides', map_to: 'off' }),
+      ],
+    });
+    putEntry(g);
+    putEntry(d);
+    gamma = { g, d, commit: commit('gamma fixtures') };
   }
+  const c = path.join(root, `config-g-${name}`);
+  write('settings.json', JSON.stringify({ theme: 'dark' }, null, 2) + '\n', c);
+  const st = emptyState();
+  const run = newRun(st, 'apply', null, gamma.commit, c);
+  save(st, c);
+  const ctx = (extra = {}) => ({ repo, commit: gamma.commit, configDir: c, state: st, runDir: runDirOf(run, c), merge, ...extra });
+  return { c, st, ctx, sp: path.join(c, 'settings.json') };
+}
+
+const opOf = (plan, dest) => plan.ops.find((o) => o.dest === dest);
+
+test('managed .md with conditions: bytes follow the chosen set and an installed file is updated when the set changes', () => {
+  const { c, st, ctx } = gammaFixture('cond');
+  const withExtra = planPart(gamma.g, ctx({ chosen: new Set(['gamma', 'extra']) }));
+  const without = planPart(gamma.g, ctx({ chosen: new Set(['gamma']) }));
+  assert.equal(opOf(withExtra, GDEST.note).bytes.toString('utf8'), NOTE_EXTRA);
+  assert.equal(opOf(without, GDEST.note).bytes.toString('utf8'), NOTE_PLAIN);
+  assert.notEqual(opOf(withExtra, GDEST.note).hash, opOf(without, GDEST.note).hash);
+
+  applyPlan(withExtra, ctx({ chosen: new Set(['gamma', 'extra']) }));
+  assert.equal(fs.readFileSync(path.join(c, GDEST.note), 'utf8'), NOTE_EXTRA);
+  const same = planPart(gamma.g, ctx({ chosen: new Set(['gamma', 'extra']) }));
+  assert.deepEqual(same.ops, []);
+
+  const changed = planPart(gamma.g, ctx({ chosen: new Set(['gamma']) }));
+  assert.deepEqual(changed.ops.map((o) => [o.kind, o.dest, o.why]), [['write', GDEST.note, 'update']]);
+  applyPlan(changed, ctx({ chosen: new Set(['gamma']) }));
+  assert.equal(fs.readFileSync(path.join(c, GDEST.note), 'utf8'), NOTE_PLAIN);
+  assert.equal(st.parts.gamma.installed, true);
 });
 
-test('move: an old owner whose fragment no longer has the setting, or that is absent from the catalog, hands it over', () => {
-  const dropped = mvFixture('dropped', 'plain');
-  const oldNow = { ...dropped.old, settings: ['payload/mv/other.json'] };
-  const plan = planPart(dropped.nu, dropped.ctx({ catalog: new Map([['mvold', oldNow]]) }));
-  assert.deepEqual(plan.settings[0].movable, ['set:/env/MV_A']);
-  applyPlan(plan, dropped.ctx());
-  assert.equal(dropped.st.settings['/env/MV_A'].part, 'mvnew');
-
-  const absent = mvFixture('absent', 'hook');
-  const plan2 = planPart(absent.nu, absent.ctx({ catalog: new Map() }));
-  assert.deepEqual(plan2.settings[0].movable, [`hook:Stop||${MV_HOOK.command}`]);
-  applyPlan(plan2, absent.ctx());
-  assert.deepEqual(Object.values(absent.st.settings).map((e) => e.part), ['mvnew']);
+test('chosen defaults to the installed parts in state plus the part being planned', () => {
+  const { c, st, ctx } = gammaFixture('default-chosen');
+  applyPlan(planPart(gamma.g, ctx()), ctx());
+  assert.equal(fs.readFileSync(path.join(c, GDEST.note), 'utf8'), NOTE_PLAIN);
+  st.parts.extra = { installed: false, at_commit: gamma.commit };
+  assert.deepEqual(planPart(gamma.g, ctx()).ops, []);
+  st.parts.extra = { installed: true, at_commit: gamma.commit };
+  const plan = planPart(gamma.g, ctx());
+  assert.deepEqual(plan.ops.map((o) => [o.dest, o.why]), [[GDEST.note, 'update']]);
+  assert.equal(plan.ops[0].bytes.toString('utf8'), NOTE_EXTRA);
 });
 
-test('move: without a catalog no setting ever moves', () => {
-  const { st, nu, ctx } = mvFixture('nocatalog', 'plain');
-  const before = JSON.stringify(st.settings);
-  const plan = planPart(nu, ctx());
-  assert.deepEqual(plan.settings[0].movable, []);
-  applyPlan(plan, ctx());
-  assert.equal(JSON.stringify(st.settings), before);
+test('bytesFor and renderBytes: .md without directives stays byte for byte, only .md is resolved, seed is untouched', () => {
+  gammaFixture('bytes');
+  const item = (dest, mode, src) => ({ src, dest, mode });
+  const values = { who: 'X' };
+  const plain = bytesFor(gamma.g, item(GDEST.plain, 'managed', 'payload/g/plain.md'), repo, gamma.commit, values, [], new Set());
+  assert.deepEqual(plain, Buffer.from(PLAIN_MD));
+  assert.ok(plain.toString('utf8').includes('{{who}}'));
+  const seeded = bytesFor(gamma.g, item(GDEST.note, 'seed', 'payload/g/note.md'), repo, gamma.commit, values, [], new Set());
+  assert.equal(seeded.toString('utf8'), NOTE);
+  const sh = Buffer.from('<!-- if part:x -->\nkeep me\n');
+  assert.deepEqual(renderBytes(entry('x'), item('claude-manners/hooks/x.sh', 'rendered'), sh, {}, [], new Set()), sh);
+  assert.throws(() => renderBytes(entry('x'), item(GDEST.note, 'rendered'), Buffer.from('<!-- if part:x -->\n'), {}, [], new Set()), /claude-manners\/docs\/note\.md: line 1: if is never closed/);
 });
 
-test('settingIdentity and shippedSettingIds: plain key, hook in an existing group and hook group added whole share one identity independent of index', () => {
-  const { c, nu } = mvFixture('identity', 'multi');
-  assert.equal(settingIdentity({ pointer: '/env/MV_A' }), 'set:/env/MV_A');
-  const ids = shippedSettingIds({ ...nu, settings: ['payload/mv/multi.json'] }, { repo, commit: mv.commit, values: {}, merge });
-  assert.deepEqual([...ids].sort(), ['hook:PreToolUse|Bash|b1.sh', 'hook:PreToolUse|Bash|b2.sh', `hook:Stop||${MV_HOOK.command}`, 'set:/env/MV_A']);
-  const inGroup = merge.planMerge({ hooks: { Stop: [{ matcher: 'x', hooks: [] }, { matcher: '', hooks: [{ type: 'command', command: 'z.sh' }, MV_HOOK] }] } }, MV_FRAGS.hook);
-  assert.deepEqual([inGroup[0].op, inGroup[0].pointer], ['keep', '/hooks/Stop/1/hooks/1']);
-  assert.equal(settingIdentity(inGroup[0]), `hook:Stop||${MV_HOOK.command}`);
-  assert.ok(ids.has(settingIdentity(inGroup[0])));
-  const whole = merge.planMerge({}, MV_FRAGS.hook)[0];
-  assert.equal(whole.pointer, '/hooks/Stop/-');
-  assert.equal(whole.match.command, undefined);
-  assert.ok(ids.has(`hook:Stop||${MV_HOOK.command}`));
-  assert.equal(settingIdentity({ pointer: '/hooks/Stop/7/hooks/3', match: { command: MV_HOOK.command } }), `hook:Stop||${MV_HOOK.command}`);
-  assert.equal(settingIdentity({ pointer: '/env/MV_A', value: '1', prev: { $absent: true }, run: 'r' }), 'set:/env/MV_A');
-  assert.ok(c);
+test('plain managed .md is installed unchanged and is not touched by values', () => {
+  const { c, ctx } = gammaFixture('plain');
+  applyPlan(planPart(gamma.g, ctx()), ctx());
+  assert.deepEqual(fs.readFileSync(path.join(c, GDEST.plain)), Buffer.from(PLAIN_MD));
+});
+
+test('rendered file with typed values: number and list in text, .js const lines and frontmatter', () => {
+  const { c, ctx } = gammaFixture('typed');
+  const plan = planPart(gamma.g, ctx());
+  assert.deepEqual(plan.warnings, []);
+  assert.equal(opOf(plan, GDEST.typed).bytes.toString('utf8'), '---\nname: t\nlimit: 7\n---\nMax 3 tags a, b\n');
+  assert.equal(opOf(plan, GDEST.js).bytes.toString('utf8'), 'const MAX = 3;\nconst TAGS = ["a","b"];\nmodule.exports = { MAX, TAGS };\n');
+
+  const given = { MAX: '5', TAGS: 'x, y ,z', LIMIT: '9' };
+  applyPlan(planPart(gamma.g, ctx({ values: given })), ctx({ values: given }));
+  assert.equal(fs.readFileSync(path.join(c, GDEST.typed), 'utf8'), '---\nname: t\nlimit: 9\n---\nMax 5 tags x, y, z\n');
+  assert.equal(fs.readFileSync(path.join(c, GDEST.js), 'utf8'), 'const MAX = 5;\nconst TAGS = ["x","y","z"];\nmodule.exports = { MAX, TAGS };\n');
+
+  assert.throws(() => planPart(gamma.g, ctx({ values: { LIMIT: '100' } })), /value LIMIT: .*above the maximum 50/);
+  assert.throws(() => planPart(gamma.g, ctx({ values: { LIMIT: '2.5' } })), /value LIMIT: .*whole/);
+});
+
+test('settings fragment with "{{KEY}}" keeps the type of the value; embedded placeholders use the text form', () => {
+  const { sp, st, ctx } = gammaFixture('frag');
+  const plan = planPart(gamma.g, ctx({ values: { MAX: '5' } }));
+  assert.deepEqual(plan.settings.map((s) => s.src), ['payload/g/frag.json']);
+  applyPlan(plan, ctx({ values: { MAX: '5' } }));
+  const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  assert.equal(doc.numberKey, 5);
+  assert.deepEqual(doc.listKey, ['a', 'b']);
+  assert.equal(doc.env.TEXT, 'n=5 t=a, b');
+  assert.equal(doc.theme, 'dark');
+  assert.equal(st.settings['/numberKey'].value, 5);
+  assert.throws(() => planPart({ ...gamma.g, values: [] }, ctx({ values: {} })), /no value for \{\{MAX\}\}/);
+});
+
+test('setting-target values write their pointer; a list with map_to writes the skillOverrides object', () => {
+  const { sp, st, ctx } = gammaFixture('setting');
+  const values = { DAYS: '14' };
+  const plan = planPart(gamma.d, ctx({ values }));
+  assert.deepEqual(plan.settings.map((s) => s.src), ['value:DAYS', 'value:PY', 'value:OFF']);
+  assert.deepEqual(plan.settingsConflicts, []);
+  const res = applyPlan(plan, ctx({ values }));
+  assert.deepEqual(res.settings.written.sort(), ['/cleanupPeriodDays', '/env/PYTHONUTF8', '/skillOverrides/s1']);
+  const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  assert.equal(doc.cleanupPeriodDays, 14);
+  assert.equal(doc.env.PYTHONUTF8, '1');
+  assert.deepEqual(doc.skillOverrides, { s1: 'off' });
+  assert.equal(doc.theme, 'dark');
+  assert.equal(st.settings['/cleanupPeriodDays'].part, 'delta');
+  assert.deepEqual(st.settings['/cleanupPeriodDays'].prev, { $absent: true });
+});
+
+test('setting-target values: an empty list writes nothing and a differing existing value is a conflict', () => {
+  const { sp, ctx } = gammaFixture('setting-empty');
+  fs.writeFileSync(sp, JSON.stringify({ cleanupPeriodDays: 99 }, null, 2) + '\n');
+  const plan = planPart(gamma.d, ctx({ values: { OFF: '' } }));
+  assert.deepEqual(plan.settings.map((s) => s.src), ['value:DAYS', 'value:PY']);
+  assert.deepEqual(plan.settingsConflicts.map((c) => [c.src, c.pointer, c.current, c.wanted]), [['value:DAYS', '/cleanupPeriodDays', 99, 30]]);
+  const res = applyPlan(plan, ctx({ values: { OFF: '' } }));
+  assert.deepEqual(res.settings.skipped, ['/cleanupPeriodDays']);
+  const doc = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  assert.equal(doc.cleanupPeriodDays, 99);
+  assert.equal(doc.skillOverrides, undefined);
+});
+
+const EP = 'rules/claude-manners.md';
+
+function coreFixture(name) {
+  const c = path.join(root, `config-core-${name}`);
+  const st = emptyState();
+  const run = newRun(st, 'apply', null, c1, c);
+  save(st, c);
+  const core = entry('core', { question: 'core', level: 'core' });
+  const ctx = (text, extra = {}) => ({ repo, commit: c1, configDir: c, state: st, runDir: runDirOf(run, c), merge, synthetic: [{ dest: EP, bytes: Buffer.from(text) }], ...extra });
+  return { c, st, core, ctx, p: path.join(c, EP) };
+}
+
+test('synthetic entry point is planned and applied like a managed file of the part', () => {
+  const { st, core, ctx, p, c } = coreFixture('apply');
+  const plan = planPart(core, ctx('entry v1\n'));
+  assert.deepEqual(plan.ops.map((o) => [o.kind, o.dest, o.why, o.part, o.mode]), [['write', EP, 'new', 'core', 'rendered']]);
+  assert.doesNotThrow(() => JSON.stringify(plan));
+  const res = applyPlan(plan, ctx('entry v1\n'));
+  assert.deepEqual(res.written, [EP]);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry v1\n');
+  assert.equal(st.files[EP].part, 'core');
+  assert.equal(st.files[EP].hash, raw(p));
+  assert.equal(st.files[EP].existed_before, false);
+  assert.equal(st.files[EP].held, false);
+  assert.equal(st.parts.core.installed, true);
+  assert.ok(readJournal(runDirOf(st.runs[0], c)).some((e) => e.ev === 'file' && e.dest === EP && e.action === 'write' && e.existed === false));
+});
+
+test('synthetic entry point: second run is a no-op, a changed text is an update', () => {
+  const { st, core, ctx, p } = coreFixture('noop');
+  applyPlan(planPart(core, ctx('entry v1\n')), ctx('entry v1\n'));
+  const before = JSON.stringify(st.files);
+  const again = planPart(core, ctx('entry v1\n'));
+  assert.deepEqual(again.ops, []);
+  assert.equal(again.unchanged, 1);
+  assert.deepEqual(applyPlan(again, ctx('entry v1\n')).written, []);
+  assert.equal(JSON.stringify(st.files), before);
+  const upd = planPart(core, ctx('entry v2\n'));
+  assert.deepEqual(upd.ops.map((o) => [o.kind, o.why]), [['write', 'update']]);
+  applyPlan(upd, ctx('entry v2\n'));
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry v2\n');
+});
+
+test('synthetic entry point: an existing identical file is adopted, a different untracked one is replaced with a backup', () => {
+  const a = coreFixture('adopt');
+  fs.mkdirSync(path.dirname(a.p), { recursive: true });
+  fs.writeFileSync(a.p, 'same\n');
+  assert.deepEqual(planPart(a.core, a.ctx('same\n')).ops.map((o) => [o.kind, o.why]), [['adopt', 'same-as-existing']]);
+  const b = coreFixture('user-file');
+  fs.mkdirSync(path.dirname(b.p), { recursive: true });
+  fs.writeFileSync(b.p, 'mine\n');
+  const plan = planPart(b.core, b.ctx('entry\n'));
+  assert.deepEqual(plan.ops.map((o) => [o.kind, o.why]), [['write', 'replaces-user-file']]);
+  applyPlan(plan, b.ctx('entry\n'));
+  assert.equal(b.st.files[EP].existed_before, true);
+  assert.equal(fs.readFileSync(path.join(b.c, ...b.st.files[EP].backup.split('/')), 'utf8'), 'mine\n');
+});
+
+test('synthetic entry point: a local edit is a keep/overwrite conflict; overwrite backs up the old bytes', () => {
+  const { st, core, ctx, p, c } = coreFixture('edit');
+  applyPlan(planPart(core, ctx('entry v1\n')), ctx('entry v1\n'));
+  fs.writeFileSync(p, 'entry v1\nmy line\n');
+
+  const plan = planPart(core, ctx('entry v2\n'));
+  assert.deepEqual(plan.conflicts.map((x) => [x.dest, x.reason, x.part]), [[EP, 'local-edit', 'core']]);
+  assert.throws(() => applyPlan(plan, ctx('entry v2\n')), /unresolved local edits/);
+
+  const keep = ctx('entry v2\n', { keep: [EP] });
+  const kp = planPart(core, keep);
+  assert.deepEqual(kp.ops.map((o) => o.kind), ['hold']);
+  assert.deepEqual(applyPlan(kp, keep).held, [EP]);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry v1\nmy line\n');
+  assert.equal(st.files[EP].held, true);
+
+  const ow = ctx('entry v2\n', { overwrite: [EP] });
+  const op = planPart(core, ow);
+  assert.equal(op.ops[0].why, 'overwrite-local-edit');
+  applyPlan(op, ow);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry v2\n');
+  assert.equal(st.files[EP].held, false);
+  assert.equal(st.files[EP].existed_before, false);
+  assert.equal(fs.readFileSync(path.join(runDirOf(st.runs[0], c), 'files', ...EP.split('/')), 'utf8'), 'entry v1\nmy line\n');
+});
+
+test('synthetic entry point is never written through a file symlink', (t) => {
+  const { st, core, ctx, p, c } = coreFixture('link');
+  const target = path.join(root, 'elsewhere.md');
+  fs.writeFileSync(target, 'user target\n');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  try {
+    fs.symlinkSync(target, p, 'file');
+  } catch (e) {
+    return t.skip(`no file symlinks here: ${e.code}`);
+  }
+  const plan = planPart(core, ctx('entry\n'));
+  assert.deepEqual(plan.ops.map((o) => [o.kind, o.why]), [['write', 'replaces-user-file']]);
+  applyPlan(plan, ctx('entry\n'));
+  assert.equal(fs.lstatSync(p).isSymbolicLink(), false);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry\n');
+  assert.equal(fs.readFileSync(target, 'utf8'), 'user target\n');
+  assert.equal(fs.readFileSync(path.join(c, ...st.files[EP].backup.split('/')), 'utf8'), 'user target\n');
+});
+
+test('synthetic entry point: a directory is replaced with a backup of its content', () => {
+  const { st, core, ctx, p, c } = coreFixture('dir');
+  fs.mkdirSync(p, { recursive: true });
+  fs.writeFileSync(path.join(p, 'inner.txt'), 'inside\n');
+  const plan = planPart(core, ctx('entry\n'));
+  assert.deepEqual(plan.ops.map((o) => [o.kind, o.why]), [['write', 'replaces-user-file']]);
+  applyPlan(plan, ctx('entry\n'));
+  assert.equal(fs.statSync(p).isFile(), true);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry\n');
+  assert.equal(fs.readFileSync(path.join(runDirOf(st.runs[0], c), 'files', ...EP.split('/'), 'inner.txt'), 'utf8'), 'inside\n');
+  assert.equal(planPart(core, ctx('entry\n')).ops.length, 0);
+});
+
+test('synthetic entry point: a link to a directory is removed, its target is left alone', (t) => {
+  const { core, ctx, p } = coreFixture('dirlink');
+  const target = path.join(root, 'elsewhere-dir');
+  fs.mkdirSync(target);
+  fs.writeFileSync(path.join(target, 'keep.txt'), 'kept\n');
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  try {
+    fs.symlinkSync(target, p, 'junction');
+  } catch (e) {
+    return t.skip(`no directory links here: ${e.code}`);
+  }
+  applyPlan(planPart(core, ctx('entry\n')), ctx('entry\n'));
+  assert.equal(fs.lstatSync(p).isSymbolicLink(), false);
+  assert.equal(fs.readFileSync(p, 'utf8'), 'entry\n');
+  assert.equal(fs.readFileSync(path.join(target, 'keep.txt'), 'utf8'), 'kept\n');
+});
+
+test('synthetic dest must pass destAllowed unless it is the entry point', () => {
+  const { core, ctx } = coreFixture('allowed');
+  assert.throws(() => planPart(core, ctx('x\n', { synthetic: [{ dest: 'rules/other.md', bytes: 'x' }] })), /synthetic dest not allowed/);
+  assert.throws(() => planPart(core, ctx('x\n', { synthetic: [{ dest: 'claude-manners/state/x.json', bytes: 'x' }] })), /synthetic dest not allowed/);
+  assert.deepEqual(planPart(core, ctx('x\n', { synthetic: [{ dest: 'claude-manners/docs/x.md', bytes: 'x' }] })).ops.map((o) => o.dest), ['claude-manners/docs/x.md']);
+});
+
+test('findCollisions: an untracked skill folder or agent file is reported, a tracked one is not', () => {
+  const c = path.join(root, 'config-collide');
+  write('skills/s1/SKILL.md', 'mine\n', c);
+  write('agents/ag.md', 'mine\n', c);
+  write('skills/other/SKILL.md', 'mine\n', c);
+  const st = emptyState();
+  const e = entry('x', {
+    files: [
+      { src: 'a', dest: 'skills/s1', mode: 'managed' },
+      { src: 'b', dest: 'skills/s1/ref/a.md', mode: 'managed' },
+      { src: 'c', dest: 'skills/new/SKILL.md', mode: 'managed' },
+      { src: 'd', dest: 'agents/ag.md', mode: 'rendered' },
+      { src: 'e', dest: 'agents/fresh.md', mode: 'rendered' },
+      { src: 'f', dest: 'claude-manners/hooks/h.sh', mode: 'managed' },
+    ],
+  });
+  assert.deepEqual(findCollisions(e, c, st), [{ dest: 'skills/s1', reason: 'skill-exists' }, { dest: 'agents/ag.md', reason: 'agent-exists' }]);
+  st.files['skills/s1/SKILL.md'] = { hash: 'h', part: 'x' };
+  st.files['agents/ag.md'] = { hash: 'h', part: 'x' };
+  assert.deepEqual(findCollisions(e, c, st), []);
+  assert.deepEqual(findCollisions(entry('y', { files: [{ src: 'a', dest: 'skills/other', mode: 'managed' }] }), c, emptyState()), [{ dest: 'skills/other', reason: 'skill-exists' }]);
 });
