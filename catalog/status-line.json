@@ -6,7 +6,7 @@
   "level": "optional",
   "default_ticked": false,
   "card": {
-    "what": "A line under every prompt with model, effort, context, usage limits and folder. It replaces your own status line (backed up, restored when removed).",
+    "what": "Shows model, effort, context, usage limits and folder under each prompt. It sets only statusLine type and command; a command it replaces is put back on removal.",
     "when": "When you want context size and usage limits in view all the time. The account tag shows only with Two accounts.",
     "gain": "You see how close you are to a limit. It writes the usage files that the stop point of away mode reads.",
     "cost": {

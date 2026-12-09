@@ -41,8 +41,8 @@
     {
       "key": "MEMOHOPPER_WORKSPACES",
       "type": "string",
-      "default": "| <folder of a project> | <its workspace> |",
-      "ask": "Your memohopper workspaces as table rows: | folder | workspace |",
+      "default": "",
+      "ask": "Your memohopper workspaces, one row per line as | folder | workspace | (leave empty if you have none)",
       "target": { "always_on": true }
     }
   ],

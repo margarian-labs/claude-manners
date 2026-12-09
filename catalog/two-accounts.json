@@ -149,8 +149,8 @@
     },
     {
       "run": "node ~/.claude/claude-manners/tools/two-accounts/sync-second-profile.mjs --profile-dir <second folder>",
-      "undo": "Remove the junctions in the second folder (they only link to ~/.claude); the folder itself and its login stay",
-      "ask": "Create the second account's config folder and link the shared folders into it?"
+      "undo": "Offer to remove, one at a time, what sync-second-profile.mjs made in the second folder: the links (junctions) to ~/.claude folders such as projects, skills, plugins and agents, each with `cmd //c rmdir`, never a recursive delete; the copies of settings.json and keybindings.json (the settings.json copy can hold hooks and a status line that point at removed claude-manners scripts); CLAUDE.md if it holds only the line @~/.claude/CLAUDE.md; the MCP servers it copied from ~/.claude.json into the folder's .claude.json (name them, remove each in the second account with claude mcp remove); the marker .accounts-setup-done; and the claude-manners folder with the status line's usage files. The folder itself and its login stay",
+      "ask": "Create the second account's config folder, link the shared folders into it, copy your settings.json, keybindings.json and MCP servers there, and add a CLAUDE.md that imports yours if it has none?"
     }
   ],
   "verify": [

@@ -23,7 +23,9 @@ Run each check with Bash and tell the person what is missing. If anything is mis
 
 ## 2. Install the sync tool
 
-First tell the person what this step does, then run it: it installs the sync tool and the claude-manners-sync skill, nothing else. Read the `card` in `catalog/sync-engine.json` and say what it is (`card.what`) and what it costs (`card.cost`), including `card.cost.tokens_always_on`. If its `value` is null, say the cost is not measured yet.
+First tell the person what this step does: it installs the sync tool and the claude-manners-sync skill, nothing else. Read the `card` in `catalog/sync-engine.json` and say what it is (`card.what`) and what it costs (`card.cost`), including `card.cost.tokens_always_on`. If its `value` is null, say the cost is not measured yet.
+
+Then ask with AskUserQuestion: "Install the sync tool? It writes the sync tool into <your Claude config folder>/claude-manners and the claude-manners-sync skill into <your Claude config folder>/skills, and remembers where this clone is. Nothing else changes. A backup of anything it replaces is kept." Options: Yes, No. Run the command below only after a yes. After a no, stop and say that nothing was changed.
 
 From the root of this clone, run:
 
