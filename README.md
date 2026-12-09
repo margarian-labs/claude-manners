@@ -6,13 +6,29 @@
 
 A Claude Code setup that adds good habits without taking over your machine.
 
-An always-on core (pushback when a plan looks wrong, checks before "done", flags like `-d` and `-p`) plus 13 choices you can add, such as away mode, planning with sub-agents and a status line.
+✓ **Own folder.** Everything it adds lives in `~/.claude/claude-manners/` plus one rule file.<br>
+✓ **Nothing overwritten.** Your CLAUDE.md, settings and skills stay yours, and you see every change before it is made.<br>
+✓ **Clean removal.** Say "remove claude-manners" and it takes everything off and puts back what it replaced.
 
-- It lives in its own folder inside your Claude folder.
-- It never overwrites your files and shows every change before it makes it.
-- It removes cleanly and puts back everything it replaced.
+What it looks like in daily use (examples):
 
-Add `-away` to a big task and leave. You come back to a finished task and a report: done, decided for you, needs you, skipped. It won't push, merge, deploy or message anyone unless the task asked.
+> **You:** Add caching to every API call.
+>
+> **Claude:** Most of these calls already answer in under 50 ms, so caching them only adds the risk of stale data. I'd cache the two slow report endpoints. Just those?
+
+> **You:** Is the login bug fixed?
+>
+> **Claude:** Yes. I ran the login tests after the change: 14 passed, 0 failed. The output is below.
+
+> **You:** Add dark mode to the settings screens `-p`
+>
+> **Claude:** Plan: 1) one theme file with the colours, 2) switch the 4 settings screens to it, 3) add the toggle. 5 files, nothing changed yet. Approve?
+
+> **You:** Move the settings page to the new API `-away`
+>
+> **Claude:** Two questions before you go: keep the old endpoint as a fallback, and can the phone field be empty? *(You answer and leave. Later:)* Done: 6 files changed, tests pass. Decided for you: kept the fallback. Needs you: the deploy. Nothing was pushed.
+
+Always on: pushback when a plan looks wrong, checks before "done", and flags like `-p` (plan first) and `-d` (discuss only). On top of that, 13 choices you can add, such as away mode, planning with sub-agents and a status line.
 
 ### [See all 13 choices, what each one costs, and real examples](https://margarian-labs.github.io/claude-manners/)
 
