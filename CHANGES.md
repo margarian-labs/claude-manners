@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.09.4 - 2026-12-09
+
+- The README shows two short examples, orchestration (-o) and away mode (-away), as a small part of what the setup does.
+
 ## v2026.12.09.3 - 2026-12-09
 
 - The README shows the guest promises as a checklist and daily use as chat examples.
