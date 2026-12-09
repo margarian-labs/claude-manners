@@ -1,6 +1,6 @@
 const os = require('os');
 const path = require('path');
-const { liveState, save, weekly, hasPart } = require('./away-mode.js');
+const { liveState, save, weekly } = require('./away-mode.js');
 
 const HANDOFFS = (path.join(os.homedir(), '.claude', 'handoffs') + path.sep).toLowerCase();
 const ASK_MS = 30 * 60 * 1000;
@@ -39,7 +39,7 @@ process.stdin.on('end', () => {
       deny(`Away mode stop point reached: weekly usage is ${w ? `${w.pct}%` : 'unknown'}, the user's stop point is ${state.cap}%. Start nothing new and do not retry this call. Let running sub-agents and background commands finish. Then update the progress note under ~/.claude/handoffs/ (done, half done, next step), give the final report and end the turn. Still allowed: Read, Grep, Glob, Write and Edit under ~/.claude/handoffs/${EXTRA_WRAP_UP.length ? ', ' + EXTRA_WRAP_UP.join(', ') : ''}. This holds until the user writes -back or a new -away.`);
       return;
     }
-    if (i.tool_name === 'EnterPlanMode' && !state.plan && hasPart('habit-plan-mode')) {
+    if (i.tool_name === 'EnterPlanMode' && !state.plan) {
       deny('Away mode: plan mode would wait for an approval the user cannot give. Do not retry. Plan in your own notes, take the recommended option at each choice and carry on.');
       return;
     }

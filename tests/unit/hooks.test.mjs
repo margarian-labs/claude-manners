@@ -290,16 +290,16 @@ t('the namer gives no MO title unless the orchestration part is installed', () =
   assert.equal(asked(withPart), 'GEN MO Billing rework');
 });
 
-t('away-guard denies EnterPlanMode only with the habit-plan-mode part', () => {
+t('away-guard denies EnterPlanMode with or without the habit-plan-mode part', () => {
   const home = makeHome('guard-plan');
   const awayState = path.join(home, '.claude', 'claude-manners', 'state', 'away');
   fs.mkdirSync(awayState, { recursive: true });
   fs.writeFileSync(path.join(awayState, 'g1.json'), JSON.stringify({ since: new Date().toISOString(), cwd: '', cap: null, plan: false }));
   const guard = () => run('bash', [guestHook(home, 'away-guard.sh')], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ session_id: 'g1', tool_name: 'EnterPlanMode', tool_input: {} }) });
   const denies = (r) => { assert.equal(r.status, 0, r.stderr); return r.stdout.includes('"permissionDecision":"deny"'); };
-  assert.equal(denies(guard()), false, 'no parts.json');
+  assert.equal(denies(guard()), true, 'no parts.json');
   setParts(home, 'away-mode');
-  assert.equal(denies(guard()), false, 'without the part');
+  assert.equal(denies(guard()), true, 'without the part');
   setParts(home, 'away-mode', 'habit-plan-mode');
   assert.equal(denies(guard()), true, 'with the part');
 });

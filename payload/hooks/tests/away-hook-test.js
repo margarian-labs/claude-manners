@@ -142,7 +142,7 @@ for (const [k, p] of ['-p -away go', '-away go -p', 'go -nc -p, -away'].entries(
   check(`plan mode allowed with ${JSON.stringify(p)}`, (prompt(`pp${k}`, p), tool(`pp${k}`, 'EnterPlanMode')) === '');
 check('plan mode: -pa is not -p', (prompt('p2', '-away fix -pa thing'), denied(tool('p2', 'EnterPlanMode'))));
 setParts('away-mode', 'status-line');
-check('plan mode allowed without the habit-plan-mode part', (prompt('p3', '-away go'), tool('p3', 'EnterPlanMode')) === '');
+check('plan mode denied without the habit-plan-mode part', (prompt('p3', '-away go'), denied(tool('p3', 'EnterPlanMode'))));
 setParts('away-mode');
 check('-away 85 without the status-line part sets no stop point', prompt('np1', '-away 85 go').includes('status line is not installed') && state('np1').cap === null);
 setParts('status-line');

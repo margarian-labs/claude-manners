@@ -9,8 +9,9 @@ I'm leaving my desk. Finish the whole task without me.
 - **Ask now, once.** Read just enough to find every open question, then ask them all in one AskUserQuestion round, recommended option first. A hook allows one dialog (up to 4 questions) in the first 30 minutes and denies later ones. With `-p`, get the plan approved before I go. Nothing unclear: say so in one line and start.
 - **Then never ask, never wait.** Every later choice takes the recommended option; note it and why.
 <!-- if part:habit-plan-mode -->
-- No automatic plan mode for 3+ files; a hook denies EnterPlanMode unless the `-away` message has `-p`.
+- No automatic plan mode for 3+ files.
 <!-- endif -->
+- A hook denies EnterPlanMode unless the `-away` message has `-p`.
 - **Finish everything:** the task, acceptance checks, and every doc the work affects (project docs and KB, README, CLAUDE.md notes, memory files).
 <!-- if part:tidy -->
 - At the end, run `/tidy`.
