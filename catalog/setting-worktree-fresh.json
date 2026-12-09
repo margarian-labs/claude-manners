@@ -1,0 +1,44 @@
+{
+  "id": "setting-worktree-fresh",
+  "title": "Fresh worktree base",
+  "question": "cc-settings",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "New git worktrees start from the remote default branch (worktree setting baseRef is fresh).",
+    "when": "When you use git worktrees for parallel work and want each one to start from current upstream code.",
+    "gain": "New worktrees do not start from a stale local branch.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "May contact the git remote when a new worktree is created",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user asks Claude to start a new git worktree or a parallel branch of work.",
+  "always_on": null,
+  "needs": [],
+  "files": [],
+  "settings": [
+    "payload/settings/fragments/setting-worktree-fresh.json"
+  ],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "grep -q baseRef \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
+  ],
+  "license": null
+}

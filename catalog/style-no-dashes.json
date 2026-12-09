@@ -1,0 +1,40 @@
+{
+  "id": "style-no-dashes",
+  "title": "No em dash or en dash",
+  "question": "answer-style",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "One short rule in the always-on file: Claude never writes an em dash or an en dash in anything it writes for you. It uses a hyphen.",
+    "when": "Every time Claude writes something for you: replies, files, code, commits or memory notes.",
+    "gain": "Text without the long dashes that mark AI-written prose. In code, Claude builds them from character codes when it must.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "Claude is about to write a reply, a file, code, a commit message or a memory note.",
+  "always_on": "payload/always-on/style-no-dashes.md",
+  "needs": [],
+  "files": [],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [],
+  "license": null
+}

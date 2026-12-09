@@ -7,7 +7,9 @@ const real = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
 const home = path.join(__dirname, 'away-test-home');
 const hooksSrc = path.join(__dirname, '..');
 const toolsSrc = path.join(hooksSrc, '..', 'tools');
-const statuslineSrc = [path.join(hooksSrc, '..', 'settings', 'statusline.sh'), path.join(real, 'statusline.sh')].find((f) => fs.existsSync(f));
+const statuslineSrc = [path.join(toolsSrc, 'statusline.sh'), path.join(hooksSrc, '..', 'settings', 'statusline.sh')].find((f) => fs.existsSync(f));
+const hasStatusline = !!statuslineSrc;
+const hasCompact = fs.existsSync(path.join(hooksSrc, 'compact-recovery.js'));
 const hooks = path.join(home, '.claude', 'claude-manners', 'hooks');
 const stateDir = path.join(home, '.claude', 'claude-manners', 'state');
 const dir = path.join(stateDir, 'away');
@@ -19,7 +21,7 @@ fs.rmSync(home, { recursive: true, force: true });
 fs.mkdirSync(hooks, { recursive: true });
 fs.mkdirSync(stateDir, { recursive: true });
 fs.mkdirSync(usageDir, { recursive: true });
-for (const f of ['away-mode.js', 'away-guard.js', 'away-guard.sh', 'compact-recovery.js', 'away-stop.js', 'away-stop.sh'])
+for (const f of ['away-mode.js', 'away-guard.js', 'away-guard.sh', 'away-stop.js', 'away-stop.sh', ...(hasCompact ? ['compact-recovery.js'] : [])])
   fs.copyFileSync(path.join(hooksSrc, f), path.join(hooks, f));
 const setParts = (...ids) => fs.writeFileSync(path.join(stateDir, 'parts.json'), JSON.stringify({ parts: ids }));
 setParts('away-mode', 'status-line', 'habit-plan-mode');
@@ -87,11 +89,11 @@ keep.forEach((p, k) => {
 });
 prompt('agent', '-away go');
 check('agent prompt is ignored', prompt('agent', 'hello', { agent_id: 'a1' }) === '' && !!state('agent'));
-check('compact line when live', node('compact-recovery.js', { session_id: 'agent' }).includes('Away mode is still ON'));
-check('no compact line when off', !node('compact-recovery.js', { session_id: 'nobody' }).includes('Away mode'));
-check('compact base line kept', node('compact-recovery.js', { session_id: 'nobody' }).startsWith('Context was just compacted.'));
+if (hasCompact) check('compact line when live', node('compact-recovery.js', { session_id: 'agent' }).includes('Away mode is still ON'));
+if (hasCompact) check('no compact line when off', !node('compact-recovery.js', { session_id: 'nobody' }).includes('Away mode'));
+if (hasCompact) check('compact base line kept', node('compact-recovery.js', { session_id: 'nobody' }).startsWith('Context was just compacted.'));
 fs.writeFileSync(path.join(dir, 'old.json'), JSON.stringify({ since: new Date(Date.now() - 73 * 3600e3).toISOString(), cwd: '', cap: 85 }));
-check('expired: no compact line', !node('compact-recovery.js', { session_id: 'old' }).includes('Away mode'));
+if (hasCompact) check('expired: no compact line', !node('compact-recovery.js', { session_id: 'old' }).includes('Away mode'));
 check('expired: guard allows', tool('old', 'Bash') === '');
 check('expired: silent and removed', prompt('old', 'hello') === '' && !state('old'));
 
@@ -113,7 +115,7 @@ check('SendMessage denied', denied(tool('g1', 'SendMessage', { to: 'x' })));
 usage(10);
 check('still denied after usage drops', denied(tool('g1', 'Bash')));
 check('continue after stop says so', prompt('g1', 'continue').includes('was reached'));
-check('compact line carries the stop', node('compact-recovery.js', { session_id: 'g1' }).includes('was reached'));
+if (hasCompact) check('compact line carries the stop', node('compact-recovery.js', { session_id: 'g1' }).includes('was reached'));
 check('stopped: a plain message keeps the stop', /still ON[\s\S]*was reached[\s\S]*-back/.test(prompt('g1', 'hello')) && denied(tool('g1', 'Bash')));
 check('stopped: deny reason names -back', tool('g1', 'Bash').includes('-back'));
 check('stopped: question denied with the stop reason', tool('g1', 'AskUserQuestion').includes('stop point'));
@@ -146,7 +148,7 @@ check('plan mode denied without the habit-plan-mode part', (prompt('p3', '-away 
 setParts('away-mode');
 check('-away 85 without the status-line part sets no stop point', prompt('np1', '-away 85 go').includes('status line is not installed') && state('np1').cap === null);
 setParts('status-line');
-check('compact line needs the away-mode part', !node('compact-recovery.js', { session_id: 'p1' }).includes('Away mode'));
+if (hasCompact) check('compact line needs the away-mode part', !node('compact-recovery.js', { session_id: 'p1' }).includes('Away mode'));
 setParts('away-mode', 'status-line', 'habit-plan-mode');
 
 usage(50); prompt('g2', '-away 85 go'); usage(90);
@@ -194,21 +196,23 @@ check('wait: real run ends with the wake line', ran.status === 0 && ran.stdout.t
   && ran.stdout.trim().endsWith('Usage window reset: continue the unfinished task (away mode: from progress.md)'));
 check('wait: first line names the generic timer', ran.stdout.startsWith('Wake-up timer: waiting'));
 
-const sl = (input) => spawnSync('bash', [statuslineSrc.replace(/\\/g, '/')], { input: JSON.stringify(input), env, encoding: 'utf8' });
-fs.rmSync(usage5File, { force: true });
-sl({ rate_limits: { seven_day: { used_percentage: 35, resets_at: sec + 86400 } } });
-check('statusline: no 5h data, no 5h file', !fs.existsSync(usage5File));
-sl({ rate_limits: { five_hour: { used_percentage: 42.5, resets_at: sec + 3600 }, seven_day: { used_percentage: 35, resets_at: sec + 86400 } } });
-const five = fs.existsSync(usage5File) ? fs.readFileSync(usage5File, 'utf8').trim().split(' ') : [];
-check('statusline: 5h file written', five[0] === '42.5' && Number(five[1]) === sec + 3600 && Number(five[2]) >= sec);
-check('statusline: weekly file still written', fs.existsSync(usageFile) && fs.readFileSync(usageFile, 'utf8').startsWith('35 '));
+if (hasStatusline) {
+  const sl = (input) => spawnSync('bash', [statuslineSrc.replace(/\\/g, '/')], { input: JSON.stringify(input), env, encoding: 'utf8' });
+  fs.rmSync(usage5File, { force: true });
+  sl({ rate_limits: { seven_day: { used_percentage: 35, resets_at: sec + 86400 } } });
+  check('statusline: no 5h data, no 5h file', !fs.existsSync(usage5File));
+  sl({ rate_limits: { five_hour: { used_percentage: 42.5, resets_at: sec + 3600 }, seven_day: { used_percentage: 35, resets_at: sec + 86400 } } });
+  const five = fs.existsSync(usage5File) ? fs.readFileSync(usage5File, 'utf8').trim().split(' ') : [];
+  check('statusline: 5h file written', five[0] === '42.5' && Number(five[1]) === sec + 3600 && Number(five[2]) >= sec);
+  check('statusline: weekly file still written', fs.existsSync(usageFile) && fs.readFileSync(usageFile, 'utf8').startsWith('35 '));
 
-const badge = (sid) => sl({ session_id: sid, model: { display_name: 'Opus 5.5' } }).stdout.replace(/\x1b\[[0-9;]*m/g, '');
-usage(11); prompt('b1', '-away go'); prompt('b2', '-away 85 go'); prompt('b3', '-away go'); prompt('b3', '-back');
-fs.writeFileSync(path.join(dir, 'b4.json'), JSON.stringify({ since: new Date(Date.now() - 73 * 3600e3).toISOString(), cwd: '', cap: 85 }));
-check('badge: away without a stop point', /rc  \|  away  \|  Opus/.test(badge('b1')));
-check('badge: away with a stop point', /rc  \|  away 85%  \|  Opus/.test(badge('b2')));
-for (const s of ['b3', 'b4', 'nobody', '', undefined]) check(`badge: hidden for ${s}`, !badge(s).includes('away') && badge(s).includes('Opus'));
+  const badge = (sid) => sl({ session_id: sid, model: { display_name: 'Opus 5.5' } }).stdout.replace(/\x1b\[[0-9;]*m/g, '');
+  usage(11); prompt('b1', '-away go'); prompt('b2', '-away 85 go'); prompt('b3', '-away go'); prompt('b3', '-back');
+  fs.writeFileSync(path.join(dir, 'b4.json'), JSON.stringify({ since: new Date(Date.now() - 73 * 3600e3).toISOString(), cwd: '', cap: 85 }));
+  check('badge: away without a stop point', /rc  \|  away  \|  Opus/.test(badge('b1')));
+  check('badge: away with a stop point', /rc  \|  away 85%  \|  Opus/.test(badge('b2')));
+  for (const s of ['b3', 'b4', 'nobody', '', undefined]) check(`badge: hidden for ${s}`, !badge(s).includes('away') && badge(s).includes('Opus'));
+}
 
 const tdir = path.join(home, 't');
 fs.mkdirSync(tdir, { recursive: true });
@@ -341,7 +345,7 @@ check('wrapper with no state folder: exit 0', sh({}).status === 0);
 check('stop wrapper with no state folder: exit 0', sh({}, 'away-stop.sh').status === 0);
 
 const dash = new RegExp('[' + String.fromCharCode(0x2013, 0x2014) + ']');
-for (const f of [statuslineSrc, path.join(toolsSrc, 'away-wait.mjs'), ...['away-stop.js', 'away-stop.sh', 'away-mode.js', 'away-mode.sh', 'away-guard.js', 'away-guard.sh', 'compact-recovery.js'].map((n) => path.join(hooksSrc, n))])
+for (const f of [statuslineSrc, path.join(toolsSrc, 'away-wait.mjs'), ...['away-stop.js', 'away-stop.sh', 'away-mode.js', 'away-mode.sh', 'away-guard.js', 'away-guard.sh', 'compact-recovery.js'].map((n) => path.join(hooksSrc, n))].filter((p) => p && fs.existsSync(p)))
   check(`no long dash in ${path.basename(f)}`, !dash.test(fs.readFileSync(f, 'utf8')));
 if (process.argv.includes('--settings')) {
   const s = JSON.parse(fs.readFileSync(path.join(real, 'settings.json'), 'utf8'));
@@ -353,5 +357,7 @@ if (process.argv.includes('--settings')) {
 }
 
 fs.rmSync(home, { recursive: true, force: true });
+if (!hasCompact) console.log('skipped: compact-recovery checks (part not installed)');
+if (!hasStatusline) console.log('skipped: status line checks (part not installed)');
 console.log(`${n - bad}/${n} passed`);
 process.exit(bad ? 1 : 0);

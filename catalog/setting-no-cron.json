@@ -1,0 +1,44 @@
+{
+  "id": "setting-no-cron",
+  "title": "No background schedules",
+  "question": "cc-settings",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Turns off scheduled and repeating tasks in Claude Code, including /loop and CronCreate.",
+    "when": "When you do not want a session to start tasks on a timer by itself.",
+    "gain": "Nothing runs in the background on a schedule, so no surprise usage.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user asks Claude to schedule or repeat a task, such as /loop or CronCreate; with this part chosen, those are off.",
+  "always_on": null,
+  "needs": [],
+  "files": [],
+  "settings": [
+    "payload/settings/fragments/setting-no-cron.json"
+  ],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "grep -q CLAUDE_CODE_DISABLE_CRON \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
+  ],
+  "license": null
+}

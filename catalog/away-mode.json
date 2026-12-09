@@ -1,106 +1,54 @@
 {
   "id": "away-mode",
   "title": "Away mode",
-  "group": "workflow",
-  "level": "recommended",
-  "summary": "Say -away and the agent asks all its questions first, then finishes the whole task without you, with an optional usage stop point.",
-  "benefit": "You can leave: Claude asks everything up front, then finishes the task on its own.",
-  "solves": "Long tasks stop and wait for an answer while you are away from your desk.",
-  "use_cases": [
-    "\"-away\" on any message: one round of questions now, then it never asks or waits; later dialogs are blocked.",
-    "\"-back\" ends it. Any other message you send is answered or followed, and the work goes on.",
-    "\"-away 85\": also stops cleanly when your weekly usage reaches 85%.",
-    "Usage limit hit while you are away: it waits for the reset and continues by itself.",
-    "\"-away -p\": you approve the plan before you leave.",
-    "Push, merge, deploy, production DB changes and messages to people stay undone unless the task asked."
-  ],
-  "details": "When you add -away to a message (or -away 85 for a weekly usage stop point), Claude asks all its questions in one round first, then finishes the whole task without you, stopping at that usage level if set. It stays on until you write -back (or 72 hours pass), so a question in the middle does not end it. It is for leaving your desk mid task and still wanting the work done. It adds hooks that run on every prompt, tool call and stop, settings entries, a rule file loaded every session and an away-mode skill loaded only when used; the hooks run locally and use no network.",
-  "use": "you",
-  "trigger": "Add -away (or -away 85 for a weekly usage stop point) to your message; -back ends it.",
-  "needs": [
-    "windows",
-    "cmd:node",
-    "part:status-line",
-    "part:compaction"
-  ],
+  "question": "away-mode",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Add -away to a message: Claude asks its questions once, then finishes the task alone. -back ends it. Optional links: Status line, Tidy.",
+    "when": "You must leave your desk in the middle of a task and still want it finished. Add a number, like -away 85, to stop at that weekly usage.",
+    "gain": "You come back to finished work and a final report, not to a question waiting for an answer.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "About 50 KB",
+      "installs": [],
+      "network": "None. Its hooks run on every prompt, tool call and stop, even when not away: local, cheap.",
+      "writes_to_projects": []
+    },
+    "example": "You give Claude a big task, add -away and leave. When you come back the task is done and a final report is waiting: done, decided for you, needs you, skipped. It won't push, merge, deploy or message anyone unless the task asked for it, and if a usage limit hits, it carries on after the reset."
+  },
+  "use_when": "The user adds -away to a message (or -away 85 for a weekly usage stop point) because they are leaving and want the task finished without questions.",
+  "always_on": null,
+  "needs": ["windows", "cmd:node"],
   "files": [
-    {
-      "src": "payload/hooks/away-mode.sh",
-      "dest": "hooks/away-mode.sh",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/hooks/away-mode.js",
-      "dest": "hooks/away-mode.js",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/hooks/away-guard.sh",
-      "dest": "hooks/away-guard.sh",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/hooks/away-guard.js",
-      "dest": "hooks/away-guard.js",
-      "mode": "rendered"
-    },
-    {
-      "src": "payload/hooks/away-stop.sh",
-      "dest": "hooks/away-stop.sh",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/hooks/away-stop.js",
-      "dest": "hooks/away-stop.js",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/hooks/tests/away-hook-test.js",
-      "dest": "hooks/tests/away-hook-test.js",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/skills/away-mode",
-      "dest": "skills/away-mode",
-      "mode": "managed"
-    },
-    {
-      "src": "payload/tools/away-wait.mjs",
-      "dest": "tools/away-wait.mjs",
-      "mode": "managed"
-    }
+    { "src": "payload/hooks/away-mode.sh", "dest": "claude-manners/hooks/away-mode.sh", "mode": "managed" },
+    { "src": "payload/hooks/away-mode.js", "dest": "claude-manners/hooks/away-mode.js", "mode": "managed" },
+    { "src": "payload/hooks/away-guard.sh", "dest": "claude-manners/hooks/away-guard.sh", "mode": "managed" },
+    { "src": "payload/hooks/away-guard.js", "dest": "claude-manners/hooks/away-guard.js", "mode": "rendered" },
+    { "src": "payload/hooks/away-stop.sh", "dest": "claude-manners/hooks/away-stop.sh", "mode": "managed" },
+    { "src": "payload/hooks/away-stop.js", "dest": "claude-manners/hooks/away-stop.js", "mode": "managed" },
+    { "src": "payload/hooks/tests/away-hook-test.js", "dest": "claude-manners/hooks/tests/away-hook-test.js", "mode": "managed" },
+    { "src": "payload/tools/away-wait.mjs", "dest": "claude-manners/tools/away-wait.mjs", "mode": "managed" },
+    { "src": "payload/skills/away-mode", "dest": "skills/away-mode", "mode": "managed" }
   ],
-  "settings": [
-    "payload/settings/fragments/hooks-away.json"
-  ],
-  "rules": [
-    "payload/rules/claude-manners--away-mode.md"
-  ],
+  "settings": ["payload/settings/fragments/hooks-away.json"],
   "mcp": [],
   "plugins": [],
   "values": [
     {
       "key": "EXTRA_WRAP_UP",
-      "file": "hooks/away-guard.js",
-      "ask": "Extra tools still allowed after the stop point, as a JSON array of regexes such as [\"mcp__<server>__.+\"] (leave empty for none)",
-      "default": ""
+      "type": "list",
+      "default": [],
+      "ask": "Extra tools still allowed after the stop point, as regexes separated by commas, for example mcp__<server>__.+ (leave empty for none)",
+      "target": { "file": "claude-manners/hooks/away-guard.js" }
     }
   ],
   "user_steps": [],
   "machine_steps": [],
   "verify": [
-    "node \"$CLAUDE_CONFIG_DIR/hooks/tests/away-hook-test.js\""
+    "node \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/tests/away-hook-test.js\""
   ],
-  "tokens_always_on": {
-    "value": 198,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 1387,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "Hooks run on every prompt, tool call and stop, and a skill holds the full rules; no network.",
-  "ask_alone": false,
   "license": null
 }

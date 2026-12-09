@@ -1,0 +1,48 @@
+{
+  "id": "skill-pr-description",
+  "title": "Pull request descriptions",
+  "question": "writing",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "A skill for pull request text: first a plain-words part anyone can read, then a short part for the reviewer.",
+    "when": "Claude writes or edits a PR description (gh pr create, gh pr edit, /ship).",
+    "gain": "PRs a non-technical reader can follow, with the review details kept short and apart.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "About 2 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "Claude is about to write or edit a pull request description (gh pr create, gh pr edit, /ship).",
+  "always_on": null,
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/pr-description",
+      "dest": "skills/pr-description",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/pr-description/SKILL.md\""
+  ],
+  "license": null
+}

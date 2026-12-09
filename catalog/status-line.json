@@ -1,33 +1,45 @@
 {
   "id": "status-line",
   "title": "Status line",
-  "group": "settings",
-  "level": "recommended",
-  "summary": "Shows model, effort, context, usage limits and folder, and the account with Two accounts; writes the usage files away mode reads.",
-  "benefit": "You see your model, context and usage limits under every prompt.",
-  "solves": "Not knowing which model you are on, or how close you are to a usage limit.",
-  "use_cases": [
-    "Under every prompt: model, effort, context used, 5-hour and weekly limits, folder, and with Two accounts the account.",
-    "Each limit shows its percentage and the time until it resets, green, yellow or red as it fills.",
-    "It writes the usage files that away mode reads for its \"-away 85\" stop point.",
-    "An orange \"away\" (or \"away 85%\") after rc shows that this session is in away mode.",
-    "A green or red \"rc\" shows whether Remote Control is on."
-  ],
-  "details": "A line under your prompt shows model and effort, context used, transcript size and compaction count, your 5-hour and weekly usage limits and the current folder. With the Two accounts part installed it also shows which account you are on, using the labels you gave there. It installs as a settings.json statusLine entry that runs bash ~/.claude/statusline.sh after each answer and writes small usage and cache files, including the usage files away mode reads; without jq a weaker fallback parser is used.",
-  "use": "auto",
-  "trigger": "",
+  "question": "terminal-look",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "A line under every prompt with model, effort, context, usage limits and folder. It replaces your own status line (backed up, restored when removed).",
+    "when": "When you want context size and usage limits in view all the time. The account tag shows only with Two accounts.",
+    "gain": "You see how close you are to a limit. It writes the usage files that the stop point of away mode reads.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "About 11 KB",
+      "installs": [
+        "jq (optional, a weaker fallback works without it)"
+      ],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user asks about usage limits, context size or the status line, or away mode needs the usage files for its -away 85 stop point.",
+  "always_on": null,
   "needs": [],
   "files": [
     {
       "src": "payload/settings/statusline.sh",
-      "dest": "statusline.sh",
-      "mode": "rendered"
+      "dest": "claude-manners/tools/statusline.sh",
+      "mode": "managed"
     }
   ],
   "settings": [
     "payload/settings/fragments/statusline.json"
   ],
-  "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [],
@@ -36,18 +48,7 @@
   ],
   "machine_steps": [],
   "verify": [
-    "sl=\"$CLAUDE_CONFIG_DIR/statusline.sh\"; d=$(mktemp -d) || exit 1; CLAUDE_CONFIG_DIR=\"$d\" bash \"$sl\" < \"$CLAUDE_SETUP_REPO/payload/settings/sample-statusline-input.json\" > /dev/null; s=$?; rm -rf \"$d\"; exit $s"
+    "sl=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/statusline.sh\"; d=$(mktemp -d) || exit 1; CLAUDE_CONFIG_DIR=\"$d\" bash \"$sl\" < \"$CLAUDE_SETUP_REPO/payload/settings/sample-statusline-input.json\" > /dev/null; s=$?; rm -rf \"$d\"; exit $s"
   ],
-  "tokens_always_on": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "Runs after each answer and writes small usage and cache files in the Claude config folder. No network.",
-  "ask_alone": false,
   "license": null
 }

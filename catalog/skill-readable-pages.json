@@ -1,0 +1,48 @@
+{
+  "id": "skill-readable-pages",
+  "title": "Readable pages",
+  "question": "design",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "A skill plus one always-on line: before building a page or report, Claude loads rules for pages a busy person reads.",
+    "when": "You ask for an HTML page, artifact, report, dashboard, markdown report or Claude Doc.",
+    "gain": "Reports lead with the answer, keep detail behind collapsed sections and are checked with a screenshot.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "About 4 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "Claude is about to build an HTML page, artifact, report, dashboard, markdown report or Claude Doc.",
+  "always_on": "payload/always-on/skill-readable-pages.md",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/readable-pages",
+      "dest": "skills/readable-pages",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/readable-pages/SKILL.md\""
+  ],
+  "license": null
+}

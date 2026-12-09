@@ -1,40 +1,44 @@
 {
   "id": "inbound-sessions",
-  "title": "Messages between local sessions",
-  "group": "settings",
-  "level": "recommended",
-  "summary": "Other Claude sessions on this PC can message this one, used by handoffs and setup-change notices.",
-  "benefit": "Your sessions on this PC can hand work and notices to each other.",
-  "solves": "Sessions on the same PC that cannot pass work or notices to each other.",
-  "use_cases": [
-    "A handoff is passed straight into another running session on this PC.",
-    "Only local sessions on this machine can reach it."
-  ],
-  "details": "Other Claude sessions on this PC can send messages into this one, and it is what handoffs and setup-change notices use to hand work over. It is for running more than one session at a time. It changes one settings key (crossSessionInbound set to accept) in settings.json; no code runs and no network is used, and only local sessions on this machine can reach it.",
-  "use": "auto",
-  "trigger": "",
+  "title": "Notify sessions on this PC",
+  "question": "sessions",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Lets your other Claude sessions on this PC send messages into this one (one setting, crossSessionInbound).",
+    "when": "When you run several sessions at once and want them to hand work or notices to each other, as a handoff does.",
+    "gain": "A handoff can go straight into a running session on this PC. Only sessions on this PC can reach it.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user says notify sessions or pass this to session <id>, or a handoff is meant for another session running on this PC.",
+  "always_on": "payload/always-on/inbound-sessions.md",
   "needs": [],
   "files": [],
   "settings": [
     "payload/settings/fragments/inbound.json"
   ],
-  "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "Settings only. Local sessions on this PC can send messages into this session.",
-  "ask_alone": false,
+  "verify": [
+    "grep -q crossSessionInbound \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
+  ],
   "license": null
 }

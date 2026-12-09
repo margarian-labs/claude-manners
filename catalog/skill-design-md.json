@@ -1,20 +1,34 @@
 {
   "id": "skill-design-md",
-  "title": "Design system file",
-  "group": "skills",
-  "level": "recommended",
-  "summary": "Gives a new project a design system by writing a DESIGN.md based on one of 84 well known product brands.",
-  "benefit": "A new project gets a consistent look from day one.",
-  "solves": "A new project with no design system, so every screen ends up looking different.",
-  "use_cases": [
-    "\"/design-md list\": shows 84 brand-inspired design systems, grouped by kind.",
-    "\"/design-md stripe\": writes a DESIGN.md for your project from that brand's look.",
-    "Brand names, logos and paid fonts are replaced, so the result is yours and not a copy.",
-    "A DESIGN.md already exists: Claude asks whether to replace it, merge into it or stop."
-  ],
-  "details": "Type /design-md list to see 84 brand-inspired design systems, then /design-md with a brand name like Linear or Stripe to write a DESIGN.md for your new project. It helps when a new site has no design system yet and needs a look. The skill folder installs as skills/design-md and loads only when you use it; it is instructions only, so no code runs on its own.",
-  "use": "auto",
-  "trigger": "",
+  "title": "Design MD",
+  "question": "design",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "A skill that writes a DESIGN.md from one of 84 real brands' looks. It copies their colours and type as inspiration, not names or logos.",
+    "when": "You call /design-md or ask for a brand style like Linear, Stripe or Notion. It is never offered on its own.",
+    "gain": "A new project gets one consistent look from day one.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "About 3 MB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": [
+        "DESIGN.md (asks before replacing an existing one)"
+      ]
+    },
+    "example": null
+  },
+  "use_when": "The user calls /design-md or asks for a brand style like Linear, Stripe or Notion. Never offered on its own.",
+  "always_on": null,
   "needs": [],
   "files": [
     {
@@ -24,23 +38,13 @@
     }
   ],
   "settings": [],
-  "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 134,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 744,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "Instructions only; loads when used. No code runs on its own.",
-  "ask_alone": false,
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/design-md/SKILL.md\""
+  ],
   "license": "MIT"
 }

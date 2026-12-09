@@ -1,18 +1,34 @@
 {
   "id": "skill-research",
   "title": "Research",
-  "group": "skills",
-  "level": "recommended",
-  "summary": "Researches a question against primary sources with a background agent and saves the findings as a repo Markdown file.",
-  "benefit": "Answers come from primary sources and stay saved in the repo.",
-  "solves": "Answers built on blog posts and memory instead of the real documentation.",
-  "use_cases": [
-    "\"Research how X works\": a background agent reads official docs and source code while you keep working.",
-    "The findings land in one Markdown file in the repo, each claim with its source."
-  ],
-  "details": "When you want a topic researched or docs and API facts gathered, this skill sends a background agent to investigate against primary sources like official docs and source code, so you keep working while it reads. The agent writes its findings, with each claim citing its source, to a single Markdown file saved where the repo already keeps such notes. It adds a skill folder that loads only when used; instructions only, so no code runs on its own.",
-  "use": "auto",
-  "trigger": "",
+  "question": "coding-skills",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "A skill that sends a background agent to read official docs and source code and report findings with sources.",
+    "when": "You ask for a topic to be researched, or for docs or API facts to be gathered.",
+    "gain": "Answers rest on primary sources, each claim cites its source, and you keep working while it reads.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "About 2 KB",
+      "installs": [],
+      "network": "Web pages and documentation the background agent reads",
+      "writes_to_projects": [
+        "A findings file, only if you ask or the repo has a notes folder"
+      ]
+    },
+    "example": null
+  },
+  "use_when": "The user wants a topic researched, docs or API facts gathered, or reading legwork handed to a background agent.",
+  "always_on": null,
   "needs": [],
   "files": [
     {
@@ -22,23 +38,13 @@
     }
   ],
   "settings": [],
-  "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 102,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 320,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "Instructions only; loads when used. No code runs on its own.",
-  "ask_alone": false,
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/research/SKILL.md\""
+  ],
   "license": "MIT"
 }

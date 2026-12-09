@@ -1,0 +1,39 @@
+{
+  "id": "compact-recovery",
+  "title": "Compaction recovery",
+  "question": "long-sessions",
+  "parent": null,
+  "level": "recommended",
+  "default_ticked": false,
+  "card": {
+    "what": "After a compaction, a hook tells Claude where the full transcript is and how to read your own words back. With Away mode on, it also says you are away.",
+    "when": "Long sessions, when the conversation is compacted by itself or when you run /compact.",
+    "gain": "Claude keeps your exact wording and instructions after a compaction, not only a short summary of them.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "About 2 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The conversation was just compacted (by itself or after /compact) and Claude must get the user's exact words and the full history back.",
+  "always_on": null,
+  "needs": ["cmd:node"],
+  "files": [
+    { "src": "payload/hooks/compact-recovery.sh", "dest": "claude-manners/hooks/compact-recovery.sh", "mode": "managed" },
+    { "src": "payload/hooks/compact-recovery.js", "dest": "claude-manners/hooks/compact-recovery.js", "mode": "managed" }
+  ],
+  "settings": ["payload/settings/fragments/hooks-compact-recovery.json"],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "printf '%s' '{\"session_id\":\"verify-1\"}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/compact-recovery.sh\" | grep -q 'Context was just compacted'"
+  ],
+  "license": null
+}

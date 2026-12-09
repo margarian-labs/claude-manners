@@ -1,27 +1,29 @@
 {
   "id": "memohopper",
-  "title": "memohopper memory",
-  "group": "integrations",
+  "title": "Memohopper memory",
+  "question": "your-setup",
+  "parent": null,
   "level": "optional",
-  "summary": "Connects the memohopper memory service and adds rules to use it as primary memory, with tasks.",
-  "benefit": "Decisions and facts carry over between sessions and projects.",
-  "solves": "Decisions and facts that vanish when a session ends or you move to another project.",
-  "use_cases": [
-    "\"remember this\", \"save this\" or \"store this\": the fact goes to memohopper, not to a local file.",
-    "Each folder you work in maps to a workspace, so each project's knowledge stays apart.",
-    "Session start: Claude reads the briefing and the open tasks of that workspace and names the relevant ones.",
-    "Tasks are your to-do list there: what you ask for is added, Claude's own ideas wait as proposals.",
-    "Needs a memohopper account and an API key; stored text and recalls go over the network."
-  ],
-  "details": "Connects the memohopper memory service so Claude stores and recalls memories, tasks and a workspace-based knowledge graph there, with file memory kept only as an index. It is for people with a memohopper account who want memory that travels between projects. It adds rules loaded every session, a user-scope HTTP MCP server (mcp.memohopper.com) and a workspace table you fill in; stored text and recalls go over the network with your API key.",
-  "use": "auto",
-  "trigger": "",
+  "default_ticked": false,
+  "card": {
+    "what": "A memory service that keeps notes, decisions and tasks across sessions and projects. Claude saves to it and recalls from it. One option among several.",
+    "when": "You have, or want, a memohopper account and want your notes to carry from one session or project to the next.",
+    "gain": "Decisions and facts can be recalled later. The author of this setup is connected to memohopper.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "What Claude saves and recalls goes to the memohopper service (mcp.memohopper.com).",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user says remember, save, store or keep this, or a session starts in a folder that has a memohopper workspace.",
+  "always_on": "payload/always-on/memohopper.md",
   "needs": [],
   "files": [],
   "settings": [],
-  "rules": [
-    "payload/rules/claude-manners--memohopper.md"
-  ],
   "mcp": [
     {
       "name": "memohopper",
@@ -38,9 +40,10 @@
   "values": [
     {
       "key": "MEMOHOPPER_WORKSPACES",
-      "file": "rules/claude-manners--memohopper.md",
+      "type": "string",
+      "default": "| <folder of a project> | <its workspace> |",
       "ask": "Your memohopper workspaces as table rows: | folder | workspace |",
-      "default": "| <folder of a project> | <its workspace> |"
+      "target": { "always_on": true }
     }
   ],
   "user_steps": [
@@ -49,16 +52,5 @@
   ],
   "machine_steps": [],
   "verify": [],
-  "tokens_always_on": {
-    "value": 568,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": null,
-    "how": "not measured yet"
-  },
-  "quality": "tried",
-  "risk": "Claude sends what it stores and recalls to the memohopper service over the network (mcp.memohopper.com); the rules are loaded every session.",
-  "ask_alone": false,
   "license": null
 }

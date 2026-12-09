@@ -1,6 +1,6 @@
 # >>> claude accounts >>>
 claude() {
-  local second_flag='-P' second_dir='.claude-personal'
+  local second_flag='{{SECOND_FLAG}}' second_dir='{{SECOND_DIR}}'
   local a second= after= rest=() rc
   for a in "$@"; do
     if [ -z "$after" ] && [ "$a" = "$second_flag" ]; then second=1; continue; fi

@@ -1,40 +1,72 @@
 {
   "id": "skill-overrides",
-  "title": "Skill overrides",
-  "group": "settings",
-  "level": "recommended",
-  "summary": "Turns off 3 noisy skills and sets 5 built-in ones to run only when you ask for them.",
-  "benefit": "Fewer skills load into every session, so each session starts lighter.",
-  "solves": "Descriptions of skills you never use loading into every session.",
-  "use_cases": [
-    "Switched off: fewer-permission-prompts, plugin-authoring, architecture.",
-    "Run only when you type them: /init, /security-review, /simplify, /schedule, /keybindings-help."
-  ],
-  "details": "This setting turns off 3 noisy skills and makes 5 built-in ones, like init, simplify and security-review, run only when you ask for them. It keeps automatic skill suggestions from crowding your sessions while leaving every skill available on request. It writes a skillOverrides block into your settings.json; one setting only, no code runs and no network is used.",
-  "use": "auto",
-  "trigger": "",
+  "title": "Quiet skills",
+  "question": "cc-settings",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Switches off 2 built-in skills (fewer-permission-prompts, plugin-authoring) and makes 5 run only when you type them. You can change both lists.",
+    "when": "When you want fewer skill descriptions loaded into every session.",
+    "gain": "Lighter sessions. The five typed ones still work when you call them.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user asks why a built-in skill is missing, or types /init, /security-review, /simplify, /schedule or /keybindings-help.",
+  "always_on": null,
   "needs": [],
   "files": [],
-  "settings": [
-    "payload/settings/fragments/skill-overrides.json"
-  ],
-  "rules": [],
+  "settings": [],
   "mcp": [],
   "plugins": [],
-  "values": [],
+  "values": [
+    {
+      "key": "SKILLS_OFF",
+      "type": "list",
+      "default": [
+        "fewer-permission-prompts",
+        "plugin-authoring"
+      ],
+      "ask": "Skills to switch off completely, separated by commas. Leave empty for none.",
+      "target": {
+        "setting": "/skillOverrides",
+        "map_to": "off"
+      }
+    },
+    {
+      "key": "SKILLS_CALL_ONLY",
+      "type": "list",
+      "default": [
+        "init",
+        "security-review",
+        "simplify",
+        "schedule",
+        "keybindings-help"
+      ],
+      "ask": "Skills that run only when you type them, separated by commas. Leave empty for none.",
+      "target": {
+        "setting": "/skillOverrides",
+        "map_to": "user-invocable-only"
+      }
+    }
+  ],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "One setting that switches skills off. No code runs.",
-  "ask_alone": false,
+  "verify": [
+    "test -f \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
+  ],
   "license": null
 }

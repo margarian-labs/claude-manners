@@ -1,16 +1,5 @@
 {
   "hooks": {
-    "PreCompact": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "cat ~/.claude/claude-manners/hooks/compact-instructions.md"
-          }
-        ]
-      }
-    ],
     "SessionStart": [
       {
         "matcher": "compact",

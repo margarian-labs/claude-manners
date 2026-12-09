@@ -1,7 +1,7 @@
 # >>> claude accounts >>>
 function claude {
-    $secondFlag = '-P'
-    $secondDir = '.claude-personal'
+    $secondFlag = '{{SECOND_FLAG}}'
+    $secondDir = '{{SECOND_DIR}}'
     $exe = Get-Command claude -All -CommandType Application, ExternalScript -ErrorAction SilentlyContinue |
         Where-Object { $_.Source -match '\.(exe|cmd|ps1)$' } |
         Select-Object -First 1 -ExpandProperty Source

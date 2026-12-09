@@ -1,39 +1,44 @@
 {
   "id": "fullscreen",
-  "title": "Fullscreen display",
-  "group": "settings",
-  "level": "recommended",
-  "summary": "Uses the fullscreen terminal interface.",
-  "benefit": "The whole terminal window is used for the conversation.",
-  "solves": "The conversation sharing the terminal with old scrollback instead of filling the window.",
-  "use_cases": [
-    "Every session opens in the fullscreen terminal interface instead of inline scrollback."
-  ],
-  "details": "Claude Code uses its fullscreen terminal interface instead of inline scrollback, so the session fills the window. It is for anyone who prefers the fullscreen layout. It changes one display key (tui) in settings.json only; no code runs and no network is used.",
-  "use": "auto",
-  "trigger": "",
+  "title": "Fullscreen",
+  "question": "terminal-look",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Switches Claude Code to its fullscreen terminal interface (one display setting, tui).",
+    "when": "When you want the conversation to fill the whole terminal window instead of sitting in inline scrollback.",
+    "gain": "A cleaner screen. Nothing else changes.",
+    "cost": {
+      "tokens_always_on": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Under 1 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user asks for a fullscreen or full-window terminal interface for Claude Code.",
+  "always_on": null,
   "needs": [],
   "files": [],
   "settings": [
     "payload/settings/fragments/fullscreen.json"
   ],
-  "rules": [],
   "mcp": [],
   "plugins": [],
   "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 0,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "tried",
-  "risk": "One display setting. No code runs.",
-  "ask_alone": false,
+  "verify": [
+    "grep -q '\"tui\"' \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
+  ],
   "license": null
 }

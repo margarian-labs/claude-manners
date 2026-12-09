@@ -1,36 +1,31 @@
 {
   "id": "contribute",
-  "title": "Contribute",
-  "group": "skills",
-  "level": "recommended",
-  "summary": "Sends your setup change, idea or bug report to claude-manners as a suggestion, without forking the repo.",
-  "benefit": "Your improvements can reach the shared repo with one yes, and no GitHub skills needed.",
-  "solves": "Good changes you made to your own setup that never get back to the shared repo.",
-  "use_cases": [
-    "\"suggest this to claude-manners\": your changed or new rule, hook, skill or agent goes to the repo as a suggestion.",
-    "After a task that changed your setup, Claude offers once, in one line, to send the change.",
-    "\"report a bug in claude-manners\" or \"suggest an idea for claude-manners\": Claude files it as a GitHub issue.",
-    "Claude strips your personal values and checks the change before it shows you the full diff.",
-    "Nothing is sent until you say yes; a bot in the repo opens the pull request and the owner reviews it."
-  ],
-  "details": "Say \"suggest this to claude-manners\" and Claude prepares your change in a separate worktree, removes anything personal, runs the repo checks, shows you the full diff and files a suggestion issue on GitHub after your yes. It also adds a one-line rule that offers to send a setup change once a task has changed one. It adds a skill that loads only when used and the rule. It files through GitHub CLI or a GitHub MCP server when present, otherwise through Git's saved GitHub sign-in.",
-  "use": "you",
-  "trigger": "Say \"suggest this to claude-manners\".",
-  "needs": [
-    "cmd:git",
-    "cmd:node"
-  ],
+  "title": "Send an idea or a bug to claude-manners",
+  "question": "outside",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "A skill that sends an idea or a bug report about claude-manners to its GitHub page as an issue. Someone with write access can send a change as a pull request.",
+    "when": "Only when you ask. Claude never offers it on its own and never sends anything without your yes.",
+    "gain": "An idea or a bug report reaches the claude-manners repo with one yes, from inside Claude.",
+    "cost": {
+      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "disk": "About 10 KB",
+      "installs": ["Node.js", "Git"],
+      "network": "GitHub (the claude-manners repo), only after your yes.",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user says suggest this to claude-manners, reports a bug or an idea for claude-manners, or asks to contribute a change to it. Never offered by Claude on its own.",
+  "always_on": null,
+  "needs": ["cmd:git", "cmd:node"],
   "files": [
-    {
-      "src": "payload/skills/claude-manners-contribute",
-      "dest": "skills/claude-manners-contribute",
-      "mode": "managed"
-    }
+    { "src": "payload/skills/claude-manners-contribute", "dest": "skills/claude-manners-contribute", "mode": "managed" }
   ],
   "settings": [],
-  "rules": [
-    "payload/rules/claude-manners--contribute.md"
-  ],
   "mcp": [],
   "plugins": [],
   "values": [],
@@ -38,17 +33,9 @@
     "Have a GitHub account. If Claude says Git is not signed in to GitHub, run git credential-manager github login once."
   ],
   "machine_steps": [],
-  "verify": [],
-  "tokens_always_on": {
-    "value": 196,
-    "how": "estimated chars/2.6"
-  },
-  "tokens_on_use": {
-    "value": 3451,
-    "how": "estimated chars/2.6"
-  },
-  "quality": "untested",
-  "risk": "A Node script runs the git credential command to read Git's saved GitHub sign-in and contacts GitHub (network) to file an issue or pull request, only after your yes; GitHub CLI or a GitHub MCP server does it instead when present.",
-  "ask_alone": false,
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/claude-manners-contribute/SKILL.md\"",
+    "node --check \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/claude-manners-contribute/scripts/github.mjs\""
+  ],
   "license": null
 }
