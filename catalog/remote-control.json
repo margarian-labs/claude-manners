@@ -30,7 +30,6 @@
   "needs": [],
   "files": [],
   "settings": [
-    "payload/settings/fragments/inbound.json",
     "payload/settings/fragments/remote-control.json"
   ],
   "mcp": [],
@@ -39,6 +38,7 @@
   "user_steps": [],
   "machine_steps": [],
   "verify": [
+    "grep -q crossSessionInbound \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\"",
     "grep -q remoteControlAtStartup \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
   ],
   "license": null

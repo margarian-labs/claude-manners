@@ -1,3 +1,4 @@
 {
+  "crossSessionInbound": "accept",
   "remoteControlAtStartup": true
 }
