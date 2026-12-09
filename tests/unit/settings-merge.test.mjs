@@ -401,3 +401,41 @@ test('pruneSkillOverrides keeps only installed skills', () => {
   assert.deepEqual(pruneSkillOverrides(frag, new Set()), {});
   assert.deepEqual(pruneSkillOverrides({ tui: 'x' }, new Set()), { tui: 'x' });
 });
+
+test('a 4-space file without a trailing newline keeps its style through apply and revert', () => {
+  const file = newFile();
+  fs.writeFileSync(file, JSON.stringify({ theme: 'dark' }, null, 4));
+  const out = applyOps(file, planMerge(readJson(file), { env: { K: '1' } }));
+  assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify({ theme: 'dark', env: { K: '1' } }, null, 4));
+  const rev = revert(file, out.written);
+  assert.deepEqual(rev.conflicts, []);
+  assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify({ theme: 'dark' }, null, 4));
+});
+
+test('a tab-indented file with a trailing newline keeps tabs and the newline', () => {
+  const file = newFile();
+  fs.writeFileSync(file, JSON.stringify({ theme: 'dark' }, null, '\t') + '\n');
+  applyOps(file, planMerge(readJson(file), { env: { K: '1' } }));
+  assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify({ theme: 'dark', env: { K: '1' } }, null, '\t') + '\n');
+});
+
+test('a new file gets 2 spaces and a final newline, an unindented file too', () => {
+  const file = newFile();
+  applyOps(file, planMerge({}, { env: { K: '1' } }));
+  assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify({ env: { K: '1' } }, null, 2) + '\n');
+  const flat = newFile();
+  fs.writeFileSync(flat, '{"theme":"dark"}');
+  applyOps(flat, planMerge(readJson(flat), { env: { K: '1' } }));
+  assert.equal(fs.readFileSync(flat, 'utf8'), JSON.stringify({ theme: 'dark', env: { K: '1' } }, null, 2) + '\n');
+});
+
+test('writing outside CLAUDE_SETUP_TEST_ROOT is refused in test mode', () => {
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-merge-out-'));
+  try {
+    const file = path.join(other, 'settings.json');
+    assert.throws(() => applyOps(file, planMerge({}, { env: { K: '1' } })), /refusing path outside/);
+    assert.ok(!fs.existsSync(file));
+  } finally {
+    fs.rmSync(other, { recursive: true, force: true });
+  }
+});

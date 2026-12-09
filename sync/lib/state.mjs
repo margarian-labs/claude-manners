@@ -15,6 +15,7 @@ export const emptyState = () => ({
   values: {},
   parts: {},
   files: {},
+  dirs: [],
   settings: {},
   mcp: {},
   steps: [],

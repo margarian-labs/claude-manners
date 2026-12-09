@@ -53,14 +53,6 @@
       "why": "Bundled HTML test fixtures with long asset URLs and sample text; no personal data."
     },
     {
-      "glob": "payload/skills/design-lookup/data/**",
-      "rules": [
-        "word",
-        "entropy"
-      ],
-      "why": "Bundled design data tables: long font and URL strings and sample names trip the entropy and word-list rules. Email, key and home-path rules stay on."
-    },
-    {
       "glob": "plans/**",
       "rules": [
         "word"

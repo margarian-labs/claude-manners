@@ -208,6 +208,22 @@ test('--only applies just those parts and leaves the recorded commit alone', () 
   assert.match(cli(dir, ['update', '--only', 'nope']).json.error, /--only names part/);
 });
 
+test('--parts X --only Y does not install X and the entry point does not list it as installed', () => {
+  const dir = setup();
+  to(c2);
+  const plan = ok(cli(dir, ['update', '--parts', 'away-mode', '--only', 'skill-clarify', '--plan']));
+  assert.equal(plan.new_parts.find((p) => p.id === 'away-mode').selected, false);
+  assert.equal(plan.parts.some((p) => p.id === 'away-mode'), false);
+  const j = ok(cli(dir, ['update', '--parts', 'away-mode', '--only', 'skill-clarify']));
+  assert.deepEqual(j.applied.sort(), ['core', 'skill-clarify']);
+  assert.equal(stateOf(dir).parts['away-mode'], undefined);
+  const text = read(dir, ENTRY);
+  assert.equal(text.includes('Away rule.'), false);
+  assert.match(text, /Part away-mode: .*\(not installed/);
+  assert.equal(/Part away-mode: .*\(installed\)/.test(text), false);
+  assert.match(cli(dir, ['update', '--parts', 'away-mode', '--only', 'nope']).json.error, /--only names part/);
+});
+
 test('a local edit asks keep or overwrite, and a kept file stops the commit from advancing', () => {
   const dir = setup();
   fs.appendFileSync(path.join(dir, SKILL), 'my note\n');

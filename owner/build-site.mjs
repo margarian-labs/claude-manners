@@ -144,7 +144,7 @@ export async function model(repoDir) {
   const story = loadStory(repoDir, entries);
   const moments = story.moments.map((m) => ({ ...m, parts: m.parts.map((p) => ({ ...p, title: byId.get(p.id)?.title ?? p.id })) }));
   const flags = story.flags ?? [];
-  const sum = (list) => list.reduce((n, p) => n + (p.tokens_always_on ?? 0), 0);
+  const sum = (list) => (list.some((p) => p.tokens_always_on != null) ? list.reduce((n, p) => n + (p.tokens_always_on ?? 0), 0) : null);
   const rec = parts.filter((p) => p.level === 'recommended');
   const stats = {
     parts: parts.length, auto: parts.filter((p) => p.use === 'auto').length, you: parts.filter((p) => p.use === 'you').length,
@@ -274,7 +274,7 @@ export async function render(repoDir) {
     'site:flags': flagsHtml(m.flags),
     'site:moments': momentsHtml(m.moments),
   };
-  for (const [k, v] of Object.entries(m.stats)) fill[`site:stat:${k}`] = num(v).replace(/,/g, '<span class="num-sep">,</span>');
+  for (const [k, v] of Object.entries(m.stats)) fill[`site:stat:${k}`] = v === null ? 'not measured' : num(v).replace(/,/g, '<span class="num-sep">,</span>');
   html = html.replace(/<!-- (site:[a-z:-]+) -->/g, (all, key) => (key in fill ? fill[key] : all));
   return html.replace(/\r\n/g, '\n');
 }

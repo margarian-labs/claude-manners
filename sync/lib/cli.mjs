@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { backupFile, configDir, hashFile, journal, readJson, relInside, removeFile, writeFileAtomic, writeJsonAtomic } from './fsx.mjs';
+import { assertAllowed, backupFile, configDir, hashFile, journal, readJson, relInside, removeFile, writeFileAtomic, writeJsonAtomic } from './fsx.mjs';
 import { fetchAndUpdate, git, headCommit, listTags } from './repo.mjs';
 import { questionsAt, validateEntry } from './catalog.mjs';
 import { defaultCtx, defaultRun } from './conditions.mjs';
 import { GUEST } from './layout.mjs';
-import { absOf, applyPlan, defaultMerge as merge, installedSkills, mergedValues, planDropped, planPart } from './install.mjs';
+import { absOf, applyPlan, defaultMerge as merge, findCollisions, installedSkills, mergedValues, planDropped, planPart } from './install.mjs';
 import { catalogAt } from './rollback.mjs';
 import { riskyPointers } from './display.mjs';
 import { findCrashedRun, finishRun, load, newRun, runDirOf, save } from './state.mjs';
@@ -227,8 +227,9 @@ export function displayPlan(plan, installed) {
 }
 
 export function planPartItem(b, head, entry, x, cat, extra = {}) {
-  const plan = planPart(entry, { repo: b.repo, commit: head, state: b.state, configDir: b.cfg, home: b.home, merge, values: x.values, installedSkills: x.skills, keep: x.keep, overwrite: x.overwrite, catalog: cat, ...extra });
-  const drop = cat && entry.id !== ENGINE && b.state.parts[entry.id]?.installed === true ? planDropped(entry, { repo: b.repo, commit: head, state: b.state, configDir: b.cfg, home: b.home, merge, values: x.values, catalog: cat }) : null;
+  const exclude = [...(extra.exclude || []), ...(entry.id === CORE || entry.id === ENGINE ? findCollisions(entry, b.cfg, b.state).map((c) => c.dest) : [])];
+  const plan = planPart(entry, { repo: b.repo, commit: head, state: b.state, configDir: b.cfg, home: b.home, merge, values: x.values, installedSkills: x.skills, keep: x.keep, overwrite: x.overwrite, catalog: cat, ...extra, exclude });
+  const drop = cat && entry.id !== ENGINE && b.state.parts[entry.id]?.installed === true ? planDropped(entry, { repo: b.repo, commit: head, state: b.state, configDir: b.cfg, home: b.home, merge, values: x.values, catalog: cat, exclude }) : null;
   const hasDrop = !!drop && drop.ops.length > 0;
   const installed = {};
   for (const o of plan.ops) {
@@ -241,7 +242,7 @@ export function planPartItem(b, head, entry, x, cat, extra = {}) {
     text: `You changed ${c.dest} after sync wrote it. Keep your version (sync leaves it alone) or overwrite it with the new one (yours is backed up)?`,
   }));
   const settingsConflicts = plan.settingsConflicts.map((c) => ({ pointer: c.pointer, current: c.current, wanted: c.wanted, accepted: x.accept.has(c.pointer) }));
-  const risky = riskyPointers(dplan);
+  const risky = riskyPointers(dplan, entry.id);
   if (hasDrop) {
     for (const o of drop.ops) {
       if (o.kind !== 'delete') continue;
@@ -256,7 +257,7 @@ export function planPartItem(b, head, entry, x, cat, extra = {}) {
   const noop = b.state.parts[entry.id]?.installed === true
     && !hasDrop
     && !plan.ops.some((o) => o.kind === 'write' || o.kind === 'hold')
-    && !plan.settings.some((f) => f.ops.some((o) => o.op === 'add' || o.op === 'conflict'))
+    && !plan.settings.some((f) => f.ops.some((o) => o.op === 'add' || o.op === 'update' || o.op === 'conflict'))
     && !plan.mcp.some((m) => m.action === 'add');
   const files = [...plan.ops, ...(hasDrop ? drop.ops : [])].map((o) => ({ dest: o.dest, action: o.kind, why: o.why }));
   return { entry, plan, dplan, installed, risky, questions, settingsConflicts, noop, files, ...(hasDrop && { drop }) };
@@ -376,6 +377,7 @@ export function removeFiles(b, ops, runDir, answers, res) {
 export function revertSettings(b, entries, runDir, res) {
   const { cfg, state } = b;
   const sp = path.join(cfg, 'settings.json');
+  assertAllowed(sp);
   const backupAbs = fs.existsSync(sp) ? backupFile(runDir, sp, cfg) : null;
   journal(runDir, { ev: 'settings-begin', existed: !!backupAbs, backup: backupAbs ? relInside(cfg, backupAbs) : null, hashBefore: hashFile(sp) });
   const out = merge.revert(sp, entries.map((e) => e.entry));

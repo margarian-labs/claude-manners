@@ -177,7 +177,7 @@ test('v3 changes a setting value: accepted conflict keeps history; rollback to v
   const run0 = newRun(state, 'apply', c2, c3, cfg);
   const ctx0 = { repo, commit: c3, configDir: cfg, state, values: state.values, runDir: runDirOf(run0, cfg), merge };
   const p = planPart(cat.get('alpha'), ctx0);
-  assert.deepEqual(p.settingsConflicts.map((c) => c.pointer), ['/env/A_KEY']);
+  assert.deepEqual(p.settingsConflicts, []);
   state.runs.pop();
   fs.rmSync(runDirOf(run0, cfg), { recursive: true, force: true });
 

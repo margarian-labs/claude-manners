@@ -1,6 +1,6 @@
 const CONTEXT = 3;
 const MAX_LINES = 200;
-const RISKY_POINTER = /^\/(env|permissions|apiKeyHelper|mcpServers)(\/|$)/;
+const BYPASS_PART = 'bypass-mode';
 const HOOK_POINTER = /^\/hooks(\/|$)/;
 
 function lines(text) {
@@ -80,15 +80,9 @@ export function unifiedDiff(oldText, newText, name, { oldMissing = false, newMis
 
 const settingsOps = (plan) => (plan.ops || []).filter((o) => (o.kind || o.type) === 'settings');
 
-export function riskyPointers(plan) {
-  const out = [];
-  for (const o of settingsOps(plan)) {
-    if (o.op !== 'keep' && o.value !== '(removed)' && RISKY_POINTER.test(o.pointer)) out.push(o.pointer);
-  }
-  for (const o of plan.ops || []) {
-    if ((o.kind || o.type) === 'mcp') out.push(`/mcpServers/${o.name}`);
-  }
-  return out;
+export function riskyPointers(plan, partId) {
+  if (partId !== BYPASS_PART) return [];
+  return settingsOps(plan).filter((o) => o.op !== 'keep' && o.value !== '(removed)').map((o) => o.pointer);
 }
 
 export function hookPointers(plan) {

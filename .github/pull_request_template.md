@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] A proposal card exists for each change under `payload/` (`node owner/new-proposal.mjs <slug> --part <id>`)
+- [ ] CHANGES.md has an entry for the release, in plain words (with a "Settings:" list when settings change)
 - [ ] Checks are green (`node owner/check.mjs` and `node --test tests/unit/*.test.mjs`)
 - [ ] No personal data: names, paths with a user name, emails, keys, tokens
 - [ ] No em or en dashes

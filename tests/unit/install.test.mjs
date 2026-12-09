@@ -5,12 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import * as merge from '../../sync/lib/settings-merge.mjs';
-import { applyPlan, bytesFor, destKey, expandFiles, findCollisions, planDropped, planPart, render, renderBytes, setConstLine, setFrontmatter } from '../../sync/lib/install.mjs';
+import { applyPlan, bytesFor, destKey, expandFiles, findCollisions, planDropped, planPart, render, renderBytes, revertEntry, setConstLine, setFrontmatter } from '../../sync/lib/install.mjs';
 import { git, headCommit } from '../../sync/lib/repo.mjs';
 import { catalogAt } from '../../sync/lib/rollback.mjs';
 import { finishRun, newRun, runDirOf, save } from '../../sync/lib/state.mjs';
 import { emptyState } from '../../sync/lib/state.mjs';
-import { readJournal } from '../../sync/lib/fsx.mjs';
+import { readJournal, removeEmptyDirs } from '../../sync/lib/fsx.mjs';
 
 let root;
 let cfg;
@@ -790,4 +790,150 @@ test('findCollisions: an untracked skill folder or agent file is reported, a tra
   st.files['agents/ag.md'] = { hash: 'h', part: 'x' };
   assert.deepEqual(findCollisions(e, c, st), []);
   assert.deepEqual(findCollisions(entry('y', { files: [{ src: 'a', dest: 'skills/other', mode: 'managed' }] }), c, emptyState()), [{ dest: 'skills/other', reason: 'skill-exists' }]);
+});
+
+const FIXG = entry('fixg', {
+  files: [
+    { src: 'payload/skills/g1', dest: 'skills/g1', mode: 'managed' },
+    { src: 'payload/nest/z.txt', dest: 'deep/er/z.txt', mode: 'managed' },
+  ],
+  settings: ['payload/settings/g.json'],
+});
+const freshCfg = (cfgName) => {
+  const c = path.join(root, cfgName);
+  fs.mkdirSync(c, { recursive: true });
+  return { c, st: emptyState() };
+};
+function applyAt(c, st, e, at, extra = {}) {
+  const run = newRun(st, 'apply', null, at, c);
+  save(st, c);
+  const ctx = { repo, commit: at, configDir: c, state: st, values: st.values, runDir: runDirOf(run, c), merge, ...extra };
+  const plan = planPart(e, ctx);
+  return { plan, result: applyPlan(plan, ctx) };
+}
+const settingsOf = (c) => JSON.parse(fs.readFileSync(path.join(c, 'settings.json'), 'utf8'));
+
+test('ctx.exclude: an excluded skill folder gets no op, no state entry and stays byte for byte', () => {
+  const { c, st } = freshCfg('config-exclude');
+  st.values = state.values;
+  write('skills/s1/SKILL.md', 'my own skill\r\nline two', c);
+  write('skills/s1/extra.txt', 'mine too\n', c);
+  const before = { a: fs.readFileSync(path.join(c, 'skills/s1/SKILL.md')), b: fs.readFileSync(path.join(c, 'skills/s1/extra.txt')) };
+  const { plan, result } = applyAt(c, st, ALPHA, c1, { exclude: ['skills/s1'] });
+  assert.ok(!plan.ops.some((o) => o.dest.startsWith('skills/s1/')));
+  assert.ok(plan.ops.some((o) => o.dest === 'claude-manners/hooks/plain.sh'));
+  assert.ok(!result.written.concat(result.adopted, result.tracked).some((d) => d.startsWith('skills/s1')));
+  assert.ok(fs.readFileSync(path.join(c, 'skills/s1/SKILL.md')).equals(before.a));
+  assert.ok(fs.readFileSync(path.join(c, 'skills/s1/extra.txt')).equals(before.b));
+  assert.ok(!fs.existsSync(path.join(c, 'skills/s1/ref')));
+  assert.deepEqual(Object.keys(st.files).filter((k) => k.startsWith('skills/s1')), []);
+  assert.ok(st.files['claude-manners/hooks/plain.sh']);
+  const again = planPart(ALPHA, { repo, commit: c1, configDir: c, state: st, values: st.values, merge, exclude: ['skills/s1'] });
+  assert.ok(!again.ops.some((o) => o.dest.startsWith('skills/s1')));
+  assert.ok(!planDropped(ALPHA, { repo, commit: c1, configDir: c, state: st, catalog: catalogAt(repo, c1), exclude: ['skills/s1'] }).ops.length);
+});
+
+test('ctx.exclude: a single excluded file dest is skipped and an overwrite request cannot bring it back', () => {
+  const { c, st } = freshCfg('config-exclude-file');
+  st.values = state.values;
+  write('agents/ag.md', 'my agent\n', c);
+  const { plan } = applyAt(c, st, BETA, c1, { exclude: ['agents/ag.md'], overwrite: ['agents/ag.md'] });
+  assert.deepEqual(plan.ops, []);
+  assert.equal(fs.readFileSync(path.join(c, 'agents/ag.md'), 'utf8'), 'my agent\n');
+  assert.equal(st.files['agents/ag.md'], undefined);
+});
+
+test('F1: a setting value the setup wrote is updated, not a conflict; a hand-changed value is a conflict', () => {
+  write('payload/skills/g1/SKILL.md', 'g1\n');
+  write('payload/nest/z.txt', 'z\n');
+  write('payload/settings/g.json', JSON.stringify({ env: { G_KEY: 'one' } }));
+  putEntry(FIXG);
+  const ca = commit('gamma one');
+  write('payload/settings/g.json', JSON.stringify({ env: { G_KEY: 'two' } }));
+  const cb = commit('gamma two');
+  write('payload/settings/g.json', JSON.stringify({ env: { G_KEY: 'three' } }));
+  const cc = commit('gamma three');
+
+  const { c, st } = freshCfg('config-f1');
+  write('settings.json', JSON.stringify({ theme: 'dark' }, null, 2) + '\n', c);
+  applyAt(c, st, FIXG, ca);
+  assert.equal(settingsOf(c).env.G_KEY, 'one');
+
+  const plan = planPart(FIXG, { repo, commit: cb, configDir: c, state: st, values: st.values, merge });
+  const op = plan.settings[0].ops.find((o) => o.pointer === '/env/G_KEY');
+  assert.deepEqual({ op: op.op, value: op.value, prev: op.prev }, { op: 'update', value: 'two', prev: 'one' });
+  assert.deepEqual(plan.settingsConflicts, []);
+  const { result } = applyAt(c, st, FIXG, cb);
+  assert.deepEqual(result.settings.written, ['/env/G_KEY']);
+  assert.equal(settingsOf(c).env.G_KEY, 'two');
+  const rec = st.settings['/env/G_KEY'];
+  assert.equal(rec.value, 'two');
+  assert.deepEqual(rec.prev, { $absent: true });
+  assert.equal(rec.history.length, 1);
+  const rev = merge.revert(path.join(c, 'settings.json'), [revertEntry(rec)]);
+  assert.deepEqual(rev.conflicts, []);
+  assert.deepEqual(settingsOf(c), { theme: 'dark' });
+
+  const mine = freshCfg('config-f1-mine');
+  write('settings.json', JSON.stringify({ theme: 'dark' }, null, 2) + '\n', mine.c);
+  applyAt(mine.c, mine.st, FIXG, ca);
+  fs.writeFileSync(path.join(mine.c, 'settings.json'), JSON.stringify({ theme: 'dark', env: { G_KEY: 'mine' } }, null, 2) + '\n');
+  const p3 = planPart(FIXG, { repo, commit: cc, configDir: mine.c, state: mine.st, values: mine.st.values, merge });
+  assert.equal(p3.settings[0].ops.find((o) => o.pointer === '/env/G_KEY').op, 'conflict');
+  assert.equal(p3.settingsConflicts.length, 1);
+  const { result: r3 } = applyAt(mine.c, mine.st, FIXG, cc);
+  assert.deepEqual(r3.settings.skipped, ['/env/G_KEY']);
+  assert.equal(settingsOf(mine.c).env.G_KEY, 'mine');
+  const r4 = applyAt(mine.c, mine.st, FIXG, cc, { acceptSettings: ['/env/G_KEY'] });
+  assert.equal(settingsOf(mine.c).env.G_KEY, 'three');
+  assert.deepEqual(r4.result.settings.written, ['/env/G_KEY']);
+});
+
+test('state.dirs records the folders the install created and not ones that existed', () => {
+  const one = freshCfg('config-dirs-new');
+  one.st.values = {};
+  const head = headCommit(repo);
+  applyAt(one.c, one.st, FIXG, head);
+  assert.deepEqual(one.st.dirs.filter((d) => d.startsWith('deep')), ['deep', 'deep/er']);
+  assert.ok(one.st.dirs.includes('skills'));
+  assert.ok(one.st.dirs.includes('skills/g1'));
+  assert.ok(!one.st.dirs.includes(''));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(one.c, 'claude-manners/state/state.json'), 'utf8')).dirs, one.st.dirs);
+
+  const two = freshCfg('config-dirs-old');
+  two.st.values = {};
+  fs.mkdirSync(path.join(two.c, 'deep'), { recursive: true });
+  fs.mkdirSync(path.join(two.c, 'skills'));
+  applyAt(two.c, two.st, FIXG, head);
+  assert.deepEqual(two.st.dirs.filter((d) => d.startsWith('deep')), ['deep/er']);
+  assert.ok(!two.st.dirs.includes('skills'));
+  assert.ok(two.st.dirs.includes('skills/g1'));
+});
+
+test('removeEmptyDirs removes empty folders from the end, keeps used ones and never the config dir', () => {
+  const c = path.join(root, 'config-rmdirs');
+  fs.mkdirSync(path.join(c, 'a/b'), { recursive: true });
+  write('used/f.txt', 'x', c);
+  fs.mkdirSync(path.join(c, 'gone'));
+  fs.rmdirSync(path.join(c, 'gone'));
+  const removed = removeEmptyDirs(c, ['a', 'a/b', 'used', 'gone', '', '.', '..']);
+  assert.deepEqual(removed, ['a/b', 'a']);
+  assert.ok(!fs.existsSync(path.join(c, 'a')));
+  assert.ok(fs.existsSync(path.join(c, 'used/f.txt')));
+  assert.ok(fs.existsSync(c));
+  assert.deepEqual(removeEmptyDirs(c, []), []);
+  write('plain', 'file', c);
+  assert.deepEqual(removeEmptyDirs(c, ['plain']), []);
+  assert.ok(fs.existsSync(path.join(c, 'plain')));
+});
+
+test('removeEmptyDirs refuses a path outside the test root', () => {
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-out-'));
+  try {
+    fs.mkdirSync(path.join(other, 'e'));
+    assert.throws(() => removeEmptyDirs(other, ['e']), /refusing/);
+    assert.ok(fs.existsSync(path.join(other, 'e')));
+  } finally {
+    fs.rmSync(other, { recursive: true, force: true });
+  }
 });

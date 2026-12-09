@@ -12,6 +12,7 @@ import { CORE, ENGINE, ask, baseX, condCtx, crashGuard, engineItem, execute, fet
 
 const CHOICES = ['core-recommended', 'core-only', 'pick'];
 const ALWAYS = [CORE, ENGINE];
+const CORE_ONLY = ['update-check'];
 const UNDO_LINE = 'To remove everything: say "remove claude-manners". Anything it replaced is restored from backup.';
 const TRY_LINE = 'Try it first: ask Claude to explain a change before it is made (-d), to plan before editing (-p), or to ask you questions first (-q).';
 
@@ -28,10 +29,12 @@ const readAt = (b, head, file) => {
 
 function wanted(choice, cat, parts) {
   const w = new Map();
-  if (choice !== 'pick') {
+  if (choice === 'core-only') {
+    for (const id of CORE_ONLY) if (cat.has(id)) w.set(id, 'default');
+  } else if (choice === 'core-recommended') {
     for (const e of cat.values()) {
       if (e.level === 'core') continue;
-      if (choice === 'core-recommended' && e.level === 'recommended') w.set(e.id, 'recommended');
+      if (e.level === 'recommended') w.set(e.id, 'recommended');
       else if (e.default_ticked) w.set(e.id, 'default');
     }
   }
@@ -81,9 +84,8 @@ function resolve(b, cat, base, want, without = new Set()) {
   return { ids, added: [...added].map(([id, needed_by]) => ({ id, needed_by })), unavailable, unmet, warnings };
 }
 
-function collide(b, cat, ids) {
+function collide(b, cat, ids, gone = new Set()) {
   const skipped = [];
-  const gone = new Set();
   for (let more = true; more;) {
     more = false;
     for (const id of ids.keys()) {
@@ -101,6 +103,8 @@ function collide(b, cat, ids) {
   return skipped;
 }
 
+const kept = (b, cat) => ALWAYS.filter((id) => cat.has(id)).flatMap((id) => findCollisions(cat.get(id), b.cfg, b.state).map((hit) => ({ part: id, reason: hit.reason, dest: hit.dest, kept: true })));
+
 function oneOfGuard(questions, chosen) {
   for (const q of questions.values()) {
     if (q.kind !== 'one-of') continue;
@@ -114,7 +118,7 @@ function valueQuestions(entries, x) {
   const seen = new Set();
   for (const e of entries) {
     for (const d of e.values) {
-      if (d.key in x.values || seen.has(d.key) || !(d.default === undefined || d.default === null || d.default === '')) continue;
+      if (d.key in x.values || seen.has(d.key) || !(d.default === undefined || d.default === null || d.default === '' || (Array.isArray(d.default) && !d.default.length))) continue;
       seen.add(d.key);
       out.push({ kind: 'value', part: e.id, key: d.key, ask: d.ask, type: d.type, ...(d.options && { options: d.options }), text: `${e.title}: ${d.ask} (pass it with --values ${d.key}=<answer>)` });
     }
@@ -145,6 +149,32 @@ function buildItems(b, head, cat, chosen, x) {
   return items;
 }
 
+function declined(b, items, x) {
+  const out = [];
+  for (const it of items) {
+    if (isIn(b, it.entry.id)) continue;
+    const ops = it.plan.settings.flatMap((s) => s.ops).filter((o) => o.op !== 'keep');
+    const hit = ops.find((o) => o.op === 'conflict' && !x.accept.has(o.pointer));
+    if (hit && !ops.some((o) => o.op === 'add' || o.op === 'update')) out.push({ id: it.entry.id, title: it.entry.title, group: hit.pointer.split('/')[1] });
+  }
+  return out;
+}
+
+function undeclined(b, head, cat, chosen, set, skipped, x, items) {
+  for (let hit = declined(b, items, x); hit.length; hit = declined(b, items, x)) {
+    for (const d of hit) {
+      skipped.push({ part: d.id, reason: 'settings-declined', dest: `/${d.group}` });
+      chosen.delete(d.id);
+      set.ids.delete(d.id);
+    }
+    const dep = collide(b, cat, set.ids, new Set(hit.map((d) => d.id)));
+    for (const s of dep) chosen.delete(s.part);
+    skipped.push(...dep);
+    items = buildItems(b, head, cat, chosen, x);
+  }
+  return items;
+}
+
 function openQuestions(items, x, answers) {
   const out = [];
   for (const it of items) {
@@ -164,25 +194,37 @@ const settingsOf = (items, x) => items.flatMap((it) => it.plan.settings.flatMap(
 const recorded = (b, s) => s.kind === 'machine' && b.state.steps.some((r) => r.part === s.part && r.index === s.index);
 const stepsFor = (b, items, x, fresh) => items.flatMap((it) => stepsOf(b, it.entry, it.plan, x.values)).filter((s) => !recorded(b, s) && !(fresh && s.kind === 'user' && !fresh.has(s.part)));
 
+const json = (v) => JSON.stringify(v);
+const hookCommands = (v) => (Array.isArray(v?.hooks) ? v.hooks : [v]).map((h) => h?.command).filter(Boolean);
+
 function settingLines(settings) {
   const out = [];
   const groups = new Map();
   for (const s of settings) {
     const k = s.pointer.split('/')[1];
-    groups.set(k, [...(groups.get(k) ?? []), s]);
+    if (s.conflict) groups.set(k, [...(groups.get(k) ?? []), s]);
+    else if (k === 'hooks') out.push(...hookCommands(s.value).map((c) => `Hook: ${s.pointer.split('/')[2]} runs ${c}.`));
+    else out.push(`Setting: ${s.pointer} = ${json(s.value)}${s.op === 'update' ? ` (changed from ${json(s.prev)})` : ''}.`);
   }
-  for (const [k, g] of groups) {
-    if (k === 'hooks') {
-      out.push(`Settings: hooks are added next to yours (${uniq(g.map((s) => s.pointer.split('/')[2])).join(', ')}).`);
-      continue;
-    }
+  for (const [k, hit] of groups) {
     const name = k === 'statusLine' ? 'a status line' : `a value at /${k}`;
-    const hit = g.filter((s) => s.conflict);
-    if (!hit.length) out.push(`Settings: ${k === 'statusLine' ? 'the status line is set' : `/${k} is set`}.`);
-    else if (hit.every((s) => s.accepted)) out.push(`Settings: you already have ${name}: yours is backed up and put back when you remove claude-manners.`);
+    if (hit.every((s) => s.accepted)) out.push(`Settings: you already have ${name}: yours is backed up and put back when you remove claude-manners.`);
     else out.push(`Settings: you already have ${name}: left as it is.`);
   }
   return out;
+}
+
+const confirmLines = (items) => items.filter((it) => it.risky.length).map((it) => `Confirm step: ${it.entry.title} changes sensitive settings (${it.risky.join(', ')}). You must type "confirm" before it is applied.`);
+const declinedLines = (b, items, x) => declined(b, items, x).map((d) => `If you keep your own ${d.group}, ${d.title} is not installed.`);
+
+function skippedLines(skipped, cat) {
+  return skipped.map((s) => {
+    const title = cat.get(s.part).title;
+    if (s.kept) return `Left alone: ${s.dest} already exists and is not managed by claude-manners; yours is not touched. ${title} is installed without it.`;
+    if (s.reason === 'needs-skipped-part') return `Skipped ${title}: it needs ${s.dest}, which was skipped.`;
+    if (s.reason === 'settings-declined') return `Skipped ${title}: you already have ${s.dest} and kept it, so this part is not installed.`;
+    return `Skipped ${title}: ${s.dest} already exists and is not managed by claude-manners; yours is not touched.`;
+  });
 }
 
 function writesOf(it) {
@@ -204,16 +246,17 @@ function writesOf(it) {
 
 const stepLine = (s) => (s.kind === 'machine' ? `- [${s.part}] ${s.ask} (needs your yes)` : s.kind === 'plugin' ? `- [${s.part}] ${s.text} (needs your yes)` : `- [${s.part}] You do this yourself: ${s.text}`);
 
-function installSummary({ items, set, skipped, settings, steps, cat }) {
-  const lines = [`claude-manners will install ${items.length} part${items.length === 1 ? '' : 's'}.`];
+function installSummary({ b, items, set, skipped, settings, steps, cat, x }) {
+  const fresh = items.filter((it) => !isIn(b, it.entry.id)).length;
+  const lines = [fresh ? `claude-manners will install ${fresh} new part${fresh === 1 ? '' : 's'}.` : 'No new parts to install.'];
   for (const it of items) lines.push(`- ${it.entry.title}: ${writesOf(it)}`);
   lines.push(`The rule file ${ENTRY_POINT} is written: it holds the rules of the chosen parts and a short index of what else you can add.`);
-  lines.push(...settingLines(settings));
+  lines.push(...settingLines(settings), ...declinedLines(b, items, x), ...confirmLines(items));
   const outside = uniq(items.flatMap((it) => it.plan.ops.map((o) => /^(skills\/[^/]+|agents\/[^/]+)/.exec(o.dest)?.[1]).filter(Boolean)));
   if (outside.length) lines.push(`Folders outside ${GUEST}/: ${outside.join(', ')}.`);
   for (const a of set.added) lines.push(`Also added because another part needs it: ${a.id} (needed by ${a.needed_by.join(', ')}).`);
   for (const u of set.unavailable) lines.push(`Not available on this PC: ${cat.get(u.id).title} (needs ${u.unmet.join(', ')}).`);
-  for (const s of skipped) lines.push(`Skipped ${cat.get(s.part).title}: ${s.reason === 'needs-skipped-part' ? `it needs ${s.dest}, which was skipped` : `${s.dest} already exists and is not managed by claude-manners; yours is not touched`}.`);
+  lines.push(...skippedLines(skipped, cat));
   const needYes = steps.filter((s) => s.kind !== 'user');
   if (needYes.length) lines.push('Steps that need a separate yes:', ...needYes.map(stepLine));
   const own = steps.filter((s) => s.kind === 'user');
@@ -241,13 +284,14 @@ export function cmdInstall(b) {
     const u = set.unmet(id);
     if (u.length) throw new Error(`cannot install: ${id} needs ${u.join(', ')}`);
   }
-  const skipped = collide(b, cat, set.ids);
+  const skipped = [...collide(b, cat, set.ids), ...kept(b, cat)];
   const chosen = new Set([...set.ids.keys(), ...installedIds(b.state).filter((id) => cat.has(id))]);
   oneOfGuard(qs, chosen);
   const x = baseX(b);
   const asks = valueQuestions(sorted(set.ids).map((id) => cat.get(id)), x);
   if (asks.length) return ask(asks);
-  const items = buildItems(b, head, cat, chosen, x);
+  let items = buildItems(b, head, cat, chosen, x);
+  if (!has(a, 'plan')) items = undeclined(b, head, cat, chosen, set, skipped, x, items);
   const answers = pairs(list(a, 'answers'), '--answers');
   const questions = openQuestions(items, x, answers);
   const tag = tagAt(b, head);
@@ -257,7 +301,7 @@ export function cmdInstall(b) {
   if (has(a, 'plan')) {
     const settings = settingsOf(items, x);
     const steps = stepsFor(b, items, x);
-    const summary = installSummary({ items, set, skipped, settings, steps, cat });
+    const summary = installSummary({ b, items, set, skipped, settings, steps, cat, x });
     return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
   }
   if (questions.length) return ask(questions);
@@ -266,7 +310,7 @@ export function cmdInstall(b) {
   finalize(b, head, run);
   res.steps = res.steps.filter((s) => !recorded(b, s));
   return ok({ ...base, mode: 'applied', run: run.id, parts: rows.map((e) => e.id), steps: res.steps, result: res, warnings: warns },
-    [`Installed ${rows.length} part${rows.length === 1 ? '' : 's'}: ${rows.map((e) => e.id).join(', ')}.`, ...resLines(res)]);
+    [`Installed ${rows.length} part${rows.length === 1 ? '' : 's'}: ${rows.map((e) => e.id).join(', ')}.`, ...skippedLines(skipped, cat), ...resLines(res)]);
 }
 
 function partRow(b, e, unmet) {
@@ -331,15 +375,19 @@ export function cmdUpdate(b) {
   const unknown = picked.filter((id) => !cat.has(id));
   if (unknown.length) throw new Error(`unknown part(s): ${unknown.join(', ')}`);
   const set = resolve(b, cat, live.map((id) => [id, 'installed']), new Map(picked.filter((id) => !isIn(b, id)).map((id) => [id, 'picked'])));
-  const skipped = collide(b, cat, set.ids);
-  const chosen = new Set(set.ids.keys());
+  const skipped = [...collide(b, cat, set.ids), ...kept(b, cat)];
+  const fresh = new Set([...set.ids.keys()].filter((id) => !isIn(b, id) && (!only.length || only.includes(id))));
+  const chosen = new Set([...set.ids.keys()].filter((id) => isIn(b, id) || fresh.has(id)));
   oneOfGuard(qs, chosen);
-  const fresh = new Set([...chosen].filter((id) => !isIn(b, id)));
-  const badOnly = only.filter((id) => !chosen.has(id));
+  const badOnly = only.filter((id) => !set.ids.has(id));
   if (badOnly.length) throw new Error(`--only names part(s) that are not in this update: ${badOnly.join(', ')}`);
   const asks = valueQuestions([...fresh].map((id) => cat.get(id)), x);
   if (asks.length) return ask(asks);
-  const items = buildItems(b, head, cat, chosen, x);
+  let items = buildItems(b, head, cat, chosen, x);
+  if (!dry) {
+    items = undeclined(b, head, cat, chosen, set, skipped, x, items);
+    for (const id of fresh) if (!chosen.has(id)) fresh.delete(id);
+  }
   const answers = pairs(list(a, 'answers'), '--answers');
   const targets = items.filter((it) => it.entry.id === CORE || !only.length || only.includes(it.entry.id));
 
@@ -358,12 +406,12 @@ export function cmdUpdate(b) {
   const lines = [];
   if (changes.length) lines.push('What is new in this release:', ...changesSummary(changes));
   else if (!tag) lines.push('This version has no release tag, so there is no change list.');
-  lines.push(...settingLines(settings));
+  lines.push(...settingLines(settings), ...declinedLines(b, items, x), ...confirmLines(items));
   if (rules.length) lines.push(`Rule and skill text that changes: ${rules.join(', ')}.`);
   if (files.length) lines.push(`${files.length} file change${files.length === 1 ? '' : 's'} in total.`);
   if (newParts.length) lines.push('New parts you can add (pass --parts <id>):', ...newParts.map((p) => `- ${p.title} (${p.id}): ${p.use_when}`));
   if (retired.length) lines.push(`No longer in the catalog, left as they are: ${retired.join(', ')}.`);
-  for (const s of skipped) lines.push(`Skipped ${cat.get(s.part).title}: ${s.reason === 'needs-skipped-part' ? `it needs ${s.dest}, which was skipped` : `${s.dest} already exists and is not managed by claude-manners`}.`);
+  lines.push(...skippedLines(skipped, cat));
   if (idle) lines.push('Everything is up to date.');
 
   if (dry) {

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as deepEqual } from 'node:util';
+import { assertAllowed } from './fsx.mjs';
 
 const absent = () => ({ $absent: true });
 const isAbsent = (v) => isObj(v) && Object.keys(v).length === 1 && v.$absent === true;
@@ -60,12 +61,21 @@ function readSettings(file) {
   return doc;
 }
 
+function styleOf(file) {
+  const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const m = /^([ \t]+)\S/m.exec(text);
+  if (!m) return { indent: 2, eol: '\n' };
+  return { indent: m[1][0] === '\t' ? '\t' : m[1].length, eol: text.endsWith('\n') ? '\n' : '' };
+}
+
 function writeSettings(file, doc) {
+  assertAllowed(file);
+  const { indent, eol } = styleOf(file);
   const dir = path.dirname(file);
   fs.mkdirSync(dir, { recursive: true });
   const tmp = path.join(dir, `.${path.basename(file)}.${process.pid}.${Date.now()}.tmp`);
   try {
-    fs.writeFileSync(tmp, JSON.stringify(doc, null, 2) + '\n');
+    fs.writeFileSync(tmp, JSON.stringify(doc, null, indent) + eol);
     fs.renameSync(tmp, file);
   } catch (e) {
     fs.rmSync(tmp, { force: true });
@@ -198,8 +208,7 @@ function findHook(doc, e) {
   return null;
 }
 
-export function revert(settingsPath, entries) {
-  const doc = readSettings(settingsPath);
+function revertDoc(doc, entries) {
   const reverted = [];
   const conflicts = [];
   let changed = false;
@@ -234,6 +243,16 @@ export function revert(settingsPath, entries) {
     changed = true;
     reverted.push(e.pointer);
   }
+  return { reverted, conflicts, changed };
+}
+
+export function revertConflicts(doc, entries) {
+  return revertDoc(clone(doc), entries).conflicts;
+}
+
+export function revert(settingsPath, entries) {
+  const doc = readSettings(settingsPath);
+  const { reverted, conflicts, changed } = revertDoc(doc, entries);
   if (changed) writeSettings(settingsPath, doc);
   return { reverted, conflicts };
 }

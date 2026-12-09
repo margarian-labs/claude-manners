@@ -16,9 +16,9 @@
 <ol class="wg-steps" role="list">
 <li class="wg-step"><span class="chip chip--auto">The setup</span><p>With the Update notice part, says at the start of a session when a newer version is out, at most once a day.</p></li>
 <li class="wg-step"><span class="chip chip--you">You</span><p>Say “<span class="wg-typed">sync my setup</span>”.</p></li>
-<li class="wg-step"><span class="chip chip--auto">The setup</span><p>Fetches the repo and lists the pending proposals.</p></li>
-<li class="wg-step"><span class="chip chip--auto">The setup</span><p>Shows each proposal on its own: what and why, token cost, how well it was tested, what it runs and the real diff.</p></li>
-<li class="wg-step"><span class="chip chip--you">You</span><p>Answer accept, skip or later. Later comes back next time, skip does not.</p></li>
+<li class="wg-step"><span class="chip chip--auto">The setup</span><p>Fetches the repo and finds the new version.</p></li>
+<li class="wg-step"><span class="chip chip--auto">The setup</span><p>Shows the entries of CHANGES.md between your version and the new one, in plain words, with a Settings list when settings change. The maintainer writes the entry when tagging a release, and the release check refuses a tag without one.</p></li>
+<li class="wg-step"><span class="chip chip--you">You</span><p>Answer update or not now. Nothing changes until you say yes.</p></li>
 <li class="wg-step"><span class="chip chip--auto">The setup</span><p>Where your own file or setting differs, asks whether to keep yours or take the new one.</p></li>
 <li class="wg-step"><span class="chip chip--auto">The setup</span><p>Applies what you accepted and ends with a one-screen report.</p></li>
 </ol>
@@ -28,7 +28,7 @@
 <h3 class="wg-flow__name">Go back</h3>
 <ol class="wg-steps" role="list">
 <li class="wg-step"><span class="chip chip--you">You</span><p>Say “<span class="wg-typed">roll back my last sync</span>” or “<span class="wg-typed">go back to version &lt;tag&gt;</span>”.</p></li>
-<li class="wg-step"><span class="chip chip--auto">The setup</span><p>Shows the plan in plain words: files that change back, settings that revert, MCP servers removed, proposals that will be offered again.</p></li>
+<li class="wg-step"><span class="chip chip--auto">The setup</span><p>Shows the plan in plain words: files that change back, settings that revert, MCP servers removed.</p></li>
 <li class="wg-step"><span class="chip chip--you">You</span><p>Answer yes or no. It applies only after a yes.</p></li>
 <li class="wg-step"><span class="chip chip--you">You</span><p>For each file you edited, choose: keep my file, or revert it. A backup is kept.</p></li>
 <li class="wg-step"><span class="chip chip--auto">The setup</span><p>Restores only what sync wrote. Your own files, settings and edits stay.</p></li>

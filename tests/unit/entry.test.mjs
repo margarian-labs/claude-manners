@@ -26,6 +26,12 @@ const cat = new Map([
   ['handoff', entryV2('handoff', { title: 'Handoff', use_when: 'A session ends and work continues.' })],
   ['update-check', entryV2('update-check', { title: 'Update check', use_when: null })],
 ]);
+const EXPLAINER = [
+  'The index below lists every part of my setup, installed or not. For an installed part the line says when to use it.',
+  'When my task clearly matches a part marked not installed, mention it once, in one line with what it gives me, and say I can add it with `sync my setup, add <part>`.',
+  'Once per task at most; if I say no, do not bring it up again in that task.',
+  'Never install anything without my yes.',
+];
 const values = { WHO: 'Alex' };
 const readText = (e) => TEXTS[e.always_on] ?? null;
 const render = (ids, extra = {}) => renderEntry({ cat, chosen: new Set(ids), values, readText, ...extra });
@@ -65,11 +71,22 @@ test('renderEntry: index lists parts with use_when in part id order, installed o
   const index = text.slice(text.indexOf('## Setup index')).split('\n').filter(Boolean);
   assert.deepEqual(index, [
     '## Setup index',
+    ...EXPLAINER,
     '- Clarify: The request is vague. (not installed, add it with: sync my setup, add skill-clarify)',
     '- Orchestration: The task splits into parts. (installed)',
     '- Handoff: A session ends and work continues. (not installed, add it with: sync my setup, add handoff)',
     '- Short answers: The person wants brief replies. (not installed, add it with: sync my setup, add style-short)',
   ]);
+});
+
+test('renderEntry: the index explainer appears once, under the index heading and above the first list line', () => {
+  const text = render(['core', 'sync-engine', 'orchestration']);
+  const block = EXPLAINER.join('\n');
+  assert.equal(text.split(block).length - 1, 1);
+  const head = text.indexOf('## Setup index');
+  assert.ok(text.indexOf(block) === head + '## Setup index\n'.length);
+  assert.ok(text.indexOf(block) + block.length + 1 === text.indexOf('- Clarify:'));
+  assert.equal(text.slice(0, head).includes('The index below'), false);
 });
 
 test('renderEntry: a missing text is skipped, no index heading without index lines', () => {

@@ -217,3 +217,25 @@ test('render escapes a script tag in a catalog text and in every other catalog s
   assert.equal(html.split('<script').length - 1, 1);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('token stats are null when no cost is measured and a sum when one is', async () => {
+  const mk = async (values) => {
+    const dir = makeRepo({});
+    fs.mkdirSync(path.join(dir, 'catalog'));
+    fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
+    values.forEach((v, i) => {
+      const id = ['skill-clarify', 'skill-research'][i];
+      const base = entryV2(id);
+      const cost = { ...base.card.cost, tokens_always_on: { value: v, how: 'x' } };
+      fs.writeFileSync(path.join(dir, `catalog/${id}.json`), JSON.stringify(entryV2(id, { level: 'recommended', card: { ...base.card, cost } })));
+    });
+    try { return (await model(dir)).stats; } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  };
+  const none = await mk([null, null]);
+  assert.equal(none['tokens-recommended'], null);
+  assert.equal(none['tokens-all'], null);
+  const mixed = await mk([null, 500]);
+  assert.equal(mixed['tokens-recommended'], 500);
+  assert.equal(mixed['tokens-all'], 500);
+});

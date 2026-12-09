@@ -1,7 +1,6 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { assertAllowed, hashFile, readJson } from './fsx.mjs';
+import { assertAllowed, hashFile, readJson, removeEmptyDirs } from './fsx.mjs';
 import { ENTRY_POINT, GUEST, STATE_DIR, backupsDir } from './layout.mjs';
 import { git, isAfter, listTags, showFileAt } from './repo.mjs';
 import { entryStatus, renderEntry } from './entry.mjs';
@@ -50,10 +49,10 @@ function dropParts(b, ids) {
 }
 
 function entryTailOp(op, state, cfg) {
-  const dest = ENTRY_POINT;
+  const { dest } = op;
   const prev = state.files[dest];
   const expect = hashFile(path.join(cfg, ...dest.split('/')));
-  if (op.kind === 'write') return { kind: 'put', dest, why: 'target-content', expect, hash: op.hash, bytes: op.bytes, exec: false, next: { ...prev, hash: op.hash, held: false } };
+  if (op.kind === 'write') return { kind: 'put', dest, why: 'target-content', expect, hash: op.hash, bytes: op.bytes, exec: op.exec ?? false, next: { ...prev, hash: op.hash, held: false } };
   if (op.kind === 'hold') return { kind: 'track', dest, why: op.why, expect, next: { ...prev, held: true } };
   return { kind: 'track', dest, why: op.why, expect: op.hash, next: { ...prev, hash: op.hash, held: false } };
 }
@@ -81,15 +80,7 @@ function planUninstall(b, only = null) {
 
 function settingsConflicts(cfg, entries) {
   if (!entries.length) return [];
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-uninstall-'));
-  try {
-    const sp = path.join(cfg, 'settings.json');
-    const tmp = path.join(dir, 'settings.json');
-    if (fs.existsSync(sp)) fs.copyFileSync(sp, tmp);
-    return merge.revert(tmp, entries.map((e) => e.entry)).conflicts;
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+  return merge.revertConflicts(readJson(path.join(cfg, 'settings.json'), {}), entries.map((e) => e.entry));
 }
 
 function installedEntries(b, warnings, only = null) {
@@ -150,12 +141,18 @@ function prune(dir) {
   if (!fs.readdirSync(dir).length) fs.rmdirSync(dir);
 }
 
-function cleanup(cfg, deleteBackups) {
+function cleanup(cfg, deleteBackups, dirs) {
   const guest = path.join(cfg, GUEST);
+  const stateDir = path.join(cfg, ...STATE_DIR.split('/'));
   assertAllowed(guest);
-  fs.rmSync(path.join(cfg, ...STATE_DIR.split('/')), { recursive: true, force: true });
-  if (deleteBackups) fs.rmSync(backupsDir(cfg), { recursive: true, force: true });
+  assertAllowed(stateDir);
+  fs.rmSync(stateDir, { recursive: true, force: true });
+  if (deleteBackups) {
+    assertAllowed(backupsDir(cfg));
+    fs.rmSync(backupsDir(cfg), { recursive: true, force: true });
+  }
   if (fs.existsSync(guest)) prune(guest);
+  removeEmptyDirs(cfg, dirs);
 }
 
 const ACTION = { put: 'put back the file you had before', delete: 'remove', untrack: 'forget (already gone)' };
@@ -187,7 +184,7 @@ export function cmdUninstall(b) {
   const parts = partIds.map((id) => ({ id, title: entries.get(id)?.title ?? id }));
   const outside = outsideOf(b, entries);
   if (!b.repo && state.steps.length) warnings.push('Recorded steps are listed from state only: their undo text needs the clone.');
-  const rest = only ? entryItem({ ...b, state: { ...state, parts: Object.fromEntries(installedIds(state).filter((id) => !only.has(id)).map((id) => [id, state.parts[id]])) } }, baseX(b)).item : null;
+  const rest = only ? restOf({ ...b, state: { ...state, parts: Object.fromEntries(installedIds(state).filter((id) => !only.has(id)).map((id) => [id, state.parts[id]])) } }, baseX(b)) : null;
   const partial = only ? { partial: true, removed_parts: partIds } : {};
   const seed = Object.entries(scope.files).filter(([d, f]) => f.mode === 'seed' && fs.existsSync(path.join(cfg, ...d.split('/')))).map(([d]) => d);
   const conflicts = settingsConflicts(cfg, plan.settings.entries);
@@ -242,7 +239,7 @@ export function cmdUninstall(b) {
   if (only) {
     state.repo = { ...state.repo, path: b.repo };
     dropParts(b, only);
-  } else cleanup(cfg, delBackups);
+  } else cleanup(cfg, delBackups, state.dirs ?? []);
   const left = stays(out.kept);
   return ok({ command: 'uninstall', mode: 'applied', ...partial, run: res.run, parts, removed: out.removed, restored: out.restored, kept: out.kept, settings_reverted: out.settings_reverted, settings_conflicts: out.settings_conflicts, mcp: out.mcp, outside, stays: left, warnings: [...warnings, ...out.warnings] },
     [only ? `Removed ${partIds.join(', ')} (the rest of claude-manners stays).` : 'Removed everything claude-manners installed.', ...resLines(out),
@@ -278,6 +275,34 @@ function entryItem(b, x) {
   const item = planPartItem(b, head, core, x, undefined, { chosen, synthetic: [{ dest: ENTRY_POINT, bytes }] });
   const plan = { ...item.plan, ops: item.plan.ops.filter((o) => o.dest === ENTRY_POINT), conflicts: item.plan.conflicts.filter((c) => c.dest === ENTRY_POINT), settings: [], settingsConflicts: [], mcp: [], plugins: [], user_steps: [], machine_steps: [] };
   return { head, item: { ...item, plan, entry: { ...core, user_steps: [], machine_steps: [] }, questions: item.questions.filter((q) => q.dest === ENTRY_POINT), files: item.files.filter((f) => f.dest === ENTRY_POINT) } };
+}
+
+function conditionItems(b, x, head) {
+  const { state } = b;
+  const cats = new Map([[head, loadCat(b, head).cat]]);
+  const chosen = new Set(installedIds(state).filter((id) => cats.get(head).has(id)));
+  const out = [];
+  for (const id of chosen) {
+    if (id === ENGINE) continue;
+    const commit = state.parts[id].at_commit ?? head;
+    if (!cats.has(commit)) cats.set(commit, loadCat(b, commit).cat);
+    const entry = cats.get(commit).get(id);
+    if (!entry) continue;
+    const item = planPartItem(b, commit, entry, x, undefined, { chosen });
+    const changed = new Set([
+      ...item.plan.ops.filter((o) => o.kind === 'write' && o.why !== 'restore-missing' && state.files[o.dest] && o.hash !== state.files[o.dest].hash).map((o) => o.dest),
+      ...item.plan.conflicts.filter((c) => c.incoming !== c.installed).map((c) => c.dest),
+    ]);
+    const mine = (o) => changed.has(o.dest);
+    out.push({ plan: { ops: item.plan.ops.filter(mine), held: item.plan.held.filter((d) => changed.has(d)) }, questions: item.questions.filter(mine), files: item.files.filter(mine) });
+  }
+  return out;
+}
+
+function restOf(b, x) {
+  const { head, item } = entryItem(b, x);
+  const items = [{ plan: item.plan, questions: item.questions, files: item.files }, ...conditionItems(b, x, head)];
+  return { plan: { ops: items.flatMap((i) => i.plan.ops), held: items.flatMap((i) => i.plan.held) }, questions: items.flatMap((i) => i.questions), files: items.flatMap((i) => i.files) };
 }
 
 function restoreEntry(b, data) {

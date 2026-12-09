@@ -2,13 +2,14 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createEnv, runCli, entryV2 } from '../helpers/cli-env.mjs';
+import { createEnv, runCli, entryV2, PROJECT } from '../helpers/cli-env.mjs';
 
 const ENTRY = 'rules/claude-manners.md';
 const MARK = '<!-- claude-manners entry point';
 const UNDO = 'To remove everything: say "remove claude-manners". Anything it replaced is restored from backup.';
 const TRY = 'Try it first: ask Claude to explain a change before it is made (-d), to plan before editing (-p), or to ask you questions first (-q).';
 const LINE = { type: 'command', command: 'bash ~/.claude/claude-manners/tools/statusline.sh', padding: 0 };
+const VERIFY = 'skills/verification-before-completion';
 const dash = (s) => s.includes(String.fromCharCode(0x2014)) || s.includes(String.fromCharCode(0x2013));
 
 let env;
@@ -32,6 +33,7 @@ const fresh = () => {
   return d;
 };
 const cli = (dir, args) => runCli(env, [...args, '--repo', clone, '--no-fetch'], { dir });
+const plain = (dir, args) => runCli(env, [...args, '--repo', clone, '--no-fetch'], { dir, json: false }).text;
 const read = (dir, rel) => fs.readFileSync(path.join(dir, rel), 'utf8');
 const has = (dir, rel) => fs.existsSync(path.join(dir, rel));
 const stateOf = (dir) => env.stateOf(dir);
@@ -42,7 +44,7 @@ before(() => {
   env = createEnv({ questions: true });
   const text = (id) => ({ [`payload/always-on/${id}.md`]: `Rule text of ${id}.\n` });
   const on = (id) => `payload/always-on/${id}.md`;
-  env.putPart(entryV2('core', { always_on: 'payload/core/core.md' }), { 'payload/core/core.md': 'Core rule line.\n' });
+  env.putPart(entryV2('core', { always_on: 'payload/core/core.md', files: [{ src: 'payload/skills/verification-before-completion', dest: VERIFY, mode: 'managed' }] }), { 'payload/core/core.md': 'Core rule line.\n', 'payload/skills/verification-before-completion/SKILL.md': '# Verify\n' });
   env.putPart(entryV2('update-check', {
     default_ticked: true, always_on: on('update-check'),
     files: [{ src: 'payload/hooks/update-check.sh', dest: 'claude-manners/hooks/update-check.sh', mode: 'managed' }],
@@ -55,7 +57,7 @@ before(() => {
   env.putPart(entryV2('orchestration', { always_on: on('orchestration'), files: [{ src: 'payload/scripts/orch.sh', dest: 'claude-manners/scripts/orch.sh', mode: 'managed' }] }), { ...text('orchestration'), 'payload/scripts/orch.sh': 'echo orch\n' });
   env.putPart(entryV2('tidy', { needs: ['part:orchestration'], always_on: on('tidy') }), text('tidy'));
   env.putPart(entryV2('away-mode', { always_on: on('away-mode') }), text('away-mode'));
-  env.putPart(entryV2('bypass-mode', { parent: 'away-mode', always_on: on('bypass-mode') }), text('bypass-mode'));
+  env.putPart(entryV2('bypass-mode', { parent: 'away-mode', always_on: on('bypass-mode'), settings: ['payload/settings/fragments/bypass.json'] }), { ...text('bypass-mode'), 'payload/settings/fragments/bypass.json': JSON.stringify({ permissions: { defaultMode: 'bypassPermissions' } }) });
   env.putPart(entryV2('setting-no-cron', { needs: ['cmd:no-such-tool-xyz'] }));
   env.putPart(entryV2('setting-transcript-days', { needs: ['part:setting-no-cron'] }));
   env.putPart(entryV2('skill-research', { files: [{ src: 'payload/skills/research', dest: 'skills/research', mode: 'managed' }] }), { 'payload/skills/research/SKILL.md': '# Research\n' });
@@ -67,7 +69,9 @@ before(() => {
     always_on: on('style-short'),
     values: [{ key: 'WORD', type: 'string', default: '', ask: 'Which word do you want repeated?', target: { always_on: true } }],
   }), { 'payload/always-on/style-short.md': 'Say {{WORD}} often.\n' });
-  env.putPart(entryV2('fullscreen', { settings: ['payload/settings/fragments/fullscreen.json'] }), { 'payload/settings/fragments/fullscreen.json': JSON.stringify({ env: { CLAUDE_FULL: '1' } }) });
+  env.putPart(entryV2('fullscreen', { settings: ['payload/settings/fragments/fullscreen.json'] }), { 'payload/settings/fragments/fullscreen.json': JSON.stringify({ env: { CLAUDE_FULL: '1', CLAUDE_FULL_B: '1' } }) });
+  env.putPart(entryV2('setting-utf8', { default_ticked: true, settings: ['payload/settings/fragments/setting-utf8.json'] }), { 'payload/settings/fragments/setting-utf8.json': JSON.stringify({ env: { PYTHONUTF8: '1' } }) });
+  env.putPart(JSON.parse(fs.readFileSync(path.join(PROJECT, 'catalog', 'skill-overrides.json'), 'utf8')));
   head = env.release('fixture catalog', 'v2026.12.09.1');
   clone = env.cloneAt(head);
 });
@@ -84,7 +88,7 @@ test('catalog lists the questions, choices, availability and first run', () => {
   assert.deepEqual(j.core, ['core', 'sync-engine']);
   assert.deepEqual(j.outside.map((p) => p.id), ['update-check']);
   assert.deepEqual(j.choices['core-only'], ['core', 'sync-engine', 'update-check']);
-  assert.deepEqual(j.choices['core-recommended'], ['core', 'sync-engine', 'update-check', 'skill-clarify']);
+  assert.deepEqual(j.choices['core-recommended'], ['core', 'sync-engine', 'update-check', 'skill-clarify', 'setting-utf8']);
   assert.equal(j.questions.length, 13);
   assert.deepEqual(j.questions.map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
   const planning = j.questions.find((q) => q.id === 'planning');
@@ -107,13 +111,14 @@ test('catalog lists the questions, choices, availability and first run', () => {
   assert.ok(j.warnings.every((w) => !/skipped:/.test(w)), j.warnings.join('|'));
 });
 
-test('install core-only writes core, the engine and the default parts', () => {
+test('install core-only writes core, the engine and update-check only', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'core-only']));
   assert.equal(j.mode, 'applied');
   assert.deepEqual(ids(j), ['core', 'sync-engine', 'update-check']);
   const st = stateOf(dir);
   assert.deepEqual(Object.keys(st.parts).sort(), ['core', 'sync-engine', 'update-check']);
+  assert.equal(JSON.parse(read(dir, 'settings.json')).env, undefined);
   assert.equal(st.repo.commit, head);
   assert.equal(st.repo.tag, 'v2026.12.09.1');
   assert.equal(st.parts.core.at_commit, head);
@@ -126,6 +131,11 @@ test('install core-only writes core, the engine and the default parts', () => {
   assert.equal(has(dir, 'claude-manners/sync/sync.mjs'), true);
   assert.equal(JSON.parse(read(dir, 'settings.json')).hooks.SessionStart.length, 1);
   assert.equal(j.result.run, j.run);
+});
+
+test('core-only plan lists core, the engine and update-check and not setting-utf8', () => {
+  const j = ok(cli(fresh(), ['install', '--choice', 'core-only', '--plan']));
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'update-check']);
 });
 
 test('the entry point is a regular file with the marker and the text of the chosen parts', () => {
@@ -154,13 +164,14 @@ test('the entry point is a regular file with the marker and the text of the chos
 test('parts.json lists the installed ids', () => {
   const dir = fresh();
   ok(cli(dir, ['install', '--choice', 'core-recommended']));
-  assert.deepEqual(JSON.parse(read(dir, 'claude-manners/state/parts.json')).parts, ['core', 'skill-clarify', 'sync-engine', 'update-check']);
+  assert.deepEqual(JSON.parse(read(dir, 'claude-manners/state/parts.json')).parts, ['core', 'setting-utf8', 'skill-clarify', 'sync-engine', 'update-check']);
 });
 
 test('core-recommended adds the recommended parts and the default parts', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'core-recommended']));
-  assert.deepEqual(ids(j), ['core', 'sync-engine', 'update-check', 'skill-clarify']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'update-check', 'skill-clarify', 'setting-utf8']);
+  assert.equal(JSON.parse(read(dir, 'settings.json')).env.PYTHONUTF8, '1');
   assert.equal(has(dir, 'skills/clarify/SKILL.md'), true);
   assert.equal(has(dir, 'claude-manners/scripts/orch.sh'), false);
 });
@@ -176,7 +187,7 @@ test('pick installs exactly --parts and pulls in the parent and the needed parts
   assert.equal(reason['away-mode'], 'needed by bypass-mode');
   assert.equal(reason.orchestration, 'needed by tidy');
   assert.match(j.summary.join('\n'), /Also added because another part needs it: away-mode \(needed by bypass-mode\)/);
-  const applied = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'bypass-mode']));
+  const applied = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'bypass-mode', '--confirm-risky', 'bypass-mode']));
   assert.deepEqual(applied.added_needed.map((a) => a.id), ['away-mode']);
   assert.equal(stateOf(dir).parts['update-check'], undefined);
   assert.deepEqual(Object.keys(stateOf(dir).parts).sort(), ['away-mode', 'bypass-mode', 'core', 'sync-engine']);
@@ -184,7 +195,7 @@ test('pick installs exactly --parts and pulls in the parent and the needed parts
 
 test('--without drops a part from the choice', () => {
   const dir = fresh();
-  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--without', 'update-check,skill-clarify']));
+  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--without', 'update-check,skill-clarify,setting-utf8']));
   assert.deepEqual(ids(j), ['core', 'sync-engine']);
   assert.equal(has(dir, 'claude-manners/hooks/update-check.sh'), false);
   assert.equal(read(dir, ENTRY).includes('Rule text of update-check.'), false);
@@ -221,13 +232,15 @@ test('the plan summary has the undo line and the try-first line and writes nothi
   const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
   assert.equal(j.mode, 'plan');
   assert.equal(j.choice, 'core-recommended');
-  assert.equal(j.summary[0], 'claude-manners will install 4 parts.');
+  assert.equal(j.summary[0], 'claude-manners will install 5 new parts.');
   assert.ok(j.summary.includes(UNDO));
   assert.ok(j.summary.includes(TRY));
   assert.ok(j.summary.some((l) => l.startsWith('- Part skill-clarify: rule text added to the entry point, skill clarify')));
   assert.ok(j.summary.some((l) => l.startsWith('- Part update-check: rule text added to the entry point, 1 file in claude-manners/, settings /hooks')));
   assert.ok(j.summary.some((l) => l.includes(ENTRY)));
-  assert.ok(j.summary.some((l) => l.startsWith('Settings: hooks are added next to yours (SessionStart)')));
+  assert.ok(j.summary.includes('Hook: SessionStart runs bash ~/.claude/claude-manners/hooks/update-check.sh.'));
+  assert.ok(j.summary.includes('Setting: /env/PYTHONUTF8 = "1".'));
+  assert.equal(j.summary.some((l) => l.startsWith('Confirm step')), false);
   assert.ok(j.summary.some((l) => l.startsWith('Folders outside claude-manners/:') && l.includes('skills/clarify')));
   assert.equal(j.summary.some(dash), false);
   assert.ok(j.files.some((f) => f.part === 'core' && f.dest === ENTRY && f.action === 'write'));
@@ -239,15 +252,25 @@ test('the plan summary has the undo line and the try-first line and writes nothi
   assert.equal(runCli(env, ['versions', '--repo', clone], { dir }).json.runs.length, 0);
 });
 
+test('the plan summary counts only parts that are not installed yet', () => {
+  const dir = fresh();
+  ok(cli(dir, ['install', '--choice', 'core-only']));
+  const same = ok(cli(dir, ['install', '--choice', 'core-only', '--plan']));
+  assert.equal(same.summary[0], 'No new parts to install.');
+  const more = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  assert.equal(more.summary[0], 'claude-manners will install 2 new parts.');
+});
+
 test('a skill that already exists is skipped and reported while the rest installs', () => {
   const dir = fresh();
   fs.mkdirSync(path.join(dir, 'skills', 'research'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'skills', 'research', 'SKILL.md'), 'mine\n');
   const plan = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'skill-research,skill-clarify', '--plan']));
   assert.deepEqual(plan.skipped, [{ part: 'skill-research', reason: 'skill-exists', dest: 'skills/research' }]);
-  assert.match(plan.summary.join('\n'), /Skipped Part skill-research: skills\/research already exists/);
+  assert.match(plan.summary.join('\n'), /Skipped Part skill-research: skills\/research already exists and is not managed by claude-manners; yours is not touched\./);
   const j = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'skill-research,skill-clarify']));
   assert.deepEqual(j.skipped, plan.skipped);
+  assert.match(plain(dir, ['install', '--choice', 'pick', '--parts', 'skill-research,skill-clarify']), /Skipped Part skill-research: skills\/research already exists/);
   assert.deepEqual(ids(j), ['core', 'sync-engine', 'skill-clarify']);
   assert.equal(read(dir, 'skills/research/SKILL.md'), 'mine\n');
   assert.equal(stateOf(dir).parts['skill-research'], undefined);
@@ -271,7 +294,8 @@ test('an existing statusLine is kept without --accept-settings and replaced with
   assert.ok(plan.summary.some((l) => l.includes('you already have a status line: left as it is')));
   const kept = ok(cli(dir, parts));
   assert.deepEqual(JSON.parse(read(dir, 'settings.json')).statusLine, mine);
-  assert.deepEqual(kept.result.settings_skipped, ['/statusLine/command']);
+  assert.deepEqual(kept.skipped, [{ part: 'status-line', reason: 'settings-declined', dest: '/statusLine' }]);
+  assert.equal(stateOf(dir).parts['status-line'], undefined);
   assert.equal(stateOf(dir).settings['/statusLine/command'], undefined);
 
   const dir2 = fresh();
@@ -300,17 +324,100 @@ test('a statusLine that is not an object is accepted with the plain pointer', ()
   assert.equal(stateOf(dir).settings['/statusLine'].prev, 'old-line');
 });
 
-test('settings that change sensitive keys need --confirm-risky', () => {
+test('a user skill folder with the name of a core skill is left alone and reported', () => {
   const dir = fresh();
-  const plan = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'fullscreen', '--plan']));
-  assert.equal(plan.questions.length, 1);
-  assert.equal(plan.questions[0].kind, 'risky');
-  const q = asked(cli(dir, ['install', '--choice', 'pick', '--parts', 'fullscreen']));
+  fs.mkdirSync(path.join(dir, VERIFY), { recursive: true });
+  fs.writeFileSync(path.join(dir, VERIFY, 'SKILL.md'), 'mine\n');
+  const plan = ok(cli(dir, ['install', '--choice', 'core-only', '--plan']));
+  const entry = { part: 'core', reason: 'skill-exists', dest: VERIFY, kept: true };
+  assert.deepEqual(plan.skipped, [entry]);
+  const line = `Left alone: ${VERIFY} already exists and is not managed by claude-manners; yours is not touched. Part core is installed without it.`;
+  assert.ok(plan.summary.includes(line));
+  const j = ok(cli(dir, ['install', '--choice', 'core-only']));
+  assert.deepEqual(j.skipped, [entry]);
+  assert.ok(plain(dir, ['install', '--choice', 'core-only']).includes(line));
+  assert.equal(fs.readFileSync(path.join(dir, VERIFY, 'SKILL.md'), 'utf8'), 'mine\n');
+  assert.deepEqual(fs.readdirSync(path.join(dir, VERIFY)), ['SKILL.md']);
+  assert.equal(stateOf(dir).parts.core.installed, true);
+});
+
+test('only bypass-mode needs --confirm-risky; setting-utf8 does not', () => {
+  const dir = fresh();
+  const plan = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'setting-utf8', '--plan']));
+  assert.deepEqual(plan.questions, []);
+  assert.equal(plan.summary.some((l) => l.startsWith('Confirm step')), false);
+  ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'setting-utf8']));
+  assert.equal(JSON.parse(read(dir, 'settings.json')).env.PYTHONUTF8, '1');
+
+  const dir2 = fresh();
+  const args = ['install', '--choice', 'pick', '--parts', 'bypass-mode'];
+  const plan2 = ok(cli(dir2, [...args, '--plan']));
+  assert.equal(plan2.questions.length, 1);
+  assert.equal(plan2.questions[0].kind, 'risky');
+  assert.equal(plan2.questions[0].id, 'bypass-mode');
+  assert.ok(plan2.summary.includes('Confirm step: Part bypass-mode changes sensitive settings (/permissions/defaultMode). You must type "confirm" before it is applied.'));
+  const q = asked(cli(dir2, args));
   assert.equal(q[0].kind, 'risky');
-  assert.equal(q[0].id, 'fullscreen');
+  assert.equal(has(dir2, 'claude-manners'), false);
+  ok(cli(dir2, [...args, '--confirm-risky', 'bypass-mode']));
+  assert.equal(JSON.parse(read(dir2, 'settings.json')).permissions.defaultMode, 'bypassPermissions');
+});
+
+test('a part whose only settings the user keeps is not installed; with the accept flag it is', () => {
+  const mine = JSON.stringify({ env: { PYTHONUTF8: '0' } }, null, 2);
+  const args = ['install', '--choice', 'pick', '--parts', 'setting-utf8'];
+  const dir = fresh();
+  fs.writeFileSync(path.join(dir, 'settings.json'), mine);
+  const plan = ok(cli(dir, [...args, '--plan']));
+  assert.ok(ids(plan).includes('setting-utf8'));
+  assert.ok(plan.summary.includes('If you keep your own env, Part setting-utf8 is not installed.'));
+  const j = ok(cli(dir, args));
+  assert.deepEqual(j.skipped, [{ part: 'setting-utf8', reason: 'settings-declined', dest: '/env' }]);
+  assert.deepEqual(ids(j), ['core', 'sync-engine']);
+  assert.ok(plain(dir, args).includes('Skipped Part setting-utf8: you already have /env and kept it, so this part is not installed.'));
+  assert.equal(stateOf(dir).parts['setting-utf8'], undefined);
+  assert.deepEqual(JSON.parse(read(dir, 'claude-manners/state/parts.json')).parts, ['core', 'sync-engine']);
+  assert.equal(read(dir, 'settings.json'), mine);
+  assert.match(read(dir, ENTRY), /Part setting-utf8: .*\(not installed/);
+
+  const dir2 = fresh();
+  fs.writeFileSync(path.join(dir2, 'settings.json'), mine);
+  const j2 = ok(cli(dir2, [...args, '--accept-settings', '/env']));
+  assert.deepEqual(j2.skipped, []);
+  assert.ok(ids(j2).includes('setting-utf8'));
+  assert.equal(stateOf(dir2).parts['setting-utf8'].installed, true);
+  assert.equal(JSON.parse(read(dir2, 'settings.json')).env.PYTHONUTF8, '1');
+});
+
+test('a declined parent is dropped alone; a part with some settings added stays', () => {
+  const dir = fresh();
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ permissions: { defaultMode: 'plan' } }));
+  const j = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'bypass-mode,away-mode', '--confirm-risky', 'bypass-mode']));
+  assert.deepEqual(j.skipped, [{ part: 'bypass-mode', reason: 'settings-declined', dest: '/permissions' }]);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'away-mode']);
+  assert.equal(stateOf(dir).parts['bypass-mode'], undefined);
+  assert.equal(read(dir, ENTRY).includes('Rule text of bypass-mode.'), false);
+
+  const dir2 = fresh();
+  fs.writeFileSync(path.join(dir2, 'settings.json'), JSON.stringify({ env: { CLAUDE_FULL: '0' } }));
+  const j2 = ok(cli(dir2, ['install', '--choice', 'pick', '--parts', 'fullscreen']));
+  assert.deepEqual(j2.skipped, []);
+  assert.equal(stateOf(dir2).parts.fullscreen.installed, true);
+  assert.deepEqual(JSON.parse(read(dir2, 'settings.json')).env, { CLAUDE_FULL: '0', CLAUDE_FULL_B: '1' });
+});
+
+test('skill-overrides asks for both lists and writes only the skills that were named', () => {
+  const args = ['install', '--choice', 'pick', '--parts', 'skill-overrides'];
+  const dir = fresh();
+  assert.deepEqual(asked(cli(dir, [...args, '--plan'])).map((q) => q.key), ['SKILLS_OFF', 'SKILLS_CALL_ONLY']);
+  assert.deepEqual(asked(cli(dir, args)).map((q) => q.key), ['SKILLS_OFF', 'SKILLS_CALL_ONLY']);
   assert.equal(has(dir, 'claude-manners'), false);
-  ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'fullscreen', '--confirm-risky', 'fullscreen']));
-  assert.equal(JSON.parse(read(dir, 'settings.json')).env.CLAUDE_FULL, '1');
+  ok(cli(dir, [...args, '--values', 'SKILLS_OFF=init', '--values', 'SKILLS_CALL_ONLY=']));
+  assert.deepEqual(JSON.parse(read(dir, 'settings.json')).skillOverrides, { init: 'off' });
+
+  const dir2 = fresh();
+  ok(cli(dir2, [...args, '--values', 'SKILLS_OFF=', '--values', 'SKILLS_CALL_ONLY=']));
+  assert.equal(has(dir2, 'settings.json') ? JSON.parse(read(dir2, 'settings.json')).skillOverrides : undefined, undefined);
 });
 
 test('a local edit of the entry point asks keep or overwrite', () => {

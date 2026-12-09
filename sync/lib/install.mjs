@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDeepStrictEqual as deepEqual } from 'node:util';
 import { resolveConditions } from './conditional.mjs';
 import { assertAllowed, backupFile, configDir, hashBuffer, hashFile, journal, readJson, relInside, writeFileAtomic } from './fsx.mjs';
 import { ENTRY_POINT, destAllowed, isEngineOwned } from './layout.mjs';
@@ -118,6 +119,15 @@ export function revertEntry(e) {
   return { pointer: e.pointer, value: e.value, prev: e.prev, ...(e.match && { match: e.match }), ...(e.created && { created: e.created }) };
 }
 
+const isExcluded = (ctx, dest) => (ctx.exclude || []).some((e) => dest === e || dest.startsWith(`${e}/`));
+
+function markOwned(state, ops) {
+  return ops.map((o) => {
+    const rec = o.op === 'conflict' ? state.settings[settingKey(o)] : null;
+    return rec && deepEqual(rec.value, o.prev) ? { ...o, op: 'update' } : o;
+  });
+}
+
 function recordSetting(state, w, part, run) {
   const key = settingKey(w);
   const old = state.settings[key];
@@ -205,7 +215,7 @@ export function planPart(entry, ctx) {
     mk('write', item, { ...base, why }, bytes);
   };
 
-  for (const item of expandFiles(entry, repo, commit)) planFile(item, bytesFor(entry, item, repo, commit, values, plan.warnings, chosen));
+  for (const item of expandFiles(entry, repo, commit)) if (!isExcluded(ctx, item.dest)) planFile(item, bytesFor(entry, item, repo, commit, values, plan.warnings, chosen));
   for (const s of ctx.synthetic || []) {
     if (s.dest !== ENTRY_POINT && !destAllowed(s.dest)) throw new Error(`synthetic dest not allowed: ${s.dest}`);
     planFile({ src: null, dest: s.dest, mode: 'rendered', exec: false, synthetic: true }, Buffer.isBuffer(s.bytes) ? s.bytes : Buffer.from(s.bytes, 'utf8'));
@@ -224,7 +234,7 @@ export function planPart(entry, ctx) {
     }
     for (const { src, fragment } of frags) {
       const frag = merge.pruneSkillOverrides(fragment, have);
-      const ops = merge.planMerge(cur, frag);
+      const ops = markOwned(state, merge.planMerge(cur, frag));
       plan.settings.push({ src, fragment: frag, ops });
       for (const o of ops) if (o.op === 'conflict') plan.settingsConflicts.push({ src, pointer: o.pointer, current: o.prev, wanted: o.value });
     }
@@ -240,7 +250,7 @@ export function planDropped(entry, ctx) {
   const cfg = ctx.configDir ?? configDir();
   const out = { ops: [], asks: [] };
   const now = new Set(expandFiles(entry, repo, commit).map((i) => i.dest));
-  const gone = Object.entries(state.files).filter(([dest, f]) => f.part === entry.id && f.mode !== 'seed' && !now.has(dest));
+  const gone = Object.entries(state.files).filter(([dest, f]) => f.part === entry.id && f.mode !== 'seed' && !now.has(dest) && !isExcluded(ctx, dest));
   if (gone.length) {
     const others = new Set();
     for (const o of ctx.catalog.values()) if (o.id !== entry.id) for (const i of expandFiles(o, repo, commit, { lenient: true })) others.add(i.dest);
@@ -285,13 +295,19 @@ function applyFileOp(op, ctx, runDir, result) {
     throw new Error(`${op.dest} changed after the plan was made; plan again`);
   }
 
+  const made = [];
+  if (op.kind === 'write') for (let d = path.dirname(abs); d !== cfg && !fs.existsSync(d); d = path.dirname(d)) made.unshift(relInside(cfg, d));
   const backupAbs = exists ? (fs.statSync(abs).isDirectory() ? backupDir(runDir, abs, cfg) : backupFile(runDir, abs, cfg)) : null;
   const backupRel = backupAbs ? relInside(cfg, backupAbs) : null;
   journal(runDir, { ev: 'file', action: op.kind, dest: op.dest, existed: exists, backup: backupRel, hashBefore: curHash, hashAfter: op.hash });
   if (op.kind === 'write') {
-    if (op.replace) fs.rmSync(abs, { recursive: true, force: true });
+    if (op.replace) {
+      assertAllowed(abs);
+      fs.rmSync(abs, { recursive: true, force: true });
+    }
     writeFileAtomic(abs, op.bytes, { exec: op.exec });
     if (hashFile(abs) !== op.hash) throw new Error(`${op.dest}: written file does not match the expected hash`);
+    if (made.length) state.dirs = [...new Set([...(state.dirs || []), ...made])];
   }
   state.files[op.dest] = {
     hash: op.hash,
@@ -326,15 +342,15 @@ export function applyPlan(plan, ctx) {
     assertAllowed(sp);
     const accept = new Set(ctx.acceptSettings || []);
     for (const f of plan.settings) {
-      const ops = merge.planMerge(readJson(sp, {}), f.fragment);
-      if (!ops.some((o) => o.op === 'add' || (o.op === 'conflict' && accept.has(o.pointer)))) {
+      const ops = markOwned(state, merge.planMerge(readJson(sp, {}), f.fragment));
+      if (!ops.some((o) => o.op === 'add' || o.op === 'update' || (o.op === 'conflict' && accept.has(o.pointer)))) {
         result.settings.skipped.push(...ops.filter((o) => o.op === 'conflict').map((o) => o.pointer));
         continue;
       }
       const existed = fs.existsSync(sp);
       const backupAbs = existed ? backupFile(runDir, sp, cfg) : null;
       journal(runDir, { ev: 'settings-begin', part: plan.part, src: f.src, existed, backup: backupAbs ? relInside(cfg, backupAbs) : null, hashBefore: hashFile(sp) });
-      const res = merge.applyOps(sp, ops, { accept: [...accept] });
+      const res = merge.applyOps(sp, ops.map((o) => (o.op === 'update' ? { ...o, op: 'conflict' } : o)), { accept: [...accept, ...ops.filter((o) => o.op === 'update').map((o) => o.pointer)] });
       for (const w of res.written) recordSetting(state, w, plan.part, runId);
       journal(runDir, { ev: 'settings-end', part: plan.part, hashAfter: hashFile(sp), written: res.written.map(settingKey) });
       result.settings.written.push(...res.written.map((w) => w.pointer));

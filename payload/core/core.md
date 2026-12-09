@@ -34,9 +34,3 @@ A flag is a lowercase `-x` token at the very start or end of my message. Several
   Optional number = weekly usage stop point.
 <!-- endif -->
 <!-- endif -->
-
-## My parts index
-The index below lists every part of my setup, installed or not. For an installed part the line says when to use it.
-When my task clearly matches a part marked not installed, mention it once, in one line with what it gives me, and say I can add it with `sync my setup, add <part>`.
-Once per task at most; if I say no, do not bring it up again in that task.
-Never install anything without my yes.

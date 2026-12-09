@@ -6,9 +6,9 @@
   "level": "optional",
   "default_ticked": false,
   "card": {
-    "what": "Switches off 2 built-in skills (fewer-permission-prompts, plugin-authoring) and makes 5 run only when you type them. You can change both lists.",
+    "what": "Lets you switch off built-in skills, or make them run only when you type them. You choose which ones.",
     "when": "When you want fewer skill descriptions loaded into every session.",
-    "gain": "Lighter sessions. The five typed ones still work when you call them.",
+    "gain": "Lighter sessions. Skills that run only when typed still work when you call them.",
     "cost": {
       "tokens_always_on": {
         "value": null,
@@ -25,7 +25,7 @@
     },
     "example": null
   },
-  "use_when": "The user asks why a built-in skill is missing, or types /init, /security-review, /simplify, /schedule or /keybindings-help.",
+  "use_when": "The user asks why a built-in skill is missing, or wants a built-in skill to run only when typed.",
   "always_on": null,
   "needs": [],
   "files": [],
@@ -36,10 +36,7 @@
     {
       "key": "SKILLS_OFF",
       "type": "list",
-      "default": [
-        "fewer-permission-prompts",
-        "plugin-authoring"
-      ],
+      "default": [],
       "ask": "Skills to switch off completely, separated by commas. Leave empty for none.",
       "target": {
         "setting": "/skillOverrides",
@@ -49,13 +46,7 @@
     {
       "key": "SKILLS_CALL_ONLY",
       "type": "list",
-      "default": [
-        "init",
-        "security-review",
-        "simplify",
-        "schedule",
-        "keybindings-help"
-      ],
+      "default": [],
       "ask": "Skills that run only when you type them, separated by commas. Leave empty for none.",
       "target": {
         "setting": "/skillOverrides",

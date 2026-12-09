@@ -38,12 +38,14 @@ test('diff: new file, removed file, no change, CRLF ignored, cap', () => {
   assert.equal(t[t.length - 1], '... 101 more lines');
 });
 
-test('riskyPointers lists env, permissions, apiKeyHelper and mcp changes; hookPointers lists hook changes', () => {
+test('riskyPointers gates only bypass-mode; hookPointers lists hook changes', () => {
   const plan = { ops: [set('add', '/env/A', 1), set('add', '/permissions/allow', []), set('add', '/hooks/Stop', []), set('add', '/apiKeyHelper', 'x'), set('add', '/mcpServers/m', {}), set('add', '/model', 'x'), set('keep', '/env/K', 1), set('keep', '/hooks/K', [])] };
-  assert.deepEqual(riskyPointers(plan), ['/env/A', '/permissions/allow', '/apiKeyHelper', '/mcpServers/m']);
+  assert.deepEqual(riskyPointers(plan, 'bypass-mode'), ['/env/A', '/permissions/allow', '/hooks/Stop', '/apiKeyHelper', '/mcpServers/m', '/model']);
+  assert.deepEqual(riskyPointers(plan, 'setting-utf8'), []);
+  assert.deepEqual(riskyPointers(plan), []);
   assert.deepEqual(hookPointers(plan), ['/hooks/Stop']);
-  assert.deepEqual(riskyPointers({ ops: [{ kind: 'mcp', name: 'srv' }] }), ['/mcpServers/srv']);
-  assert.deepEqual(riskyPointers({ ops: [set('change', '/hooks/Stop/1/hooks/0', '(removed)')] }), []);
+  assert.deepEqual(riskyPointers({ ops: [{ kind: 'mcp', name: 'srv' }] }, 'bypass-mode'), []);
+  assert.deepEqual(riskyPointers({ ops: [set('change', '/hooks/Stop/1/hooks/0', '(removed)')] }, 'bypass-mode'), []);
 });
 
 const withCard = (card, extra = {}) => entryV2('skill-clarify', { title: 'Clarify', level: 'recommended', card: { ...entryV2('skill-clarify').card, ...card }, ...extra });

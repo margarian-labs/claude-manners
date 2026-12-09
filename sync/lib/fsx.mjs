@@ -156,6 +156,24 @@ export function removeFile(absPath, cfg = configDir()) {
   }
 }
 
+export function removeEmptyDirs(cfg, dirs) {
+  const removed = [];
+  for (const rel of [...dirs].reverse()) {
+    const abs = path.join(cfg, ...rel.split('/'));
+    const r = path.relative(cfg, abs);
+    if (!r || r.startsWith('..') || path.isAbsolute(r)) continue;
+    assertAllowed(abs);
+    try {
+      if (!fs.lstatSync(abs).isDirectory() || fs.readdirSync(abs).length) continue;
+      fs.rmdirSync(abs);
+      removed.push(rel);
+    } catch (e) {
+      if (e.code !== 'ENOENT' && e.code !== 'ENOTEMPTY') throw e;
+    }
+  }
+  return removed;
+}
+
 export function journal(runDir, event) {
   const file = path.join(runDir, 'journal.jsonl');
   assertAllowed(file);
