@@ -1,11 +1,9 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { assertAllowed, backupFile, configDir, hashBuffer, hashFile, journal, readJournal, readJson, relInside, removeFile, writeFileAtomic } from './fsx.mjs';
-import { NO_WAY_BACK } from './legacy.mjs';
 import { isAfter, listTags, lsTree, showFileAt } from './repo.mjs';
 import { absOf, bytesFor, defaultMerge, expandFiles, mergedValues, revertEntry } from './install.mjs';
-import { finishRun, newRun, runDirOf, save } from './state.mjs';
+import { finishRun, installedIds, newRun, runDirOf, save } from './state.mjs';
 
 const isAbsentMark = (v) => v && typeof v === 'object' && v.$absent === true;
 
@@ -32,13 +30,13 @@ const newPlan = (kind, target, from) => ({
 export function planRollback(state, targetCommit, ctx) {
   const { repo } = ctx;
   const cfg = ctx.configDir ?? configDir();
-  const home = ctx.home ?? os.homedir();
   const target = targetCommit || null;
   const after = (c) => (target ? isAfter(repo, c, target) : !!c);
   const tcat = catalogAt(repo, target);
   const plan = newPlan('rollback', target, state.repo.commit);
   plan.settings = { mode: 'revert', entries: [] };
 
+  const chosen = new Set(installedIds(state).filter((id) => tcat.has(id)));
   const cache = new Map();
   const expected = (partId) => {
     if (!cache.has(partId)) {
@@ -46,9 +44,9 @@ export function planRollback(state, targetCommit, ctx) {
       const e = tcat.get(partId);
       if (e && state.parts[partId]?.installed !== false) {
         const values = mergedValues(e, ctx.values ?? state.values);
-        for (const item of expandFiles(e, repo, target, { home, lenient: true })) {
+        for (const item of expandFiles(e, repo, target, { lenient: true })) {
           if (item.mode === 'seed') continue;
-          const bytes = bytesFor(e, item, repo, target, values, [], home);
+          const bytes = bytesFor(e, item, repo, target, values, [], chosen);
           m.set(item.dest, { item, bytes, hash: hashBuffer(bytes) });
         }
       }
@@ -117,7 +115,6 @@ export function planUndo(state, ctx, { runs = 1 } = {}) {
   const activeIdx = state.runs.map((r, i) => (r.status === 'rolled-back' ? -1 : i)).filter((i) => i >= 0);
   if (activeIdx.length < runs) throw new Error(`only ${activeIdx.length} run(s) can be undone`);
   const suffix = state.runs.slice(activeIdx[activeIdx.length - runs]);
-  if (suffix.some((r) => r.kind === 'rename')) throw new Error(NO_WAY_BACK);
   const snapshot = readJson(path.join(runDirOf(suffix[0], cfg), 'state-before.json'), null);
   if (!snapshot) throw new Error(`no saved state for run ${suffix[0].id}`);
 

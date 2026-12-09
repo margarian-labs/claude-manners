@@ -1,0 +1,8 @@
+{
+  "id": "extra-abilities",
+  "title": "Extra abilities",
+  "order": 9,
+  "kind": "multi",
+  "intro": "Extra tools that need something installed: a browser, video reading, document OCR.",
+  "condition": null
+}

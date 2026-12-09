@@ -1,0 +1,8 @@
+{
+  "id": "design",
+  "title": "Design",
+  "order": 8,
+  "kind": "yes-no",
+  "intro": "Skills for screens, pages and visual style. Say yes to choose which ones.",
+  "condition": null
+}
