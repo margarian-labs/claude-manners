@@ -146,7 +146,7 @@
       "actor": "setup",
       "parts": [
         {
-          "id": "compact-recovery",
+          "id": "compact-summary",
           "does": "Prints the summary instructions: keep your instructions, answers and decisions word for word, numbered."
         }
       ]
