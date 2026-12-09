@@ -1,0 +1,8 @@
+{
+  "id": "work-habits",
+  "title": "Work habits",
+  "order": 5,
+  "kind": "multi",
+  "intro": "Habits Claude follows in every project. Each one is your choice.",
+  "condition": null
+}

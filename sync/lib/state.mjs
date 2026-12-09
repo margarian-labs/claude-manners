@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { configDir, readJson, writeJsonAtomic, copyAtomic, relInside } from './fsx.mjs';
+import { backupsDir, stateFile as layoutStateFile, writePartsJson } from './layout.mjs';
 
-export const stateFile = (cfg = configDir()) => path.join(cfg, 'state', 'claude-manners', 'state.json');
+export const stateFile = (cfg = configDir()) => layoutStateFile(cfg);
+
+export const installedIds = (state) => Object.keys(state.parts || {}).filter((id) => state.parts[id].installed !== false);
 
 export const emptyState = () => ({
   version: 1,
@@ -29,6 +32,7 @@ export function save(state, cfg = configDir()) {
   const file = stateFile(cfg);
   if (fs.existsSync(file)) copyAtomic(file, file + '.bak');
   writeJsonAtomic(file, state);
+  writePartsJson(cfg, installedIds(state));
   return file;
 }
 
@@ -44,7 +48,7 @@ export function newRun(state, kind, from, to, cfg = configDir(), now = new Date(
   let dir;
   for (;;) {
     id = stamp(t);
-    dir = path.join(cfg, 'state', 'claude-manners', 'backups', `${day(t)}`, id);
+    dir = path.join(backupsDir(cfg), day(t), id);
     if (!state.runs.some((r) => r.id === id) && !fs.existsSync(dir)) break;
     t = new Date(t.getTime() + 1000);
   }

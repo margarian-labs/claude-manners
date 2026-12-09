@@ -1,0 +1,8 @@
+{
+  "id": "cc-settings",
+  "title": "Claude Code settings",
+  "order": 12,
+  "kind": "multi",
+  "intro": "Single settings in your Claude Code settings file. Each one is shown before it is written.",
+  "condition": null
+}

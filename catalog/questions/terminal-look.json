@@ -1,0 +1,8 @@
+{
+  "id": "terminal-look",
+  "title": "Terminal look",
+  "order": 10,
+  "kind": "multi",
+  "intro": "How your terminal looks and how sessions get their names.",
+  "condition": null
+}

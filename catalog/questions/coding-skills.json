@@ -1,0 +1,8 @@
+{
+  "id": "coding-skills",
+  "title": "Coding skills",
+  "order": 4,
+  "kind": "multi",
+  "intro": "Skills for finding bugs, writing tests first, researching and cleaning up after a task.",
+  "condition": null
+}

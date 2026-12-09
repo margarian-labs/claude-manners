@@ -1,0 +1,8 @@
+{
+  "id": "away-mode",
+  "title": "Away mode",
+  "order": 3,
+  "kind": "yes-no",
+  "intro": "Say -away and leave. Claude asks everything first, then finishes the task without you.",
+  "condition": null
+}

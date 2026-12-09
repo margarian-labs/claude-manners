@@ -1,20 +1,55 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { destAllowed } from './layout.mjs';
+import { lsTree, showFileAt } from './repo.mjs';
 
 export const NEEDS_RE = /^(windows|second-profile|memohopper-connected|fable-access|haiku-access|part:[a-z0-9-]+|plugin:[a-z0-9-]+|cmd:[a-z0-9.-]+|claude>=[0-9.]+)$/;
 
-const KEYS = ['id', 'title', 'group', 'level', 'summary', 'benefit', 'solves', 'use_cases', 'details', 'use', 'trigger', 'needs', 'files', 'settings', 'drop_settings', 'rules', 'mcp', 'plugins', 'values', 'user_steps', 'machine_steps', 'verify', 'tokens_always_on', 'tokens_on_use', 'cost_note', 'quality', 'risk', 'ask_alone', 'license'];
-const OPTIONAL = ['benefit', 'solves', 'use_cases', 'tokens_on_use', 'cost_note', 'drop_settings'];
-const GROUPS = ['rules', 'settings', 'workflow', 'hooks', 'agents', 'skills', 'plugins', 'tools', 'integrations', 'lessons'];
-const LEVELS = ['recommended', 'optional'];
+export const QUESTION_IDS = ['planning', 'long-sessions', 'away-mode', 'coding-skills', 'work-habits', 'answer-style', 'writing', 'design', 'extra-abilities', 'terminal-look', 'sessions', 'cc-settings', 'your-setup'];
+
+export const PART_QUESTIONS = {
+  core: ['core', 'sync-engine'],
+  outside: ['update-check', 'contribute'],
+  planning: ['skill-clarify', 'orchestration'],
+  'long-sessions': ['compact-recovery', 'compact-summary', 'compact-window', 'handoff'],
+  'away-mode': ['away-mode', 'bypass-mode'],
+  'coding-skills': ['skill-systematic-debugging', 'skill-test-driven-development', 'skill-research', 'tidy'],
+  'work-habits': ['habit-plan-mode', 'habit-use-skills'],
+  'answer-style': ['style-short', 'style-no-dashes'],
+  writing: ['skill-plain-writing', 'skill-pr-description'],
+  design: ['skill-ui-craft', 'skill-readable-pages', 'skill-real-design', 'skill-design-md'],
+  'extra-abilities': ['plugin-playwright', 'skill-video-analysis', 'skill-liteparse'],
+  'terminal-look': ['status-line', 'fullscreen', 'session-names'],
+  sessions: ['inbound-sessions', 'remote-control'],
+  'cc-settings': ['setting-utf8', 'setting-no-cron', 'setting-transcript-days', 'setting-worktree-fresh', 'skill-overrides'],
+  'your-setup': ['two-accounts', 'memohopper'],
+};
+
+export const PART_IDS = new Set(Object.values(PART_QUESTIONS).flat());
+
+const KEYS = ['id', 'title', 'question', 'parent', 'level', 'default_ticked', 'condition', 'card', 'use_when', 'always_on', 'needs', 'files', 'settings', 'mcp', 'plugins', 'values', 'user_steps', 'machine_steps', 'verify', 'license'];
+const OPTIONAL = ['condition'];
+const REMOVED = ['group', 'summary', 'benefit', 'solves', 'use_cases', 'details', 'use', 'trigger', 'rules', 'drop_settings', 'quality', 'risk', 'ask_alone', 'cost_note', 'tokens_always_on', 'tokens_on_use'];
+const LEVELS = ['core', 'recommended', 'optional'];
 const MODES = ['managed', 'rendered', 'seed'];
-const QUALITIES = ['measured', 'tried', 'untested'];
 const HOWS = ['measured /context', 'estimated chars/2.6', 'estimated chars/4', 'not measured yet'];
+const CARD_KEYS = ['what', 'when', 'gain', 'cost', 'example'];
+const COST_KEYS = ['tokens_always_on', 'tokens_on_use', 'disk', 'installs', 'network', 'writes_to_projects'];
+const VALUE_KEYS = ['key', 'type', 'default', 'ask', 'target', 'min', 'max', 'whole'];
+const VALUE_OPTIONAL = ['min', 'max', 'whole'];
+const VALUE_TYPES = ['string', 'number', 'list'];
+const QUESTION_KEYS = ['id', 'title', 'order', 'kind', 'intro', 'condition'];
+const KINDS = ['yes-no', 'multi', 'one-of'];
+const TICKED = ['setting-utf8', 'update-check'];
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const VALUE_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const POINTER_RE = /^(\/([^/~]|~[01])+)+$/;
 const DASH_RE = new RegExp('[' + String.fromCharCode(0x2014) + String.fromCharCode(0x2013) + ']');
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v.length > 0;
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const normDest = (d) => d.replace(/\\/g, '/').replace(/\/+$/, '');
 
 function sameKeys(obj, keys) {
   const k = Object.keys(obj);
@@ -27,24 +62,113 @@ function strList(e, key, errs) {
   return true;
 }
 
-function shortText(e, key, max, errs) {
-  if (!(key in e)) return;
-  if (!isStr(e[key])) errs.push(`${key}: must be a non-empty string`);
-  else if (e[key].length > max) errs.push(`${key}: ${e[key].length} characters, max ${max}`);
+function shortText(v, label, max, errs) {
+  if (!isStr(v)) errs.push(`${label}: must be a non-empty string`);
+  else if (v.length > max) errs.push(`${label}: ${v.length} characters, max ${max}`);
 }
 
-function tokens(e, key, errs) {
-  const t = e[key];
-  if (!isObj(t) || !sameKeys(t, ['value', 'how'])) { errs.push(`${key}: keys must be value, how`); return; }
-  if (!(t.value === null || (typeof t.value === 'number' && Number.isFinite(t.value)))) errs.push(`${key}.value: must be a number or null`);
-  if (!HOWS.includes(t.how)) errs.push(`${key}.how: must be one of ${HOWS.join(', ')}`);
+function shortList(v, label, maxItems, max, errs) {
+  if (!Array.isArray(v)) { errs.push(`${label}: must be an array`); return; }
+  if (v.length > maxItems) errs.push(`${label}: ${v.length} items, max ${maxItems}`);
+  v.forEach((s, i) => shortText(s, `${label}[${i}]`, max, errs));
+}
+
+function tokens(t, label, errs) {
+  if (!isObj(t) || !sameKeys(t, ['value', 'how'])) { errs.push(`${label}: keys must be value, how`); return; }
+  if (!(t.value === null || isNum(t.value))) errs.push(`${label}.value: must be a number or null`);
+  if (!HOWS.includes(t.how)) errs.push(`${label}.how: must be one of ${HOWS.join(', ')}`);
+  else if (t.value === null && t.how !== 'not measured yet') errs.push(`${label}.how: must be "not measured yet" when value is null`);
+}
+
+function card(c, errs) {
+  if (!isObj(c) || !sameKeys(c, CARD_KEYS)) { errs.push(`card: keys must be ${CARD_KEYS.join(', ')}`); return; }
+  for (const k of ['what', 'when', 'gain']) shortText(c[k], `card.${k}`, 160, errs);
+  if (c.example !== null) shortText(c.example, 'card.example', 320, errs);
+  const cost = c.cost;
+  if (!isObj(cost) || !sameKeys(cost, COST_KEYS)) { errs.push(`card.cost: keys must be ${COST_KEYS.join(', ')}`); return; }
+  tokens(cost.tokens_always_on, 'card.cost.tokens_always_on', errs);
+  tokens(cost.tokens_on_use, 'card.cost.tokens_on_use', errs);
+  shortText(cost.disk, 'card.cost.disk', 100, errs);
+  shortList(cost.installs, 'card.cost.installs', 6, 60, errs);
+  shortText(cost.network, 'card.cost.network', 100, errs);
+  shortList(cost.writes_to_projects, 'card.cost.writes_to_projects', 6, 80, errs);
 }
 
 const relSrc = (s) => !(/^([A-Za-z]:|[\\/])/.test(s) || s.split(/[\\/]/).includes('..'));
 
-function relDest(d) {
-  const x = d.replace(/^\{memory_dir\}[\\/]?/, '');
-  return !(/^([A-Za-z]:|[\\/])/.test(x) || x.split(/[\\/]/).includes('..'));
+function renderedDest(entry, dest) {
+  if (!Array.isArray(entry.files)) return false;
+  const d = normDest(dest);
+  return entry.files.some((f) => isObj(f) && f.mode === 'rendered' && isStr(f.dest) && (d === normDest(f.dest) || d.startsWith(normDest(f.dest) + '/')));
+}
+
+function valueTarget(entry, v, at, errs) {
+  const t = v.target;
+  if (!isObj(t)) { errs.push(`${at}.target: must be an object`); return; }
+  if (sameKeys(t, ['file']) || sameKeys(t, ['file', 'frontmatter'])) {
+    if (!isStr(t.file) || !destAllowed(t.file)) errs.push(`${at}.target.file: must be an allowed dest path`);
+    else if (!renderedDest(entry, t.file)) errs.push(`${at}.target.file: must be the dest of a rendered files entry or lie inside one`);
+    if ('frontmatter' in t && !isStr(t.frontmatter)) errs.push(`${at}.target.frontmatter: must be a non-empty string`);
+  } else if (sameKeys(t, ['setting']) || sameKeys(t, ['setting', 'map_to'])) {
+    if (!isStr(t.setting) || !POINTER_RE.test(t.setting)) errs.push(`${at}.target.setting: must be a JSON pointer starting with "/"`);
+    else if (t.setting.startsWith('/hooks') || t.setting.startsWith('/statusLine')) errs.push(`${at}.target.setting: must not start with /hooks or /statusLine`);
+    if ('map_to' in t) {
+      if (!isStr(t.map_to)) errs.push(`${at}.target.map_to: must be a non-empty string`);
+      if (v.type !== 'list') errs.push(`${at}.target.map_to: allowed only when type is list`);
+    }
+  } else if (sameKeys(t, ['always_on'])) {
+    if (t.always_on !== true) errs.push(`${at}.target.always_on: must be true`);
+    if (entry.always_on === null) errs.push(`${at}.target.always_on: the part has no always_on file`);
+  } else errs.push(`${at}.target: must be { file, [frontmatter] }, { setting, [map_to] } or { always_on: true }`);
+}
+
+function valueDefault(v, at, errs) {
+  if (v.type === 'string') {
+    if (typeof v.default !== 'string') errs.push(`${at}.default: must be a string`);
+  } else if (v.type === 'number') {
+    if (!isNum(v.default)) errs.push(`${at}.default: must be a finite number`);
+    else {
+      if (isNum(v.min) && v.default < v.min) errs.push(`${at}.default: below min`);
+      if (isNum(v.max) && v.default > v.max) errs.push(`${at}.default: above max`);
+      if (v.whole === true && !Number.isInteger(v.default)) errs.push(`${at}.default: must be a whole number`);
+    }
+  } else if (!Array.isArray(v.default) || v.default.some((s) => !isStr(s))) errs.push(`${at}.default: must be a list of non-empty strings`);
+}
+
+function values(entry, errs) {
+  if (!Array.isArray(entry.values)) { errs.push('values: must be an array'); return; }
+  const seen = new Map();
+  entry.values.forEach((v, i) => {
+    const at = `values[${i}]`;
+    if (!isObj(v)) { errs.push(`${at}: must be an object`); return; }
+    if (!sameKeys(v, VALUE_KEYS.filter((k) => !VALUE_OPTIONAL.includes(k) || k in v))) { errs.push(`${at}: keys must be key, type, default, ask, target, [min], [max], [whole] in this order`); return; }
+    if (!isStr(v.key) || !VALUE_KEY_RE.test(v.key)) errs.push(`${at}.key: must be letters, digits and underscores, not starting with a digit`);
+    if (!VALUE_TYPES.includes(v.type)) { errs.push(`${at}.type: must be one of ${VALUE_TYPES.join(', ')}`); return; }
+    if (!isStr(v.ask)) errs.push(`${at}.ask: must be a non-empty string`);
+    for (const k of ['min', 'max']) {
+      if (!(k in v)) continue;
+      if (v.type !== 'number') errs.push(`${at}.${k}: allowed only when type is number`);
+      else if (!isNum(v[k])) errs.push(`${at}.${k}: must be a finite number`);
+    }
+    if ('whole' in v) {
+      if (v.type !== 'number') errs.push(`${at}.whole: allowed only when type is number`);
+      else if (typeof v.whole !== 'boolean') errs.push(`${at}.whole: must be true or false`);
+    }
+    if (isNum(v.min) && isNum(v.max) && v.min > v.max) errs.push(`${at}: min is greater than max`);
+    valueDefault(v, at, errs);
+    valueTarget(entry, v, at, errs);
+    const prev = seen.get(v.key);
+    if (prev && (prev.type !== v.type || JSON.stringify(prev.default) !== JSON.stringify(v.default))) errs.push(`${at}.key: "${v.key}" is defined twice with a different type or default`);
+    else if (!prev) seen.set(v.key, v);
+  });
+}
+
+function machineSteps(entry, errs) {
+  if (!Array.isArray(entry.machine_steps)) { errs.push('machine_steps: must be an array'); return; }
+  entry.machine_steps.forEach((s, i) => {
+    if (!isObj(s) || !sameKeys(s, ['run', 'undo', 'ask'])) { errs.push(`machine_steps[${i}]: keys must be run, undo, ask`); return; }
+    for (const k of ['run', 'undo', 'ask']) if (!isStr(s[k])) errs.push(`machine_steps[${i}].${k}: must be a non-empty string`);
+  });
 }
 
 export function validateEntry(entry, allIds) {
@@ -54,36 +178,44 @@ export function validateEntry(entry, allIds) {
   const keys = Object.keys(entry);
   const want = KEYS.filter((k) => !OPTIONAL.includes(k) || k in entry);
   const missing = want.filter((k) => !keys.includes(k));
-  const extra = keys.filter((k) => !want.includes(k));
+  const removed = keys.filter((k) => REMOVED.includes(k));
+  const extra = keys.filter((k) => !want.includes(k) && !REMOVED.includes(k));
   if (missing.length) errs.push(`missing keys: ${missing.join(', ')}`);
+  if (removed.length) errs.push(`removed v1 keys: ${removed.join(', ')}`);
   if (extra.length) errs.push(`unknown keys: ${extra.join(', ')}`);
-  if (!missing.length && !extra.length && !sameKeys(entry, want)) errs.push(`keys out of order, expected: ${want.join(', ')}`);
-  shortText(entry, 'benefit', 100, errs);
-  shortText(entry, 'solves', 120, errs);
-  shortText(entry, 'cost_note', 120, errs);
-  if ('use_cases' in entry) {
-    const u = entry.use_cases;
-    if (!Array.isArray(u) || u.length < 1 || u.length > 10) errs.push('use_cases: must be a list of 1 to 10 lines');
-    else u.forEach((v, i) => {
-      if (!isStr(v)) errs.push(`use_cases[${i}]: must be a non-empty string`);
-      else if (v.length > 120) errs.push(`use_cases[${i}]: ${v.length} characters, max 120`);
-    });
-  }
-  if ('tokens_on_use' in entry) tokens(entry, 'tokens_on_use', errs);
+  if (!missing.length && !removed.length && !extra.length && !sameKeys(entry, want)) errs.push(`keys out of order, expected: ${want.join(', ')}`);
 
   if (!isStr(entry.id) || !ID_RE.test(entry.id)) errs.push('id: must be kebab-case');
-  if (!isStr(entry.title)) errs.push('title: must be a non-empty string');
-  if (!GROUPS.includes(entry.group)) errs.push(`group: must be one of ${GROUPS.join(', ')}`);
-  if (!LEVELS.includes(entry.level)) errs.push(`level: must be one of ${LEVELS.join(', ')}`);
-  if (!isStr(entry.summary)) errs.push('summary: must be a non-empty string');
-  else if (entry.summary.length > 140) errs.push(`summary: ${entry.summary.length} characters, max 140`);
-  if (typeof entry.details !== 'string' || entry.details.trim().length < 40) errs.push('details: must be a plain paragraph of at least 40 characters');
-  else if (entry.details.length > 600) errs.push(`details: ${entry.details.length} characters, max 600`);
+  else if (!PART_IDS.has(entry.id)) errs.push(`id: "${entry.id}" is not a known part id`);
+  shortText(entry.title, 'title', 60, errs);
 
-  if (!['auto', 'you'].includes(entry.use)) errs.push('use: must be auto or you');
-  if (typeof entry.trigger !== 'string') errs.push('trigger: must be a string');
-  else if (entry.use === 'you' && entry.trigger.trim().length < 10) errs.push('trigger: say what the person types or runs to use it');
-  else if (entry.use === 'auto' && entry.trigger !== '') errs.push('trigger: must be empty when use is auto');
+  const questions = [...QUESTION_IDS, 'core', 'outside'];
+  if (!questions.includes(entry.question)) errs.push(`question: must be one of ${questions.join(', ')}`);
+  else if (!(PART_QUESTIONS[entry.question] || []).includes(entry.id)) errs.push(`question: "${entry.id}" is not listed under "${entry.question}"`);
+
+  if (entry.parent !== null && (!isStr(entry.parent) || !ID_RE.test(entry.parent))) errs.push('parent: must be null or a part id');
+  else if (entry.parent !== null && entry.parent === entry.id) errs.push('parent: refers to itself');
+
+  if (!LEVELS.includes(entry.level)) errs.push(`level: must be one of ${LEVELS.join(', ')}`);
+  else {
+    if ((entry.level === 'core') !== (entry.question === 'core')) errs.push('level: core if and only if question is core');
+    if (entry.id === 'bypass-mode' && entry.level === 'recommended') errs.push('level: bypass-mode must not be recommended');
+  }
+
+  if (typeof entry.default_ticked !== 'boolean') errs.push('default_ticked: must be true or false');
+  else if (entry.default_ticked && !TICKED.includes(entry.id)) errs.push(`default_ticked: true is allowed only for ${TICKED.join(', ')}`);
+
+  if ('condition' in entry && entry.condition !== null) {
+    shortText(entry.condition, 'condition', 80, errs);
+    if (typeof entry.condition === 'string' && /[\r\n]/.test(entry.condition)) errs.push('condition: must be one line');
+  }
+
+  card(entry.card, errs);
+
+  shortText(entry.use_when, 'use_when', 200, errs);
+  if (typeof entry.use_when === 'string' && /[\r\n]/.test(entry.use_when)) errs.push('use_when: must be one line');
+
+  if (entry.always_on !== null && (!isStr(entry.always_on) || !relSrc(entry.always_on) || !entry.always_on.endsWith('.md'))) errs.push('always_on: must be null or a relative repo path to a .md file');
 
   if (strList(entry, 'needs', errs)) {
     for (const n of entry.needs) {
@@ -101,16 +233,11 @@ export function validateEntry(entry, allIds) {
   else entry.files.forEach((f, i) => {
     if (!isObj(f) || !sameKeys(f, ['src', 'dest', 'mode'])) { errs.push(`files[${i}]: keys must be src, dest, mode`); return; }
     if (!isStr(f.src) || !relSrc(f.src)) errs.push(`files[${i}].src: must be a relative repo path`);
-    if (!isStr(f.dest) || !relDest(f.dest)) errs.push(`files[${i}].dest: must be a relative path`);
+    if (!isStr(f.dest) || !destAllowed(f.dest)) errs.push(`files[${i}].dest: must be under claude-manners/ (not state or backups), skills/<name>/ or agents/<file>`);
     if (!MODES.includes(f.mode)) errs.push(`files[${i}].mode: must be one of ${MODES.join(', ')}`);
   });
 
-  for (const key of ['settings', 'rules']) {
-    if (strList(entry, key, errs)) entry[key].forEach((v, i) => { if (isStr(v) && !relSrc(v)) errs.push(`${key}[${i}]: must be a relative repo path`); });
-  }
-  if ('drop_settings' in entry && strList(entry, 'drop_settings', errs)) {
-    for (const p of entry.drop_settings) if (Array.isArray(entry.settings) && entry.settings.includes(p)) errs.push(`drop_settings: "${p}" is also in settings`);
-  }
+  if (strList(entry, 'settings', errs)) entry.settings.forEach((v, i) => { if (isStr(v) && !(relSrc(v) && v.endsWith('.json'))) errs.push(`settings[${i}]: must be a relative repo path to a .json file`); });
 
   if (!Array.isArray(entry.mcp)) errs.push('mcp: must be an array');
   else entry.mcp.forEach((m, i) => {
@@ -124,40 +251,118 @@ export function validateEntry(entry, allIds) {
     else if (!isStr(p.name) || !/^[^/\s]+\/[^/\s]+$/.test(p.marketplace || '')) errs.push(`plugins[${i}]: name must be a string and marketplace owner/repo`);
   });
 
-  if (!Array.isArray(entry.values)) errs.push('values: must be an array');
-  else entry.values.forEach((v, i) => {
-    const withFm = isObj(v) && sameKeys(v, ['key', 'file', 'frontmatter', 'ask', 'default']);
-    if (!isObj(v) || !(withFm || sameKeys(v, ['key', 'file', 'ask', 'default']))) { errs.push(`values[${i}]: keys must be key, file, [frontmatter,] ask, default`); return; }
-    if (!isStr(v.key)) errs.push(`values[${i}].key: must be a non-empty string`);
-    if (!isStr(v.file) || !relDest(v.file)) errs.push(`values[${i}].file: must be a relative dest path`);
-    if (withFm && !isStr(v.frontmatter)) errs.push(`values[${i}].frontmatter: must be a non-empty string`);
-    if (!isStr(v.ask)) errs.push(`values[${i}].ask: must be a non-empty string`);
-    if (typeof v.default !== 'string') errs.push(`values[${i}].default: must be a string`);
-  });
-
+  values(entry, errs);
   strList(entry, 'user_steps', errs);
-  strList(entry, 'machine_steps', errs);
+  machineSteps(entry, errs);
   strList(entry, 'verify', errs);
 
-  tokens(entry, 'tokens_always_on', errs);
-  if (!QUALITIES.includes(entry.quality)) errs.push(`quality: must be one of ${QUALITIES.join(', ')}`);
-  if (!isStr(entry.risk)) errs.push('risk: must be a non-empty string');
-  if (typeof entry.ask_alone !== 'boolean') errs.push('ask_alone: must be true or false');
   if (!(entry.license === null || isStr(entry.license))) errs.push('license: must be a string or null');
 
   if (DASH_RE.test(JSON.stringify(entry))) errs.push('contains an em or en dash');
   return errs;
 }
 
-export function loadCatalog(repoDir) {
-  const dir = path.join(repoDir, 'catalog');
+export function validateQuestion(q) {
+  const errs = [];
+  if (!isObj(q)) return ['question must be an object'];
+  if (!sameKeys(q, QUESTION_KEYS)) errs.push(`keys must be ${QUESTION_KEYS.join(', ')} in this order`);
+  if (!QUESTION_IDS.includes(q.id)) errs.push(`id: must be one of ${QUESTION_IDS.join(', ')}`);
+  shortText(q.title, 'title', 40, errs);
+  if (!Number.isInteger(q.order) || q.order < 1 || q.order > QUESTION_IDS.length) errs.push(`order: must be a whole number from 1 to ${QUESTION_IDS.length}`);
+  if (!KINDS.includes(q.kind)) errs.push(`kind: must be one of ${KINDS.join(', ')}`);
+  shortText(q.intro, 'intro', 200, errs);
+  if (q.condition !== null) shortText(q.condition, 'condition', 80, errs);
+  if (DASH_RE.test(JSON.stringify(q))) errs.push('contains an em or en dash');
+  return errs;
+}
+
+function readJsonFile(label, read) {
+  try { return JSON.parse(read()); } catch (err) { throw new Error(`${label}: ${err.message}`); }
+}
+
+function buildCatalog(items) {
   const map = new Map();
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
-    let e;
-    try { e = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (err) { throw new Error(`catalog/${f}: ${err.message}`); }
-    const want = f.replace(/\.json$/, '');
-    if (!isObj(e) || e.id !== want) throw new Error(`catalog/${f}: id must equal the file name "${want}"`);
+  for (const { file, read } of items) {
+    const e = readJsonFile(`catalog/${file}`, read);
+    const want = file.replace(/\.json$/, '');
+    if (!isObj(e) || e.id !== want) throw new Error(`catalog/${file}: id must equal the file name "${want}"`);
     map.set(e.id, e);
   }
   return map;
+}
+
+function buildQuestions(items) {
+  const list = [];
+  for (const { file, read } of items) {
+    const label = `catalog/questions/${file}`;
+    const q = readJsonFile(label, read);
+    const want = file.replace(/\.json$/, '');
+    if (!isObj(q) || q.id !== want) throw new Error(`${label}: id must equal the file name "${want}"`);
+    const errs = validateQuestion(q);
+    if (errs.length) throw new Error(`${label}: ${errs.join('; ')}`);
+    const dup = list.find((x) => x.order === q.order);
+    if (dup) throw new Error(`${label}: order ${q.order} is already used by "${dup.id}"`);
+    list.push(q);
+  }
+  return new Map(list.sort((a, b) => a.order - b.order).map((q) => [q.id, q]));
+}
+
+const jsonFiles = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isFile() && d.name.endsWith('.json')).map((d) => d.name).sort() : []);
+
+export function loadCatalog(repoDir) {
+  const dir = path.join(repoDir, 'catalog');
+  return buildCatalog(jsonFiles(dir).map((file) => ({ file, read: () => fs.readFileSync(path.join(dir, file), 'utf8') })));
+}
+
+export function loadQuestions(repoDir) {
+  const dir = path.join(repoDir, 'catalog', 'questions');
+  return buildQuestions(jsonFiles(dir).map((file) => ({ file, read: () => fs.readFileSync(path.join(dir, file), 'utf8') })));
+}
+
+export function questionsAt(repo, commit) {
+  if (!commit) return new Map();
+  const items = [];
+  for (const t of lsTree(repo, commit, 'catalog/questions')) {
+    if (!/^catalog\/questions\/[^/]+\.json$/.test(t.path)) continue;
+    items.push({ file: t.path.slice('catalog/questions/'.length), read: () => showFileAt(repo, commit, t.path).toString('utf8') });
+  }
+  return buildQuestions(items.sort((a, b) => (a.file < b.file ? -1 : 1)));
+}
+
+export function validateCatalog(catalog, questions) {
+  const errs = [];
+  const qs = questions instanceof Map ? questions : new Map();
+  const used = new Set();
+  const valueTypes = new Map();
+  for (const [id, e] of catalog) {
+    const at = `${id}`;
+    if (!isObj(e)) { errs.push(`${at}: entry must be an object`); continue; }
+    if (e.id !== id) errs.push(`${at}: id "${e.id}" does not match its key`);
+    if (e.question !== 'core' && e.question !== 'outside') {
+      if (!QUESTION_IDS.includes(e.question)) errs.push(`${at}: question "${e.question}" does not exist`);
+      else if (qs.size && !qs.has(e.question) && !used.has(e.question)) { used.add(e.question); errs.push(`question "${e.question}" has parts but no file in catalog/questions`); }
+    }
+    if (typeof e.parent === 'string') {
+      const p = catalog.get(e.parent);
+      if (!p) errs.push(`${at}: parent "${e.parent}" does not exist`);
+      else {
+        if (p.question !== e.question) errs.push(`${at}: parent "${e.parent}" is in another question`);
+        if (p.parent !== null) errs.push(`${at}: parent "${e.parent}" has a parent itself`);
+      }
+    }
+    for (const n of Array.isArray(e.needs) ? e.needs : []) {
+      if (typeof n === 'string' && n.startsWith('part:') && !catalog.has(n.slice(5))) errs.push(`${at}: needs part "${n.slice(5)}" does not exist`);
+    }
+    for (const v of Array.isArray(e.values) ? e.values : []) {
+      if (!isObj(v) || typeof v.key !== 'string') continue;
+      const prev = valueTypes.get(v.key);
+      if (prev && prev.type !== v.type) errs.push(`${at}: value "${v.key}" has type ${v.type}, but "${prev.id}" uses ${prev.type}`);
+      else if (!prev) valueTypes.set(v.key, { id, type: v.type });
+    }
+  }
+  return errs;
+}
+
+export function missingParts(catalog) {
+  return [...PART_IDS].filter((id) => !catalog.has(id)).sort();
 }
