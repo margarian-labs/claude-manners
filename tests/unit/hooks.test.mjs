@@ -386,8 +386,6 @@ t('the namer prompt asks for the overall job', () => {
   assert.ok(!SYSTEM_PROMPT.includes('most recent main topic'));
 });
 
-const GIT_ID = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false'];
-
 t('the status line shows the account only with the Two accounts part', () => {
   const home = makeHome('statusline-account');
   fs.writeFileSync(path.join(home, '.claude.json'), JSON.stringify({ oauthAccount: { emailAddress: 'me@example.com' } }));

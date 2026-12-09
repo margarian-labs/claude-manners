@@ -12,7 +12,7 @@ I'm leaving my desk. Finish the whole task without me.
 - No automatic plan mode for 3+ files.
 <!-- endif -->
 - A hook denies EnterPlanMode unless the `-away` message has `-p`.
-- **Finish everything:** the task, acceptance checks, and every doc the work affects (project docs and KB, README, CLAUDE.md notes, memory files).
+- **Finish everything:** the task, acceptance checks, and the docs the project's own rules require.
 <!-- if part:tidy -->
 - At the end, run `/tidy`.
 <!-- endif -->

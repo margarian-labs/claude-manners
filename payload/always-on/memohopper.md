@@ -2,12 +2,12 @@
 
 memohopper is my primary memory; file memory is only an index. Its server adds its own rules; mine win where they differ.
 
-- Always pass `workspace:` by the folder you work in (fill in your own workspaces in the table). A project `CLAUDE.md` with its own `memohopper:rules` block overrides the table. Never `create_workspace` without asking.
+- Always pass `workspace:` by the folder you work in (see the table). A project `CLAUDE.md` with its own `memohopper:rules` block overrides the table. Never `create_workspace` without asking.
 
 | Working in | Workspace |
 |---|---|
-{{MEMOHOPPER_WORKSPACES}}
 | Anything not project-specific (tools, machines, accounts, cross-project rules) | a general workspace of mine |
+{{MEMOHOPPER_WORKSPACES}}
 
 - Session start: besides `get_briefing`, `list_tasks` for the workspace; mention relevant tasks in 1-2 lines.
 - "store / save / remember / capture / keep this" mean memohopper.
