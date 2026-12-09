@@ -10,7 +10,7 @@ A Claude Code setup that adds good habits without taking over your machine.
 ✓ **Nothing overwritten.** Your CLAUDE.md, settings and skills stay yours, and you see every change before it is made.<br>
 ✓ **Clean removal.** Say "remove claude-manners" and it takes everything off and puts back what it replaced.
 
-What it looks like in daily use (examples):
+A few examples, a small part of what the setup does:
 
 > **You:** Add caching to every API call.
 >
