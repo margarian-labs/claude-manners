@@ -1,5 +1,16 @@
 # Changes
 
+## v2026.12.10.1 - 2026-12-10
+
+- In Orchestration, Haiku workers now do most of the work from exact, written-out steps. Sonnet is kept for critical parts: risk-path code that cannot be written out ahead, merge conflicts and parts Haiku failed.
+- A worker that meets a decision its brief does not make now stops and asks with a QUESTION line instead of guessing. The answer goes to a fresh worker.
+- Sub-orchestrators now start from 4 worker parts (was 8) and run at effort high (was xhigh).
+- Claude may now suggest orchestration for any task that fits, not only very big ones. It still starts only after your yes or -o.
+- A new read-only reviewer agent reads a diff or pull request for bugs. It reports each changed file as read or not read and says how it checked each claim. A hook allows only a short list of read-only commands, such as git diff and git log. It is a safety net, not a sandbox.
+- The orchestration skill has a new section on reviews: part sizes, coverage, risk paths and what may be approved.
+- Core rule 1 again says no praise or filler.
+- Start a new Claude Code session after this update, so the reviewer's read-only hook is active.
+
 ## v2026.12.09.4 - 2026-12-09
 
 - The README shows two short examples, orchestration (-o) and away mode (-away), as a small part of what the setup does.
