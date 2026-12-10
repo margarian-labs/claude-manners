@@ -20,10 +20,6 @@
           "does": "Tells Claude to pick fitting skills itself instead of waiting for you to name one."
         },
         {
-          "id": "orchestration",
-          "does": "MO (Opus) leads and checks; SOs lead multi-stream jobs; Sonnet and Haiku workers do the work."
-        },
-        {
           "id": "status-line",
           "does": "Draws a line with account, model, effort, context and usage limits, and saves the limits to files."
         },
@@ -101,6 +97,10 @@
         {
           "id": "skill-systematic-debugging",
           "does": "Loads on a bug, a failing test or odd behavior: Claude finds the root cause before it proposes a fix."
+        },
+        {
+          "id": "orchestration",
+          "does": "Loads on -o or a yes to the offer: MO decides and checks, Haiku workers do most of the work."
         }
       ]
     },

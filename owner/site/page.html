@@ -91,8 +91,8 @@
 <li class="wg-step"><span class="chip chip--you">You</span><p>Give Claude a task.</p></li>
 <li class="wg-step"><span class="chip chip--auto">MO: Opus, effort high</span><p>The main session, your team lead. On a big task it asks you questions first, then plans and decides who does what.</p></li>
 <li class="wg-step"><span class="chip chip--auto">Opus, effort xhigh</span><p>Plans big tasks before work starts, at max effort for critical work, and gives a second opinion on hard calls.</p></li>
-<li class="wg-step"><span class="chip chip--auto">SO: Sonnet, effort xhigh</span><p>Only for jobs with 2+ streams or 8+ parts: one sub-orchestrator per stream cuts it into easy parts, briefs the workers and checks their results.</p></li>
-<li class="wg-step"><span class="chip chip--auto">Sonnet and Haiku workers</span><p>sonnet-worker does the parts that need judgment, haiku-worker every mechanical part: lookups, literal edits, builds and tests, copy, rename.</p></li>
+<li class="wg-step"><span class="chip chip--auto">SO: Sonnet, effort high</span><p>Only for jobs with 4+ worker parts or 2+ streams: one sub-orchestrator per stream turns its part of the plan into step-by-step worker briefs, answers the workers' questions and checks their results.</p></li>
+<li class="wg-step"><span class="chip chip--auto">Haiku and Sonnet workers</span><p>haiku-worker does most of the work from exact steps and asks when a step needs a decision. sonnet-worker takes only critical parts, and a read-only reviewer reads diffs for bugs.</p></li>
 <li class="wg-step"><span class="chip chip--auto">MO: Opus, effort high</span><p>Checks every result before it reaches you, answers for the whole job and reports progress as % done and % left.</p></li>
 </ol>
 <p class="wg-flow__note">Fable 5.2 runs only when you ask for it, or after Claude suggests it once and you say yes. These roles come with the <a href="#part-orchestration">Orchestration</a> part.</p>

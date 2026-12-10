@@ -6,29 +6,32 @@
   "level": "recommended",
   "default_ticked": false,
   "card": {
-    "what": "A skill and five agents: the main session decides and writes briefs, Sonnet and Haiku workers do the work, sub-orchestrators lead big streams.",
-    "when": "Only when you use -o or accept Claude's one-line offer to orchestrate a big task. It never starts on its own.",
+    "what": "A skill and six agents: the main session decides and writes briefs, Haiku workers do most of the work, Sonnet takes only critical parts and diff reviews.",
+    "when": "When you use -o, or say yes when Claude suggests it for a task that fits. It never starts on its own.",
     "gain": "Big tasks run in parallel and you talk to one session. It costs more usage in total, because workers run in their own contexts.",
     "cost": {
       "tokens_always_on": { "value": null, "how": "not measured yet" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
-      "disk": "About 32 KB",
-      "installs": [],
+      "disk": "About 47 KB",
+      "installs": ["Node.js, for the reviewer's read-only hook"],
       "network": "None",
       "writes_to_projects": []
     },
     "example": null
   },
-  "use_when": "The user uses -o or accepts the offer to orchestrate; Claude is cutting a big task into worker parts, writing a worker brief or accepting a worker result.",
+  "use_when": "The user uses -o or accepts the offer to orchestrate; Claude is cutting a task into worker parts, writing a worker brief, answering a worker's question or accepting a worker result.",
   "always_on": null,
-  "needs": ["claude>=2.1.339"],
+  "needs": ["claude>=2.1.339", "cmd:node"],
   "files": [
     { "src": "payload/skills/orchestration", "dest": "skills/orchestration", "mode": "managed" },
     { "src": "payload/agents/sub-orchestrator.md", "dest": "agents/sub-orchestrator.md", "mode": "managed" },
     { "src": "payload/agents/sonnet-worker.md", "dest": "agents/sonnet-worker.md", "mode": "managed" },
     { "src": "payload/agents/haiku-worker.md", "dest": "agents/haiku-worker.md", "mode": "managed" },
+    { "src": "payload/agents/reviewer.md", "dest": "agents/reviewer.md", "mode": "managed" },
     { "src": "payload/agents/planner.md", "dest": "agents/planner.md", "mode": "rendered" },
-    { "src": "payload/agents/second-opinion.md", "dest": "agents/second-opinion.md", "mode": "rendered" }
+    { "src": "payload/agents/second-opinion.md", "dest": "agents/second-opinion.md", "mode": "rendered" },
+    { "src": "payload/hooks/reviewer-readonly.sh", "dest": "claude-manners/hooks/reviewer-readonly.sh", "mode": "managed" },
+    { "src": "payload/hooks/reviewer-readonly.js", "dest": "claude-manners/hooks/reviewer-readonly.js", "mode": "managed" }
   ],
   "settings": [],
   "mcp": [],
@@ -57,7 +60,10 @@
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/sonnet-worker.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/haiku-worker.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/planner.md\"",
-    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/second-opinion.md\""
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/second-opinion.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/reviewer.md\"",
+    "printf '%s' '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git stash list\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/reviewer-readonly.sh\" | grep -q '\"permissionDecision\":\"deny\"'",
+    "out=$(printf '%s' '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git log --oneline -1\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/reviewer-readonly.sh\") && test -z \"$out\""
   ],
   "license": null
 }

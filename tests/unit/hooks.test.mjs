@@ -427,3 +427,62 @@ t('the status line shows the auto-compact point instead of the window when it is
   assert.equal(limit({ autoCompactEnabled: false, autoCompactWindow: 600000 }), '1.0M');
   assert.equal(limit({ autoCompactWindow: 2000000 }), '1.0M');
 });
+
+const reviewerHook = () => createRequire(import.meta.url)(path.join(REPO, 'payload', 'hooks', 'reviewer-readonly.js'));
+
+const REVIEWER_ALLOW = [
+  'git diff main...HEAD -U0', 'git -C /repo log --oneline -20', 'git show HEAD~1 --stat', 'git ls-files src',
+  'git rev-parse HEAD', 'git status --porcelain', 'git blame -L 10,40 src/app.js', 'git grep -n "useAuth" -- src',
+  'git grep -n useAuth', 'git cat-file -p HEAD:package.json', 'git cat-file -t HEAD', 'git merge-base main HEAD',
+  'git branch', 'git branch -a', 'git branch -r', 'git branch --list', 'git branch --show-current',
+  'git log --oneline -1 2>/dev/null', 'git diff --stat 2>&1', 'git -C /repo status', 'od -c file.txt', 'wc -l a.js b.js',
+  'file src/logo.png', 'tail -n 20 notes.md', 'ls -la src', 'head -5 a.js', 'cat src/app.js',
+];
+
+const REVIEWER_DENY = [
+  'git stash list', 'git checkout main', 'git commit -m x', 'git push', 'git config --get user.name',
+  'git branch new-feature', 'git branch -D old', 'git branch -a -D', 'git branch --edit-description', 'git branch --contains HEAD',
+  'git -c core.pager=less log', 'git --work-tree log push', 'git --git-dir log init', 'git --no-pager log', 'git -C', 'git -C a -C b log',
+  'git diff --output=out.txt', 'git diff --out=out.txt', "git diff '--output=out.txt'", 'git diff "--output=out.txt"',
+  'git log --ext-diff -p', 'git grep -Ovi foo', 'git grep -nOvi foo', 'git grep --open=vi foo',
+  'git cat-file --filters HEAD:a', 'git cat-file -p --filters', 'git cat-file --batch', 'git cat-file -p', 'git show --textconv HEAD:a',
+  'git log --show-signature -1', 'git log --format=%GS',
+  'sort in.txt', 'uniq a', 'grep -rn TODO src', 'cd /repo', 'pwd',
+  'file -C -m magic', 'file -z x.bz2', 'file -Z x', 'file --uncompress x', 'tail -f app.log', 'tail -F a', 'tail +1f notes.md', 'tail --follow a',
+  'cat a > b', 'cat <<EOF', 'cat $(ls)', 'cat `ls`', 'cat ${x@P}', "cat $'a'", 'cat $HOME', 'cat a & rm b', 'cat a; rm b',
+  'cat a | xargs rm', 'cat a && rm b', 'cat a || rm b', 'cat a\nrm b', 'cat a\rrm b', 'cat a\tb', 'cat a\x0bb', 'cat a' + String.fromCharCode(0xa0) + 'b', 'cat a\\b',
+  'cat a 2>/dev/nullx', 'cat a 2>&1 2>&1', 'cat a 2>&1 b', 'cat a 2>&1\n',
+  'git diff {--output=x,HEAD}', 'git diff {--src-prefix={},--output=x}', 'git rev-parse @{u}', 'uniq x@{1..2}',
+  'git diff *', 'git diff ?', 'ls [ab].txt', 'ls () (rm b); ls', 'wc --output=o; git diff $_',
+  'cat "a', "cat 'a", "cat 'a'", 'cat a"b"', 'cat "a b"', '"" cat a', "git branch \"'-x\"", "cat a #'\nrm -rf src #'",
+  'FOO=1 cat a', 'rm -rf src', 'node build.js', 'cat //host/share/x', 'cat --x=//host/x',
+  'git diff "--src-prefix=a;cat" --output=src/app.js',
+  'git log --format=%+GS -1', 'git log --help', 'git -C x status --help', 'file -m//evilhost/s/m x', 'git grep -f//evilhost/s/p x', 'git ls-files -X//evilhost/s/x', 'git log --remerge-diff', 'git log --diff-merges=remerge', 'cat ~user/x',
+];
+
+test('the reviewer hook allows only read-only commands', () => {
+  const { check } = reviewerHook();
+  for (const c of REVIEWER_ALLOW) assert.equal(check(c), null, c);
+  for (const c of REVIEWER_DENY) assert.notEqual(check(c), null, c);
+});
+
+t('the reviewer agent hook command denies, allows and blocks when its script is missing', () => {
+  const home = makeHome('reviewer');
+  const command = /command:\s*'([^']+)'/.exec(fs.readFileSync(path.join(REPO, 'payload', 'agents', 'reviewer.md'), 'utf8'))[1];
+  const hook = (cmd) => run('bash', ['-c', command], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: cmd } }) });
+  const deny = hook('git stash list');
+  assert.equal(deny.status, 0, deny.stderr);
+  assert.ok(deny.stdout.includes('"permissionDecision":"deny"'), deny.stdout);
+  const allow = hook('git log --oneline -1');
+  assert.equal(allow.status, 0, allow.stderr);
+  assert.equal(allow.stdout.trim(), '');
+  const send = (input) => run('bash', ['-c', command], { env: cleanEnv(home), cwd: home, input });
+  const noCommand = send('{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{}}');
+  assert.equal(noCommand.status, 0, noCommand.stderr);
+  assert.ok(noCommand.stdout.includes('"permissionDecision":"deny"'), noCommand.stdout);
+  const other = send('{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"a"}}');
+  assert.equal(other.status, 0, other.stderr);
+  assert.equal(other.stdout.trim(), '');
+  fs.rmSync(path.join(home, '.claude', 'claude-manners', 'hooks', 'reviewer-readonly.js'));
+  assert.equal(hook('git log --oneline -1').status, 2);
+});

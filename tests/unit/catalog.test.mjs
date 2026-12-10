@@ -74,3 +74,22 @@ test('status-line verify leaves no temp folder behind', { skip: spawnSync('bash'
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('orchestration verify runs the reviewer hook on the installed copies', { skip: spawnSync('bash', ['-c', 'exit 0']).status !== 0 }, () => {
+  const e = loadCatalog(repo).get('orchestration');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-orch-'));
+  try {
+    const cfgDir = path.join(tmp, '.claude');
+    for (const f of e.files) {
+      fs.mkdirSync(path.dirname(path.join(cfgDir, f.dest)), { recursive: true });
+      fs.cpSync(path.join(repo, f.src), path.join(cfgDir, f.dest), { recursive: true });
+    }
+    const env = { ...process.env, HOME: tmp.replace(/\\/g, '/'), USERPROFILE: tmp, CLAUDE_CONFIG_DIR: cfgDir, CLAUDE_SETUP_REPO: repo };
+    for (const v of e.verify) {
+      const r = spawnSync('bash', ['-c', v], { cwd: cfgDir, encoding: 'utf8', env });
+      assert.equal(r.status, 0, `${v}\n${r.stdout}${r.stderr}`);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
