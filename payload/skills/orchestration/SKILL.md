@@ -149,7 +149,7 @@ After plan approval (under `-away` without `-p`: right after the plan) write `J/
 
 ### D. Job folder
 `J = ~/.claude/orchestration/<yyyy-mm-dd>-<slug>/` (add -2, -3 if it exists), outside every repo.
-- `job.md`: the request and the user answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, a progress table (each milestone, the merge and the acceptance, with weights adding up to 100%), and the weekly stop point if set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-weekly.txt`, first number = weekly %).
+- `job.md`: the request and the user answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, a progress table (each milestone, the merge and the acceptance, with weights adding up to 100%), and the weekly stop point if set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/state/usage-weekly.txt`, first number = weekly %).
 - `plan.md`: the approved plan.
 - `streams/<n>.md`: the Part 1 brief plus folder and branch, owned and forbidden paths, interfaces provided and used, milestones M1..Mk (at most 3, each worth a report), the worker cap, the exact check commands to pass before DONE, and the commit rule. A brief never allows more than the request in `job.md`.
 - `roster.md` (MO only): n, stream, agent id, state (running, waiting, done, replaced).

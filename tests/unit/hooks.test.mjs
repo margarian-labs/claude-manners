@@ -487,3 +487,16 @@ t('the reviewer agent hook command denies, allows and blocks when its script is 
   fs.rmSync(path.join(home, '.claude', 'claude-manners', 'hooks', 'reviewer-readonly.js'));
   assert.equal(hook('git log --oneline -1').status, 2);
 });
+
+t('the hooks stay silent in voice sessions', () => {
+  const home = makeHome('voice');
+  const state = path.join(home, '.claude', 'claude-manners', 'state');
+  fs.mkdirSync(path.join(state, 'away'), { recursive: true });
+  fs.writeFileSync(path.join(state, 'away', 'x.json'), '{}');
+  for (const name of ['auto-approve-shell', 'away-guard', 'away-mode', 'away-stop', 'session-id', 'session-namer']) {
+    fs.rmSync(path.join(home, '.claude', 'claude-manners', 'hooks', `${name}.js`));
+    const r = run('bash', [guestHook(home, `${name}.sh`)], { env: cleanEnv(home, { CLAUDE_VOICE: '1' }), cwd: home, input: '{}' });
+    assert.equal(r.status, 0, `${name}: ${r.stderr}`);
+    assert.equal(r.stdout, '', name);
+  }
+});

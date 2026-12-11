@@ -304,6 +304,8 @@ export function execMcp(b, plan, res) {
     if (got.status === 0 && !/No MCP server found/i.test(`${got.stdout}${got.stderr}`)) {
       res.warnings.push(`MCP server ${m.name} already exists; left as it is (its old settings cannot be restored, so sync does not touch it).`);
       existed.push(m.name);
+      (b.state.mcp_kept ??= {})[m.name] = { part: m.part };
+      save(b.state, b.cfg);
       continue;
     }
     b.state.mcp[m.name] = { part: m.part, prev: { $absent: true } };
@@ -313,6 +315,7 @@ export function execMcp(b, plan, res) {
       res.warnings.push(`Could not add MCP server ${m.name}: ${add.error?.message || add.stderr.trim() || `exit ${add.status}`}. Run yourself: ${cmd}`);
       continue;
     }
+    delete b.state.mcp_kept?.[m.name];
     res.mcp.push({ name: m.name, action: 'added' });
     save(b.state, b.cfg);
   }

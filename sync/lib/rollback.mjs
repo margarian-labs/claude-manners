@@ -288,6 +288,7 @@ export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSett
       const snap = plan.snapshot;
       for (const k of ['repo', 'parts', 'files']) state[k] = structuredClone(snap[k]);
       state.settings = structuredClone(snap.settings);
+      state.mcp_kept = structuredClone(snap.mcp_kept ?? {});
       for (const dest of res.kept) if (state.files[dest]) state.files[dest].held = true;
       const inSuffix = new Set(plan.suffix);
       for (const id of plan.suffix) {

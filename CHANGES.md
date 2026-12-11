@@ -1,5 +1,11 @@
 # Changes
 
+## v2026.12.11.6 - 2026-12-11
+
+- Hooks no longer run in voice sessions (`CLAUDE_VOICE` set). The away mode, session id, session names and auto-approve hooks now skip them, as the update check already did.
+- Orchestration reads the weekly usage from the file the status line writes (`claude-manners/state/usage-weekly.txt`). Before, it named an old path, so a job's weekly stop point found no usage.
+- An MCP server that was already on your PC before a part wanted to add it is now remembered as kept. "sync my setup" no longer lists that part as not up to date on every run. The server is still left as it is, and removing the part still does not remove it.
+
 ## v2026.12.11.5 - 2026-12-11
 
 - `verify` works again when the sync tool runs from Git Bash. The `MSYS_NO_PATHCONV=1` that v2026.12.11.4 added to the sync recipe was passed on to the hook checks that `verify` runs, so they could not find their scripts. The sync tool now clears it once it has read its arguments.

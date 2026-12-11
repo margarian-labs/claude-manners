@@ -42,7 +42,7 @@ function checkPartial(b, ids) {
 
 function dropParts(b, ids) {
   const { state } = b;
-  for (const k of ['files', 'settings', 'mcp']) for (const [key, v] of Object.entries(state[k])) if (ids.has(v.part)) delete state[k][key];
+  for (const k of ['files', 'settings', 'mcp', 'mcp_kept']) for (const [key, v] of Object.entries(state[k] ?? {})) if (ids.has(v.part)) delete state[k][key];
   for (const id of ids) delete state.parts[id];
   state.steps = state.steps.filter((s) => !ids.has(s.part));
   save(state, b.cfg);

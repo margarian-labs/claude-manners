@@ -18,6 +18,7 @@ export const emptyState = () => ({
   dirs: [],
   settings: {},
   mcp: {},
+  mcp_kept: {},
   steps: [],
   seen: [],
   runs: [],

@@ -251,7 +251,7 @@ export function planPart(entry, ctx) {
     }
   }
 
-  for (const m of entry.mcp || []) plan.mcp.push({ name: m.name, config: m.config, part: entry.id, action: state.mcp[m.name] ? 'keep' : 'add' });
+  for (const m of entry.mcp || []) plan.mcp.push({ name: m.name, config: m.config, part: entry.id, action: state.mcp[m.name] || (state.mcp_kept?.[m.name]?.part === entry.id && state.parts?.[entry.id]?.installed === true) ? 'keep' : 'add' });
   for (const p of entry.plugins || []) plan.plugins.push({ ...p, part: entry.id });
   return plan;
 }

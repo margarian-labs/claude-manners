@@ -422,3 +422,16 @@ test('no dash characters in the command module', () => {
   const text = fs.readFileSync(new URL('../../sync/lib/cmd-remove.mjs', import.meta.url), 'utf8');
   assert.equal(text.includes(String.fromCharCode(0x2014)) || text.includes(String.fromCharCode(0x2013)), false);
 });
+
+test('an mcp server that existed before is left alone, counts as installed and is forgotten with its part', async () => {
+  env.fakeSet({ mcp: { memo: { command: 'own-server' } }, calls: [] });
+  const s = await install();
+  assert.equal(s.mcp.memo, undefined);
+  assert.deepEqual(s.mcp_kept, { memo: { part: 'memohopper' } });
+  const plan = ok(runCli(env, ['update', '--plan']));
+  assert.deepEqual(plan.mcp, []);
+  assert.equal(plan.parts.find((p) => p.id === 'memohopper').noop, true);
+  ok(runCli(env, ['uninstall', '--parts', 'memohopper']));
+  assert.deepEqual(JSON.parse(env.read('claude-manners/state/state.json')).mcp_kept, {});
+  assert.deepEqual(env.fakeGet().mcp, { memo: { command: 'own-server' } });
+});
