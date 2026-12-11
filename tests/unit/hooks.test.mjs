@@ -432,11 +432,11 @@ const reviewerHook = () => createRequire(import.meta.url)(path.join(REPO, 'paylo
 
 const REVIEWER_ALLOW = [
   'git diff main...HEAD -U0', 'git -C /repo log --oneline -20', 'git show HEAD~1 --stat', 'git ls-files src',
-  'git rev-parse HEAD', 'git status --porcelain', 'git blame -L 10,40 src/app.js', 'git grep -n "useAuth" -- src',
+  'git rev-parse HEAD', 'git blame -L 10,40 src/app.js', 'git grep -n "useAuth" -- src',
   'git grep -n useAuth', 'git cat-file -p HEAD:package.json', 'git cat-file -t HEAD', 'git merge-base main HEAD',
   'git branch', 'git branch -a', 'git branch -r', 'git branch --list', 'git branch --show-current',
-  'git log --oneline -1 2>/dev/null', 'git diff --stat 2>&1', 'git -C /repo status', 'od -c file.txt', 'wc -l a.js b.js',
-  'file src/logo.png', 'tail -n 20 notes.md', 'ls -la src', 'head -5 a.js', 'cat src/app.js',
+  'git log --oneline -1 2>/dev/null', 'git diff --stat 2>&1', 'od -c file.txt', 'wc -l a.js b.js',
+  'file src/logo.png', 'tail -n 20 notes.md', 'ls -la src', 'head -5 a.js', 'cat src/app.js', 'cat "docs/ünï.md"', 'head -5 файл.txt', 'git show HEAD:src/日本.md',
 ];
 
 const REVIEWER_DENY = [
@@ -458,6 +458,7 @@ const REVIEWER_DENY = [
   'FOO=1 cat a', 'rm -rf src', 'node build.js', 'cat //host/share/x', 'cat --x=//host/x',
   'git diff "--src-prefix=a;cat" --output=src/app.js',
   'git log --format=%+GS -1', 'git log --help', 'git -C x status --help', 'file -m//evilhost/s/m x', 'git grep -f//evilhost/s/p x', 'git ls-files -X//evilhost/s/x', 'git log --remerge-diff', 'git log --diff-merges=remerge', 'cat ~user/x',
+  'git status --porcelain', 'git -C /repo status', 'cat a' + String.fromCharCode(0x202e) + 'b', 'cat a' + String.fromCharCode(0x200b) + 'b', 'cat a' + String.fromCharCode(0xff1b) + ' rm b',
 ];
 
 test('the reviewer hook allows only read-only commands', () => {

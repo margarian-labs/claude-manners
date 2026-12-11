@@ -1,9 +1,9 @@
-const GIT_SUB = /^(diff|show|log|ls-files|rev-parse|status|blame|grep|cat-file|merge-base|branch)$/;
+const GIT_SUB = /^(diff|show|log|ls-files|rev-parse|blame|grep|cat-file|merge-base|branch)$/;
 const TOOLS = /^(cat|head|tail|wc|ls|od|file)$/;
 const GIT_LONG_BAD = ['--output', '--ext-diff', '--textconv', '--filters', '--exec', '--open-files-in-pager', '--show-signature', '--help', '--remerge-diff', '--diff-merges'];
 const BRANCH_OK = ['--show-current', '-a', '-r', '--list'];
-const BAD_CHARS = /[^\x20-\x7e]|[;&|`$()<>{}*?[\]\\]/;
-const ALLOWED = 'one command: git [-C dir] diff, show, log, ls-files, rev-parse, status, blame, grep, merge-base, cat-file -p|-t|-s, branch (no arguments or --show-current, -a, -r, --list); cat, head, tail, wc, ls, od, file. Plain words only: no ; & | ` $ ( ) < > { } * ? [ ] backslash or line break; double quotes only around a whole word; only 2>&1 or 2>/dev/null at the very end';
+const BAD_CHARS = /[^\x20-\x7e\p{L}\p{M}\p{N}]|[;&|`$()<>{}*?[\]\\]/u;
+const ALLOWED = 'one command: git [-C dir] diff, show, log, ls-files, rev-parse, blame, grep, merge-base, cat-file -p|-t|-s, branch (no arguments or --show-current, -a, -r, --list); cat, head, tail, wc, ls, od, file. Plain words only: no ; & | ` $ ( ) < > { } * ? [ ] backslash or line break; double quotes only around a whole word; only 2>&1 or 2>/dev/null at the very end';
 
 function hit(a, longs, shorts = '') {
   const n = a.split('=')[0];

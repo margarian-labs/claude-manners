@@ -170,6 +170,23 @@ test('model carries measured tokens and the card cost into the page data', async
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('a part whose only settings fragment is permissions is started by the person; other settings make it automatic', async () => {
+  const dir = makeRepo({});
+  fs.mkdirSync(path.join(dir, 'catalog'));
+  fs.mkdirSync(path.join(dir, 'payload/settings/fragments'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'payload/settings/fragments/p-deny.json'), '{"permissions":{"deny":["Agent(x)"]}}');
+  fs.writeFileSync(path.join(dir, 'payload/settings/fragments/p-env.json'), '{"env":{"A":"1"}}');
+  fs.writeFileSync(path.join(dir, 'catalog/skill-clarify.json'), JSON.stringify(entryV2('skill-clarify', { settings: ['payload/settings/fragments/p-deny.json'] })));
+  fs.writeFileSync(path.join(dir, 'catalog/away-mode.json'), JSON.stringify(entryV2('away-mode', { settings: ['payload/settings/fragments/p-env.json'] })));
+  fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
+  try {
+    const m = await model(dir);
+    assert.equal(m.parts.find((x) => x.id === 'skill-clarify').use, 'you');
+    assert.equal(m.parts.find((x) => x.id === 'away-mode').use, 'auto');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('hiddenFromSite hides sync-engine only', () => {
   assert.equal(hiddenFromSite({ id: 'sync-engine' }), true);
   assert.equal(hiddenFromSite({ id: 'core' }), false);
