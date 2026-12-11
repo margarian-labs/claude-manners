@@ -61,6 +61,7 @@ Reviews of a diff or PR: cut and staffed as in section 9.
 ### 4. Agent, model, effort
 - Every Agent call carries `effort`, chosen per part (the table is a guide); this is the user's explicit request to set `effort`. Say the split in one line when you spawn.
 - Haiku parts: `haiku-worker` with `model: "haiku"` (its file has no model line). Sonnet parts: `subagent_type: "sonnet-worker"` (its file sets the model). Review reads: `reviewer` (its file sets Sonnet; `model: "opus"` on a risk-path part, section 9).
+- Parts that need MCP tools (Jira, GitLab, memohopper): `mcp-worker` with `model: "haiku"` (its file has no model line); the brief names the server, the tools and whether it may write. Never `general-purpose`: the settings deny it.
 - Explore and web-fetch: `model: "haiku"`; the judgment stays with you. claude-code-guide: `model` and `effort` by the table. `model` on `planner` or `second-opinion` only as `"fable"` when the user named Fable (see 6).
 - Effort: `haiku-worker` as in section 5; `sonnet-worker` and a Sonnet `reviewer` `high`; an Opus `reviewer` `xhigh`; SOs as in Part 2 B; `max` only for `planner` on a critical task.
 - Sonnet only for very critical parts: the bug-finding read of a review (`reviewer`, section 9); code changes on risk paths (security, auth, personal data, money, DB migrations) that cannot be written as literal changes; merges with conflicts; a part that failed on Haiku (section 5). Everything else, research and lookups included, is a Haiku part; judgment (comparing designs, tracing a cause) stays with you.
@@ -86,11 +87,11 @@ Reviews of a diff or PR: cut and staffed as in section 9.
 - Built-in advisor: off by default (each call re-sends the whole conversation uncached). If the user turns it on: at most once per task, early, under about 100k tokens of context, never before "done".
 
 ### 7. The brief
-A sub-agent never sees the conversation, and `haiku-worker`, `sonnet-worker` and `reviewer` load no CLAUDE.md: the brief carries every fact, decision and rule of the project the job needs (the smaller the model, the more is written out). Eight points:
+A sub-agent never sees the conversation, and `haiku-worker`, `mcp-worker`, `sonnet-worker` and `reviewer` load no CLAUDE.md: the brief carries every fact, decision and rule of the project the job needs (the smaller the model, the more is written out). Eight points:
 1. Goal and why it matters.
 2. What you know: absolute paths, code quoted with `file:line`, findings, decisions and why, what was tried.
 3. Scope: the exact files and paths it may touch, and what not to touch.
-4. Hard rules. The standard rules live in the files of `haiku-worker`, `sonnet-worker` and `reviewer`: state only the project's conventions, the allowed paths, the scratch path (throwaway files only there) and the commit rule. For any other agent type (general-purpose, Explore, claude-code-guide) also restate the standard rules: no em or en dash, no interpreter without a script, no git commit or push unless the brief says so, never call an advisor or `second-opinion` or spawn sub-agents, no messages to other agents, no `sleep` polling loops, stop every background shell before reporting, stop and report when the brief does not match.
+4. Hard rules. The standard rules live in the files of `haiku-worker`, `mcp-worker`, `sonnet-worker` and `reviewer`: state only the project's conventions, the allowed paths, the scratch path (throwaway files only there) and the commit rule. For any other agent type (general-purpose, Explore, claude-code-guide) also restate the standard rules: no em or en dash, no interpreter without a script, no git commit or push unless the brief says so, never call an advisor or `second-opinion` or spawn sub-agents, no messages to other agents, no `sleep` polling loops, stop every background shell before reporting, stop and report when the brief does not match.
 5. Steps: numbered, in order, each concrete: which file and where, what to change (exact code or text when it matters), which command to run and what output to expect. No step leaves a decision to the worker.
 6. Stop rule: if anything does not match the brief or a step fails, stop and report; if a choice is needed, stop and ask before starting that step (section 10); never guess or work around it.
 7. Done criteria: the exact checks to run before reporting (build, tests, lint, screenshot) and the expected results.
@@ -129,7 +130,7 @@ A worker never decides. When a step needs a decision its brief does not make, it
 
 ### A. When and roles
 - One SO per stream when a task has 4+ worker parts or 2+ independent streams (counted at plan time, Part 1 section 2). With 1-3 worker parts MO briefs the workers directly (Part 1 only, no job folder). A single-stream job runs light: only `job.md`, `plan.md` if there is a plan, `streams/1.md`, `status/1.md` and `roster.md`; no worktrees and no merge. Never under the `-d` flag.
-- MO does no hands-on work, even when it looks faster: it writes only job-folder files and reads job files, reports and the lines a decision needs. Lookups, worktree setup, Jira, `gh`, status and check runs go to `haiku-worker`, except checks the project keeps for the main session (section 9), which MO runs; a failed part to a new worker with a better brief.
+- MO does no hands-on work, even when it looks faster: it writes only job-folder files and reads job files, reports and the lines a decision needs. Lookups, worktree setup, `gh`, status and check runs go to `haiku-worker`, Jira and other MCP calls to `mcp-worker`, except checks the project keeps for the main session (section 9), which MO runs; a failed part to a new worker with a better brief.
 
 ### B. Questions and plan
 - Ask until nothing is left to ask. Cover: scope and done criteria, conventions, the checks that must pass, the git policy (stream branches, merge target, PR; under `-nc` ask whether commits on stream branches are allowed), what needs the user, priorities if usage runs short. Under `-away` the clarify round is the one allowed round.

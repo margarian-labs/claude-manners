@@ -6,13 +6,13 @@
   "level": "recommended",
   "default_ticked": false,
   "card": {
-    "what": "A skill and six agents: the main session decides and writes briefs, Haiku workers do most of the work, Sonnet takes only critical parts and diff reviews.",
+    "what": "A skill and seven agents: the main session decides and writes briefs, Haiku workers do most of the work, Sonnet takes only critical parts and diff reviews.",
     "when": "When you use -o, or say yes when Claude suggests it for a task that fits. It never starts on its own.",
     "gain": "Big tasks run in parallel and you talk to one session. It costs more usage in total, because workers run in their own contexts.",
     "cost": {
       "tokens_always_on": { "value": null, "how": "not measured yet" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
-      "disk": "About 47 KB",
+      "disk": "About 50 KB",
       "installs": ["Node.js, for the reviewer's read-only hook"],
       "network": "None",
       "writes_to_projects": []
@@ -28,12 +28,13 @@
     { "src": "payload/agents/sonnet-worker.md", "dest": "agents/sonnet-worker.md", "mode": "managed" },
     { "src": "payload/agents/haiku-worker.md", "dest": "agents/haiku-worker.md", "mode": "managed" },
     { "src": "payload/agents/reviewer.md", "dest": "agents/reviewer.md", "mode": "managed" },
+    { "src": "payload/agents/mcp-worker.md", "dest": "agents/mcp-worker.md", "mode": "managed" },
     { "src": "payload/agents/planner.md", "dest": "agents/planner.md", "mode": "rendered" },
     { "src": "payload/agents/second-opinion.md", "dest": "agents/second-opinion.md", "mode": "rendered" },
     { "src": "payload/hooks/reviewer-readonly.sh", "dest": "claude-manners/hooks/reviewer-readonly.sh", "mode": "managed" },
     { "src": "payload/hooks/reviewer-readonly.js", "dest": "claude-manners/hooks/reviewer-readonly.js", "mode": "managed" }
   ],
-  "settings": [],
+  "settings": ["payload/settings/fragments/deny-general-purpose.json"],
   "mcp": [],
   "plugins": [],
   "values": [
@@ -62,6 +63,7 @@
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/planner.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/second-opinion.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/reviewer.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/mcp-worker.md\"",
     "printf '%s' '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git stash list\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/reviewer-readonly.sh\" | grep -q '\"permissionDecision\":\"deny\"'",
     "out=$(printf '%s' '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git log --oneline -1\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/reviewer-readonly.sh\") && test -z \"$out\""
   ],

@@ -34,3 +34,9 @@ A flag is a lowercase `-x` token at the very start or end of my message. Several
   Optional number = weekly usage stop point.
 <!-- endif -->
 <!-- endif -->
+
+<!-- if part:orchestration -->
+## Context size
+Keep your own context small: read files by line range or Grep first, pipe command output through head, tail or grep, keep long output in log files and read only the lines you need.
+When a task is finished and reported and the next request starts a new, unrelated task, suggest once, in one line, to start it in a new session: a long session re-reads its whole context on every turn. Never mid-task, and not when the new task needs this session's context.
+<!-- endif -->
