@@ -1,5 +1,11 @@
 # Changes
 
+## v2026.12.11.2 - 2026-12-11
+
+- Orchestration adds an mcp-worker agent: a Haiku worker for steps that need MCP tools such as Jira. Before, those steps ran on general-purpose agents, which start with much more context.
+- Orchestration now denies general-purpose agents in your settings, so every spawn uses one of the setup's roles. Built-in agents such as Explore and web-fetch still work.
+- With orchestration installed, the rule file adds two lines: the main session keeps its own reads small (line ranges, grep, head), and when a task is done and the next one is new, it suggests once to start that one in a new session.
+
 ## v2026.12.11.1 - 2026-12-11
 
 - In Orchestration, Haiku workers now do most of the work from exact, written-out steps. Sonnet is kept for critical parts: risk-path code that cannot be written out ahead, merge conflicts and parts Haiku failed.
