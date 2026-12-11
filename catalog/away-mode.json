@@ -42,7 +42,8 @@
       "type": "list",
       "default": [],
       "ask": "Extra tools still allowed after the stop point, as regexes separated by commas, for example mcp__<server>__.+ (leave empty for none)",
-      "target": { "file": "claude-manners/hooks/away-guard.js" }
+      "target": { "file": "claude-manners/hooks/away-guard.js" },
+      "silent": true
     }
   ],
   "user_steps": [],

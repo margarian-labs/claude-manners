@@ -467,6 +467,26 @@ test('a value without a default asks, and the answer lands in the entry point', 
   assert.equal(stateOf(dir).values.WORD, 'banana');
 });
 
+test('a silent value without a default is not asked', () => {
+  const e2 = createEnv({ questions: true });
+  try {
+    e2.putPart(entryV2('core', { always_on: 'payload/core/core.md' }), { 'payload/core/core.md': 'Core rule line.\n' });
+    e2.putPart(entryV2('style-short', {
+      always_on: 'payload/always-on/style-short.md',
+      values: [{ key: 'WORD', type: 'string', default: '', ask: 'Which word do you want repeated?', target: { always_on: true }, silent: true }],
+    }), { 'payload/always-on/style-short.md': 'Say {{WORD}} often.\n' });
+    const head2 = e2.release('fixture silent', 'v2026.12.09.1');
+    const clone2 = e2.cloneAt(head2);
+    const dir2 = path.join(e2.root, 'cfg-silent');
+    fs.mkdirSync(dir2, { recursive: true });
+    const r = runCli(e2, ['install', '--choice', 'pick', '--parts', 'style-short', '--repo', clone2, '--no-fetch'], { dir: dir2 });
+    assert.equal(r.status, 0, `${r.text}\n${r.stderr}`);
+    assert.equal(r.json.ok, true);
+  } finally {
+    e2.cleanup();
+  }
+});
+
 test('a crashed run blocks install until it is finished', () => {
   const dir = fresh();
   ok(cli(dir, ['install', '--choice', 'core-only']));

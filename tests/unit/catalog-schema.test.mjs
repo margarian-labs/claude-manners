@@ -211,6 +211,13 @@ test('typed values: min, max and whole', () => {
   assert.ok(has(checkVal(val({ type: 'number', default: 5, max: 9, min: 1 })), 'in this order'));
 });
 
+test('typed values: silent', () => {
+  assert.deepEqual(checkVal(val({ silent: true })), []);
+  assert.deepEqual(checkVal(val({ silent: false })), []);
+  assert.ok(has(checkVal(val({ silent: 'yes' })), '.silent: must be true or false'));
+  assert.ok(has(checkVal(val({ type: 'number', default: 5, silent: true, whole: true })), 'in this order'));
+});
+
 test('typed values: targets', () => {
   assert.ok(has(checkVal(val({ type: 'string', target: { setting: '/a', map_to: 'off' } })), 'map_to: allowed only when type is list'));
   assert.ok(has(checkVal(val({ target: { always_on: true } })), 'has no always_on file'));

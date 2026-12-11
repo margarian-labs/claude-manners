@@ -35,8 +35,8 @@ const MODES = ['managed', 'rendered', 'seed'];
 const HOWS = ['measured /context', 'estimated chars/2.6', 'estimated chars/4', 'not measured yet'];
 const CARD_KEYS = ['what', 'when', 'gain', 'cost', 'example'];
 const COST_KEYS = ['tokens_always_on', 'tokens_on_use', 'disk', 'installs', 'network', 'writes_to_projects'];
-const VALUE_KEYS = ['key', 'type', 'default', 'ask', 'target', 'min', 'max', 'whole'];
-const VALUE_OPTIONAL = ['min', 'max', 'whole'];
+const VALUE_KEYS = ['key', 'type', 'default', 'ask', 'target', 'min', 'max', 'whole', 'silent'];
+const VALUE_OPTIONAL = ['min', 'max', 'whole', 'silent'];
 const VALUE_TYPES = ['string', 'number', 'list'];
 const QUESTION_KEYS = ['id', 'title', 'order', 'kind', 'intro', 'condition'];
 const KINDS = ['yes-no', 'multi', 'one-of'];
@@ -141,7 +141,7 @@ function values(entry, errs) {
   entry.values.forEach((v, i) => {
     const at = `values[${i}]`;
     if (!isObj(v)) { errs.push(`${at}: must be an object`); return; }
-    if (!sameKeys(v, VALUE_KEYS.filter((k) => !VALUE_OPTIONAL.includes(k) || k in v))) { errs.push(`${at}: keys must be key, type, default, ask, target, [min], [max], [whole] in this order`); return; }
+    if (!sameKeys(v, VALUE_KEYS.filter((k) => !VALUE_OPTIONAL.includes(k) || k in v))) { errs.push(`${at}: keys must be key, type, default, ask, target, [min], [max], [whole], [silent] in this order`); return; }
     if (!isStr(v.key) || !VALUE_KEY_RE.test(v.key)) errs.push(`${at}.key: must be letters, digits and underscores, not starting with a digit`);
     if (!VALUE_TYPES.includes(v.type)) { errs.push(`${at}.type: must be one of ${VALUE_TYPES.join(', ')}`); return; }
     if (!isStr(v.ask)) errs.push(`${at}.ask: must be a non-empty string`);
@@ -154,6 +154,7 @@ function values(entry, errs) {
       if (v.type !== 'number') errs.push(`${at}.whole: allowed only when type is number`);
       else if (typeof v.whole !== 'boolean') errs.push(`${at}.whole: must be true or false`);
     }
+    if ('silent' in v && typeof v.silent !== 'boolean') errs.push(`${at}.silent: must be true or false`);
     if (isNum(v.min) && isNum(v.max) && v.min > v.max) errs.push(`${at}: min is greater than max`);
     valueDefault(v, at, errs);
     valueTarget(entry, v, at, errs);

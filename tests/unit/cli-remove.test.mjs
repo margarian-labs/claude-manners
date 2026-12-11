@@ -184,6 +184,13 @@ test('--accept-settings reverts a changed settings entry', async () => {
   assert.equal(settings().statusLine, undefined);
 });
 
+test('a drive-path --accept-settings value is refused with the Git Bash hint', async () => {
+  await install();
+  const r = runCli(env, ['uninstall', '--plan', '--accept-settings', 'C:/Program Files/Git/statusLine']);
+  assert.equal(r.status, 1);
+  assert.match(r.json.error, /MSYS_NO_PATHCONV=1/);
+});
+
 test('a user-edited file is asked keep or revert', async () => {
   await install();
   fs.writeFileSync(path.join(env.cfg, TOOL), 'echo mine\n');

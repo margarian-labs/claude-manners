@@ -7,7 +7,7 @@ import { entryStatus, renderEntry } from './entry.mjs';
 import { mergedValues, revertEntry } from './install.mjs';
 import { applyRollback, catalogAt, planRollback } from './rollback.mjs';
 import { findCrashedRun, installedIds, save } from './state.mjs';
-import { CORE, ENGINE, ask, baseX, crashGuard, enabledPlugins, execMcpRollback, execute, fill, finalize, has, isEngineDest, list, loadCat, merge, newRes, ok, one, pairs, planPartItem, resLines } from './cli.mjs';
+import { CORE, ENGINE, ask, baseX, crashGuard, enabledPlugins, execMcpRollback, execute, fill, finalize, has, isEngineDest, list, loadCat, merge, newRes, ok, one, pairs, planPartItem, pointerList, resLines } from './cli.mjs';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -188,9 +188,9 @@ export function cmdUninstall(b) {
   const partial = only ? { partial: true, removed_parts: partIds } : {};
   const seed = Object.entries(scope.files).filter(([d, f]) => f.mode === 'seed' && fs.existsSync(path.join(cfg, ...d.split('/')))).map(([d]) => d);
   const conflicts = settingsConflicts(cfg, plan.settings.entries);
-  const accepted = new Set(list(a, 'accept-settings'));
+  const accepted = new Set(pointerList(a, 'accept-settings'));
   const x = baseX(b);
-  const answers = { ...Object.fromEntries(list(a, 'keep').map((d) => [d, 'keep'])), ...pairs(list(a, 'answers'), '--answers') };
+  const answers = { ...Object.fromEntries(pointerList(a, 'keep').map((d) => [d, 'keep'])), ...pairs(list(a, 'answers'), '--answers') };
   const verdict = (p) => (accepted.has(p) || answers[p] === 'revert' ? 'revert' : answers[p] === 'keep' ? 'keep' : null);
 
   const questions = [

@@ -55,6 +55,12 @@ export function parseArgs(argv) {
 export const has = (a, k) => a.flags.has(k);
 export const one = (a, k) => a.flags.get(k)?.at(-1);
 export const list = (a, k) => (a.flags.get(k) ?? []).flatMap((s) => String(s).split(',')).map((s) => s.trim()).filter(Boolean);
+export const pointerList = (a, k) => {
+  const out = list(a, k);
+  const bad = out.find((s) => /^[A-Za-z]:[\\/]/.test(s));
+  if (bad) throw new Error(`--${k} ${bad}: Git Bash turned the settings pointer into a Windows path. Run the command again with MSYS_NO_PATHCONV=1 in front.`);
+  return out;
+};
 export const pairs = (items, what) => Object.fromEntries(items.map((s) => {
   const i = s.indexOf('=');
   if (i < 1) throw new Error(`${what}: expected key=value, got "${s}"`);
@@ -174,9 +180,9 @@ export function baseX(b) {
   return {
     values: { ...b.state.values, ...pairs(a.flags.get('values') ?? [], '--values') },
     skills,
-    keep: list(a, 'keep'),
+    keep: pointerList(a, 'keep'),
     overwrite: list(a, 'overwrite'),
-    accept: new Set(list(a, 'accept-settings')),
+    accept: new Set(pointerList(a, 'accept-settings')),
     confirm: new Set(list(a, 'confirm-risky')),
     questions: [],
   };

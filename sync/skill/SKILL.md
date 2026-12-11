@@ -14,8 +14,11 @@ Run it with Bash. Resolve the path on every call (shell state does not persist).
 ```
 SYNC="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/sync/sync.mjs"
 [ -f "$SYNC" ] || { unset CLAUDE_CONFIG_DIR; SYNC="$HOME/.claude/claude-manners/sync/sync.mjs"; }
-node "$SYNC" <command> --json
+command -v cygpath >/dev/null && SYNC="$(cygpath -m "$SYNC")"
+MSYS_NO_PATHCONV=1 node "$SYNC" <command> --json
 ```
+
+`MSYS_NO_PATHCONV=1` stops Git Bash from turning settings pointers such as `/statusLine` into Windows paths; `cygpath -m` gives node a path it can open. Pass any other path (`--repo`) as a Windows path.
 
 Always add `--json` and read the JSON. Exit codes: 0 done, 2 the tool needs an answer (`questions`: each has a `kind` and the flag that carries the answer), 1 error (show `error` in plain words and stop, unless the fix is obvious).
 

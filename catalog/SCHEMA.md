@@ -94,10 +94,10 @@ needs, files, settings, mcp, plugins, values, user_steps, machine_steps, verify,
 
 ## Typed values
 
-Each item of `values` has these keys in this order. `min`, `max` and `whole` are optional.
+Each item of `values` has these keys in this order. `min`, `max`, `whole` and `silent` are optional.
 
 ```
-key, type, default, ask, target, [min], [max], [whole]
+key, type, default, ask, target, [min], [max], [whole], [silent]
 ```
 
 - `key`: letters, digits and underscores, not starting with a digit, for example `PLANNER_MODEL`. It is also the name in `{{KEY}}` placeholders.
@@ -110,6 +110,7 @@ key, type, default, ask, target, [min], [max], [whole]
   - `{ "always_on": true }`. `{{KEY}}` placeholders are filled in the part's `always_on` markdown text. The part's `always_on` must not be `null`.
 - `min`, `max`: only when `type` is `number`. Finite numbers, `min` at most `max`. Input outside the range is rejected.
 - `whole`: only when `type` is `number`. `true` means the value must be a whole number.
+- `silent`: `true` keeps the default without asking during install or update; the value can still be set with `--values key=value`. Default `false`.
 - A number `default` must satisfy `min`, `max` and `whole`.
 - Two definitions in one part may share a `key` (one value written to two files) only if `type` and `default` are equal. Two different parts that use the same `key` must use the same `type`.
 

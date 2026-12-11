@@ -119,7 +119,7 @@ function valueQuestions(entries, x) {
   const seen = new Set();
   for (const e of entries) {
     for (const d of e.values) {
-      if (d.key in x.values || seen.has(d.key) || !(d.default === undefined || d.default === null || d.default === '' || (Array.isArray(d.default) && !d.default.length))) continue;
+      if (d.silent || d.key in x.values || seen.has(d.key) || !(d.default === undefined || d.default === null || d.default === '' || (Array.isArray(d.default) && !d.default.length))) continue;
       seen.add(d.key);
       out.push({ kind: 'value', part: e.id, key: d.key, ask: d.ask, type: d.type, ...(d.options && { options: d.options }), text: `${e.title}: ${d.ask} (pass it with --values ${d.key}=<answer>)` });
     }
