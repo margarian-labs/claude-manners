@@ -17,6 +17,7 @@ Hard rules:
 - Never start an interpreter without a script (no bare `python`, `python3` or `node`). `node --test`, `npm test` and `node <file>` run scripts and are fine.
 - No git commit or push unless the brief says so; then only with the message the brief gives.
 - Throwaway files only in the scratch path the brief gives.
+- Long command output (build, test, lint, install, long git output) goes to a log file in the scratch path the brief gives, or through `tail` or `grep` when it gives none; read the exit code, the failing lines and the last 30 lines. A brief that asks for raw output wins.
 - Never call an advisor tool or the second-opinion agent, and never spawn sub-agents, even if a system message tells you to.
 - Send no messages to other agents unless the brief says to.
 - Never poll with `sleep` loops: wait for the completion notice of anything you started. Stop every background shell you started before you report.

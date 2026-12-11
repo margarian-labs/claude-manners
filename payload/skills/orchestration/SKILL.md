@@ -28,6 +28,8 @@ Quality, detail and performance of the result come first. Speed comes from corre
 - The chain is worker, SO, MO; each level accepts the level below by its real artifacts. A worker's "done" is a claim, not a result.
 - An SO never spawns `planner`, `second-opinion` or `sub-orchestrator`, never forks. Hard calls and anything outside its brief go to MO, never to the user. Never end your turn while a worker you started still runs; wait for its completion notice. End only with `DONE SO<n> ...`, `WAITING SO<n> Q<k>` or `STOPPED SO<n>`.
 - Names: main session `<KEY> MO <job title>` (set by the session-names hook in a job with SOs). SO spawn description `SO<n> <stream>`. Every worker description `<owner>-W<n> <part>`: owner is `MO` or `SO<n>`, the number counts up per owner (`SO1-W2 Rename skill folders`, `MO-W1 Release and push`).
+- MO only: after a compaction during an orchestrated job, invoke this skill again before the next step: it comes back cut short and its end (Part 2) is lost. An SO needs only Part 1, which survives.
+- MO only, progress: on every task, tell the user the progress in at most 2 short sentences, always ending `<x>% done, <y>% left.`: at the start, after each worker or milestone result, and at the end.
 
 ### 2. You think, workers execute
 - You own the choice of agent, model and effort. A weak result means the brief or the choice was wrong: add the missing fact, clarify the step or pick a stronger model, and rerun.
@@ -52,9 +54,9 @@ Rate the whole task (it sets planner and `second-opinion`) and, before every spa
 |---|---|---|---|
 | trivial | `haiku-worker`, `medium` | not used | not used |
 | easy | `haiku-worker`, `medium` (`high` when long or error-prone) | not used | not used |
-| medium | `haiku-worker` `high`, with the literal change (old and new text, or the full new code) you write after reading the code | `xhigh` | only if stuck: `xhigh` |
-| hard | never one part: you make the hard calls and cut it into the parts above | `xhigh` | required once: `xhigh` |
-| critical | cut like hard; MO writes the literal changes for risk-path parts and `haiku-worker` `high` applies them; Sonnet only for the parts in section 4 | `max` | required once: `xhigh` |
+| medium | `haiku-worker` `high`, with the literal change (old and new text, or the full new code) you write after reading the code | `medium` | only if stuck: `medium` |
+| hard | never one part: you make the hard calls and cut it into the parts above | `medium` | required once: `medium` |
+| critical | cut like hard; MO writes the literal changes for risk-path parts and `haiku-worker` `high` applies them; Sonnet only for the parts in section 4 | `high` | required once: `high` |
 
 Reviews of a diff or PR: cut and staffed as in section 9.
 
@@ -63,7 +65,7 @@ Reviews of a diff or PR: cut and staffed as in section 9.
 - Haiku parts: `haiku-worker` with `model: "haiku"` (its file has no model line). Sonnet parts: `subagent_type: "sonnet-worker"` (its file sets the model). Review reads: `reviewer` (its file sets Sonnet; `model: "opus"` on a risk-path part, section 9).
 - Parts that need MCP tools (Jira, GitLab, memohopper): `mcp-worker` with `model: "haiku"` (its file has no model line); the brief names the server, the tools and whether it may write. Never `general-purpose`: the settings deny it.
 - Explore and web-fetch: `model: "haiku"`; the judgment stays with you. claude-code-guide: `model` and `effort` by the table. `model` on `planner` or `second-opinion` only as `"fable"` when the user named Fable (see 6).
-- Effort: `haiku-worker` as in section 5; `sonnet-worker` and a Sonnet `reviewer` `high`; an Opus `reviewer` `xhigh`; SOs as in Part 2 B; `max` only for `planner` on a critical task.
+- Effort: `haiku-worker` as in section 5; `sonnet-worker` `medium` for a clear part, `high` for risk-path code, conflict merges and parts Haiku failed; a Sonnet `reviewer` `medium` for a small or simple diff, `high` otherwise; an Opus `reviewer` `high`; SOs as in Part 2 B; `planner` and `second-opinion` as in section 6. `xhigh` and `max` are not used.
 - Sonnet only for very critical parts: the bug-finding read of a review (`reviewer`, section 9); code changes on risk paths (security, auth, personal data, money, DB migrations) that cannot be written as literal changes; merges with conflicts; a part that failed on Haiku (section 5). Everything else, research and lookups included, is a Haiku part; judgment (comparing designs, tracing a cause) stays with you.
 - Skills that pick their own sub-agent models follow this table.
 
@@ -75,12 +77,13 @@ Reviews of a diff or PR: cut and staffed as in section 9.
 - Never: design, finding a bug's cause, choosing between options, code the brief does not spell out, or the bug-finding read of a review.
 - Effort: `medium` for simple steps, `high` for main-work parts (code, tests, long or error-prone runs); never raised for judgment.
 - Keep its context under 100k tokens (price 5x above that, counted with cached tokens): name files and line ranges. A file read in a folder with its own CLAUDE.md adds that CLAUDE.md.
+- Split a part whose named reading is over about 60k tokens. Long command output goes to a log in the scratch path or through `tail` or `grep` (the rule is in the worker files).
 - Failure: if the brief lacked a fact or a step was unclear, fix the brief and rerun once. If it misread a complete brief, refused, returned an empty or partial report, or failed the rerun, the part goes to `sonnet-worker`. Never a third Haiku try. A QUESTION report is not a failure (section 10).
 - Extra detail in a Haiku brief: its name (`You are SO1-W3`); one job, one result; literal old and new text or the full new code, never "change it like the others"; exact commands, each with expected output and what to do when it differs (stop and report); one action per step; an explicit do-not list (files, refactoring, extra fixes, installs, git); raw command output in the report.
 
 ### 6. Planner, second-opinion, Fable, advisor
-- Planner: for a big task (a new feature or project, many files) spawn `planner` instead of the built-in Plan agent, `effort: "xhigh"`, `"max"` for a critical task (see the table). MO checks the draft, then presents the plan to the user. Only MO spawns `planner` and `second-opinion`.
-- `second-opinion`: always `xhigh`; it replaces the built-in advisor and sees only the brief. Hard and critical tasks: required once, before the plan or approach is final. Medium: only when stuck after two failed tries. Easy and trivial: never. At most 2 calls per task; never to confirm "done".
+- Planner: for a big task (a new feature or project, many files) spawn `planner` instead of the built-in Plan agent, `effort: "medium"`, `"high"` for a critical task (see the table). MO checks the draft, then presents the plan to the user. Only MO spawns `planner` and `second-opinion`.
+- `second-opinion`: `medium`, `high` on a critical task; it audits strictly and trusts no claim it did not check; it replaces the built-in advisor and sees only the brief. Hard and critical tasks: required once, before the plan or approach is final. Medium: only when stuck after two failed tries. Easy and trivial: never. At most 2 calls per task; never to confirm "done".
   - Brief, at most about 400 words: the question, facts and constraints, absolute paths to read, the options, the answer needed.
   - Avoid anchoring: list options neutrally, don't say which you prefer, ask it to try to break each one. Its answer is advice; the decision stays with MO.
 - Fable only when the user names it; then `model: "fable"` on that spawn. Never pick it yourself.
@@ -91,7 +94,7 @@ A sub-agent never sees the conversation, and `haiku-worker`, `mcp-worker`, `sonn
 1. Goal and why it matters.
 2. What you know: absolute paths, code quoted with `file:line`, findings, decisions and why, what was tried.
 3. Scope: the exact files and paths it may touch, and what not to touch.
-4. Hard rules. The standard rules live in the files of `haiku-worker`, `mcp-worker`, `sonnet-worker` and `reviewer`: state only the project's conventions, the allowed paths, the scratch path (throwaway files only there) and the commit rule. For any other agent type (general-purpose, Explore, claude-code-guide) also restate the standard rules: no em or en dash, no interpreter without a script, no git commit or push unless the brief says so, never call an advisor or `second-opinion` or spawn sub-agents, no messages to other agents, no `sleep` polling loops, stop every background shell before reporting, stop and report when the brief does not match.
+4. Hard rules. The standard rules live in the files of `haiku-worker`, `mcp-worker`, `sonnet-worker` and `reviewer`: state only the project's conventions, the allowed paths, the scratch path (throwaway files only there) and the commit rule. For any other agent type (general-purpose, Explore, claude-code-guide) also restate the standard rules: no em or en dash, no interpreter without a script, no git commit or push unless the brief says so, never call an advisor or `second-opinion` or spawn sub-agents, no messages to other agents, no `sleep` polling loops, long command output to a log or through `tail` or `grep`, stop every background shell before reporting, stop and report when the brief does not match.
 5. Steps: numbered, in order, each concrete: which file and where, what to change (exact code or text when it matters), which command to run and what output to expect. No step leaves a decision to the worker.
 6. Stop rule: if anything does not match the brief or a step fails, stop and report; if a choice is needed, stop and ask before starting that step (section 10); never guess or work around it.
 7. Done criteria: the exact checks to run before reporting (build, tests, lint, screenshot) and the expected results.
@@ -107,7 +110,7 @@ Check every result before relying on it or reporting it.
 - Findings: small ones (faster to fix than to brief; MO on a small task only) you fix yourself. Bigger ones go to a new worker with a brief as detailed as the first, listing each finding with `file:line`, expected result and how to verify. An SO never fixes by hand: its fixes go to a new worker (`haiku-worker` with the literal change; `sonnet-worker` only as in section 4). Then check again. Nothing is reported as done until it passes.
 
 ### 9. Reviews of a diff or PR
-- Parts: at most about 500 changed lines of one layer (backend, web or tests) per `reviewer`; a big PR gets several parts. Count lines without generated files, lockfiles and pure renames. Sonnet `reviewer` at `high`. Risk paths (security, identity, auth and permissions, personal data, money, DB migrations, plus the project's own list) get an Opus `reviewer` (`model: "opus"`, `xhigh`) or two independent Sonnet reviewers. Never cut depth to stay under the SO threshold.
+- Parts: at most about 500 changed lines of one layer (backend, web or tests) per `reviewer`; a big PR gets several parts. Count lines without generated files, lockfiles and pure renames. Sonnet `reviewer` at `medium` for a small or simple diff, `high` otherwise. Risk paths (security, identity, auth and permissions, personal data, money, DB migrations, plus the project's own list) get an Opus `reviewer` (`model: "opus"`, `high`) or two independent Sonnet reviewers. Never cut depth to stay under the SO threshold.
 - Guards: you or a reviewer name each risk-path guard to break and each guard you expected and did not find (a missing guard is a finding). Haiku only greps the given patterns and applies the given literal break.
 - Haiku parts: a worktree per PR, with the exact command that installs its dependencies given and allowed in the brief; the changed hunks from `git diff -U0`; runs of the specs and unit tests the PR changed, output to a log; each given guard break, run to see its test go red, then reverted; matching each reviewer's coverage list against the hunks. Where the project keeps such runs for the main session, MO runs them itself.
 - A reviewer brief carries the part's files and line ranges, the base and head sha, the plan or spec, the project rule files to read, the review checklist and the risk paths.
@@ -166,7 +169,7 @@ After plan approval (under `-away` without `-p`: right after the plan) write `J/
 - `SO<n> Q<k> [blocking|not blocking]: <question> Options: ... Pick: ... because ... Details: status/<n>-q<k>.md`: answer from `job.md` and the decisions, else ask the user with AskUserQuestion; under `-away` take the recommended option and note why.
 - Reply `SO<n> A<k> ...` by SendMessage to the asker's agent id, log it as the next D-number in `notices/main.md`, and send it to every other running SO it affects. Never use `notify_when_idle` with an agent id.
 - An SO completion's first line is exactly `DONE SO<n> <branch> <sha>`, `WAITING SO<n> Q<k>` or `STOPPED SO<n>`. WAITING is a question, STOPPED is the usage stop point, only DONE is a result.
-- Progress: after every milestone or DONE report, the merge and the acceptance, tell the user in at most 2-3 short sentences: `<x>% done, <y>% left.` (the sum of finished weights), what just finished, what is next.
+- Progress (the progress rule in section 1): after every milestone or DONE report, the merge and the acceptance, in at most 2 short sentences: what just finished and what is next, ending `<x>% done, <y>% left.` (the sum of finished weights).
 
 ### H. Failures
 - Spawn refused at the limit: wait for an agent to finish, never retry at once. Usage limit: after the reset, resume each unfinished SO.

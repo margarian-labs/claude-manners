@@ -6,13 +6,13 @@
   "level": "optional",
   "default_ticked": false,
   "card": {
-    "what": "Before every compaction, a hook gives Claude a template for the summary: your instructions word for word, the task, decisions, status and what failed.",
+    "what": "Before every compaction, a hook gives Claude a summary template: your words, the task, decisions, paths, status, running agents, open items and what failed.",
     "when": "Long sessions that get compacted, by itself or when you run /compact.",
     "gain": "The summary keeps what you told Claude and the next steps, so work goes on without asking you again.",
     "cost": {
       "tokens_always_on": { "value": null, "how": "not measured yet" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
-      "disk": "About 3 KB",
+      "disk": "About 5 KB",
       "installs": [],
       "network": "None",
       "writes_to_projects": []

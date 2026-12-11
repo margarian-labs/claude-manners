@@ -31,7 +31,7 @@
     {
       "key": "AUTO_COMPACT_WINDOW",
       "type": "number",
-      "default": 600000,
+      "default": 400000,
       "ask": "At how many tokens should automatic compaction start? Offer 400000, 600000 or your own number (at least 100000). A smaller window saves usage.",
       "target": { "setting": "/autoCompactWindow" },
       "min": 100000,

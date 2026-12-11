@@ -1,5 +1,14 @@
 # Changes
 
+## v2026.12.11.3 - 2026-12-11
+
+- Automatic compaction now starts at 400,000 tokens (was 600,000) for everyone who never picked a value. The main session re-reads its whole context on every turn, so a smaller context cuts usage, by about 14% on the owner's last 10 days. To keep 600,000, say "sync my setup" and set the value `AUTO_COMPACT_WINDOW` to 600000.
+- The compaction summary template is back to ten sections. Besides your instructions, the task, decisions, status and what failed, it again keeps the agents still running and their ids, where everything is, open items, facts already checked, and which skills to load again (skills come back cut short after a compaction). It ends with a self-check.
+- Orchestration: the main session loads the orchestration skill again after a compaction, and gives a short progress line (at most 2 sentences, with done and left percentages) on every task.
+- Sub-orchestrators compact at 350,000 tokens (was 200,000). Agents they start were compacting mid-task at about 167,000 tokens, which made reviewers forget what they had already read.
+- Lower effort where it did not buy quality: planner medium (high for critical tasks), second-opinion medium (high for critical tasks), sonnet-worker medium or high, Sonnet reviewer medium or high, Opus reviewer high (was xhigh). Second-opinion now audits strictly and trusts no claim it did not check.
+- Workers, and the planner, keep long command output out of their context: it goes to a log or through tail or grep, and they read the exit code, the failing lines and the end.
+
 ## v2026.12.11.2 - 2026-12-11
 
 - Orchestration adds an mcp-worker agent: a Haiku worker for steps that need MCP tools such as Jira. Before, those steps ran on general-purpose agents, which start with much more context.
