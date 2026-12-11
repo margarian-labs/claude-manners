@@ -46,4 +46,5 @@ function main(argv) {
   process.exitCode = result.code;
 }
 
+delete process.env.MSYS_NO_PATHCONV;
 main(process.argv.slice(2));

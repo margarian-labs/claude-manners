@@ -3,10 +3,15 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
+to_main=0
+while read -r _ _ remote_ref _; do
+  [ "$remote_ref" = refs/heads/main ] && to_main=1
+done
+
 node owner/check.mjs
 node owner/privacy-scan.mjs --all
 
-if ! git tag --points-at HEAD | grep -q '^v'; then
+if [ "$to_main" = 1 ] && ! git tag --points-at HEAD | grep -q '^v'; then
   echo "pre-push: HEAD has no version tag. Release with: node owner/release.mjs" >&2
   exit 1
 fi

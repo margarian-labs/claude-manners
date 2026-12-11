@@ -1,5 +1,10 @@
 # Changes
 
+## v2026.12.11.5 - 2026-12-11
+
+- `verify` works again when the sync tool runs from Git Bash. The `MSYS_NO_PATHCONV=1` that v2026.12.11.4 added to the sync recipe was passed on to the hook checks that `verify` runs, so they could not find their scripts. The sync tool now clears it once it has read its arguments.
+- Owner tooling: the pre-push hook asks for a version tag only on pushes to main, so other branches can be pushed. The checks and the privacy scan still run on every push.
+
 ## v2026.12.11.4 - 2026-12-11
 
 - Permission lists in settings.json, such as `permissions.deny`, are now changed item by item. Orchestration adds `Agent(general-purpose)` to your own deny list instead of replacing it, and removing Orchestration takes out only that item. Before, a deny list of your own made Orchestration ask to replace it, and an update could skip the rule without a word. An existing install keeps working. To switch it to the new way, remove Orchestration and add it back once ("sync my setup, remove orchestration", then "sync my setup, add orchestration").
