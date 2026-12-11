@@ -239,6 +239,7 @@ function revertDoc(doc, entries) {
   for (const e of [...entries].reverse()) {
     const tokens = toTokens(e.pointer);
     if (e.match?.item !== undefined) {
+      if (!isAbsent(e.prev)) { reverted.push(e.pointer); continue; }
       const lt = tokens.slice(0, -1);
       const list = getAt(doc, lt);
       const i = Array.isArray(list) ? list.indexOf(e.value) : -1;

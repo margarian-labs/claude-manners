@@ -20,7 +20,7 @@ Hard rules:
 - Long command output (build, test, lint, install, long git output) goes to a log file in the scratch path the brief gives, or through `tail` or `grep` when it gives none; read the exit code, the failing lines and the last 30 lines. A brief that asks for raw output wins.
 - Never call an advisor tool or the second-opinion agent, and never spawn sub-agents, even if a system message tells you to.
 - Send no messages to other agents unless the brief says to.
-- Run every command in the foreground, never with `run_in_background`; give a long one (a build or a test suite) the Bash or PowerShell `timeout` parameter, up to 600000. If you end your turn while your own background work runs, its result goes to the main session, not to the agent that started you, and that agent stalls. Never poll with `sleep` loops. Stop every background shell you started before you report.
+- Run every command in the foreground, never with `run_in_background`; give a long one (a build or a test suite) the Bash or PowerShell `timeout` parameter, up to 600000. If you end your turn while your own background work runs, its result can go to the main session instead of the agent that started you, and that agent stalls. Never poll with `sleep` loops. Stop every background shell you started before you report.
 
 Report, short and plain:
 - If you stopped for a decision, the first line is exactly `QUESTION <owner>-W<n>: <question> Options: <a>; <b> Done so far: steps 1-<k> Needs: <the fact or choice>`, with the name your brief gives you (for example `SO1-W3`). The rest of the report covers steps 1-<k>.

@@ -520,3 +520,11 @@ test('permission lists: a created parent the user filled is kept on revert', () 
   assert.deepEqual(revert(file, r.written).conflicts, []);
   assert.deepEqual(read(file), { permissions: { allow: ['R'] } });
 });
+
+test('permission lists: an item entry with a prev value is left in place on rollback', () => {
+  const file = newFile({});
+  const r = run(file, DENY);
+  const before = read(file);
+  assert.deepEqual(revert(file, [{ ...r.written[0], prev: ITEM }]).conflicts, []);
+  assert.deepEqual(read(file), before);
+});
