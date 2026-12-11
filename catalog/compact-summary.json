@@ -12,7 +12,7 @@
     "cost": {
       "tokens_always_on": { "value": null, "how": "not measured yet" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
-      "disk": "About 5 KB",
+      "disk": "About 4 KB",
       "installs": [],
       "network": "None",
       "writes_to_projects": []

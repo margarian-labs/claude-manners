@@ -135,7 +135,7 @@ export async function model(repoDir) {
     const foot = footprint(repoDir, e, byId);
     const card = partCard(e);
     return {
-      id: e.id, title: e.title, group: e.question, level: e.level, use: e.always_on || e.settings.length ? 'auto' : 'you', trigger: e.use_when,
+      id: e.id, title: e.title, group: e.question, level: e.level, use: e.always_on || foot.settings.some((k) => k !== 'permissions') ? 'auto' : 'you', trigger: e.use_when,
       summary: e.card.what, when: e.card.when, gain: e.card.gain, use_cases: e.card.example ? [e.card.example] : [],
       affects: affects(foot), cost: line(card, 'Cost'), needs: foot.needs.join(', '),
       tokens_always_on: e.card.cost.tokens_always_on.value, tokens_on_use: e.card.cost.tokens_on_use.value,

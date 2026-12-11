@@ -1,7 +1,9 @@
 # Builder Check Prompt
 
-Dispatch a fresh general-purpose subagent with this prompt once the
-written design exists. Fill in the domain and the document path.
+Dispatch a fresh sub-agent with this prompt once the written design
+exists: `second-opinion` when the Orchestration agents are installed
+(their settings deny general-purpose), otherwise general-purpose. Fill
+in the domain and the document path.
 
 ```
 You are a talented [DOMAIN, e.g. "software engineer", "event planner",
