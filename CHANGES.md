@@ -1,5 +1,10 @@
 # Changes
 
+## v2026.12.11.7 - 2026-12-11
+
+- Claude now suggests orchestration when a task fits. With Orchestration installed, the rule file has a short section: after a quick look at the code, when a task splits into parallel parts, touches several files or modules, or needs a careful review of a big diff, Claude suggests it once, in one line with the reason. It starts only after your yes or `-o`. Before, the hint lived only inside the orchestration skill, which loads only after `-o`, so Claude never offered it.
+- "Let me pick" now ticks Orchestration by default. You can untick it. "Core + recommended" already included it.
+
 ## v2026.12.11.6 - 2026-12-11
 
 - Hooks no longer run in voice sessions (`CLAUDE_VOICE` set). The away mode, session id, session names and auto-approve hooks now skip them, as the update check already did.

@@ -4,7 +4,7 @@
   "question": "planning",
   "parent": null,
   "level": "recommended",
-  "default_ticked": false,
+  "default_ticked": true,
   "card": {
     "what": "A skill and seven agents: the main session decides and writes briefs, Haiku workers do most of the work, Sonnet takes only critical parts and diff reviews.",
     "when": "When you use -o, or say yes when Claude suggests it for a task that fits. It never starts on its own.",
@@ -19,7 +19,7 @@
     },
     "example": null
   },
-  "use_when": "The user uses -o or accepts the offer to orchestrate; Claude is cutting a task into worker parts, writing a worker brief, answering a worker's question or accepting a worker result.",
+  "use_when": "A task fits orchestration (suggest it once), the user uses -o or says yes to it; Claude is cutting a task into worker parts, writing a brief, answering a worker's question or accepting a result.",
   "always_on": null,
   "needs": ["claude>=2.1.339", "cmd:node"],
   "files": [

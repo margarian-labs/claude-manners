@@ -65,7 +65,7 @@ needs, files, settings, mcp, plugins, values, user_steps, machine_steps, verify,
 - `question`: one of the 13 question ids, or `core`, or `outside`. The id must be listed under that question in the table below.
 - `parent`: `null`, or the id of another part in the same question whose own parent is `null`. A part with a parent is shown only after its parent is chosen. One level only. A part cannot be its own parent.
 - `level`: `core`, `recommended` or `optional`. `core` if and only if `question` is `core`. `bypass-mode` must not be `recommended`.
-- `default_ticked`: `true` or `false`. `true` is allowed only for `setting-utf8` and `update-check`.
+- `default_ticked`: `true` or `false`. `true` is allowed only for `setting-utf8`, `update-check` and `orchestration`.
 - `condition` (optional): `null` or one line of at most 80 characters, for example `"1M model only"`. The engine does not check it. The sync skill asks the person whether it applies before it offers the part. Left out means no condition.
 - `card`: what the person sees before choosing. Exactly these keys in this order:
   - `what`, `when`, `gain`: non-empty plain sentences, at most 160 characters each.

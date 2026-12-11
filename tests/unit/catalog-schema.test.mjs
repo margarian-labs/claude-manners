@@ -77,9 +77,10 @@ test('level rules', () => {
   assert.deepEqual(check('bypass-mode', { parent: 'away-mode' }), []);
 });
 
-test('default_ticked true only for setting-utf8 and update-check', () => {
+test('default_ticked true only for setting-utf8, update-check and orchestration', () => {
   assert.deepEqual(check('setting-utf8', { default_ticked: true }), []);
   assert.deepEqual(check('update-check', { default_ticked: true }), []);
+  assert.deepEqual(check('orchestration', { default_ticked: true }), []);
   assert.ok(has(check('skill-clarify', { default_ticked: true }), 'default_ticked'));
   assert.ok(has(check('skill-clarify', { default_ticked: 'yes' }), 'default_ticked'));
 });
