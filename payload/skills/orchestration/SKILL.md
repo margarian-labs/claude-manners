@@ -169,6 +169,7 @@ After plan approval (under `-away` without `-p`: right after the plan) write `J/
 - `SO<n> Q<k> [blocking|not blocking]: <question> Options: ... Pick: ... because ... Details: status/<n>-q<k>.md`: answer from `job.md` and the decisions, else ask the user with AskUserQuestion; under `-away` take the recommended option and note why.
 - Reply `SO<n> A<k> ...` by SendMessage to the asker's agent id, log it as the next D-number in `notices/main.md`, and send it to every other running SO it affects. Never use `notify_when_idle` with an agent id.
 - An SO completion's first line is exactly `DONE SO<n> <branch> <sha>`, `WAITING SO<n> Q<k>` or `STOPPED SO<n>`. WAITING is a question, STOPPED is the usage stop point, only DONE is a result.
+- Any other first line is interim: the SO is idle and only a message wakes it. A worker that outlives its SO's turn reports to MO, not to the SO: when a notice from `SO<n>-W<k>` reaches MO, SendMessage SO<n> at once `SO<n>-W<k> finished: <the first lines of its result>. Continue from status/<n>.md.` Never end MO's turn waiting on an SO that has sent only an interim notice.
 - Progress (the progress rule in section 1): after every milestone or DONE report, the merge and the acceptance, in at most 2 short sentences: what just finished and what is next, ending `<x>% done, <y>% left.` (the sum of finished weights).
 
 ### H. Failures
