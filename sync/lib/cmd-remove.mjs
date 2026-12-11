@@ -211,7 +211,7 @@ export function cmdUninstall(b) {
   const lines = [
     only ? `Remove ${partIds.join(', ')} (the rest of claude-manners stays).` : `Remove everything claude-manners installed (${parts.length} part(s): ${parts.map((p) => p.id).join(', ')}).`,
     ...files.map((f) => `- ${f.dest}${f.dest === ENTRY_POINT ? ' (the claude-manners rule file)' : ''}: ${ACTION[f.action] ?? (f.action === 'hold' ? 'stays as you edited it' : 'written again without the removed part(s)')}${f.ask ? ' (you edited it: keep or revert?)' : ''}`),
-    ...plan.settings.entries.map((e) => `- setting ${e.entry.pointer}: ${conflicts.some((c) => c.pointer === e.entry.pointer) ? 'changed by you, ask first' : 'revert'}`),
+    ...plan.settings.entries.map((e) => `- setting ${e.entry.pointer.replace(/^(\/permissions\/.+)\/-$/, '$1')}: ${conflicts.some((c) => c.pointer === e.entry.pointer) ? 'changed by you, ask first' : 'revert'}`),
     ...plan.mcp.map((m) => `- MCP server ${m.name}: ${m.action}`),
     ...plan.problems.map((p) => `! ${p.dest}: ${p.reason}`),
     ...outside.map((o) => `Outside the Claude folder, not removed (offered one by one afterwards): [${o.part}] ${o.text}${o.undo ? ` To undo: ${o.undo}` : ''}`),

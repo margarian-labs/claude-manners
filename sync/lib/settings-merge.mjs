@@ -15,6 +15,7 @@ const toPointer = (tokens) => tokens.map((t) => '/' + esc(t)).join('');
 const matcherOf = (g) => (isObj(g) ? g.matcher ?? '' : null);
 const hooksOf = (g) => (Array.isArray(g.hooks) ? g.hooks : []);
 const sameHook = (a, b) => isObj(a) && (typeof b.command === 'string' ? a.command === b.command : deepEqual(a, b));
+const isItemList = (tokens, v) => tokens[0] === 'permissions' && Array.isArray(v) && v.length > 0 && v.every((s) => typeof s === 'string');
 
 function getAt(doc, tokens) {
   let cur = doc;
@@ -120,12 +121,22 @@ function planHooks(ops, frag, cur) {
   }
 }
 
+function planItems(ops, tokens, items, cur) {
+  const have = cur ?? [];
+  for (const item of new Set(items)) {
+    const i = have.indexOf(item);
+    if (i >= 0) ops.push({ op: 'keep', pointer: toPointer([...tokens, String(i)]), value: item, prev: item, match: { item } });
+    else ops.push({ op: 'add', pointer: toPointer([...tokens, '-']), value: item, prev: absent(), match: { item } });
+  }
+}
+
 function walk(ops, frag, cur, tokens) {
   for (const [k, v] of Object.entries(frag)) {
     const t = [...tokens, k];
     const c = own(cur, k);
     if (tokens.length === 0 && k === 'hooks' && isObj(v)) planHooks(ops, v, c);
     else if (isObj(v) && Object.keys(v).length && (c === undefined || isObj(c))) walk(ops, v, c ?? {}, t);
+    else if (isItemList(t, v) && (c === undefined || Array.isArray(c))) planItems(ops, t, v, c);
     else leaf(ops, t, v, c);
   }
 }
@@ -171,6 +182,18 @@ function applyHook(doc, op, written, skipped) {
   }
 }
 
+function applyItem(doc, op, written, skipped) {
+  const tokens = toTokens(op.pointer).slice(0, -1);
+  const created = [];
+  for (let n = 1; n <= tokens.length; n++) if (getAt(doc, tokens.slice(0, n)) === undefined) created.push(toPointer(tokens.slice(0, n)));
+  if (created.length && !setAt(doc, tokens, [])) { skipped.push(op.pointer); return; }
+  const list = getAt(doc, tokens);
+  if (!Array.isArray(list)) { skipped.push(op.pointer); return; }
+  if (list.includes(op.value)) return;
+  list.push(op.value);
+  written.push({ pointer: op.pointer, value: op.value, prev: absent(), match: { item: op.value }, ...(created.length && { created }) });
+}
+
 export function applyOps(settingsPath, ops, { accept = [] } = {}) {
   const doc = readSettings(settingsPath);
   const acceptSet = new Set(accept);
@@ -179,6 +202,7 @@ export function applyOps(settingsPath, ops, { accept = [] } = {}) {
   for (const op of ops) {
     if (op.op === 'keep') continue;
     if (op.op !== 'add' && op.op !== 'conflict') throw new Error(`unknown op "${op.op}" at ${op.pointer}`);
+    if (op.op === 'add' && op.match?.item !== undefined) { applyItem(doc, op, written, skipped); continue; }
     if (op.op === 'add' && op.match) { applyHook(doc, op, written, skipped); continue; }
     if (op.op === 'conflict' && !acceptSet.has(op.pointer)) { skipped.push(op.pointer); continue; }
     const tokens = toTokens(op.pointer);
@@ -214,6 +238,18 @@ function revertDoc(doc, entries) {
   let changed = false;
   for (const e of [...entries].reverse()) {
     const tokens = toTokens(e.pointer);
+    if (e.match?.item !== undefined) {
+      const lt = tokens.slice(0, -1);
+      const list = getAt(doc, lt);
+      const i = Array.isArray(list) ? list.indexOf(e.value) : -1;
+      if (i >= 0) {
+        list.splice(i, 1);
+        if (!list.length && (e.created ?? []).includes(toPointer(lt))) removeAt(doc, lt, e.created);
+        changed = true;
+      }
+      reverted.push(e.pointer);
+      continue;
+    }
     const hit = e.match ? findHook(doc, e) : null;
     const cur = e.match ? (hit ? hit.groups[hit.i].hooks[hit.j] : undefined) : getAt(doc, tokens);
     const atPrev = isAbsent(e.prev) ? cur === undefined : deepEqual(cur, e.prev);

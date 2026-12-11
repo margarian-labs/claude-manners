@@ -189,7 +189,7 @@ function openQuestions(items, x, answers) {
 const filesOf = (items) => items.flatMap((it) => it.files.map((f) => ({ part: it.entry.id, dest: f.dest, action: f.action, why: f.why })));
 const mcpOf = (items) => items.flatMap((it) => it.plan.mcp.filter((m) => m.action === 'add').map((m) => ({ part: m.part, name: m.name })));
 const settingsOf = (items, x) => items.flatMap((it) => it.plan.settings.flatMap((s) => s.ops.filter((o) => o.op !== 'keep').map((o) => ({
-  part: it.entry.id, pointer: o.pointer, op: o.op, value: o.value, prev: o.prev?.$absent ? null : o.prev, conflict: o.op === 'conflict', accepted: o.op === 'conflict' && x.accept.has(o.pointer),
+  part: it.entry.id, pointer: o.pointer, op: o.op, value: o.value, prev: o.prev?.$absent ? null : o.prev, conflict: o.op === 'conflict', accepted: o.op === 'conflict' && x.accept.has(o.pointer), item: o.match?.item !== undefined,
 }))));
 
 const recorded = (b, s) => s.kind === 'machine' && b.state.steps.some((r) => r.part === s.part && r.index === s.index);
@@ -205,6 +205,7 @@ function settingLines(settings) {
     const k = s.pointer.split('/')[1];
     if (s.conflict) groups.set(k, [...(groups.get(k) ?? []), s]);
     else if (k === 'hooks') out.push(...hookCommands(s.value).map((c) => `Hook: ${s.pointer.split('/')[2]} runs ${c}.`));
+    else if (s.item) out.push(`Setting: adds ${json(s.value)} to ${s.pointer.slice(0, -2)}.`);
     else out.push(`Setting: ${s.pointer} = ${json(s.value)}${s.op === 'update' ? ` (changed from ${json(s.prev)})` : ''}.`);
   }
   for (const [k, hit] of groups) {
@@ -233,7 +234,7 @@ function writesOf(it) {
   const guest = dests.filter((d) => d.startsWith(`${GUEST}/`)).length;
   const skills = uniq(dests.map((d) => /^skills\/([^/]+)/.exec(d)?.[1]).filter(Boolean));
   const agents = dests.filter((d) => /^agents\/[^/]+$/.test(d)).map((d) => d.slice(7));
-  const pointers = uniq(it.plan.settings.flatMap((s) => s.ops).filter((o) => o.op !== 'keep').map((o) => (o.pointer.startsWith('/hooks/') ? '/hooks' : o.pointer)));
+  const pointers = uniq(it.plan.settings.flatMap((s) => s.ops).filter((o) => o.op !== 'keep').map((o) => (o.pointer.startsWith('/hooks/') ? '/hooks' : o.match?.item !== undefined ? o.pointer.slice(0, -2) : o.pointer)));
   const bits = [];
   if (it.entry.always_on) bits.push('rule text added to the entry point');
   if (guest) bits.push(`${guest} file${guest === 1 ? '' : 's'} in ${GUEST}/`);

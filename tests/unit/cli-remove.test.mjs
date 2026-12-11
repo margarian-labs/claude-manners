@@ -298,7 +298,7 @@ test('status reports installed parts, entry state, update and never writes', asy
   assert.deepEqual(r.installed.sort(), [...IDS].sort());
   assert.equal(r.repo.path, clone);
   assert.equal(r.tag, 'v0.1.0');
-  assert.equal(r.engine.version, '3.0.0');
+  assert.equal(r.engine.version, '3.1.0');
   assert.equal(r.entry.state, 'ok');
   assert.equal(r.entry.path, path.join(env.cfg, 'rules', 'claude-manners.md'));
   assert.equal(r.crashed_run, null);

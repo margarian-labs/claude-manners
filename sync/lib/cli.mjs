@@ -15,7 +15,7 @@ export { merge };
 export const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 export const ENGINE = 'sync-engine';
 export const CORE = 'core';
-export const ENGINE_VERSION = '3.0.0';
+export const ENGINE_VERSION = '3.1.0';
 export const ENGINE_DEST = `${GUEST}/sync`;
 export const ENGINE_SKILL = 'skills/claude-manners-sync';
 export const isEngineDest = (dest) => dest.startsWith(`${ENGINE_DEST}/`) || dest.startsWith(`${ENGINE_SKILL}/`);

@@ -56,7 +56,7 @@ export function cmdRollback(b) {
   const lines = [
     plan.kind === 'undo' ? `Undo ${plan.runs.length} run(s): ${plan.runs.join(', ') || 'none'}` : `Go back to ${sum.target_tag ?? plan.target ?? 'before the first sync'}`,
     ...sum.files.map((f) => `- ${f.dest}: ${f.action}${f.ask ? ' (you edited it: keep or revert?)' : ''}`),
-    ...sum.settings.pointers.map((p) => `- setting ${p}: revert`),
+    ...sum.settings.pointers.map((p) => `- setting ${p.replace(/^(\/permissions\/.+)\/-$/, '$1')}: revert`),
     ...plan.mcp.map((m) => `- MCP server ${m.name}: ${m.action}`),
     ...plan.problems.map((p) => `! ${p.dest}: ${p.reason}`),
   ];

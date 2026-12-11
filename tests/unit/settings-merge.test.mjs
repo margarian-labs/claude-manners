@@ -439,3 +439,84 @@ test('writing outside CLAUDE_SETUP_TEST_ROOT is refused in test mode', () => {
     fs.rmSync(other, { recursive: true, force: true });
   }
 });
+
+const ITEM = 'Agent(general-purpose)';
+const DENY = { permissions: { deny: [ITEM] } };
+const brief = (ops) => ops.map((o) => [o.op, o.pointer]);
+const writeJson = (file, obj) => fs.writeFileSync(file, JSON.stringify(obj, null, 2) + '\n');
+
+test('permission lists: add into an empty file records created parents and reverts to {}', () => {
+  const file = newFile({});
+  const r = run(file, DENY);
+  assert.equal(r.written.length, 1);
+  assert.equal(r.written[0].pointer, '/permissions/deny/-');
+  assert.deepEqual(r.written[0].match, { item: ITEM });
+  assert.deepEqual(r.written[0].created, ['/permissions', '/permissions/deny']);
+  assert.deepEqual(read(file), DENY);
+  assert.deepEqual(revert(file, r.written).conflicts, []);
+  assert.deepEqual(read(file), {});
+});
+
+test('permission lists: a user list keeps its items and revert is exact', () => {
+  const start = { permissions: { deny: ['Bash(rm -rf *)'], allow: ['Read'] } };
+  const file = newFile(start);
+  const r = run(file, DENY);
+  assert.deepEqual(read(file).permissions.deny, ['Bash(rm -rf *)', ITEM]);
+  assert.equal(r.written[0].created, undefined);
+  assert.deepEqual(revert(file, r.written).conflicts, []);
+  assert.deepEqual(read(file), start);
+});
+
+test('permission lists: an item already present is keep and writes nothing', () => {
+  const file = newFile(DENY);
+  const r = run(file, DENY);
+  assert.deepEqual(brief(r.ops), [['keep', '/permissions/deny/0']]);
+  assert.deepEqual(r.written, []);
+  assert.deepEqual(read(file), DENY);
+});
+
+test('permission lists: a non-array value is still a whole-value conflict', () => {
+  const file = newFile({ permissions: { deny: 'x' } });
+  assert.deepEqual(brief(planMerge(read(file), DENY)), [['conflict', '/permissions/deny']]);
+});
+
+test('permission lists: the user removed our item before revert', () => {
+  const file = newFile({ permissions: { deny: ['A'] } });
+  const r = run(file, DENY);
+  writeJson(file, { permissions: { deny: ['A'] } });
+  const out = revert(file, r.written);
+  assert.deepEqual(out.conflicts, []);
+  assert.deepEqual(out.reverted, ['/permissions/deny/-']);
+  assert.deepEqual(read(file), { permissions: { deny: ['A'] } });
+});
+
+test('permission lists: an item the user added later is kept on revert', () => {
+  const file = newFile({});
+  const r = run(file, DENY);
+  writeJson(file, { permissions: { deny: [ITEM, 'B'] } });
+  assert.deepEqual(revert(file, r.written).conflicts, []);
+  assert.deepEqual(read(file), { permissions: { deny: ['B'] } });
+});
+
+test('permission lists: a duplicate item in a fragment gives one add op', () => {
+  const ops = planMerge({}, { permissions: { deny: ['X', 'X'] } });
+  assert.deepEqual(brief(ops), [['add', '/permissions/deny/-']]);
+});
+
+test('permission lists: a string list outside permissions stays a whole-value leaf', () => {
+  assert.deepEqual(brief(planMerge({ foo: ['b'] }, { foo: ['a'] })), [['conflict', '/foo']]);
+});
+
+test('permission lists: an item add never touches hooks', () => {
+  const file = newFile({ hooks: { Stop: [] } });
+  run(file, DENY);
+  assert.deepEqual(read(file).hooks, { Stop: [] });
+});
+
+test('permission lists: a created parent the user filled is kept on revert', () => {
+  const file = newFile({});
+  const r = run(file, DENY);
+  writeJson(file, { permissions: { deny: [ITEM], allow: ['R'] } });
+  assert.deepEqual(revert(file, r.written).conflicts, []);
+  assert.deepEqual(read(file), { permissions: { allow: ['R'] } });
+});

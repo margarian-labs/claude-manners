@@ -19,7 +19,7 @@ Node 18+ ESM, no npm dependencies. Every write goes through `lib/fsx.mjs`. Windo
 {
   "version": 1,
   "repo": { "path": "...", "commit": "<sha of last applied version>", "tag": "v2026.11.23.1" },
-  "engine": { "version": "3.0.0", "sha256": "..." },
+  "engine": { "version": "3.1.0", "sha256": "..." },
   "facts": { "fable_access": true, "checked_at": "ISO" },
   "values": { "<key>": "<string | number | list>" },
   "parts": { "<partId>": { "installed": true, "at_commit": "<sha>" } },
@@ -43,7 +43,7 @@ Node 18+ ESM, no npm dependencies. Every write goes through `lib/fsx.mjs`. Windo
 - `conditional.mjs`: `resolveConditions(text, chosen)` keeps or drops the blocks between an `if part:id` marker comment and an `endif` marker comment, each on its own line (`!part:id` negates) in rule text.
 - `values.mjs`: typed values (`string`, `number` with `min`/`max`/`whole`, `list`): `coerceValue`, `mergedValues`, `fillText`/`fillTyped` (`{{key}}` placeholders), `settingValueFragments`, `renderAlwaysOn`. A list is passed as comma separated words or a JSON list.
 - `entry.mjs`: `renderEntry` (rules of the chosen parts plus a short index of parts to add), `entryStatus` (`ok|missing|not-a-file|edited|absent`), `ENTRY_MARK`.
-- `settings-merge.mjs`: `planMerge(settings, fragment)` returns ops `{op: add|change|keep|conflict, pointer, value, prev}` per leaf pointer; `applyOps(path, ops, { accept })`; `revert(path, entries)` (restores `prev` only where the current value still equals what sync wrote, else returns a conflict); `pruneSkillOverrides`. Hook arrays merge by command string.
+- `settings-merge.mjs`: `planMerge(settings, fragment)` returns ops `{op: add|change|keep|conflict, pointer, value, prev}` per leaf pointer; `applyOps(path, ops, { accept })`; `revert(path, entries)` (restores `prev` only where the current value still equals what sync wrote, else returns a conflict); `pruneSkillOverrides`. Hook arrays merge by command string. String lists under `permissions` (for example `permissions.deny`) merge item by item: an item op has pointer `.../-` and `match: { item }`, apply adds the item only if absent, revert removes only that item and prunes the list (and empty parents) only when sync created them.
 - `install.mjs`: `planPart(entry, ctx)` (file, settings, MCP, plugin and step ops), `applyPlan(plan, ctx)`, `planDropped` (files an installed part no longer ships), `findCollisions` (a skill or agent the person already has is skipped), `expandFiles`, `bytesFor`, `installedSkills`, `BUILTIN_SKILLS`, `setFrontmatter`, `setConstLine`.
 - `rollback.mjs`: `catalogAt(repo, commit)`, `planRollback(state, target, ctx)` (state based; also used by uninstall with a null target), `planUndo(state, ctx, { runs })` (undo from the saved `state-before.json` and journals), `applyRollback(plan, ctx, answers, { tailOps, afterSettings, partial, kind })` (`tailOps` are applied last, so a failure leaves the engine in place; `partial` keeps `state.repo` and earlier runs as they are, used by `uninstall --parts`; `kind` is the run kind, default `rollback`, `remove` for `uninstall --parts`).
 - `changes.mjs`: `parseChanges` reads `CHANGES.md` (`## <tag> - <date>`, `- line`, `- Settings:` with nested lines); `entriesBetween(text, fromTag, toTag)`, `changesSummary`, `compareTags`, `entryFor`.
