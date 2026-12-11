@@ -1,6 +1,6 @@
 # Changes
 
-## v2026.12.10.1 - 2026-12-10
+## v2026.12.11.1 - 2026-12-11
 
 - In Orchestration, Haiku workers now do most of the work from exact, written-out steps. Sonnet is kept for critical parts: risk-path code that cannot be written out ahead, merge conflicts and parts Haiku failed.
 - A worker that meets a decision its brief does not make now stops and asks with a QUESTION line instead of guessing. The answer goes to a fresh worker.
