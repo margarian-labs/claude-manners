@@ -1,5 +1,16 @@
 # Changes
 
+## v2026.12.11.4 - 2026-12-11
+
+- Permission lists in settings.json, such as `permissions.deny`, are now changed item by item. Orchestration adds `Agent(general-purpose)` to your own deny list instead of replacing it, and removing Orchestration takes out only that item. Before, a deny list of your own made Orchestration ask to replace it, and an update could skip the rule without a word. An existing install keeps working. To switch it to the new way, remove Orchestration and add it back once ("sync my setup, remove orchestration", then "sync my setup, add orchestration").
+- "Let me pick" no longer asks about away mode's extra tools. You can still set them with `--values EXTRA_WRAP_UP=...`.
+- Git Bash on Windows: a settings pointer such as `/statusLine` that Git Bash turned into a Windows path now stops with a clear error instead of being skipped. The sync recipe runs with `MSYS_NO_PATHCONV=1`, so this should not happen.
+- Orchestrated jobs no longer stall when a worker finishes after its sub-orchestrator has paused. The main session now passes the worker's result on and wakes the sub-orchestrator, and workers run long commands in the foreground.
+- The mcp-worker agent can no longer edit files: Edit, Write and NotebookEdit are taken away. It keeps its MCP tools.
+- The reviewer's read-only hook allows file names with non-English letters, and no longer allows `git status`, which can rewrite the git index while other workers use the same checkout.
+- The guide page lists Orchestration as a part you start, not one that works on its own.
+- Leftover mentions of general-purpose agents in the orchestration and clarify skills now name the setup's own agents.
+
 ## v2026.12.11.3 - 2026-12-11
 
 - Automatic compaction now starts at 400,000 tokens (was 600,000) for everyone who never picked a value. The main session re-reads its whole context on every turn, so a smaller context cuts usage, by about 14% on the owner's last 10 days. To keep 600,000, say "sync my setup" and set the value `AUTO_COMPACT_WINDOW` to 600000.
