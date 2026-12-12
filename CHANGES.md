@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased
+
+- claude-manners now runs on Linux and macOS as well as Windows. macOS is beta: it is tested by automatic checks, not yet on a real Mac.
+- Hook scripts are executable, and a sync fixes the executable bit on files that were installed without it (Linux and macOS).
+- The status line works with the older bash and the date and wc tools that macOS ships.
+- Away mode and Two accounts no longer require Windows; Two accounts has steps for zsh and bash.
+
 ## v2026.12.12.4 - 2026-12-12
 
 - The guide page has Copy buttons on the install commands, and "Follow START.md" now sits in its own box. The film's pause and replay controls are small buttons in its top bar.

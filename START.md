@@ -14,12 +14,16 @@ Run each check with Bash and tell the person what is missing. If anything is mis
 
 | Needed | Check | If missing |
 |---|---|---|
-| Windows 10 or 11 | `uname -s` prints something starting with `MINGW` or `MSYS` | This setup is for Windows |
-| Git for Windows (Git Bash) | `git --version` | Install Git for Windows from git-scm.com, then reopen Claude Code |
+| Windows 10 or 11, macOS or Linux | `uname -s` prints something starting with `MINGW` or `MSYS` (Windows), or `Darwin` (macOS), or `Linux` | This setup is for Windows, macOS and Linux |
+| Git | `git --version` | Windows: install Git for Windows (Git Bash) from git-scm.com, then reopen Claude Code. macOS: run `xcode-select --install` or install Git with Homebrew. Linux: install git with your package manager |
 | Node 18 or newer | `node --version` prints v18 or higher | Install Node LTS from nodejs.org |
 | Claude Code | `claude --version` | Install Claude Code, then reopen it |
 | The sync tool can start Claude Code | `node -e "import('./sync/lib/conditions.mjs').then((m) => { const r = m.defaultRun('claude', ['--version']); console.log(r.error ? r.error.message : r.stdout.trim()); process.exit(r.error ? 1 : r.status); })"` prints the version | Show the person the message and stop: the sync tool could not start Claude Code the way it is installed |
 | Access to this repo | `git fetch --tags` inside this clone finishes without an error | Check your internet connection and that this clone came from https://github.com/margarian-labs/claude-manners.git |
+
+- On macOS, tell the person that macOS support is beta: it is tested by automatic checks but not yet on a real Mac, so they should report anything that breaks.
+- Optional: `jq --version`. The status line works without jq, but is more exact with it. Do not install it yourself; tell the person `winget install --exact jqlang.jq` (Windows), `brew install jq` (macOS) or `apt install jq` (Linux).
+- Hooks run with the `node` that is on the PATH Claude Code starts with. If `node --version` works in a terminal but not inside Claude Code, say so and stop: the PATH needs fixing first.
 
 ## 2. Install the sync tool
 
