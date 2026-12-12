@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>claude-manners: better habits for Claude Code</title>
-<meta name="description" content="Cheaper and more efficient: it settles open questions first, hands each step to the model that fits it, and checks the result. Pick only the parts you want.">
+<meta name="description" content="Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="claude-manners">
 <meta property="og:title" content="claude-manners">
-<meta property="og:description" content="Cheaper and more efficient: it settles open questions first, hands each step to the model that fits it, and checks the result. Pick only the parts you want.">
+<meta property="og:description" content="Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.">
 <meta property="og:image" content="https://margarian-labs.github.io/claude-manners/share.png">
-<meta property="og:image:alt" content="claude-manners. Better habits for Claude Code. Cheaper, more efficient, checked.">
+<meta property="og:image:alt" content="claude-manners. Better habits for Claude Code. Orchestration and much more.">
 <meta name="color-scheme" content="light dark">
 <script>document.documentElement.classList.replace('no-js','js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +43,7 @@
 <section class="hero" id="top" aria-labelledby="top-h">
   <div class="container">
     <h1 id="top-h">Better habits for Claude Code.</h1>
-    <p class="hero__line">Cheaper and more efficient: it settles open questions first, hands each step to the model that fits it, and checks the result. Pick only the parts you want.</p>
+    <p class="hero__line">Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.</p>
     <div class="hero__act">
       <a class="btn btn--primary" href="#install">Install</a>
       <a class="btn btn--secondary" href="#details">See every detail</a>
@@ -51,98 +51,11 @@
   </div>
 </section>
 
-<section class="band" id="why" aria-labelledby="why-h">
-  <div class="container">
-    <h2 id="why-h">What changes</h2>
-    <div class="pillars">
-      <article class="pillar">
-        <h3>Cheaper</h3>
-        <div class="price">
-          <div class="price__row"><span class="price__n">Haiku 5.5</span><span class="price__track" aria-hidden="true"><span class="price__bar price__bar--haiku"></span></span><span class="price__v">$0.10</span></div>
-          <div class="price__row"><span class="price__n">Opus 5.5</span><span class="price__track" aria-hidden="true"><span class="price__bar price__bar--opus"></span></span><span class="price__v">$4</span></div>
-        </div>
-        <p class="pillar__cap">Per million input tokens, prompts under 100k tokens. <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic&rsquo;s price list</a>, December 2026.</p>
-        <p>Each step goes to the model that fits it. The lead plans and checks; simple, fully written-out steps can run on Haiku, and Sonnet takes the critical ones. Delegating uses more tokens in total, but more of them are cheap ones, and the lead&rsquo;s own context stays small.</p>
-        <h4>Habits that save tokens, always on</h4>
-        <ul class="list-plain" role="list">
-          <li>Reads files by line range, not whole.</li>
-          <li>Keeps long command output in a log and reads only what it needs.</li>
-          <li>Suggests a fresh session for an unrelated task.</li>
-          <li>Answers short, answer first.</li>
-          <li>Skills load only when a task needs them.</li>
-        </ul>
-        <p class="pillar__cap">Based on <a href="https://code.claude.com/docs/en/costs">Anthropic&rsquo;s Claude Code cost guide</a>.</p>
-      </article>
-      <article class="pillar">
-        <h3>More efficient</h3>
-        <p>Fewer wasted turns. Open questions get settled before work starts, each worker gets a brief with every decision made, and parts that don&rsquo;t depend on each other run at the same time. Long sessions stay on track through compactions and handoffs.</p>
-      </article>
-      <article class="pillar">
-        <h3>Checked</h3>
-        <p>The lead reads every diff and reruns the tests before it reports. A weak result goes back with a better brief. A big diff gets a separate reviewer, a hard call gets a second opinion, and the report says what was checked and what was not.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="small" aria-labelledby="small-h">
-  <div class="container">
-    <h2 id="small-h">What it adds</h2>
-    <div class="small">
-      <article class="small__card">
-        <h3>Clarify</h3>
-        <p>Asks the questions you didn&rsquo;t know were open before a big task.</p>
-        <a class="small__more" href="#part-skill-clarify">More<span class="visually-hidden"> about Clarify</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Briefs and workers</h3>
-        <p>Each worker gets a brief with every decision made, so it executes instead of guessing.</p>
-        <a class="small__more" href="#part-orchestration">More<span class="visually-hidden"> about Briefs and workers</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Reviews and a second opinion</h3>
-        <p>A separate reviewer reads big diffs, and hard calls get a second opinion before the plan is final.</p>
-        <a class="small__more" href="#part-orchestration">More<span class="visually-hidden"> about Reviews and a second opinion</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Systematic debugging</h3>
-        <p>Finds the cause of a bug before any fix.</p>
-        <a class="small__more" href="#part-skill-systematic-debugging">More<span class="visually-hidden"> about Systematic debugging</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Compaction recovery</h3>
-        <p>After a compaction, Claude reads your exact words back.</p>
-        <a class="small__more" href="#part-compact-recovery">More<span class="visually-hidden"> about Compaction recovery</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Handoff</h3>
-        <p>Moves a big session into a fresh one, nothing lost.</p>
-        <a class="small__more" href="#part-handoff">More<span class="visually-hidden"> about Handoff</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Sessions that talk</h3>
-        <p>Claude sessions on one PC can message each other and pass work along.</p>
-        <a class="small__more" href="#part-inbound-sessions">More<span class="visually-hidden"> about Sessions that talk</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Away mode</h3>
-        <p>Add <code>-away</code>, answer its questions once, and come back to finished work.</p>
-        <a class="small__more" href="#part-away-mode">More<span class="visually-hidden"> about Away mode</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Flags</h3>
-        <p>One short flag steers a single message: <code>-p</code> plans first, <code>-d</code> only discusses.</p>
-        <a class="small__more" href="#flags">More<span class="visually-hidden"> about Flags</span></a>
-      </article>
-    </div>
-  </div>
-</section>
-
 <section class="film band" id="film" aria-labelledby="film-t">
   <div class="container">
     <header class="film__head">
-      <h2 class="film__t" id="film-t">Orchestration</h2>
-      <p class="film__cap">One of the parts, shown as an example run. Claude offers it when a big task fits, and each step goes to the model that fits it: here, three small parts went to Haiku.</p>
+      <h2 class="film__t" id="film-t">The best part: orchestration</h2>
+      <p class="film__cap">Claude plans big tasks, hands each step to the model that fits, and checks every result.</p>
     </header>
     <ol class="film__still" aria-hidden="true">
       <li class="frame">
@@ -175,24 +88,24 @@
       <li class="frame">
         <div class="fr">
           <div class="fs__term">
-            <div class="fs__head"><span class="fr__pc">Profile</span><span class="fs__who">Haiku worker</span></div>
+            <div class="fs__head"><span class="fr__pc">Profile</span><span class="fs__who">Worker</span></div>
             <div class="fs__code"><span class="fs__ln">+ &lt;ThemeToggle /&gt;</span><span class="fs__ln">+ .profile { color: var(--fg) }</span></div>
             <span class="fs__rail"><span class="fs__railfill fr__f1"></span></span>
           </div>
           <div class="fs__term">
-            <div class="fs__head"><span class="fr__pc">Billing</span><span class="fs__who">Haiku worker</span></div>
+            <div class="fs__head"><span class="fr__pc">Billing</span><span class="fs__who">Worker</span></div>
             <div class="fs__code"><span class="fs__ln">+ dark: invoice table</span><span class="fs__ln">+ --row-bg: var(--surface)</span></div>
             <span class="fs__rail"><span class="fs__railfill fr__f2"></span></span>
           </div>
           <div class="fs__term">
-            <div class="fs__head"><span class="fr__pc">Notifications</span><span class="fs__who">Haiku worker</span></div>
+            <div class="fs__head"><span class="fr__pc">Notifications</span><span class="fs__who">Worker</span></div>
             <div class="fs__code"><span class="fs__ln">+ dark: toggles</span><span class="fs__ln">+ icon: currentColor</span></div>
             <span class="fs__rail"><span class="fs__railfill fr__f3"></span></span>
           </div>
           <p class="fs__caption">3 parts at the same time</p>
           <div class="fs__meter fr__meter">
-            <div class="fs__m"><span class="fs__ml">Lead (Opus): $4 per million input tokens</span><span class="fs__mt"><span class="fs__mf fs__mf--lead fr__m1"></span></span></div>
-            <div class="fs__m"><span class="fs__ml">Workers (Haiku): $0.10 per million input tokens</span><span class="fs__mt"><span class="fs__mf fs__mf--work fr__m2"></span></span></div>
+            <div class="fs__m"><span class="fs__ml">Lead: plans and checks</span><span class="fs__mt"><span class="fs__mf fs__mf--lead fr__m1"></span></span></div>
+            <div class="fs__m"><span class="fs__ml">Workers: do the steps</span><span class="fs__mt"><span class="fs__mf fs__mf--work fr__m2"></span></span></div>
           </div>
         </div>
       </li>
@@ -233,7 +146,7 @@
           </div>
           <div class="fs__workers">
             <div class="fs__term">
-              <div class="fs__head"><span class="fs__slot">Profile</span><span class="fs__who">Haiku worker</span></div>
+              <div class="fs__head"><span class="fs__slot">Profile</span><span class="fs__who">Worker</span></div>
               <div class="fs__code">
                 <span class="fs__ln"><span class="fs__lt">+ &lt;ThemeToggle /&gt;</span><span class="fs__cover"></span></span>
                 <span class="fs__ln"><span class="fs__lt">+ .profile { color: var(--fg) }</span><span class="fs__cover"></span></span>
@@ -243,7 +156,7 @@
               <span class="fs__rail"><span class="fs__railfill"></span></span>
             </div>
             <div class="fs__term">
-              <div class="fs__head"><span class="fs__slot">Billing</span><span class="fs__who">Haiku worker</span></div>
+              <div class="fs__head"><span class="fs__slot">Billing</span><span class="fs__who">Worker</span></div>
               <div class="fs__code">
                 <span class="fs__ln"><span class="fs__lt">+ dark: invoice table</span><span class="fs__cover"></span></span>
                 <span class="fs__ln"><span class="fs__lt">+ --row-bg: var(--surface)</span><span class="fs__cover"></span></span>
@@ -253,7 +166,7 @@
               <span class="fs__rail"><span class="fs__railfill"></span></span>
             </div>
             <div class="fs__term">
-              <div class="fs__head"><span class="fs__slot">Notifications</span><span class="fs__who">Haiku worker</span></div>
+              <div class="fs__head"><span class="fs__slot">Notifications</span><span class="fs__who">Worker</span></div>
               <div class="fs__code">
                 <span class="fs__ln"><span class="fs__lt">+ dark: toggles</span><span class="fs__cover"></span></span>
                 <span class="fs__ln"><span class="fs__lt">+ icon: currentColor</span><span class="fs__cover"></span></span>
@@ -279,8 +192,8 @@
           <p class="fs__or" data-k="or">Or start it yourself with <code>-o</code>.</p>
         </div>
         <div class="fs__meter">
-          <div class="fs__m"><span class="fs__ml">Lead (Opus): $4 per million input tokens</span><span class="fs__mt"><span class="fs__mf fs__mf--lead" data-k="mlead"></span></span></div>
-          <div class="fs__m"><span class="fs__ml">Workers (Haiku): $0.10 per million input tokens</span><span class="fs__mt"><span class="fs__mf fs__mf--work" data-k="mwork"></span></span></div>
+          <div class="fs__m"><span class="fs__ml">Lead: plans and checks</span><span class="fs__mt"><span class="fs__mf fs__mf--lead" data-k="mlead"></span></span></div>
+          <div class="fs__m"><span class="fs__ml">Workers: do the steps</span><span class="fs__mt"><span class="fs__mf fs__mf--work" data-k="mwork"></span></span></div>
         </div>
       </div>
       <div class="film__ctl">
@@ -291,7 +204,7 @@
     <ol class="visually-hidden">
       <li>You ask for dark mode on all settings screens, without a flag.</li>
       <li>Claude says the task touches about 9 files on 3 screens and offers to orchestrate it. You say yes. It asks one question first: follow the system theme? You say yes again.</li>
-      <li>The lead splits the task into three parts, Profile, Billing and Notifications, and sends each to its own Haiku worker.</li>
+      <li>The lead splits the task into three parts, Profile, Billing and Notifications, and sends each to its own worker.</li>
       <li>The three workers write their changes at the same time, each from its own detailed brief, while the lead stays small.</li>
       <li>The lead checks each result. Profile and Notifications pass. Billing goes back with a better brief, runs again and passes.</li>
       <li>The lead reports: 9 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
@@ -300,34 +213,58 @@
   </div>
 </section>
 
-<section class="band" id="pick" aria-labelledby="pick-h">
+<section class="band" id="small" aria-labelledby="small-h">
   <div class="container">
-    <h2 id="pick-h">Pick only what you want</h2>
-    <p class="part__text">The core rules are always on. The recommended parts come ticked: orchestration and what keeps long sessions on track. Everything else is your choice, so if you never build a UI, you never install the UI parts.</p>
-    <!-- site:pack -->
-    <div class="choose">
-      <div class="choose__item">
-        <h3>Core + recommended</h3>
-        <p>The core, the <!-- site:stat:recommended --> recommended parts and two small defaults (update notice, readable text on Windows).</p>
-      </div>
-      <div class="choose__item">
-        <h3>Core only</h3>
-        <p>Just the core rules and the update notice.</p>
-      </div>
-      <div class="choose__item">
-        <h3>Let me pick</h3>
-        <p><!-- site:stat:questions --> short questions, recommended parts already ticked.</p>
-      </div>
+    <h2 id="small-h">And much more</h2>
+    <div class="small">
+      <article class="small__card">
+        <h3><a href="#part-skill-clarify">Clarify</a></h3>
+        <p>Settles open questions before work starts.</p>
+      </article>
+      <article class="small__card">
+        <h3><a href="#part-orchestration">Reviews and a second opinion</a></h3>
+        <p>Big diffs and hard calls get checked.</p>
+      </article>
+      <article class="small__card">
+        <h3><a href="#part-skill-systematic-debugging">Systematic debugging</a></h3>
+        <p>Finds the cause before any fix.</p>
+      </article>
+      <article class="small__card">
+        <h3><a href="#part-compact-recovery">Compaction recovery</a></h3>
+        <p>Keeps your exact words after a compaction.</p>
+      </article>
+      <article class="small__card">
+        <h3><a href="#part-handoff">Handoff</a></h3>
+        <p>Moves a big session to a fresh one.</p>
+      </article>
+      <article class="small__card">
+        <h3><a href="#part-inbound-sessions">Sessions that talk</a></h3>
+        <p>Sessions on one PC message each other.</p>
+      </article>
+      <article class="small__card">
+        <h3><a href="#part-away-mode">Away mode</a></h3>
+        <p>Leave with <code>-away</code>, return to finished work.</p>
+      </article>
+      <article class="small__card">
+        <h3><a href="#flags">Flags</a></h3>
+        <p><code>-p</code> plans first, <code>-d</code> only discusses.</p>
+      </article>
+      <article class="small__card">
+        <h3><a href="#part-status-line">Status line</a></h3>
+        <p>Context and usage under every prompt.</p>
+      </article>
     </div>
-    <p class="part__line">You can see every file and setting before anything changes, and it all comes off cleanly.</p>
-    <a class="btn btn--secondary" href="#choices">See all the choices</a>
   </div>
 </section>
 
-<section class="container band" aria-label="Install">
-  <div class="promise">
-    <p class="promise__t">It lives in its own folder, shows every change before making it, and removes cleanly.</p>
-    <a class="btn btn--primary" href="#install">Install</a>
+<section class="band" id="pick" aria-labelledby="pick-h">
+  <div class="container">
+    <h2 id="pick-h">Pick only what you want</h2>
+    <!-- site:pack -->
+    <div class="pick__act">
+      <a class="btn btn--primary" href="#install">Install</a>
+      <a class="btn btn--secondary" href="#choices">See all <!-- site:stat:questions --> choices</a>
+    </div>
   </div>
 </section>
 

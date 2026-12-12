@@ -203,7 +203,7 @@ export function packHtml(m) {
   return [
     '<div class="pack" aria-labelledby="pack-h">',
     '<h3 id="pack-h">The recommended pack</h3>',
-    '<p class="pack__lead">What Core + recommended installs today:</p>',
+    '<p class="pack__lead">Ticked when you install. Skip any you don&rsquo;t need.</p>',
     '<ul class="pack__list">',
     ...items,
     '</ul>',

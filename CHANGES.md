@@ -9,7 +9,7 @@
 - The README points to the guide page as the best way to see what claude-manners includes, and the guide page shows the recommended pack.
 - The first install no longer needs a restart after the sync tool is installed: Claude reads the new skill and goes on in the same session.
 - If you installed earlier, the next "sync my setup" offers the parts that became recommended once, ticked, and installs nothing without your yes.
-- The README and the guide page now lead with what claude-manners is for: better habits that make Claude Code cheaper and more efficient, with checked results and only the parts you pick. Orchestration is one of those parts, shown in a new film on the guide page.
+- The README and the guide page are much shorter: better habits for Claude Code, with orchestration as the best part (shown in a new film), the other parts as one-line tiles, and only the parts you pick.
 - The orchestration card now says plainly that it uses more tokens in total, and that each step goes to the model that fits it.
 
 ## v2026.12.11.7 - 2026-12-11
