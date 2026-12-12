@@ -462,6 +462,26 @@ test('move: the same owner stays a no-op and an unchanged untracked file is stil
   assert.deepEqual(adopt.ops.map((o) => [o.kind, o.why]), [['adopt', 'same-as-existing'], ['adopt', 'same-as-existing']]);
 });
 
+test('an identical file without the exec bit is planned as a rewrite (not on Windows)', { skip: process.platform === 'win32' ? 'win32 has no exec bit' : false }, () => {
+  const repoX = path.join(root, 'repo-exec');
+  const cfgX = path.join(root, 'config-exec');
+  fs.mkdirSync(repoX);
+  git(['init', '-q', '-b', 'main'], repoX);
+  git(['config', 'core.autocrlf', 'false'], repoX);
+  write('payload/hooks/x.sh', 'echo x\n', repoX);
+  git(['add', '-A'], repoX);
+  git(['update-index', '--chmod=+x', 'payload/hooks/x.sh'], repoX);
+  git(['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'x'], repoX);
+  const e = entry('execp', { files: [{ src: 'payload/hooks/x.sh', dest: 'claude-manners/hooks/x.sh', mode: 'managed' }] });
+  const dest = path.join(cfgX, 'claude-manners', 'hooks', 'x.sh');
+  write('claude-manners/hooks/x.sh', 'echo x\n', cfgX);
+  fs.chmodSync(dest, 0o644);
+  const ctx = { repo: repoX, commit: headCommit(repoX), configDir: cfgX, state: emptyState(), values: {}, merge };
+  assert.deepEqual(planPart(e, ctx).ops.map((o) => [o.kind, o.why]), [['write', 'fix-mode']]);
+  fs.chmodSync(dest, 0o755);
+  assert.deepEqual(planPart(e, ctx).ops.map((o) => [o.kind, o.why]), [['adopt', 'same-as-existing']]);
+});
+
 const NOTE = 'Line one\n<!-- if part:extra -->\nExtra line\n<!-- endif -->\n<!-- if !part:extra -->\nNo extra\n<!-- endif -->\nDone\n';
 const NOTE_EXTRA = 'Line one\nExtra line\nDone\n';
 const NOTE_PLAIN = 'Line one\nNo extra\nDone\n';

@@ -11,7 +11,9 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const fwd = (p) => p.replace(/\\/g, '/');
 
 const gitBashDir = () => (process.env.PATH || '').split(path.delimiter).find((d) => d && !/system32/i.test(d) && fs.existsSync(path.join(d, 'bash.exe')));
-const SKIP = process.platform !== 'win32' || !gitBashDir() ? 'needs Windows and Git Bash' : false;
+const bashFound = () => (process.platform === 'win32' ? !!gitBashDir() : spawnSync('bash', ['--version'], { stdio: 'ignore' }).status === 0);
+const SKIP = bashFound() ? false : 'needs bash';
+const HOOK_SHELL = process.platform === 'win32' ? 'bash' : 'sh';
 
 const DROPPED = new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_VOICE', 'HOOK_BG', 'CLAUDE_TITLE_GEN', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_AUTO_COMPACT_WINDOW', 'HOME', 'USERPROFILE']);
 
@@ -131,7 +133,7 @@ t('every registered hook command runs', () => {
             session_id: 't1', hook_event_name: event, cwd: home, transcript_path: fwd(sample), scratchpad_dir: fwd(newDir('sp-')),
             prompt: 'hello', tool_name: 'Read', tool_input: { command: 'ls' },
           };
-          const r = run('bash', ['-c', command], { env: cleanEnv(home, extra), cwd: home, input: JSON.stringify(input) });
+          const r = run(HOOK_SHELL, ['-c', command], { env: cleanEnv(home, extra), cwd: home, input: JSON.stringify(input) });
           ran++;
           const label = `${frag} ${event}: ${command}`;
           const problems = [];
@@ -470,14 +472,14 @@ test('the reviewer hook allows only read-only commands', () => {
 t('the reviewer agent hook command denies, allows and blocks when its script is missing', () => {
   const home = makeHome('reviewer');
   const command = /command:\s*'([^']+)'/.exec(fs.readFileSync(path.join(REPO, 'payload', 'agents', 'reviewer.md'), 'utf8'))[1];
-  const hook = (cmd) => run('bash', ['-c', command], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: cmd } }) });
+  const hook = (cmd) => run(HOOK_SHELL, ['-c', command], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: cmd } }) });
   const deny = hook('git stash list');
   assert.equal(deny.status, 0, deny.stderr);
   assert.ok(deny.stdout.includes('"permissionDecision":"deny"'), deny.stdout);
   const allow = hook('git log --oneline -1');
   assert.equal(allow.status, 0, allow.stderr);
   assert.equal(allow.stdout.trim(), '');
-  const send = (input) => run('bash', ['-c', command], { env: cleanEnv(home), cwd: home, input });
+  const send = (input) => run(HOOK_SHELL, ['-c', command], { env: cleanEnv(home), cwd: home, input });
   const noCommand = send('{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{}}');
   assert.equal(noCommand.status, 0, noCommand.stderr);
   assert.ok(noCommand.stdout.includes('"permissionDecision":"deny"'), noCommand.stdout);

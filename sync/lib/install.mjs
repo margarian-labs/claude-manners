@@ -209,6 +209,7 @@ export function planPart(entry, ctx) {
     }
     const cur = st ? hashFile(abs) : null;
     if (cur === hash) {
+      if (process.platform !== 'win32' && item.exec && st && (st.mode & 0o111) === 0) return mk('write', item, { ...base, why: 'fix-mode' }, bytes);
       if (!tracked) mk('adopt', item, { ...base, why: 'same-as-existing' });
       else if (tracked.hash !== hash || tracked.held) mk('track', item, { ...base, why: 'matches-incoming' });
       else if (tracked.part !== entry.id) mk('track', item, { ...base, why: 'owner-moved' });
