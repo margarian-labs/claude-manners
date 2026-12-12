@@ -133,6 +133,23 @@ test('catalog gives a preview for each install choice, without core and the engi
   ].join('\n'));
 });
 
+test('catalog gives four install options with short descriptions and previews', () => {
+  const j = ok(cli(fresh(), ['catalog']));
+  assert.deepEqual(j.install_options.map((o) => o.label), ['Core + recommended', 'Core only', 'Let me pick', 'Show details']);
+  for (const o of j.install_options) {
+    assert.deepEqual(Object.keys(o), ['label', 'description', 'preview']);
+    assert.equal(o.description.includes('\n'), false);
+    assert.ok(o.description.length <= 80, o.description);
+    assert.equal(dash(o.preview) || dash(o.description), false);
+  }
+  assert.equal(j.install_options[0].preview, j.choice_previews['core-recommended']);
+  assert.equal(j.install_options[1].preview, j.choice_previews['core-only']);
+  const text = `${j.questions.length} short questions. Recommended parts come ticked.`;
+  assert.equal(j.install_options[2].description, text);
+  assert.equal(j.install_options[2].preview, `**Let me pick**\n${text}`);
+  assert.equal(j.install_options[3].preview, '**Show details**\nThe full card of every part: what, when, gain, cost and an example.');
+});
+
 test('install core-only writes core, the engine and update-check only', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'core-only']));
@@ -272,6 +289,45 @@ test('the plan summary has the undo line and the try-first line and writes nothi
   assert.deepEqual(fs.readdirSync(dir), []);
   assert.equal(has(dir, 'claude-manners'), false);
   assert.equal(runCli(env, ['versions', '--repo', clone], { dir }).json.runs.length, 0);
+});
+
+test('the short summary has one line per part and none of the file, hook or setting lines', () => {
+  const dir = fresh();
+  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  const cat = ok(cli(dir, ['catalog']));
+  const rows = cat.questions.flatMap((q) => q.parts);
+  const pitchOf = (title) => { const p = rows.find((r) => r.title === title); return p ? (p.pitch ?? p.card.what) : null; };
+  assert.equal(j.short_summary[0], j.summary[0]);
+  const partLines = j.short_summary.filter((l) => l.startsWith('- '));
+  assert.ok(partLines.length >= 3);
+  for (const l of partLines) {
+    const title = l.slice(2, l.indexOf(': '));
+    const want = pitchOf(title);
+    if (want) assert.equal(l, `- ${title}: ${want}`);
+    else assert.ok(l.length > title.length + 4, l);
+  }
+  assert.ok(j.short_summary.includes('- Part skill-clarify: Every open choice settled before work starts.'));
+  assert.equal(j.short_summary.some((l) => /^(Setting|Hook|Folders outside)/.test(l) || l.includes(ENTRY)), false);
+  assert.equal(j.short_summary.includes(TRY), false);
+  assert.equal(j.short_summary.at(-2), 'Every file, hook and setting is listed under "Show every file and setting".');
+  assert.equal(j.short_summary.at(-1), UNDO);
+  assert.ok(j.short_summary.length < j.summary.length);
+  assert.equal(j.short_summary.some(dash), false);
+  const own = j.steps.filter((s) => s.kind === 'user');
+  assert.equal(j.short_summary.includes('Steps for you:'), own.length > 0);
+  assert.equal(j.short_summary.includes('Steps that need a separate yes:'), j.steps.length > own.length);
+  assert.ok(j.summary.some((l) => l.startsWith('Setting:')));
+  assert.equal(j.summary[0], 'claude-manners will install 5 new parts.');
+});
+
+test('the short summary keeps the confirm step and the skipped lines', () => {
+  const dir = fresh();
+  const plan = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'bypass-mode', '--plan']));
+  assert.ok(plan.short_summary.includes('Confirm step: Part bypass-mode changes sensitive settings (/permissions/defaultMode). You must type "confirm" before it is applied.'));
+  fs.mkdirSync(path.join(dir, 'skills', 'research'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'skills', 'research', 'SKILL.md'), 'mine\n');
+  const p2 = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'skill-research,skill-clarify', '--plan']));
+  assert.ok(p2.short_summary.some((l) => l.startsWith('Skipped Part skill-research:')));
 });
 
 test('the plan summary counts only parts that are not installed yet', () => {

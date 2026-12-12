@@ -3,6 +3,7 @@
 ## v2026.12.12.1 - 2026-12-12
 
 - Setup questions now show each part as a short card: one line on why you would want it, and in the terminal a preview with when it helps and what it costs. The full card is still one click away under "Show details". Nothing heavy is printed above a question any more.
+- The install question now has one short line per choice, and the summary before "Install" lists each part in one line. The full list of files, hooks and settings is one click away under "Show every file and setting".
 - The recommended set is now orchestration and the parts that keep long sessions on track: Orchestration, Clarify, Compaction recovery, Compaction summary template, Compaction window, Handoff, Systematic debugging and Status line. "Core + recommended" installs them, and "Let me pick" ticks them; you can untick any.
 - If you installed earlier, the next "sync my setup" offers the parts that became recommended once, ticked, and installs nothing without your yes.
 - The README and the guide page now lead with what claude-manners is for: one lead and many cheap Haiku workers, cheaper tokens, checked results, and only the parts you pick. The guide page has a new orchestration film.

@@ -257,22 +257,47 @@ function writesOf(it) {
 
 const stepLine = (s) => (s.kind === 'machine' ? `- [${s.part}] ${s.ask} (needs your yes)` : s.kind === 'plugin' ? `- [${s.part}] ${s.text} (needs your yes)` : `- [${s.part}] You do this yourself: ${s.text}`);
 
-function installSummary({ b, items, set, skipped, settings, steps, cat, x }) {
+const freshLine = (b, items) => {
   const fresh = items.filter((it) => !isIn(b, it.entry.id)).length;
-  const lines = [fresh ? `claude-manners will install ${fresh} new part${fresh === 1 ? '' : 's'}.` : 'No new parts to install.'];
+  return fresh ? `claude-manners will install ${fresh} new part${fresh === 1 ? '' : 's'}.` : 'No new parts to install.';
+};
+
+const addedLines = (set, cat) => [
+  ...set.added.map((a) => `Also added because another part needs it: ${a.id} (needed by ${a.needed_by.join(', ')}).`),
+  ...set.unavailable.map((u) => `Not available on this PC: ${cat.get(u.id).title} (needs ${u.unmet.join(', ')}).`),
+];
+
+function stepsLines(steps) {
+  const out = [];
+  const needYes = steps.filter((s) => s.kind !== 'user');
+  if (needYes.length) out.push('Steps that need a separate yes:', ...needYes.map(stepLine));
+  const own = steps.filter((s) => s.kind === 'user');
+  if (own.length) out.push('Steps for you:', ...own.map(stepLine));
+  return out;
+}
+
+function installSummary({ b, items, set, skipped, settings, steps, cat, x }) {
+  const lines = [freshLine(b, items)];
   for (const it of items) if (!isIn(b, it.entry.id) || writesOf(it) !== 'nothing to write') lines.push(`- ${it.entry.title}: ${writesOf(it)}`);
   lines.push(`The rule file ${ENTRY_POINT} is written: it holds the rules of the chosen parts and a short index of what else you can add.`);
   lines.push(...settingLines(settings), ...declinedLines(b, items, x), ...confirmLines(items));
   const outside = uniq(items.flatMap((it) => it.plan.ops.map((o) => /^(skills\/[^/]+|agents\/[^/]+)/.exec(o.dest)?.[1]).filter(Boolean)));
   if (outside.length) lines.push(`Folders outside ${GUEST}/: ${outside.join(', ')}.`);
-  for (const a of set.added) lines.push(`Also added because another part needs it: ${a.id} (needed by ${a.needed_by.join(', ')}).`);
-  for (const u of set.unavailable) lines.push(`Not available on this PC: ${cat.get(u.id).title} (needs ${u.unmet.join(', ')}).`);
-  lines.push(...skippedLines(skipped, cat));
-  const needYes = steps.filter((s) => s.kind !== 'user');
-  if (needYes.length) lines.push('Steps that need a separate yes:', ...needYes.map(stepLine));
-  const own = steps.filter((s) => s.kind === 'user');
-  if (own.length) lines.push('Steps for you:', ...own.map(stepLine));
+  lines.push(...addedLines(set, cat), ...skippedLines(skipped, cat), ...stepsLines(steps));
   lines.push(UNDO_LINE, items.some((it) => it.entry.id === 'orchestration') ? TRY_LINE_ORCH : TRY_LINE);
+  return lines;
+}
+
+function shortSummary({ b, items, set, skipped, steps, cat, pitches }) {
+  const lines = [freshLine(b, items)];
+  for (const it of items) {
+    if (isIn(b, it.entry.id) && writesOf(it) === 'nothing to write') continue;
+    const given = pitches[it.entry.id];
+    const pitch = typeof given === 'string' && given.trim() ? given : it.entry.card.what;
+    lines.push(`- ${it.entry.title}: ${pitch}`);
+  }
+  lines.push(...confirmLines(items), ...addedLines(set, cat), ...skippedLines(skipped, cat), ...stepsLines(steps));
+  lines.push('Every file, hook and setting is listed under "Show every file and setting".', UNDO_LINE);
   return lines;
 }
 
@@ -313,7 +338,8 @@ export function cmdInstall(b) {
     const settings = settingsOf(items, x);
     const steps = stepsFor(b, items, x);
     const summary = installSummary({ b, items, set, skipped, settings, steps, cat, x });
-    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
+    const short_summary = shortSummary({ b, items, set, skipped, steps, cat, pitches: pitchesAt(b.repo, head) });
+    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
   }
   if (questions.length) return ask(questions);
   const { run, res } = execute(b, head, items, x, { answers });
@@ -349,13 +375,21 @@ export function cmdCatalog(b) {
   const qs = [...questions.values()].map((q) => ({ id: q.id, title: q.title, order: q.order, kind: q.kind, intro: q.intro, parts: rows(PART_QUESTIONS[q.id] ?? []) }));
   const withoutAlways = (c) => rows(choices[c].filter((id) => !ALWAYS.includes(id)));
   const choice_previews = { 'core-recommended': choicePreview('Core + recommended', withoutAlways('core-recommended')), 'core-only': choicePreview('Core only', withoutAlways('core-only')) };
+  const pickText = `${qs.length} short questions. Recommended parts come ticked.`;
+  const detailsText = 'The full card of every part: what, when, gain, cost and an example.';
+  const install_options = [
+    { label: 'Core + recommended', description: 'Orchestration and the parts that keep long sessions on track.', preview: choice_previews['core-recommended'] },
+    { label: 'Core only', description: 'Just the core rules and the update notice.', preview: choice_previews['core-only'] },
+    { label: 'Let me pick', description: pickText, preview: `**Let me pick**\n${pickText}` },
+    { label: 'Show details', description: detailsText, preview: `**Show details**\n${detailsText}` },
+  ];
   const unavailable = sorted(cat).map((id) => ({ id, unmet: unmet(id) })).filter((u) => u.unmet.length);
   const mark = (p) => (p.installed ? 'installed' : !p.available ? 'n/a' : p.level === 'recommended' || p.default_ticked ? 'x' : ' ');
   const lines = qs.flatMap((q) => [`${q.title}:`, ...q.parts.map((p) => `  [${mark(p)}] ${p.id} - ${p.title}`)]);
   const outside = rows(PART_QUESTIONS.outside);
   if (outside.length) lines.push('Outside the questions:', ...outside.map((p) => `  [${mark(p)}] ${p.id} - ${p.title}`));
   return ok({
-    command: 'catalog', head, tag: tagAt(b, head), first_run: !installedIds(b.state).some((id) => id !== ENGINE), core: ALWAYS.filter((id) => cat.has(id)), outside, choices, choice_previews, questions: qs, unavailable, warnings: [...warnings, ...more],
+    command: 'catalog', head, tag: tagAt(b, head), first_run: !installedIds(b.state).some((id) => id !== ENGINE), core: ALWAYS.filter((id) => cat.has(id)), outside, choices, choice_previews, install_options, questions: qs, unavailable, warnings: [...warnings, ...more],
   }, lines);
 }
 
