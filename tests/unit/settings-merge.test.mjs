@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { planMerge, applyOps, revert, pruneSkillOverrides } from '../../sync/lib/settings-merge.mjs';
+import { planMerge, applyOps, applyEdits, revert, pruneSkillOverrides } from '../../sync/lib/settings-merge.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const fragDir = path.join(repo, 'payload', 'settings', 'fragments');
@@ -527,4 +527,73 @@ test('permission lists: an item entry with a prev value is left in place on roll
   const before = read(file);
   assert.deepEqual(revert(file, [{ ...r.written[0], prev: ITEM }]).conflicts, []);
   assert.deepEqual(read(file), before);
+});
+
+const editTmp = () => {
+  const file = newFile();
+  return { d: path.dirname(file), file };
+};
+const readBack = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+const ORIGINAL = { keep: true, autoCompactWindow: 900000, modelSettings: { 'a/b': { autoCompactWindow: 1000000, other: 1 } } };
+const TOP = '/autoCompactWindow';
+const win = (model) => `/modelSettings/${model}/autoCompactWindow`;
+
+test('applyEdits sets a value, removes a key and records value and prev', () => {
+  const { d, file } = editTmp();
+  fs.writeFileSync(file, JSON.stringify(ORIGINAL));
+  const res = applyEdits(file, [{ pointer: TOP }, { pointer: win('a~1b'), value: 'auto' }]);
+  assert.deepEqual(res.written, [
+    { pointer: TOP, value: { $absent: true }, prev: 900000 },
+    { pointer: win('a~1b'), value: 'auto', prev: 1000000 },
+  ]);
+  assert.deepEqual(readBack(file), { keep: true, modelSettings: { 'a/b': { autoCompactWindow: 'auto', other: 1 } } });
+  fs.rmSync(d, { recursive: true, force: true });
+});
+
+test('applyEdits skips a key that is not there and does not rewrite the file', () => {
+  const { d, file } = editTmp();
+  fs.writeFileSync(file, '{"keep":true}');
+  const res = applyEdits(file, [{ pointer: TOP }, { pointer: win('m'), value: 'auto' }]);
+  assert.deepEqual(res.written, []);
+  assert.equal(fs.readFileSync(file, 'utf8'), '{"keep":true}');
+  fs.rmSync(d, { recursive: true, force: true });
+});
+
+test('revert puts back a deleted key and a replaced value', () => {
+  const { d, file } = editTmp();
+  fs.writeFileSync(file, JSON.stringify(ORIGINAL));
+  const { written } = applyEdits(file, [{ pointer: TOP }, { pointer: win('a~1b'), value: 'auto' }]);
+  const out = revert(file, written);
+  assert.deepEqual(out.conflicts, []);
+  assert.deepEqual(out.reverted.sort(), [TOP, win('a~1b')]);
+  assert.deepEqual(readBack(file), ORIGINAL);
+  fs.rmSync(d, { recursive: true, force: true });
+});
+
+test('revert of a deleted key: a key the person put back is a revert, another value is a conflict', () => {
+  const { d, file } = editTmp();
+  fs.writeFileSync(file, JSON.stringify(ORIGINAL));
+  const { written } = applyEdits(file, [{ pointer: TOP }]);
+  fs.writeFileSync(file, JSON.stringify({ keep: true, autoCompactWindow: 900000 }));
+  const same = revert(file, written);
+  assert.deepEqual(same.conflicts, []);
+  assert.deepEqual(same.reverted, [TOP]);
+  fs.writeFileSync(file, JSON.stringify({ keep: true, autoCompactWindow: 123456 }));
+  const other = revert(file, written);
+  assert.deepEqual(other.reverted, []);
+  assert.equal(other.conflicts.length, 1);
+  assert.equal(other.conflicts[0].pointer, TOP);
+  assert.equal(readBack(file).autoCompactWindow, 123456);
+  fs.rmSync(d, { recursive: true, force: true });
+});
+
+test('revert of a replaced value: a value the person changed afterwards is a conflict', () => {
+  const { d, file } = editTmp();
+  fs.writeFileSync(file, JSON.stringify(ORIGINAL));
+  const { written } = applyEdits(file, [{ pointer: win('a~1b'), value: 'auto' }]);
+  fs.writeFileSync(file, JSON.stringify({ modelSettings: { 'a/b': { autoCompactWindow: 700000 } } }));
+  const out = revert(file, written);
+  assert.deepEqual(out.reverted, []);
+  assert.equal(out.conflicts.length, 1);
+  fs.rmSync(d, { recursive: true, force: true });
 });

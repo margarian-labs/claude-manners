@@ -5,6 +5,7 @@ import { ENTRY_POINT, GUEST, STATE_DIR, backupsDir } from './layout.mjs';
 import { git, isAfter, listTags, showFileAt } from './repo.mjs';
 import { entryStatus, renderEntry } from './entry.mjs';
 import { mergedValues, revertEntry } from './install.mjs';
+import { compactRestoreLine, isCompactRestore } from './compact.mjs';
 import { applyRollback, catalogAt, planRollback } from './rollback.mjs';
 import { findCrashedRun, installedIds, save } from './state.mjs';
 import { CORE, ENGINE, ask, baseX, crashGuard, enabledPlugins, execMcpRollback, execute, fill, finalize, has, isEngineDest, list, loadCat, merge, newRes, ok, one, pairs, planPartItem, pointerList, resLines } from './cli.mjs';
@@ -211,7 +212,7 @@ export function cmdUninstall(b) {
   const lines = [
     only ? `Remove ${partIds.join(', ')} (the rest of claude-manners stays).` : `Remove everything claude-manners installed (${parts.length} part(s): ${parts.map((p) => p.id).join(', ')}).`,
     ...files.map((f) => `- ${f.dest}${f.dest === ENTRY_POINT ? ' (the claude-manners rule file)' : ''}: ${ACTION[f.action] ?? (f.action === 'hold' ? 'stays as you edited it' : 'written again without the removed part(s)')}${f.ask ? ' (you edited it: keep or revert?)' : ''}`),
-    ...plan.settings.entries.map((e) => `- setting ${e.entry.pointer.replace(/^(\/permissions\/.+)\/-$/, '$1')}: ${conflicts.some((c) => c.pointer === e.entry.pointer) ? 'changed by you, ask first' : e.entry.match?.item !== undefined ? `remove ${JSON.stringify(e.entry.match.item)}` : 'revert'}`),
+    ...plan.settings.entries.map((e) => (isCompactRestore(e.entry) && !conflicts.some((c) => c.pointer === e.entry.pointer) ? `- ${compactRestoreLine(e.entry)}` : `- setting ${e.entry.pointer.replace(/^(\/permissions\/.+)\/-$/, '$1')}: ${conflicts.some((c) => c.pointer === e.entry.pointer) ? 'changed by you, ask first' : e.entry.match?.item !== undefined ? `remove ${JSON.stringify(e.entry.match.item)}` : 'revert'}`)),
     ...plan.mcp.map((m) => `- MCP server ${m.name}: ${m.action}`),
     ...plan.problems.map((p) => `! ${p.dest}: ${p.reason}`),
     ...outside.map((o) => `Outside the Claude folder, not removed (offered one by one afterwards): [${o.part}] ${o.text}${o.undo ? ` To undo: ${o.undo}` : ''}`),
