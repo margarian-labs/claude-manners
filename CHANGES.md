@@ -6,10 +6,11 @@
 - The install question now has one short line per choice, and the summary before "Install" shows the chosen parts as cards. The full list of files, hooks and settings is one click away under "Show every file and setting".
 - The recommended set is now orchestration and the parts that keep long sessions on track: Orchestration, Clarify, Compaction recovery, Compaction summary template, Compaction window, Handoff, Systematic debugging and Status line. "Core + recommended" installs them, and "Let me pick" ticks them; you can untick any.
 - "Core + recommended" and "Core only" install after one short yes, because you already saw their cards. "Let me pick" shows the cards of your picks before that yes.
-- The README points to the guide page as the best way to see what claude-manners includes, and the guide page shows the recommended pack.
 - The first install no longer needs a restart after the sync tool is installed: Claude reads the new skill and goes on in the same session.
 - If you installed earlier, the next "sync my setup" offers the parts that became recommended once, ticked, and installs nothing without your yes.
-- The README and the guide page are much shorter: better habits for Claude Code, with orchestration as the best part (shown in a new film), the other parts as one-line tiles, and only the parts you pick.
+- The guide page is now two pages. The overview shows better habits for Claude Code: a film of the full orchestration flow (plan, second opinion, your approval, sub-orchestrators and workers, reports back up), the other parts as small drawn tiles, and three install steps. "What's inside" has the recommended pack and every part with what it adds and costs.
+- The README is a short summary that points to the guide page.
+- The guide page uses the Margarian Labs crimson as its accent.
 - The orchestration card now says plainly that it uses more tokens in total, and that each step goes to the model that fits it.
 
 ## v2026.12.11.7 - 2026-12-11
