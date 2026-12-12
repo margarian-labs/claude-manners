@@ -14,6 +14,6 @@ Found a bug or have an idea? Open an [issue](https://github.com/margarian-labs/c
 
 ## License
 
-MIT for this repo's own content, see [LICENSE](LICENSE). Some skills include work from other open-source projects; their original copyright notices and licenses are in [THIRD-PARTY-NOTICES.md](payload/skills/THIRD-PARTY-NOTICES.md). The Margarian Labs name and logo, also in the images in `docs`, are not part of the MIT license. The vendored GSAP files in `docs/vendor/` are under GSAP's own standard license (see `docs/vendor/GSAP-LICENSE.md`), not MIT.
+MIT, see [LICENSE](LICENSE). Some files keep their own license: [THIRD-PARTY-NOTICES.md](payload/skills/THIRD-PARTY-NOTICES.md) and [docs/vendor/GSAP-LICENSE.md](docs/vendor/GSAP-LICENSE.md).
 
 By [Margarian Labs](https://github.com/margarian-labs).
