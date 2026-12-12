@@ -50,8 +50,8 @@ Then invoke the `claude-manners-sync` skill. If it is not listed yet (it was ins
 
 1. **Everyone, about 20 seconds.**
    - A short intro: what claude-manners is, that it is a guest in their Claude Code folder, that nothing is written without approval, and that it all comes off cleanly.
-   - One question with three options: "Core + recommended", "Core only" or "Let me pick". The core is installed for everyone and is not a question. "Recommended" adds Orchestration, Clarify, Compaction recovery, Compaction summary template, Compaction window, Handoff, Systematic debugging and Status line. The Update notice is on in every choice, and on Windows Core + recommended also adds Readable text in any language; the summary lists them all.
-   - One short summary: each part in one line, and how to undo it. Every file and setting it will touch is one click away. One yes applies everything.
+   - One question with three options: "Core + recommended", "Core only" or "Let me pick". The core is installed for everyone and is not a question. "Recommended" adds Orchestration, Clarify, Away mode, Tidy, Short and direct answers, Plan mode for big tasks, Notify sessions on this PC, Compaction recovery, Compaction summary template, Compaction window (a check), Handoff, Systematic debugging and Status line. The Update notice is on in every choice, and on Windows Core + recommended also adds Readable text in any language; the confirm question lists them all.
+   - One confirm question that lists every part it will add, one line each, inside the question itself. Every file and setting it will touch is one click away. One yes applies everything.
    - A short "try first" note: `-d` for discussion only, `-p` for a plan with questions first, `-o` to orchestrate a big task (with Planning).
 2. **Optional details.** "Show details" opens the card of each part. "Let me pick" walks through the 13 questions, each part a short card with the recommended ones ticked.
 3. **Later.** The index in the always-on core may suggest a part the person did not install, once, at the moment it would help.
