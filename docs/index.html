@@ -731,6 +731,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-planning">
 <section class="pb" id="part-skill-clarify" aria-labelledby="pt-skill-clarify">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-clarify">Clarify</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Every open choice settled before work starts.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that asks you questions in rounds, each with a recommended answer, until a plan has nothing left assumed. Then it plays your answers back.</dd></div>
 <div><dt>When you need it</dt><dd>Before a large or vague task, when you say clarify or ask me everything, use <code>-p</code> or <code>-o</code>, or when Claude enters plan mode.</dd></div>
@@ -741,10 +742,11 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-orchestration" aria-labelledby="pt-orchestration">
 <div class="pb__head"><h4 class="pb__t" id="pt-orchestration">Orchestration</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Big tasks split over cheap Haiku workers, each result checked.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill and seven agents: the main session decides and writes briefs, Haiku workers do most of the work, Sonnet takes only critical parts and diff reviews.</dd></div>
 <div><dt>When you need it</dt><dd>When you use <code>-o</code>, or say yes when Claude suggests it for a task that fits. It never starts on its own.</dd></div>
-<div><dt>What you gain</dt><dd>Big tasks run in parallel and you talk to one session. It costs more usage in total, because workers run in their own contexts.</dd></div>
+<div><dt>What you gain</dt><dd>Big tasks run in parallel; you talk to one session. Haiku workers do most of the work, the lead checks each result. Uses more tokens in total.</dd></div>
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 50 KB. Installs: Node.js, for the reviewer’s read-only hook.</dd></div>
 </dl>
 </section>
@@ -759,6 +761,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-long-sessions">
 <section class="pb" id="part-compact-recovery" aria-labelledby="pt-compact-recovery">
 <div class="pb__head"><h4 class="pb__t" id="pt-compact-recovery">Compaction recovery</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Claude keeps your exact words after a compaction.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>After a compaction, a hook tells Claude where the full transcript is and how to read your own words back. With Away mode on, it also says you are away.</dd></div>
 <div><dt>When you need it</dt><dd>Long sessions, when the conversation is compacted by itself or when you run <code>/compact</code>.</dd></div>
@@ -767,7 +770,8 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 <section class="pb" id="part-compact-summary" aria-labelledby="pt-compact-summary">
-<div class="pb__head"><h4 class="pb__t" id="pt-compact-summary">Compaction summary template</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-compact-summary">Compaction summary template</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Compactions keep your instructions and next steps.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Before every compaction, a hook gives Claude a summary template: your words, the task, decisions, paths, status, running agents, open items and what failed.</dd></div>
 <div><dt>When you need it</dt><dd>Long sessions that get compacted, by itself or when you run <code>/compact</code>.</dd></div>
@@ -776,7 +780,8 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 <section class="pb" id="part-compact-window" aria-labelledby="pt-compact-window">
-<div class="pb__head"><h4 class="pb__t" id="pt-compact-window">Compaction window</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-compact-window">Compaction window</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Compact sooner on 1M-token models to save usage.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Sets how many tokens a conversation can reach before Claude Code compacts it by itself. Only useful with a model that has a 1M-token window.</dd></div>
 <div><dt>When you need it</dt><dd>You use a 1M-token model and want compaction to start before the window is full.</dd></div>
@@ -785,7 +790,8 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 <section class="pb" id="part-handoff" aria-labelledby="pt-handoff">
-<div class="pb__head"><h4 class="pb__t" id="pt-handoff">Handoff</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-handoff">Handoff</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Move a big session into a fresh one, nothing lost.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that writes a full handoff of the job (decisions, your own words, status, next steps) so a fresh session can carry on.</dd></div>
 <div><dt>When you need it</dt><dd>A session has grown too big, or you want to move a job to a new session.</dd></div>
@@ -805,6 +811,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-away-mode">
 <section class="pb" id="part-away-mode" aria-labelledby="pt-away-mode">
 <div class="pb__head"><h4 class="pb__t" id="pt-away-mode">Away mode</h4></div>
+<p class="pb__pitch">Add <code>-away</code>, leave, and come back to finished work.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Add <code>-away</code> to a message: Claude asks its questions once, then finishes the task alone. <code>-back</code> ends it. Optional links: Status line, Tidy.</dd></div>
 <div><dt>When you need it</dt><dd>You must leave your desk in the middle of a task and still want it finished. Add a number, like <code>-away</code> 85, to stop at that weekly usage.</dd></div>
@@ -814,6 +821,7 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 <section class="pb pb--child" id="part-bypass-mode" aria-labelledby="pt-bypass-mode">
 <div class="pb__head"><h4 class="pb__t" id="pt-bypass-mode">Bypass mode</h4></div>
+<p class="pb__pitch">No permission prompts while away, for containers or VMs.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Not recommended. Claude runs every command and edit without asking, and a hook approves shell prompts. The start-up warning is skipped.</dd></div>
 <div><dt>When you need it</dt><dd>Only in a VM or container. Docs: “Only use this mode in isolated environments like containers or VMs where Claude Code can’t cause damage”.</dd></div>
@@ -833,6 +841,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-coding-skills">
 <section class="pb" id="part-skill-systematic-debugging" aria-labelledby="pt-skill-systematic-debugging">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-systematic-debugging">Systematic debugging</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Finds a bug’s cause before trying any fix.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that makes Claude find the root cause of a bug or failing test before it proposes any fix.</dd></div>
 <div><dt>When you need it</dt><dd>You hit a bug, a failing test or behaviour you did not expect.</dd></div>
@@ -842,6 +851,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-skill-test-driven-development" aria-labelledby="pt-skill-test-driven-development">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-test-driven-development">Test-driven development</h4></div>
+<p class="pb__pitch">A failing test first, then the code.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that makes Claude write a failing test first, then the least code that passes, then clean up.</dd></div>
 <div><dt>When you need it</dt><dd>You ask for TDD or test-first development. It does not run otherwise.</dd></div>
@@ -851,6 +861,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-skill-research" aria-labelledby="pt-skill-research">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-research">Research</h4></div>
+<p class="pb__pitch">Answers from primary sources, each with its source.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that sends a background agent to read official docs and source code and report findings with sources.</dd></div>
 <div><dt>When you need it</dt><dd>You ask for a topic to be researched, or for docs or API facts to be gathered.</dd></div>
@@ -860,6 +871,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-tidy" aria-labelledby="pt-tidy">
 <div class="pb__head"><h4 class="pb__t" id="pt-tidy">Tidy</h4></div>
+<p class="pb__pitch">No stray files, worktrees or containers left behind.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>After a task Claude lists what the session left behind and removes only its own throwaway files, worktrees and containers.</dd></div>
 <div><dt>When you need it</dt><dd>After any task that created files, worktrees or containers, or when you say tidy, clean up or leftovers.</dd></div>
@@ -878,6 +890,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-work-habits">
 <section class="pb" id="part-habit-plan-mode" aria-labelledby="pt-habit-plan-mode">
 <div class="pb__head"><h4 class="pb__t" id="pt-habit-plan-mode">Plan mode for big tasks</h4></div>
+<p class="pb__pitch">Big changes get a plan you approve first.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>One short rule in the always-on file: Claude switches to plan mode by itself when a task touches 3 or more files.</dd></div>
 <div><dt>When you need it</dt><dd>Every session. It applies when a task touches 3 or more files, a big bug fix included. Never while you are away (<code>-away</code>).</dd></div>
@@ -887,6 +900,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-habit-use-skills" aria-labelledby="pt-habit-use-skills">
 <div class="pb__head"><h4 class="pb__t" id="pt-habit-use-skills">Use my skills</h4></div>
+<p class="pb__pitch">Your installed skills get used without asking.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>One short rule in the always-on file: before its first action Claude checks the skill list and uses every skill that fits, even unasked.</dd></div>
 <div><dt>When you need it</dt><dd>Every session, before Claude starts work on a task.</dd></div>
@@ -905,6 +919,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-answer-style">
 <section class="pb" id="part-style-short" aria-labelledby="pt-style-short">
 <div class="pb__head"><h4 class="pb__t" id="pt-style-short">Short and direct answers</h4></div>
+<p class="pb__pitch">Short answers, the answer first.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>One short rule in the always-on file: Claude answers in as few words as possible, answer first, with no preamble, summary or padding.</dd></div>
 <div><dt>When you need it</dt><dd>Every reply. Depth is added only when you ask or the task needs it.</dd></div>
@@ -914,6 +929,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-style-no-dashes" aria-labelledby="pt-style-no-dashes">
 <div class="pb__head"><h4 class="pb__t" id="pt-style-no-dashes">No em dash or en dash</h4></div>
+<p class="pb__pitch">No long dashes that give away AI text.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>One short rule in the always-on file: Claude never writes an em dash or an en dash in anything it writes for you. It uses a hyphen.</dd></div>
 <div><dt>When you need it</dt><dd>Every time Claude writes something for you: replies, files, code, commits or memory notes.</dd></div>
@@ -932,6 +948,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-writing">
 <section class="pb" id="part-skill-plain-writing" aria-labelledby="pt-skill-plain-writing">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-plain-writing">Plain writing</h4></div>
+<p class="pb__pitch">Text that reads like a careful person wrote it.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that rewrites prose other people will read: it removes AI writing tells and checks that no fact, number or link was lost.</dd></div>
 <div><dt>When you need it</dt><dd>You write or edit docs, READMEs, reports, PR descriptions, posts, emails, website copy or code review comments.</dd></div>
@@ -941,6 +958,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-skill-pr-description" aria-labelledby="pt-skill-pr-description">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-pr-description">Pull request descriptions</h4></div>
+<p class="pb__pitch">Pull requests anyone can follow.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill for pull request text: first a plain-words part anyone can read, then a short part for the reviewer.</dd></div>
 <div><dt>When you need it</dt><dd>Claude writes or edits a PR description (gh pr create, gh pr edit, <code>/ship</code>).</dd></div>
@@ -959,6 +977,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-design">
 <section class="pb" id="part-skill-ui-craft" aria-labelledby="pt-skill-ui-craft">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-ui-craft">UI craft</h4></div>
+<p class="pb__pitch">Screens that don’t look AI-generated.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill with rules that keep screens, dashboards, forms and sites from looking AI-generated, plus a checklist for redesigns.</dd></div>
 <div><dt>When you need it</dt><dd>You build, restyle or review the look of an app screen, dashboard, form, website or HTML report.</dd></div>
@@ -968,6 +987,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-skill-readable-pages" aria-labelledby="pt-skill-readable-pages">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-readable-pages">Readable pages</h4></div>
+<p class="pb__pitch">Reports and pages that lead with the answer.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill plus one always-on line: before building a page or report, Claude loads rules for pages a busy person reads.</dd></div>
 <div><dt>When you need it</dt><dd>You ask for an HTML page, artifact, report, dashboard, markdown report or Claude Doc.</dd></div>
@@ -977,6 +997,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-skill-real-design" aria-labelledby="pt-skill-real-design">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-real-design">Real Design</h4></div>
+<p class="pb__pitch">Websites that look made, not generated.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that builds a website or landing page to look made, not generated. It can also redesign or audit an existing page.</dd></div>
 <div><dt>When you need it</dt><dd>You ask for a new site or landing page: Claude asks first, then a page takes about 4 to 6 minutes. Also <code>/real-design</code> redesign or audit. Off unless chosen.</dd></div>
@@ -986,6 +1007,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-skill-design-md" aria-labelledby="pt-skill-design-md">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-design-md">Design MD</h4></div>
+<p class="pb__pitch">A <code>DESIGN.md</code> in the style of a known brand.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that writes a <code>DESIGN.md</code> from one of 84 real brands' looks. It copies their colours and type as inspiration, not names or logos.</dd></div>
 <div><dt>When you need it</dt><dd>You call <code>/design-md</code> or ask for a brand style like Linear, Stripe or Notion. It is never offered on its own.</dd></div>
@@ -1004,6 +1026,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-extra-abilities">
 <section class="pb" id="part-plugin-playwright" aria-labelledby="pt-plugin-playwright">
 <div class="pb__head"><h4 class="pb__t" id="pt-plugin-playwright">Playwright browser</h4></div>
+<p class="pb__pitch">A real browser Claude can click through.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Gives Claude a real browser, for research on sites that need clicking through or JavaScript, testing web apps, and screenshots.</dd></div>
 <div><dt>When you need it</dt><dd>When a task needs a page that plain text cannot show, a web app to click through, or a screenshot of a page.</dd></div>
@@ -1014,6 +1037,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-skill-video-analysis" aria-labelledby="pt-skill-video-analysis">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-video-analysis">Video analysis</h4></div>
+<p class="pb__pitch">Claude watches a video and tells you what happens.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that looks at frames from a video or screen recording and transcribes the speech, so Claude can tell you what happens and what is said.</dd></div>
 <div><dt>When you need it</dt><dd>You have a bug recording, a phone capture or a talk, as a file or a public link, and want to know what happens in it.</dd></div>
@@ -1023,6 +1047,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-skill-liteparse" aria-labelledby="pt-skill-liteparse">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-liteparse">OCR with LiteParse</h4></div>
+<p class="pb__pitch">Scans and long PDFs read on your PC, with fewer tokens.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that turns scanned, image-only or long PDFs and document photos into text on your own PC, so Claude searches text instead of reading page images.</dd></div>
 <div><dt>When you need it</dt><dd>You give Claude a scanned PDF, photos of documents, or many or long documents that it has to search.</dd></div>
@@ -1034,13 +1059,14 @@ html:not(.js) .card__chev { display: none; }
 </article>
 <article class="card" id="card-terminal-look" data-card>
 <div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-terminal-look"><span class="card__title">Terminal look</span></button></h3></div>
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-terminal-look"><span class="card__title">Terminal look</span></button></h3><span class="rec">Recommended</span></div>
 <p class="card__intro">How your terminal looks and how sessions get their names.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
 <div class="card__panel" id="panel-terminal-look">
 <section class="pb" id="part-status-line" aria-labelledby="pt-status-line">
-<div class="pb__head"><h4 class="pb__t" id="pt-status-line">Status line</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-status-line">Status line</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Context size and usage limits under every prompt.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Shows model, effort, context, usage limits and folder under each prompt. It sets only statusLine type and command; a command it replaces is put back on removal.</dd></div>
 <div><dt>When you need it</dt><dd>When you want context size and usage limits in view all the time. The account tag shows only with Two accounts.</dd></div>
@@ -1050,6 +1076,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-fullscreen" aria-labelledby="pt-fullscreen">
 <div class="pb__head"><h4 class="pb__t" id="pt-fullscreen">Fullscreen</h4></div>
+<p class="pb__pitch">Claude Code’s cleaner fullscreen view.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Switches Claude Code to its fullscreen terminal interface (one display setting, tui).</dd></div>
 <div><dt>When you need it</dt><dd>When you want the conversation to fill the whole terminal window instead of sitting in inline scrollback.</dd></div>
@@ -1059,6 +1086,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-session-names" aria-labelledby="pt-session-names">
 <div class="pb__head"><h4 class="pb__t" id="pt-session-names">Session names</h4></div>
+<p class="pb__pitch">Short readable names for every session.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Shows the session id at each session start and gives each session a short name that starts with a project key, such as WEB fix login.</dd></div>
 <div><dt>When you need it</dt><dd>When you run many sessions and want to find one by name, or need a session id to pass work to another session.</dd></div>
@@ -1077,6 +1105,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-sessions">
 <section class="pb" id="part-inbound-sessions" aria-labelledby="pt-inbound-sessions">
 <div class="pb__head"><h4 class="pb__t" id="pt-inbound-sessions">Notify sessions on this PC</h4></div>
+<p class="pb__pitch">Sessions on this PC can message each other.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Lets your other Claude sessions on this PC send messages into this one (one setting, crossSessionInbound).</dd></div>
 <div><dt>When you need it</dt><dd>When you run several sessions at once and want them to hand work or notices to each other, as a handoff does.</dd></div>
@@ -1086,6 +1115,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-remote-control" aria-labelledby="pt-remote-control">
 <div class="pb__head"><h4 class="pb__t" id="pt-remote-control">Notify sessions on all my machines</h4></div>
+<p class="pb__pitch">Reach your sessions from your other machines.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Every session becomes reachable through your Claude account. Claude Code’s own auto-continue after a usage limit does not start.</dd></div>
 <div><dt>When you need it</dt><dd>When you work on more than one machine and want your sessions to message each other, or to follow a session from another device.</dd></div>
@@ -1104,6 +1134,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-cc-settings">
 <section class="pb" id="part-setting-utf8" aria-labelledby="pt-setting-utf8">
 <div class="pb__head"><h4 class="pb__t" id="pt-setting-utf8">Readable text in any language</h4></div>
+<p class="pb__pitch">No garbled text from Python on Windows.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Sets PYTHONUTF8=1 for the commands Claude runs, so Python programs read and write text as UTF-8 on Windows.</dd></div>
 <div><dt>When you need it</dt><dd>When Claude runs Python scripts on Windows that handle accented letters or non-Latin scripts, such as Armenian or Russian.</dd></div>
@@ -1113,6 +1144,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-setting-no-cron" aria-labelledby="pt-setting-no-cron">
 <div class="pb__head"><h4 class="pb__t" id="pt-setting-no-cron">No background schedules</h4></div>
+<p class="pb__pitch">Nothing runs on a schedule behind your back.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Turns off scheduled and repeating tasks in Claude Code, including <code>/loop</code> and CronCreate.</dd></div>
 <div><dt>When you need it</dt><dd>When you do not want a session to start tasks on a timer by itself.</dd></div>
@@ -1122,6 +1154,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-setting-transcript-days" aria-labelledby="pt-setting-transcript-days">
 <div class="pb__head"><h4 class="pb__t" id="pt-setting-transcript-days">Transcript retention</h4></div>
+<p class="pb__pitch">Choose how many days old transcripts are kept.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Sets how many days Claude Code keeps old session transcripts (cleanupPeriodDays). Older ones are deleted.</dd></div>
 <div><dt>When you need it</dt><dd>When you want to choose how long old sessions stay on disk.</dd></div>
@@ -1131,6 +1164,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-setting-worktree-fresh" aria-labelledby="pt-setting-worktree-fresh">
 <div class="pb__head"><h4 class="pb__t" id="pt-setting-worktree-fresh">Fresh worktree base</h4></div>
+<p class="pb__pitch">New worktrees start from the latest remote branch.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>New git worktrees start from the remote default branch (worktree setting baseRef is fresh).</dd></div>
 <div><dt>When you need it</dt><dd>When you use git worktrees for parallel work and want each one to start from current upstream code.</dd></div>
@@ -1140,6 +1174,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-skill-overrides" aria-labelledby="pt-skill-overrides">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-overrides">Quiet skills</h4></div>
+<p class="pb__pitch">Switch off built-in skills you never use.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Lets you switch off built-in skills, or make them run only when you type them. You choose which ones.</dd></div>
 <div><dt>When you need it</dt><dd>When you want fewer skill descriptions loaded into every session.</dd></div>
@@ -1158,6 +1193,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="card__panel" id="panel-your-setup">
 <section class="pb" id="part-two-accounts" aria-labelledby="pt-two-accounts">
 <div class="pb__head"><h4 class="pb__t" id="pt-two-accounts">Two accounts</h4></div>
+<p class="pb__pitch">Two Claude accounts at once, no signing out.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Two Claude accounts signed in at once: claude opens one, claude -P (your flag) the other. Edits your shell profiles in marked blocks, removed on uninstall.</dd></div>
 <div><dt>When you need it</dt><dd>You use more than one Claude account on this PC and want them signed in at the same time. Two accounts only.</dd></div>
@@ -1167,6 +1203,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-memohopper" aria-labelledby="pt-memohopper">
 <div class="pb__head"><h4 class="pb__t" id="pt-memohopper">Memohopper memory</h4></div>
+<p class="pb__pitch">Memory of decisions and tasks across sessions.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A memory service that keeps notes, decisions and tasks across sessions and projects. Claude saves to it and recalls from it. One option among several.</dd></div>
 <div><dt>When you need it</dt><dd>You have, or want, a memohopper account and want your notes to carry from one session or project to the next.</dd></div>
