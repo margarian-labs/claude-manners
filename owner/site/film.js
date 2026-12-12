@@ -7,49 +7,62 @@ window.__film = null;
 if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   gsap.registerPlugin(MotionPathPlugin);
 
-  const one = (s) => stage.querySelector(s);
-  const all = (s) => Array.from(stage.querySelectorAll(s));
-  const els = {
-    msg: one('.fs__msg'),
-    text: one('.fs__msgtext'),
-    reply: one('.fs__reply'),
-    yes1: one('[data-k="yes1"]'),
-    ask: one('[data-k="ask"]'),
-    yes2: one('[data-k="yes2"]'),
-    lead: one('.fs__lead'),
-    lanes: all('.fs__lane'),
-    cards: all('.fs__card'),
-    tag: one('.fs__tag'),
-    checks: all('.fs__check path'),
-    report: one('.fs__report'),
-    or: one('.fs__or'),
+  const q = (s) => stage.querySelector(s);
+  const qa = (s) => Array.from(stage.querySelectorAll(s));
+  const key = (n) => q(`[data-k="${n}"]`);
+  const cam = q('.fs__cam');
+  const meter = q('.fs__meter');
+  const el = {
+    msg: key('msg'), typed: key('typed'), caret: key('caret'), reply: key('reply'),
+    yes1: key('yes1'), ask: key('ask'), yes2: key('yes2'),
+    you: q('.fs__you'), node: key('node'), ring: key('ring'), inbox: key('inbox'),
+    caption: key('caption'), task: key('task'), report: key('report'), or: key('or'),
+    mlead: key('mlead'), mwork: key('mwork'), flip: q('.fs__flip'),
   };
+  const terms = qa('.fs__term').map((term) => ({
+    term,
+    slot: term.querySelector('.fs__slot'),
+    lines: Array.from(term.querySelectorAll('.fs__lt')),
+    covers: Array.from(term.querySelectorAll('.fs__cover')),
+    rail: term.querySelector('.fs__railfill'),
+  }));
+  const cards = qa('.fs__card');
+  const marks = cards.map((c) => ({
+    ul: c.querySelector('.fs__ul'),
+    ok: c.querySelector('.fs__mk--ok path'),
+    x: c.querySelector('.fs__mk--x path'),
+    stamp: c.querySelector('.fs__stamp'),
+  }));
+  const wires = qa('.fs__wires path');
+  const wireSvg = q('.fs__wires');
+  const packets = qa('.fs__packet');
   const pauseBtn = film.querySelector('[data-film-pause]');
   const replayBtn = film.querySelector('[data-film-replay]');
-  const plainText = els.text ? els.text.textContent : '';
-  const complete = Object.values(els).every((v) => (Array.isArray(v) ? v.length === 3 : v)) && pauseBtn && replayBtn;
+  const plain = el.typed ? Array.from(el.typed.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('') : '';
+  const complete = cam && meter && wireSvg && pauseBtn && replayBtn && plain
+    && Object.values(el).every(Boolean) && terms.length === 3 && cards.length === 3 && wires.length === 3 && packets.length === 3
+    && terms.every((x) => x.slot && x.rail && x.lines.length === 4 && x.covers.length === 4)
+    && marks.every((m) => m.ul && m.ok) && marks[1].x && marks[1].stamp;
 
-  const WORK = [2.5, 3.2, 1.8];
-  const BULGE_DESK = [{ f: [0.5], b: [0.17] }, { f: [0.35, 0.68], b: [0.12, -0.12] }, { f: [0.5], b: [-0.17] }];
-  const BULGE_PHONE = [{ f: [0.5], b: [-0.3] }, { f: [0.35, 0.68], b: [0.15, -0.15] }, { f: [0.5], b: [0.18] }];
+  const WORK = [3.0, 3.6, 2.4];
+  const SECOND = 1.6;
+  const EIO = 'power2.inOut';
+  const FAN_DESK = [{ x: -6, y: -24, r: -4 }, { x: 0, y: 0, r: 0 }, { x: 6, y: 24, r: 4 }];
+  const FAN_PHONE = [{ x: -34, y: -4, r: -4 }, { x: 0, y: 0, r: 0 }, { x: 34, y: 4, r: 4 }];
+  const JITTER = [{ x: -4, r: -1.5 }, { x: 5, r: 1.2 }, { x: -2, r: -0.6 }];
 
-  const centre = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-
-  // Points are translate offsets from the card's CSS position. Intermediate points sit off the straight line by b * length along its normal, so a negated b mirrors the curve.
-  const curve = (from, to, shape, mirror) => {
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-    const mid = shape.f.map((f, i) => {
-      const b = (mirror ? -1 : 1) * shape.b[i] * len;
-      return { x: from.x + dx * f + nx * b, y: from.y + dy * f + ny * b };
-    });
-    return [from, ...mid, to];
+  const where = (n) => {
+    let x = 0;
+    let y = 0;
+    let p = n;
+    while (p && p !== cam) { x += p.offsetLeft; y += p.offsetTop; p = p.offsetParent; }
+    return { x: x + n.offsetWidth / 2, y: y + n.offsetHeight / 2, w: n.offsetWidth, h: n.offsetHeight };
   };
+  const topLeft = (c, w, h) => ({ x: c.x - w / 2, y: c.y - h / 2 });
+  const flight = (pts, w, h) => ({ path: pts.map((p) => topLeft(p, w, h)), type: 'cubic', autoRotate: false });
+  const focus = (c, s) => ({ x: c.x * (1 - s), y: c.y * (1 - s), scale: s });
 
-  const start = (phone) => {
+  const run = (phone) => {
     let tl = null;
     let dead = false;
     let userPaused = false;
@@ -60,131 +73,268 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     let nativePause = null;
 
     const setButton = () => {
-      const paused = userPaused;
-      pauseBtn.textContent = paused ? 'Play' : 'Pause';
-      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pauseBtn.textContent = userPaused ? 'Play' : 'Pause';
+      pauseBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
     };
 
     const sync = () => {
       if (!tl) return;
-      if (userPaused || !onScreen) nativePause.call(tl);
+      if (userPaused || !onScreen || document.hidden) nativePause.call(tl);
       else tl.play();
     };
 
     const teardown = () => {
       if (tl) { tl.kill(); tl = null; }
-      els.text.textContent = plainText;
+      el.typed.textContent = plain;
+      el.typed.appendChild(el.caret);
       gsap.set(stage.querySelectorAll('*'), { clearProps: 'all' });
     };
 
     const build = (at, wasUserPaused) => {
       teardown();
-      const chars = Array.from(plainText).map((c) => {
+      const nLines = phone ? 2 : 4;
+      const PITCH = phone ? 30 : 34;
+      const flightScale = phone ? 0.42 : 0.92;
+      const fan = phone ? FAN_PHONE : FAN_DESK;
+
+      const chars = Array.from(plain).map((c) => {
         const s = document.createElement('span');
         s.textContent = c;
         return s;
       });
-      els.text.textContent = '';
-      chars.forEach((s) => els.text.appendChild(s));
+      el.typed.textContent = '';
+      el.typed.append(...chars, el.caret);
+      const caretAt = chars.map((s) => ({ x: s.offsetLeft + s.offsetWidth, y: s.offsetTop }));
 
-      const sr = stage.getBoundingClientRect();
-      stageWidth = sr.width;
-      const rel = (n) => {
-        const r = n.getBoundingClientRect();
-        return centre({ left: r.left - sr.left, top: r.top - sr.top, width: r.width, height: r.height });
+      stageWidth = stage.getBoundingClientRect().width;
+      const W = cam.clientWidth;
+      const H = cam.clientHeight;
+      wireSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const node = where(el.node);
+      const msgBox = where(el.msg);
+      const youBox = where(el.you);
+      const ib = where(el.inbox);
+      const REST = Math.min(phone ? 0.8 : 0.9, (ib.w - 12) / cards[0].offsetWidth);
+      const slots = terms.map((x) => where(x.slot));
+      const cw = cards[0].offsetWidth;
+      const ch = cards[0].offsetHeight;
+      const tw = el.task.offsetWidth;
+      const th = el.task.offsetHeight;
+      const rw = el.report.offsetWidth;
+      const rh = el.report.offsetHeight;
+      const R = { x: phone ? W / 2 : node.x, y: node.y + (phone ? -6 : 40) };
+      const reportTL = topLeft(R, rw, rh);
+      const orY = R.y + rh / 2 + (phone ? 6 : 12);
+
+      const rest = [0, 1, 2].map((i) => topLeft({ x: ib.x + JITTER[i].x * (phone ? 0.4 : 1), y: ib.y - ib.h / 2 + 14 + (ch * REST) / 2 + i * PITCH }, cw, ch));
+      const wirePts = slots.map((b) => {
+        if (!phone) {
+          const m = (b.x - node.x) / 2;
+          return [{ x: node.x, y: node.y }, { x: node.x + m, y: node.y }, { x: b.x - m, y: b.y }, { x: b.x, y: b.y }];
+        }
+        const cx = (28 - 0.0911 * node.x - 0.1664 * b.x) / 0.7425;
+        return [{ x: node.x, y: node.y }, { x: cx, y: node.y }, { x: cx, y: b.y }, { x: b.x, y: b.y }];
+      });
+      wirePts.forEach((p, i) => {
+        const f = (n) => n.toFixed(1);
+        wires[i].setAttribute('d', `M${f(p[0].x)} ${f(p[0].y)}C${f(p[1].x)} ${f(p[1].y)} ${f(p[2].x)} ${f(p[2].y)} ${f(p[3].x)} ${f(p[3].y)}`);
+      });
+      const out = (i, from) => [from, wirePts[i][1], wirePts[i][2], wirePts[i][3]];
+      const back = (i) => [wirePts[i][3], wirePts[i][2], wirePts[i][1], wirePts[i][0]];
+
+      const camYou = focus({ x: youBox.x, y: H / 2 }, 1.06);
+      const camLead = focus({ x: node.x, y: node.y + 40 }, 1.045);
+      const camFull = { x: 0, y: 0, scale: 1 };
+
+      const t = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: 'power2.out' } });
+      const chrome = [cam, meter];
+      const allMarks = marks.flatMap((m) => [m.ok, m.x].filter(Boolean));
+      const covers = terms.flatMap((x) => x.covers);
+      const rails = terms.map((x) => x.rail);
+      const lines = terms.flatMap((x) => x.lines);
+
+      const draw = (path, start, dur, ease = 'power1.out') => t.set(path, { opacity: 1 }, start).to(path, { strokeDashoffset: 0, duration: dur, ease }, start);
+      const press = (chip, start) => {
+        const fill = chip.querySelector('.fs__fill');
+        t.to(chip, { scale: 0.92, duration: 0.08, ease: 'power1.in' }, start)
+          .to(fill, { opacity: 1, duration: 0.12, ease: 'none' }, start)
+          .to(chip, { scale: 1, duration: 0.18, ease: 'back.out(2)' }, start + 0.08);
       };
-      const leadC = rel(els.lead);
-      const msgC = rel(els.msg);
-      const shapes = phone ? BULGE_PHONE : BULGE_DESK;
-      const trip = els.cards.map((card, i) => {
-        const home = rel(card);
-        const slot = rel(els.lanes[i].querySelector('.fs__slot'));
-        const from = { x: leadC.x - home.x, y: leadC.y - home.y };
-        const to = { x: slot.x - home.x, y: slot.y - home.y };
-        return { from, to, out: curve(from, to, shapes[i], false), back: curve(to, from, shapes[i], true) };
-      });
-      const lines = els.lanes.map((l) => Array.from(l.querySelectorAll('.fs__diff line')));
-      const progs = els.lanes.map((l) => l.querySelector('.fs__prog'));
-      const travel = els.lanes.map((l) => l.querySelector('.fs__track').clientWidth - progs[0].offsetWidth);
-      const [profile, billing, notifications] = els.cards;
-      const [checkP, checkB, checkN] = els.checks;
-      const fadeAll = [els.msg, els.reply, els.yes1, els.ask, els.yes2, els.report, els.or, ...lines.flat(), ...els.checks, ...progs];
 
-      const t = gsap.timeline({ repeat: -1, paused: true });
-      t.set(els.msg, { opacity: 0, x: 0, y: 24, scale: 1 }, 0)
+      t.set(chrome, { opacity: 0 }, 0)
+        .set(cam, { transformOrigin: '0 0', ...(phone ? camFull : camYou) }, 0)
+        .set(el.msg, { opacity: 0, scale: 0.96 }, 0)
         .set(chars, { opacity: 0 }, 0)
-        .set(els.reply, { opacity: 0, y: 16 }, 0)
-        .set(els.yes1, { opacity: 0, scale: 0.6 }, 0)
-        .set(els.ask, { opacity: 0, x: -24 }, 0)
-        .set(els.yes2, { opacity: 0, scale: 0.6 }, 0)
-        .set(els.lead, { scale: 1 }, 0)
-        .set(els.cards, { opacity: 0, scale: 0.5, rotation: 0 }, 0)
-        .set(els.tag, { opacity: 0, scale: 0.6 }, 0)
-        .set(lines.flat(), { opacity: 1, strokeDashoffset: 1 }, 0)
-        .set(progs, { opacity: 0, x: 0 }, 0)
-        .set(els.checks, { opacity: 1, strokeDashoffset: 1 }, 0)
-        .set(els.report, { opacity: 0, y: -20 }, 0)
-        .set(els.or, { opacity: 0, y: 6 }, 0);
-      els.cards.forEach((card, i) => t.set(card, { x: trip[i].from.x, y: trip[i].from.y }, 0));
+        .set(el.caret, { opacity: 0, x: 0, y: 0 }, 0)
+        .set(el.reply, { opacity: 0, y: 20 }, 0)
+        .set([el.yes1, el.yes2], { opacity: 0, scale: 0.6 }, 0)
+        .set(el.ask, { opacity: 0, x: -24 }, 0)
+        .set(stage.querySelectorAll('.fs__fill'), { opacity: 0 }, 0)
+        .set(el.node, { opacity: 0.45 }, 0)
+        .set(el.inbox, { opacity: 1 }, 0)
+        .set(el.ring, { opacity: 0, scale: 1 }, 0)
+        .set(terms.map((x) => x.slot), { opacity: 1 }, 0)
+        .set(terms.map((x) => x.term), { opacity: 0.45 }, 0)
+        .set(el.caption, { opacity: 0 }, 0)
+        .set(wires, { opacity: 0, strokeDashoffset: 1 }, 0)
+        .set(packets, { opacity: 0, ...topLeft(node, 10, 10), scale: 1 }, 0)
+        .set(el.task, { opacity: 0, scale: 1, rotation: 0, ...topLeft(msgBox, tw, th) }, 0)
+        .set(cards, { opacity: 0, scale: 1, rotation: 0, ...topLeft(node, cw, ch) }, 0)
+        .set(marks.map((m) => m.ul), { opacity: 1, scaleX: 0, transformOrigin: '0% 50%' }, 0)
+        .set(allMarks, { opacity: 0, strokeDashoffset: 1 }, 0)
+        .set(marks[1].stamp, { opacity: 0, scale: 1 }, 0)
+        .set(covers, { scaleX: 1, transformOrigin: '100% 50%' }, 0)
+        .set(lines, { opacity: 1 }, 0)
+        .set(rails, { scaleX: 0, transformOrigin: '0% 50%' }, 0)
+        .set(el.mwork, { scaleX: 0, transformOrigin: '0% 50%' }, 0)
+        .set(el.mlead, { scaleX: 0.08, transformOrigin: '0% 50%' }, 0)
+        .set(el.report, { opacity: 0, x: reportTL.x, y: reportTL.y }, 0)
+        .set(el.flip, { scale: (cw * REST) / rw, rotationY: 0, transformOrigin: '50% 50%' }, 0)
+        .set(el.or, { opacity: 0, x: reportTL.x, y: orY + 8 }, 0);
 
-      t.to(els.msg, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0)
-        .to(chars, { opacity: 1, duration: 0.05, stagger: { each: 1.05 / Math.max(chars.length - 1, 1) } }, 0.3)
-        .to(els.reply, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 1.6)
-        .to(els.yes1, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 2.6)
-        .to(els.ask, { opacity: 1, x: 0, duration: 0.7, ease: 'power2.out' }, 3.2)
-        .to(els.yes2, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2)' }, 3.5)
-        .to(els.msg, { x: leadC.x - msgC.x, y: leadC.y - msgC.y, scale: 0.5, duration: 0.6, ease: 'power2.inOut' }, 4.4)
-        .to(els.msg, { opacity: 0, duration: 0.2 }, 4.8)
-        .to(els.lead, { scale: 1.06, duration: 0.15, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 4.75);
+      t.to(chrome, { opacity: 1, duration: 0.3, ease: 'none' }, 0);
 
-      els.cards.forEach((card, i) => {
-        const ts = 5 + i * 0.15;
-        t.to(card, { opacity: 1, duration: 0.15 }, ts)
-          .to(card, { scale: 1, duration: 1.1, ease: 'power1.out' }, ts)
-          .to(card, { motionPath: { path: trip[i].out, curviness: 1.25, autoRotate: false }, duration: 1.1, ease: 'power2.inOut' }, ts);
+      // beat 1: ask
+      const typeAt = 0.5;
+      const step = 1.4 / chars.length;
+      t.to(el.msg, { opacity: 1, scale: 1, duration: 0.4 }, 0.25)
+        .set(el.caret, { opacity: 1 }, 0.45)
+        .fromTo(el.caret, { opacity: 1 }, { opacity: 0, duration: 0.35, ease: 'none', repeat: 9, yoyo: true, immediateRender: false }, 0.45);
+      chars.forEach((c, i) => {
+        t.set(c, { opacity: 1 }, typeAt + i * step).set(el.caret, { x: caretAt[i].x, y: caretAt[i].y }, typeAt + i * step);
       });
 
-      lines.forEach((ls, i) => {
-        const d = WORK[i];
-        t.to(progs[i], { opacity: 1, duration: 0.2 }, 6.2)
-          .to(progs[i], { x: travel[i], duration: d, ease: 'none' }, 6.4)
-          .to(progs[i], { opacity: 0, duration: 0.2 }, 6.4 + d)
-          .to(ls, { strokeDashoffset: 0, duration: d * 0.4, ease: 'none', stagger: { each: d * 0.2 } }, 6.4);
+      // beat 2: offer
+      t.to(el.node, { opacity: 1, duration: 0.3 }, 2.0)
+        .fromTo(el.ring, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: 'power1.out', immediateRender: false }, 2.0)
+        .to(el.reply, { opacity: 1, y: 0, duration: 0.5 }, 2.2)
+        .to(el.yes1, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, 2.9);
+      press(el.yes1, 3.35);
+
+      // beat 3: clarify
+      t.to(el.ask, { opacity: 1, x: 0, duration: 0.45 }, 3.65)
+        .to(el.yes2, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, 4.2);
+      press(el.yes2, 4.6);
+      t.set(el.caret, { opacity: 0 }, 4.7);
+
+      // beat 4: split
+      if (!phone) t.to(cam, { ...camFull, duration: 1.0, ease: EIO }, 4.7);
+      const liftY = topLeft(msgBox, tw, th).y - 10;
+      const lifted = { x: topLeft(msgBox, tw, th).x, y: liftY };
+      const landTask = topLeft(node, tw, th);
+      const arc = { x: (lifted.x + landTask.x) / 2 + (phone ? 50 : 0), y: (lifted.y + landTask.y) / 2 + (phone ? 0 : -44) };
+      t.to(el.msg, { opacity: 0.55, duration: 0.3 }, 5.0)
+        .to(el.task, { opacity: 1, scale: 1.04, y: liftY, duration: 0.3 }, 5.0)
+        .to(el.task, { motionPath: { path: [lifted, arc, landTask], curviness: 1.2, autoRotate: false }, scale: 0.85, duration: 0.8, ease: EIO }, 5.7)
+        .to(el.node, { scale: 1.08, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 6.35)
+        .set(cards, { opacity: 1 }, 6.4)
+        .to(el.task, { opacity: 0, scale: 0.5, duration: 0.25 }, 6.5);
+
+      const fanned = cards.map((_, i) => topLeft({ x: node.x + fan[i].x, y: node.y + fan[i].y }, cw, ch));
+      const arrive = [];
+      cards.forEach((card, i) => {
+        const dep = 7.05 + i * 0.12;
+        t.to(card, { x: fanned[i].x, y: fanned[i].y, rotation: fan[i].r, duration: 0.4, ease: 'back.out(1.4)' }, 6.55)
+          .set(wires[i], { opacity: 1 }, 6.85 + i * 0.12)
+          .to(wires[i], { strokeDashoffset: 0, duration: 0.5, ease: 'power1.inOut' }, 6.85 + i * 0.12)
+          .set(packets[i], { opacity: 1 }, 6.95 + i * 0.12)
+          .to(packets[i], { motionPath: flight(wirePts[i], 10, 10), duration: 0.55, ease: 'power1.inOut' }, 6.95 + i * 0.12)
+          .set(packets[i], { opacity: 0 }, 7.5 + i * 0.12)
+          .to(card, { motionPath: flight(out(i, { x: node.x + fan[i].x, y: node.y + fan[i].y }), cw, ch), duration: 0.75, ease: EIO }, dep)
+          .to(card, { rotation: 0, scale: flightScale, duration: 0.3 }, dep)
+          .to(card, { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, dep + 0.65);
+        arrive[i] = dep + 0.75;
+        t.to(terms[i].term, { opacity: 1, duration: 0.3 }, arrive[i]).set(terms[i].slot, { opacity: 0 }, arrive[i]);
       });
 
-      const back = (card, i, at0, dur) => t.to(card, { motionPath: { path: trip[i].back, curviness: 1.25, autoRotate: false }, duration: dur, ease: 'power2.inOut' }, at0)
-        .to(card, { scale: 0.7, duration: dur, ease: 'power1.in' }, at0);
-      const land = (card, check, at0) => t.to(card, { scale: 0.4, opacity: 0, duration: 0.2, ease: 'power2.in' }, at0)
-        .to(check, { strokeDashoffset: 0, duration: 0.35, ease: 'power1.out' }, at0);
+      // beat 5: work in parallel
+      const w0 = 8.05;
+      terms.forEach((tm, i) => {
+        const per = WORK[i] / nLines;
+        tm.covers.slice(0, nLines).forEach((c, k) => t.to(c, { scaleX: 0, duration: per, ease: 'none' }, w0 + k * per));
+        t.to(tm.rail, { scaleX: 1, duration: WORK[i], ease: 'none' }, w0);
+      });
+      t.to(el.caption, { opacity: 1, duration: 0.4 }, 8.0)
+        .to(el.mwork, { scaleX: 0.85, duration: 3.6, ease: 'none' }, w0);
 
-      back(notifications, 2, 8.2, 0.8);
-      land(notifications, checkN, 9);
-      back(profile, 0, 8.9, 0.8);
-      land(profile, checkP, 9.7);
+      // beat 6: report and review
+      const done = WORK.map((d) => w0 + d);
+      const report = (i, d) => {
+        t.set(terms[i].slot, { opacity: 1 }, d + 0.3)
+          .set(packets[i], { opacity: 1 }, d)
+          .to(packets[i], { motionPath: flight(back(i), 10, 10), duration: 0.45, ease: 'power1.inOut' }, d)
+          .set(packets[i], { opacity: 0 }, d + 0.45)
+          .to(cards[i], { motionPath: flight(back(i), cw, ch), scale: flightScale, rotation: 0, duration: 0.55, ease: EIO }, d + 0.3)
+          .to(cards[i], { x: rest[i].x, y: rest[i].y, scale: REST, rotation: JITTER[i].r, duration: 0.3, ease: 'power2.out' }, d + 0.85);
+        return d + 1.15;
+      };
+      const land = [];
+      [2, 0, 1].forEach((i) => { land[i] = report(i, done[i]); });
+      const sweep = (i, at0) => t.to(marks[i].ul, { scaleX: 1, duration: 0.35, ease: 'power1.inOut' }, at0);
 
-      const bx = trip[1].from.x;
-      back(billing, 1, 9.6, 0.6);
-      t.to(billing, { x: bx - 6, duration: 0.075, ease: 'none' }, 10.2)
-        .to(billing, { x: bx + 6, duration: 0.075, ease: 'none' }, 10.275)
-        .to(billing, { x: bx - 4, duration: 0.075, ease: 'none' }, 10.35)
-        .to(billing, { x: bx, duration: 0.075, ease: 'none' }, 10.425)
-        .to(els.tag, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, 10.3)
-        .to(billing, { motionPath: { path: trip[1].out, curviness: 1.25, autoRotate: false }, duration: 0.6, ease: 'power2.inOut' }, 10.55)
-        .to(billing, { scale: 1, duration: 0.6, ease: 'power1.out' }, 10.55)
-        .to(lines[1], { opacity: 0, duration: 0.3 }, 10.4)
-        .set(lines[1], { opacity: 1, strokeDashoffset: 1 }, 10.7)
-        .set(progs[1], { x: 0 }, 10.7)
-        .to(progs[1], { opacity: 1, duration: 0.1 }, 10.75)
-        .to(progs[1], { x: travel[1], duration: 0.8, ease: 'none' }, 10.8)
-        .to(progs[1], { opacity: 0, duration: 0.1 }, 11.6)
-        .to(lines[1], { strokeDashoffset: 0, duration: 0.32, ease: 'none', stagger: { each: 0.16 } }, 10.8);
-      back(billing, 1, 11.7, 0.8);
-      land(billing, checkB, 12.5);
-      t.to(els.tag, { opacity: 0, duration: 0.25 }, 12.5);
+      if (!phone) t.to(cam, { ...camLead, duration: 1.0, ease: EIO }, 11.4);
+      t.to(el.mlead, { scaleX: 0.14, duration: 7, ease: 'none' }, 11.5);
 
-      t.to(els.report, { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 13)
-        .to(els.or, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 14.2)
-        .to(fadeAll, { opacity: 0, duration: 0.4, ease: 'none' }, 17.8);
+      sweep(0, land[0] + 0.05);
+      draw(marks[0].ok, land[0] + 0.4, 0.35);
+
+      const b = land[1] + 0.05;
+      sweep(1, b);
+      t.to(marks[1].ul, { opacity: 0, duration: 0.15 }, b + 0.35);
+      draw(marks[1].x, b + 0.35, 0.3);
+      const bx = rest[1].x;
+      t.to(cards[1], { x: bx - 6, duration: 0.075, ease: 'none' }, b + 0.75)
+        .to(cards[1], { x: bx + 6, duration: 0.075, ease: 'none' }, b + 0.825)
+        .to(cards[1], { x: bx - 4, duration: 0.075, ease: 'none' }, b + 0.9)
+        .to(cards[1], { x: bx, duration: 0.075, ease: 'none' }, b + 0.975)
+        .fromTo(marks[1].stamp, { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.in', immediateRender: false }, b + 1.0);
+
+      const fly = b + 1.3;
+      t.to(cards[1], { x: topLeft(node, cw, ch).x, y: topLeft(node, cw, ch).y, scale: flightScale, rotation: 0, duration: 0.3, ease: 'power2.in' }, fly)
+        .to(cards[1], { motionPath: flight(wirePts[1], cw, ch), duration: 0.65, ease: EIO }, fly + 0.3)
+        .to(cards[1], { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, fly + 0.85);
+      const back1 = fly + 0.95;
+
+      sweep(2, fly);
+      draw(marks[2].ok, fly + 0.35, 0.35);
+
+      t.to(marks[1].x, { opacity: 0, duration: 0.2 }, back1)
+        .set(marks[1].ul, { opacity: 0 }, back1)
+        .set(terms[1].slot, { opacity: 0 }, back1)
+        .to(terms[1].lines, { opacity: 0, duration: 0.2 }, back1 + 0.05)
+        .set(terms[1].covers, { scaleX: 1 }, back1 + 0.25)
+        .set(terms[1].lines, { opacity: 1 }, back1 + 0.25)
+        .set(terms[1].rail, { scaleX: 0 }, back1 + 0.25)
+        .to(terms[1].rail, { scaleX: 1, duration: SECOND, ease: 'none' }, back1 + 0.3)
+        .to(el.mwork, { scaleX: 0.92, duration: SECOND, ease: 'none' }, back1 + 0.3);
+      terms[1].covers.slice(0, nLines).forEach((c, k) => t.to(c, { scaleX: 0, duration: SECOND / nLines, ease: 'none' }, back1 + 0.3 + (k * SECOND) / nLines));
+
+      const second = back1 + 0.3 + SECOND;
+      const land1 = report(1, second);
+      t.set(marks[1].ul, { opacity: 1, scaleX: 0 }, land1 - 0.01);
+      sweep(1, land1 + 0.05);
+      draw(marks[1].ok, land1 + 0.4, 0.35);
+      t.to(marks[1].stamp, { opacity: 0, duration: 0.25 }, land1 + 0.4);
+
+      // beat 7: done
+      const finale = land1 + 0.1;
+      if (!phone) t.to(cam, { ...camFull, duration: 0.9, ease: EIO }, finale);
+      const fold = finale + (phone ? 0.2 : 0.9);
+      cards.forEach((c, i) => {
+        t.to(c, { x: R.x - cw / 2 + (i - 1) * 5, y: R.y - ch / 2 + (i - 1) * 5, rotation: 0, scale: REST, duration: 0.5, ease: EIO }, fold + i * 0.06);
+      });
+      t.to(wires, { opacity: 0.3, duration: 0.4 }, fold)
+        .to([el.node, el.inbox], { opacity: 0.2, duration: 0.4 }, fold)
+        .set(el.report, { opacity: 1 }, fold + 0.7)
+        .to(cards, { opacity: 0, duration: 0.15 }, fold + 0.75)
+        .to(el.flip, { scale: 1, rotationY: 180, duration: 0.9, ease: EIO }, fold + 0.75);
+
+      // beat 8: tagline, hold, fade
+      const tag = fold + 1.6;
+      t.to(el.or, { opacity: 1, y: orY, duration: 0.5 }, tag);
+      const hold = tag + 0.6 + 3;
+      t.to(chrome, { opacity: 0, duration: 0.4, ease: 'none' }, hold)
+        .to([el.report, el.or], { opacity: 0, duration: 0.4, ease: 'none' }, hold);
 
       tl = t;
       window.__film = t;
@@ -198,12 +348,12 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       setButton();
       t.seek(at || 0.001, false);
       sync();
+      film.classList.add('film--ready');
     };
 
     const rebuild = () => {
       if (dead || !tl) return;
-      const at = tl.time();
-      build(at, userPaused);
+      build(tl.time(), userPaused);
     };
 
     const onResize = () => {
@@ -218,7 +368,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       if (userPaused) {
         userPaused = false;
         setButton();
-        tl.play();
+        sync();
       } else {
         tl.pause();
       }
@@ -229,11 +379,15 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       userPaused = false;
       setButton();
       tl.restart();
+      sync();
     };
+
+    const onVisibility = () => sync();
 
     pauseBtn.addEventListener('click', onPauseClick);
     replayBtn.addEventListener('click', onReplayClick);
     window.addEventListener('resize', onResize);
+    document.addEventListener('visibilitychange', onVisibility);
 
     document.fonts.ready.then(() => requestAnimationFrame(() => {
       if (dead) return;
@@ -242,7 +396,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         io = new IntersectionObserver((entries) => {
           onScreen = entries[entries.length - 1].isIntersecting;
           sync();
-        }, { threshold: 0.3 });
+        }, { threshold: 0.25 });
         io.observe(stage);
       }
     }));
@@ -254,28 +408,24 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       pauseBtn.removeEventListener('click', onPauseClick);
       replayBtn.removeEventListener('click', onReplayClick);
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibility);
       teardown();
       window.__film = null;
       userPaused = false;
       setButton();
-      film.classList.remove('film--live');
+      film.classList.remove('film--live', 'film--ready');
       live.hidden = true;
     };
   };
 
   if (complete) {
     const mm = gsap.matchMedia();
-    mm.add({ desk: '(min-width: 720px)', phone: '(max-width: 719px)', reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
-      const { phone, reduce } = ctx.conditions;
-      if (reduce) {
-        live.hidden = true;
-        film.classList.remove('film--live');
-        window.__film = null;
-        return undefined;
-      }
+    const start = (phone) => () => {
       live.hidden = false;
       film.classList.add('film--live');
-      return start(phone);
-    });
+      return run(phone);
+    };
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 721px)', start(false));
+    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 720px)', start(true));
   }
 }

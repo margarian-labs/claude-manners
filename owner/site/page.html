@@ -60,113 +60,140 @@
     <ol class="film__still" aria-hidden="true">
       <li class="frame">
         <div class="fr">
-          <code class="fr__msg">Add dark mode to all settings screens</code>
+          <span class="fs__zone">You</span>
+          <div class="fs__bub fs__bub--you"><span class="fs__typed">Add dark mode to all settings screens<span class="fs__caret"></span></span></div>
         </div>
       </li>
       <li class="frame">
         <div class="fr">
-          <p class="fr__bub">This touches about 9 files on 3 screens. Orchestrate it?</p>
-          <span class="chip chip--yes">Yes</span>
-        </div>
-      </li>
-      <li class="frame">
-        <div class="fr">
-          <span class="chip">Follow the system theme?</span>
-          <span class="chip chip--yes">Yes</span>
-        </div>
-      </li>
-      <li class="frame">
-        <div class="fr">
-          <span class="fr__lead">Lead</span>
-          <div class="fr__task">
-            <svg class="fr__arrow" width="16" height="14" focusable="false"><use href="#d-arrow"/></svg>
-            <div class="fr__card">
-              <span class="fr__name">Profile</span>
-              <div class="fr__lane"><span>Haiku worker</span><svg class="fr__diff" width="48" height="14" viewBox="0 0 48 14" focusable="false"><path d="M1 2 H40 M1 7 H28 M1 12 H44"/></svg></div>
-            </div>
+          <div class="fs__bub fs__bub--claude">This touches about 9 files on 3 screens. Orchestrate it?</div>
+          <span class="fs__chip fs__chip--on">Yes</span>
+          <div class="fs__row">
+            <span class="fs__chip">Follow the system theme?</span>
+            <span class="fs__chip fs__chip--on">Yes</span>
           </div>
-          <div class="fr__task">
-            <svg class="fr__arrow" width="16" height="14" focusable="false"><use href="#d-arrow"/></svg>
-            <div class="fr__card">
-              <span class="fr__name">Billing</span>
-              <div class="fr__lane"><span>Haiku worker</span><svg class="fr__diff" width="48" height="14" viewBox="0 0 48 14" focusable="false"><path d="M1 2 H34 M1 7 H44 M1 12 H22"/></svg></div>
-            </div>
-          </div>
-          <div class="fr__task">
-            <svg class="fr__arrow" width="16" height="14" focusable="false"><use href="#d-arrow"/></svg>
-            <div class="fr__card">
-              <span class="fr__name">Notifications</span>
-              <div class="fr__lane"><span>Haiku worker</span><svg class="fr__diff" width="48" height="14" viewBox="0 0 48 14" focusable="false"><path d="M1 2 H44 M1 7 H36 M1 12 H30"/></svg></div>
-            </div>
+        </div>
+      </li>
+      <li class="frame">
+        <div class="fr fr__split">
+          <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
+          <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 C30 50 30 10 60 10"/><path d="M0 50 L60 50"/><path d="M0 50 C30 50 30 90 60 90"/></svg>
+          <div class="fr__stack">
+            <span class="fr__pc">Profile</span>
+            <span class="fr__pc">Billing</span>
+            <span class="fr__pc">Notifications</span>
           </div>
         </div>
       </li>
       <li class="frame">
         <div class="fr">
-          <span class="fr__lead">Lead</span>
-          <div class="fr__card fr__card--row"><span class="fr__name">Profile</span><svg class="tick" width="16" height="14" focusable="false"><use href="#d-tick"/></svg></div>
-          <div class="fr__card fr__card--row"><span class="fr__name">Billing</span><span class="tag">Better brief</span></div>
-          <div class="fr__card fr__card--row"><span class="fr__name">Notifications</span><svg class="tick" width="16" height="14" focusable="false"><use href="#d-tick"/></svg></div>
+          <div class="fs__term">
+            <div class="fs__head"><span class="fr__pc">Profile</span><span class="fs__who">Haiku worker</span></div>
+            <div class="fs__code"><span class="fs__ln">+ &lt;ThemeToggle /&gt;</span><span class="fs__ln">+ .profile { color: var(--fg) }</span></div>
+            <span class="fs__rail"><span class="fs__railfill fr__f1"></span></span>
+          </div>
+          <div class="fs__term">
+            <div class="fs__head"><span class="fr__pc">Billing</span><span class="fs__who">Haiku worker</span></div>
+            <div class="fs__code"><span class="fs__ln">+ dark: invoice table</span><span class="fs__ln">+ --row-bg: var(--surface)</span></div>
+            <span class="fs__rail"><span class="fs__railfill fr__f2"></span></span>
+          </div>
+          <div class="fs__term">
+            <div class="fs__head"><span class="fr__pc">Notifications</span><span class="fs__who">Haiku worker</span></div>
+            <div class="fs__code"><span class="fs__ln">+ dark: toggles</span><span class="fs__ln">+ icon: currentColor</span></div>
+            <span class="fs__rail"><span class="fs__railfill fr__f3"></span></span>
+          </div>
+          <p class="fs__caption">3 parts at the same time</p>
+          <div class="fs__meter fr__meter">
+            <div class="fs__m"><span class="fs__ml">Lead (Opus): $4 per million input tokens</span><span class="fs__mt"><span class="fs__mf fs__mf--lead fr__m1"></span></span></div>
+            <div class="fs__m"><span class="fs__ml">Workers (Haiku): $0.10 per million input tokens</span><span class="fs__mt"><span class="fs__mf fs__mf--work fr__m2"></span></span></div>
+          </div>
+        </div>
+      </li>
+      <li class="frame">
+        <div class="fr fr__review">
+          <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
+          <div class="fr__stack">
+            <span class="fr__pc">Profile<svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+            <span class="fr__pc">Billing<svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg><span class="fs__stamp">Better brief</span></span>
+            <span class="fr__pc">Notifications<svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+          </div>
         </div>
       </li>
       <li class="frame">
         <div class="fr">
-          <p class="fr__rep">Done: 9 files changed, tests pass. One part went back once.</p>
-          <p class="fr__or">Or start it yourself with <code>-o</code>.</p>
+          <div class="fs__face fr__report"><p class="fs__done">Done: 9 files changed, tests pass. One part went back once.</p></div>
+          <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
         </div>
       </li>
     </ol>
     <div class="film__live" hidden>
       <div class="film__stage" id="film-stage" aria-hidden="true">
-        <div class="fs__conv">
-          <div class="fs__msg"><code class="fs__msgtext">Add dark mode to all settings screens</code></div>
-          <p class="fs__reply">This touches about 9 files on 3 screens. Orchestrate it?</p>
-          <span class="fs__chip fs__chip--yes" data-k="yes1">Yes</span>
-          <div class="fs__asks">
-            <span class="fs__chip" data-k="ask">Follow the system theme?</span>
-            <span class="fs__chip fs__chip--yes" data-k="yes2">Yes</span>
+        <div class="fs__cam">
+          <div class="fs__you">
+            <span class="fs__zone">You</span>
+            <div class="fs__bub fs__bub--you" data-k="msg"><span class="fs__typed" data-k="typed">Add dark mode to all settings screens<span class="fs__caret" data-k="caret"></span></span></div>
+            <div class="fs__bub fs__bub--claude" data-k="reply">This touches about 9 files on 3 screens. Orchestrate it?</div>
+            <span class="fs__chip" data-k="yes1"><span>Yes</span><span class="fs__fill">Yes</span></span>
+            <div class="fs__row">
+              <span class="fs__chip" data-k="ask">Follow the system theme?</span>
+              <span class="fs__chip" data-k="yes2"><span>Yes</span><span class="fs__fill">Yes</span></span>
+            </div>
+            <span class="fs__composer"></span>
           </div>
-        </div>
-        <div class="fs__leadrow">
-          <div class="fs__lead">Lead</div>
-          <div class="fs__checks">
-            <svg class="fs__check" viewBox="0 0 16 14" width="24" height="21" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2" pathLength="1"/></svg>
-            <svg class="fs__check" viewBox="0 0 16 14" width="24" height="21" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2" pathLength="1"/></svg>
-            <svg class="fs__check" viewBox="0 0 16 14" width="24" height="21" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2" pathLength="1"/></svg>
+          <div class="fs__lead">
+            <div class="fs__node" data-k="node"><span class="fs__ring" data-k="ring"></span><span class="fs__nodelbl">Lead</span></div>
+            <div class="fs__inbox" data-k="inbox"></div>
           </div>
-        </div>
-        <div class="fs__lanes">
-          <div class="fs__lane" data-lane="1">
-            <span class="fs__slot"></span>
-            <div class="fs__work">
-              <span class="fs__label">Haiku worker</span>
-              <svg class="fs__diff" viewBox="0 0 96 28" focusable="false"><line pathLength="1" x1="2" y1="3" x2="84" y2="3"/><line pathLength="1" x1="2" y1="10" x2="58" y2="10"/><line pathLength="1" x1="2" y1="17" x2="92" y2="17"/><line pathLength="1" x1="2" y1="24" x2="40" y2="24"/></svg>
-              <span class="fs__track"><span class="fs__prog"></span></span>
+          <div class="fs__workers">
+            <div class="fs__term">
+              <div class="fs__head"><span class="fs__slot"></span><span class="fs__who">Haiku worker</span></div>
+              <div class="fs__code">
+                <span class="fs__ln"><span class="fs__lt">+ &lt;ThemeToggle /&gt;</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ .profile { color: var(--fg) }</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt fs__lt--del">- color: &#35;222</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ prefers-color-scheme</span><span class="fs__cover"></span></span>
+              </div>
+              <span class="fs__rail"><span class="fs__railfill"></span></span>
+            </div>
+            <div class="fs__term">
+              <div class="fs__head"><span class="fs__slot"></span><span class="fs__who">Haiku worker</span></div>
+              <div class="fs__code">
+                <span class="fs__ln"><span class="fs__lt">+ dark: invoice table</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ --row-bg: var(--surface)</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt fs__lt--del">- background: white</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ test: billing dark</span><span class="fs__cover"></span></span>
+              </div>
+              <span class="fs__rail"><span class="fs__railfill"></span></span>
+            </div>
+            <div class="fs__term">
+              <div class="fs__head"><span class="fs__slot"></span><span class="fs__who">Haiku worker</span></div>
+              <div class="fs__code">
+                <span class="fs__ln"><span class="fs__lt">+ dark: toggles</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ icon: currentColor</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt fs__lt--del">- fill: &#35;333</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ test: notify dark</span><span class="fs__cover"></span></span>
+              </div>
+              <span class="fs__rail"><span class="fs__railfill"></span></span>
+            </div>
+            <p class="fs__caption" data-k="caption">3 parts at the same time</p>
+          </div>
+          <svg class="fs__wires" aria-hidden="true" focusable="false"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/></svg>
+          <span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span>
+          <div class="fs__task" data-k="task">Add dark mode to all settings screens</div>
+          <div class="fs__card"><span class="fs__cn">Profile</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></div>
+          <div class="fs__card"><span class="fs__cn">Billing</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--x" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg><span class="fs__stamp">Better brief</span></div>
+          <div class="fs__card"><span class="fs__cn">Notifications</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></div>
+          <div class="fs__report" data-k="report">
+            <div class="fs__flip">
+              <div class="fs__face fs__face--back"></div>
+              <div class="fs__face fs__face--front"><p class="fs__done">Done: 9 files changed, tests pass. One part went back once.</p></div>
             </div>
           </div>
-          <div class="fs__lane" data-lane="2">
-            <span class="fs__slot"></span>
-            <div class="fs__work">
-              <span class="fs__label">Haiku worker</span>
-              <svg class="fs__diff" viewBox="0 0 96 28" focusable="false"><line pathLength="1" x1="2" y1="3" x2="66" y2="3"/><line pathLength="1" x1="2" y1="10" x2="90" y2="10"/><line pathLength="1" x1="2" y1="17" x2="48" y2="17"/><line pathLength="1" x1="2" y1="24" x2="78" y2="24"/></svg>
-              <span class="fs__track"><span class="fs__prog"></span></span>
-            </div>
-          </div>
-          <div class="fs__lane" data-lane="3">
-            <span class="fs__slot"></span>
-            <div class="fs__work">
-              <span class="fs__label">Haiku worker</span>
-              <svg class="fs__diff" viewBox="0 0 96 28" focusable="false"><line pathLength="1" x1="2" y1="3" x2="88" y2="3"/><line pathLength="1" x1="2" y1="10" x2="44" y2="10"/><line pathLength="1" x1="2" y1="17" x2="72" y2="17"/><line pathLength="1" x1="2" y1="24" x2="60" y2="24"/></svg>
-              <span class="fs__track"><span class="fs__prog"></span></span>
-            </div>
-          </div>
+          <p class="fs__or" data-k="or">Or start it yourself with <code>-o</code>.</p>
         </div>
-        <div class="fs__card" data-lane="1"><span class="fs__name">Profile</span></div>
-        <div class="fs__card" data-lane="2"><span class="fs__name">Billing</span><span class="fs__tag">Better brief</span></div>
-        <div class="fs__card" data-lane="3"><span class="fs__name">Notifications</span></div>
-        <div class="fs__report">
-          <p class="fs__done">Done: 9 files changed, tests pass. One part went back once.</p>
-          <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
+        <div class="fs__meter">
+          <div class="fs__m"><span class="fs__ml">Lead (Opus): $4 per million input tokens</span><span class="fs__mt"><span class="fs__mf fs__mf--lead" data-k="mlead"></span></span></div>
+          <div class="fs__m"><span class="fs__ml">Workers (Haiku): $0.10 per million input tokens</span><span class="fs__mt"><span class="fs__mf fs__mf--work" data-k="mwork"></span></span></div>
         </div>
       </div>
       <div class="film__ctl">
@@ -176,11 +203,11 @@
     </div>
     <ol class="visually-hidden">
       <li>You ask for dark mode on all settings screens, without a flag.</li>
-      <li>Claude says the task touches about 9 files on 3 screens and offers to orchestrate it. You say yes.</li>
-      <li>Clarify asks one question first: follow the system theme? You say yes.</li>
-      <li>The lead splits the task into three parts, one Haiku worker each, running at the same time.</li>
-      <li>The lead checks each result. One part goes back with a better brief, runs again and passes.</li>
-      <li>The lead reports: 9 files changed, tests pass.</li>
+      <li>Claude says the task touches about 9 files on 3 screens and offers to orchestrate it. You say yes. It asks one question first: follow the system theme? You say yes again.</li>
+      <li>The lead splits the task into three parts, Profile, Billing and Notifications, and sends each to its own Haiku worker.</li>
+      <li>The three workers write their changes at the same time. The lead stays small and the cheap workers do most of the work.</li>
+      <li>The lead checks each result. Profile and Notifications pass. Billing goes back with a better brief, runs again and passes.</li>
+      <li>The lead reports: 9 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
     </ol>
     <a class="film__link" href="#part-orchestration">How orchestration works</a>
   </div>
