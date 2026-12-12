@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { footprint, validateStory, model, render, problems, partsHtml, startsHtml, flagsHtml, momentsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
-import { PART_IDS } from '../../sync/lib/catalog.mjs';
+import { footprint, validateStory, model, render, problems, choicesHtml, flagsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
 import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const EM = String.fromCharCode(0x2014);
 
 function makeRepo(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'build-site-'));
@@ -19,34 +19,80 @@ function makeRepo(files) {
   return dir;
 }
 
-const part = (over = {}) => ({
-  id: 'p1', title: 'A <b> & "c"', group: 'rules', level: 'recommended', use: 'you', trigger: 'Say <go> & "now"',
-  summary: 'sum', when: 'b & c', gain: 'x < y', use_cases: ['case "1" <i>'], affects: 'aff', cost: 'cost', needs: '',
-  tokens_always_on: 12, tokens_on_use: null, ...over,
+const copyLib = (dir) => fs.cpSync(path.join(ROOT, 'sync/lib'), path.join(dir, 'sync/lib'), { recursive: true });
+
+const cardOf = (over = {}) => ({
+  what: 'Does a <b> thing & "more', when: 'Used when "x', gain: 'Saves < 5 min', example: null,
+  cost: { tokens_always_on: { value: null, how: 'not measured yet' }, tokens_on_use: { value: null, how: 'not measured yet' }, disk: 'Not measured', installs: [], network: 'None', writes_to_projects: [] },
+  ...over,
+});
+const cpart = (over = {}) => ({ id: 'p1', title: 'T <b> & "c"', group: 'q1', level: 'optional', parent: null, pitch: null, card: cardOf(), ...over });
+const mdl = (parts, questions) => ({ parts, questions: questions ?? [{ id: 'q1', title: 'Q <t> & "u', intro: 'Intro <i> & "v' }], flags: [], stats: {}, groups: ['q1'] });
+
+const SITE_IDS = ['core', 'sync-engine', 'update-check', 'orchestration', 'skill-clarify', 'away-mode'];
+const QUESTIONS = [['planning', 'Planning', 1], ['away-mode', 'Away mode', 3]];
+const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<!-- site:choices -->\n<!-- site:flags -->\n<!-- site:js -->\n</body></html>\n';
+
+function siteRepo() {
+  const dir = makeRepo({});
+  fs.mkdirSync(path.join(dir, 'catalog/questions'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'catalog/cards'), { recursive: true });
+  for (const id of SITE_IDS) {
+    const extra = { title: `Title of ${id}` };
+    if (id === 'core') extra.level = 'core';
+    if (id === 'orchestration' || id === 'skill-clarify') extra.level = 'recommended';
+    fs.writeFileSync(path.join(dir, 'catalog', `${id}.json`), JSON.stringify(entryV2(id, extra)));
+  }
+  for (const [id, title, order] of QUESTIONS) {
+    fs.writeFileSync(path.join(dir, `catalog/questions/${id}.json`), JSON.stringify({ id, title, order, kind: 'multi', intro: `About ${id}.`, condition: null }));
+  }
+  fs.writeFileSync(path.join(dir, 'catalog/cards/pitches.json'), JSON.stringify({ orchestration: 'Big tasks split over cheap workers.', 'skill-clarify': 'Every open choice settled first.' }));
+  const site = {
+    'page.html': TEMPLATE, 'tokens.css': ':root{--a:1}', 'base.css': 'body{margin:0}', 'page.css': '.x{color:red}',
+    'guide.js': 'var g = 1;', 'film.js': 'var f = 2;', 'story.json': fs.readFileSync(path.join(ROOT, 'owner/site/story.json'), 'utf8'),
+  };
+  fs.mkdirSync(path.join(dir, 'owner/site'), { recursive: true });
+  for (const [n, c] of Object.entries(site)) fs.writeFileSync(path.join(dir, 'owner/site', n), c);
+  fs.mkdirSync(path.join(dir, 'docs/vendor'), { recursive: true });
+  for (const f of ['gsap.min.js', 'MotionPathPlugin.min.js']) fs.writeFileSync(path.join(dir, 'docs/vendor', f), '/* test */');
+  copyLib(dir);
+  return dir;
+}
+
+test('choicesHtml escapes <, & and " in titles, intros, catalog text and pitches', () => {
+  const html = choicesHtml(mdl([cpart({ pitch: 'Pitch <i> & "p' })]));
+  for (const s of ['T &lt;b&gt; &amp; &quot;c&quot;', 'Q &lt;t&gt; &amp; &quot;u', 'Intro &lt;i&gt; &amp; &quot;v', 'Pitch &lt;i&gt; &amp; &quot;p', 'Does a &lt;b&gt; thing &amp; &quot;more', 'Saves &lt; 5 min']) {
+    assert.ok(html.includes(s), s);
+  }
+  assert.ok(!html.includes('<b>') && !html.includes('<i>') && !html.includes('<t>'));
 });
 
-test('generated html escapes <, & and "', () => {
-  const parts = partsHtml([part()]);
-  assert.ok(parts.includes('A &lt;b&gt; &amp; &quot;c&quot;'));
-  assert.ok(parts.includes('Say &lt;go&gt; &amp; &quot;now&quot;'));
-  assert.ok(parts.includes('case &quot;1&quot; &lt;i&gt;'));
-  assert.ok(!parts.includes('<b>') && !parts.includes('<go>'));
-  const starts = startsHtml([part()]);
-  assert.ok(starts.includes('A &lt;b&gt; &amp; &quot;c&quot;') && starts.includes('Say &lt;go&gt;') && !starts.includes('<i>'));
+test('flagsHtml escapes flag names and text', () => {
   const flags = flagsHtml([{ flag: '-x"', does: 'a <b> & c' }]);
   assert.ok(flags.includes('data-flag="-x&quot;"') && flags.includes('a &lt;b&gt; &amp; c'));
-  const moments = momentsHtml([{ id: 'm', event: null, title: '<t>', what: '& "w"', actor: 'you', parts: [{ id: 'p1', title: 'T & <>', does: '"d"' }] }]);
-  assert.ok(moments.includes('&lt;t&gt;') && moments.includes('&amp; &quot;w&quot;') && moments.includes('T &amp; &lt;&gt;') && moments.includes('&quot;d&quot;'));
-  assert.ok(moments.includes('data-event=""'));
 });
 
-test('a part without a trigger has no start line; tokens that are not counted or zero show a dash', () => {
-  const html = partsHtml([part({ use: 'auto', trigger: '', tokens_always_on: null })]);
-  assert.ok(!html.includes('You start it by'));
-  assert.ok(html.includes('<span class="part__cost measured">-</span>'));
-  assert.ok(partsHtml([part({ tokens_always_on: 0 })]).includes('<span class="part__cost measured">-</span>'));
-  assert.ok(partsHtml([part()]).includes('<dt>You start it by</dt>'));
-  assert.ok(partsHtml([part()]).includes('12 tokens'));
+test('choicesHtml shows Recommended only for recommended parts', () => {
+  const rec = choicesHtml(mdl([cpart({ id: 'a', level: 'recommended' })]));
+  const opt = choicesHtml(mdl([cpart({ id: 'b', level: 'optional' })]));
+  assert.ok(rec.includes('<span class="rec">Recommended</span>'));
+  assert.ok(!opt.includes('Recommended'));
+  const mixed = choicesHtml(mdl([cpart({ id: 'a', level: 'recommended' }), cpart({ id: 'b' })]));
+  assert.ok(!mixed.split('id="part-b"')[1].includes('Recommended'));
+});
+
+test('choicesHtml renders a pitch line only when a pitch exists', () => {
+  assert.ok(choicesHtml(mdl([cpart({ pitch: 'A pitch.' })])).includes('<p class="pb__pitch">A pitch.</p>'));
+  assert.ok(!choicesHtml(mdl([cpart({ pitch: null })])).includes('pb__pitch'));
+});
+
+test('attribute values and ids are escaped too', () => {
+  const evil = 'a"><img src=x onerror=alert(1)>';
+  const html = choicesHtml({ parts: [cpart({ id: evil, group: evil, level: evil })], questions: [{ id: evil, title: 't', intro: 'i' }], flags: [], stats: {}, groups: [evil] });
+  assert.ok(!html.includes('<img'));
+  assert.ok(!html.includes(evil));
+  assert.ok(html.includes('id="part-a&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"'));
+  assert.ok(html.includes('id="card-a&quot;&gt;&lt;img'));
 });
 
 test('footprint counts files, settings keys and skill references', () => {
@@ -67,88 +113,64 @@ test('footprint counts files, settings keys and skill references', () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-const MOMENTS = [['every-session', null], ['session-start', 'SessionStart'], ['prompt', 'UserPromptSubmit'], ['skill-fits', null],
-  ['tool-call', 'PreToolUse'], ['permission', 'PermissionRequest'], ['notification', 'Notification'], ['compaction', 'PreCompact'], ['stop', 'Stop']];
-const PARTS = { 'every-session': ['c'], 'skill-fits': ['c'], 'session-start': ['a'], stop: ['a', 'b'] };
-const goodStory = () => ({ moments: MOMENTS.map(([id, event]) => ({ id, event, title: 'T', what: 'W', actor: 'setup', parts: (PARTS[id] ?? []).map((p) => ({ id: p, does: 'D' })) })) });
-
-test('validateStory accepts a correct story and names each mistake', () => {
-  const dir = makeRepo({
-    's/a.json': JSON.stringify({ hooks: { SessionStart: [], Stop: [] } }),
-    's/b.json': JSON.stringify({ hooks: { Stop: [] } }),
-  });
-  const entries = [{ id: 'a', settings: ['s/a.json'] }, { id: 'b', settings: ['s/b.json'] }, { id: 'c' }];
-  const check = (change) => { const s = goodStory(); change(s.moments); return validateStory(dir, s, entries); };
+test('validateStory accepts a good flags list and names each mistake', () => {
   const has = (errs, re) => assert.ok(errs.some((e) => re.test(e)), errs.join('\n'));
-  assert.deepEqual(validateStory(dir, goodStory(), entries), []);
-  has(check((m) => { m[8].parts.pop(); }), /stop: missing parts with a Stop hook: b/);
-  has(check((m) => { m[1].parts.push({ id: 'b', does: 'D' }); }), /session-start: parts without a SessionStart hook: b/);
-  has(check((m) => { [m[0], m[1]] = [m[1], m[0]]; }), /in that order/);
-  has(check((m) => { m[0].parts[0].does = 'x'.repeat(111); }), /every-session: c does must be/);
-  has(check((m) => { m[3].parts.push({ id: 'zzz', does: 'D' }); }), /skill-fits: unknown part zzz/);
-  const flagged = (flags) => validateStory(dir, { ...goodStory(), flags }, entries);
-  assert.deepEqual(flagged([{ flag: '-d', does: 'Discuss only.' }]), []);
-  has(flagged([{ flag: 'd', does: 'x' }]), /flags must be a list/);
-  has(flagged([{ flag: '-d', does: ' ' }]), /flags must be a list/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  assert.deepEqual(validateStory({ flags: [{ flag: '-d', does: 'Discuss only.' }] }), []);
+  assert.deepEqual(validateStory({}), []);
+  has(validateStory({ flags: [{ flag: 'd', does: 'x' }] }), /flags must be a list/);
+  has(validateStory({ flags: [{ flag: '-d', does: ' ' }] }), /flags must be a list/);
+  has(validateStory({ flags: 'no' }), /flags must be a list/);
 });
 
-const FRAGMENT = (events) => JSON.stringify({ hooks: Object.fromEntries(events.map((ev) => [ev, []])) });
-
-function siteRepo() {
+test('story.json carries the flags and nothing else', () => {
   const story = JSON.parse(fs.readFileSync(path.join(ROOT, 'owner/site/story.json'), 'utf8'));
-  const events = new Map();
-  for (const m of story.moments) for (const p of m.parts) if (m.event) events.set(p.id, [...(events.get(p.id) ?? []), m.event]);
-  const ids = new Set(['core', 'sync-engine', ...story.moments.flatMap((m) => m.parts.map((p) => p.id))]);
-  const dir = makeRepo({});
-  for (const id of ids) {
-    const extra = { title: `Title of ${id}` };
-    if (events.has(id)) {
-      fs.mkdirSync(path.join(dir, 'payload/settings/fragments'), { recursive: true });
-      fs.writeFileSync(path.join(dir, `payload/settings/fragments/${id}.json`), FRAGMENT(events.get(id)));
-      extra.settings = [`payload/settings/fragments/${id}.json`];
-    }
-    if (id === 'core') extra.level = 'core';
-    fs.mkdirSync(path.join(dir, 'catalog'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'catalog', `${id}.json`), JSON.stringify(entryV2(id, extra)));
-  }
-  fs.cpSync(path.join(ROOT, 'owner/site'), path.join(dir, 'owner/site'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
-  return { dir, ids };
-}
-
-test('story.json uses only part ids of the v2 catalog and carries the flags', () => {
-  const story = JSON.parse(fs.readFileSync(path.join(ROOT, 'owner/site/story.json'), 'utf8'));
-  for (const m of story.moments) for (const p of m.parts) assert.ok(PART_IDS.has(p.id), `${m.id}: ${p.id}`);
+  assert.deepEqual(Object.keys(story), ['flags']);
   assert.ok(story.flags.length >= 8);
   assert.ok(story.flags.every((x) => /^-[a-z]+$/.test(x.flag) && x.does));
 });
 
-test('model from v2 entries: card fields, question groups in catalog order, sync-engine hidden, no problems', async () => {
-  const { dir, ids } = siteRepo();
+test('model from v2 entries: card fields, pitches, question order, sync-engine hidden, no problems', async () => {
+  const dir = siteRepo();
   try {
     const m = await model(dir);
-    assert.deepEqual(m.parts.map((p) => p.id).sort(), [...ids].filter((id) => id !== 'sync-engine').sort());
-    assert.equal(new Set(m.parts.map((p) => p.id)).size, m.parts.length);
-    assert.equal(m.parts[0].id, 'core');
-    assert.deepEqual(m.groups.slice(0, 2), ['core', 'outside']);
+    assert.deepEqual(m.parts.map((p) => p.id), ['core', 'update-check', 'skill-clarify', 'orchestration', 'away-mode']);
+    assert.deepEqual(m.groups, ['core', 'outside', 'planning', 'away-mode']);
+    assert.deepEqual(m.questions.map((q) => q.id), ['planning', 'away-mode']);
     const p = m.parts.find((x) => x.id === 'away-mode');
     assert.equal(p.group, 'away-mode');
+    assert.equal(p.parent, null);
     assert.equal(p.summary, 'Does one small thing for the person.');
     assert.equal(p.when, 'Used when the person asks for it.');
     assert.equal(p.gain, 'Saves a few minutes each time.');
     assert.equal(p.trigger, 'The user asks for this part by name.');
-    assert.equal(p.use, 'auto');
-    assert.equal(p.cost, 'session cost not measured, cost when used not measured. Disk: Not measured.');
-    assert.equal(p.tokens_always_on, null);
-    assert.equal(m.parts.find((x) => x.id === 'skill-clarify').use, 'you');
+    assert.equal(p.use, 'you');
+    assert.equal(p.pitch, null);
+    assert.equal(m.parts.find((x) => x.id === 'orchestration').pitch, 'Big tasks split over cheap workers.');
+    assert.equal(m.stats.parts, 5);
+    assert.equal(m.stats.recommended, 2);
     assert.ok(m.flags.length >= 8);
-    assert.equal(m.stats.parts, m.parts.length);
-    assert.equal(m.stats.auto + m.stats.you, m.stats.parts);
-    const html = partsHtml(m.parts);
-    for (const x of m.parts) assert.equal(html.split(`id="part-${x.id}"`).length, 2, x.id);
+    const html = choicesHtml(m);
+    for (const id of ['skill-clarify', 'orchestration', 'away-mode']) assert.equal(html.split(`id="part-${id}"`).length, 2, id);
+    for (const id of ['core', 'update-check', 'sync-engine']) assert.ok(!html.includes(`id="part-${id}"`), id);
     assert.deepEqual(await problems(dir), []);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('pitches come from catalog/cards/pitches.json; a missing or broken file or a non-text value gives none', async () => {
+  const dir = siteRepo();
+  try {
+    const file = path.join(dir, 'catalog/cards/pitches.json');
+    fs.writeFileSync(file, JSON.stringify({ 'skill-clarify': 'Settle it first.', orchestration: 5 }));
+    let m = await model(dir);
+    assert.equal(m.parts.find((x) => x.id === 'skill-clarify').pitch, 'Settle it first.');
+    assert.equal(m.parts.find((x) => x.id === 'orchestration').pitch, null);
+    fs.writeFileSync(file, '{ not json');
+    m = await model(dir);
+    assert.ok(m.parts.every((p) => p.pitch === null));
+    fs.rmSync(file);
+    m = await model(dir);
+    assert.ok(m.parts.every((p) => p.pitch === null));
+    assert.ok(!choicesHtml(m).includes('pb__pitch'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -158,8 +180,7 @@ test('model carries measured tokens and the card cost into the page data', async
   const base = entryV2('skill-clarify');
   const cost = { ...base.card.cost, tokens_always_on: { value: 1200, how: 'measured /context' }, tokens_on_use: { value: 300, how: 'estimated chars/4' }, installs: ['Python'] };
   fs.writeFileSync(path.join(dir, 'catalog/skill-clarify.json'), JSON.stringify(entryV2('skill-clarify', { level: 'recommended', card: { ...base.card, cost, example: 'You say: go.' } })));
-  fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
+  copyLib(dir);
   try {
     const m = await model(dir);
     assert.equal(m.parts[0].tokens_always_on, 1200);
@@ -178,8 +199,7 @@ test('a part whose only settings fragment is permissions is started by the perso
   fs.writeFileSync(path.join(dir, 'payload/settings/fragments/p-env.json'), '{"env":{"A":"1"}}');
   fs.writeFileSync(path.join(dir, 'catalog/skill-clarify.json'), JSON.stringify(entryV2('skill-clarify', { settings: ['payload/settings/fragments/p-deny.json'] })));
   fs.writeFileSync(path.join(dir, 'catalog/away-mode.json'), JSON.stringify(entryV2('away-mode', { settings: ['payload/settings/fragments/p-env.json'] })));
-  fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
+  copyLib(dir);
   try {
     const m = await model(dir);
     assert.equal(m.parts.find((x) => x.id === 'skill-clarify').use, 'you');
@@ -193,54 +213,66 @@ test('hiddenFromSite hides sync-engine only', () => {
   assert.equal(hiddenFromSite({ id: 'skill-clarify', needs: [] }), false);
 });
 
-test('render from v2 entries is deterministic, has no carriage returns and no preview of core', async () => {
-  const { dir } = siteRepo();
+test('render is deterministic, has no carriage returns, fills every marker and inlines css and js once', async () => {
+  const dir = siteRepo();
   try {
     const a = await render(dir);
     assert.equal(await render(dir), a);
     assert.ok(!a.includes('\r'));
-    assert.ok(!a.includes('Install Title of core?'));
+    assert.ok(!/<!-- (?:site|include):/.test(a));
+    assert.equal(a.split('<style>').length - 1, 1);
+    assert.equal(a.split('<script>').length - 1, 1);
+    assert.ok(a.indexOf('var g = 1;') < a.indexOf('var f = 2;'));
+    assert.ok(a.includes('<p>5 / 2</p>'));
+    assert.ok(a.includes('id="part-skill-clarify"') && a.includes('class="flags"') && a.includes('<span class="rec">Recommended</span>'));
+    assert.ok(a.includes('<p class="pb__pitch">Every open choice settled first.</p>'));
+    assert.ok(!a.includes('id="part-sync-engine"'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('attribute values and ids are escaped too', () => {
-  const evil = 'a"><img src=x onerror=alert(1)>';
-  const html = [
-    partsHtml([part({ id: evil, group: evil, level: evil, use: evil, tokens_always_on: evil })]),
-    startsHtml([part({ id: evil })]),
-    momentsHtml([{ id: evil, event: evil, title: 't', what: 'w', actor: evil, parts: [{ id: evil, title: 'T', does: 'd' }] }]),
-  ].join('\n');
-  assert.ok(!html.includes('<img'));
-  assert.ok(!html.includes(evil));
-  assert.ok(html.includes('data-id="a&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"'));
-  assert.ok(html.includes('href="#part-a&quot;&gt;&lt;img'));
+test('problems is clean for a good site and names a missing vendor file, a missing site file, too few flags and a dash', async () => {
+  const dir = siteRepo();
+  try {
+    assert.deepEqual(await problems(dir), []);
+    fs.rmSync(path.join(dir, 'docs/vendor/MotionPathPlugin.min.js'));
+    assert.deepEqual(await problems(dir), ['missing docs/vendor/MotionPathPlugin.min.js']);
+    fs.rmSync(path.join(dir, 'docs/vendor/gsap.min.js'));
+    assert.ok((await problems(dir)).includes('missing docs/vendor/gsap.min.js'));
+    fs.rmSync(path.join(dir, 'owner/site/film.js'));
+    assert.ok((await problems(dir)).includes('missing owner/site/film.js'));
+    fs.writeFileSync(path.join(dir, 'owner/site/story.json'), JSON.stringify({ flags: [{ flag: '-d', does: 'x' }] }));
+    assert.ok((await problems(dir)).some((e) => /only 1 flags/.test(e)));
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), `${TEMPLATE}<p>a ${EM} b</p>`);
+    assert.ok((await problems(dir)).some((e) => /em or en dash on line/.test(e)));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('render escapes a script tag in a catalog text and in every other catalog string', async () => {
+test('render escapes a script tag in a catalog text, a question text and a pitch', async () => {
   const hostile = '<script>alert(1)</script>';
   const base = entryV2('skill-clarify');
   const entry = entryV2('skill-clarify', {
     title: hostile, use_when: hostile,
     card: { what: hostile, when: hostile, gain: hostile, cost: { ...base.card.cost, disk: hostile, installs: [hostile], network: hostile, writes_to_projects: [hostile] }, example: hostile },
   });
-  const dir = makeRepo({ 'catalog/skill-clarify.json': JSON.stringify(entry) });
-  fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
-  const html = await render(dir);
-  assert.ok(!html.includes('<script>alert'));
-  assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
-  const lt = `${String.fromCharCode(92)}u003c`;
-  assert.ok(html.includes(`${lt}script>alert(1)${lt}/script>`));
-  assert.equal(html.split('<script').length - 1, 1);
-  fs.rmSync(dir, { recursive: true, force: true });
+  const dir = makeRepo({
+    'catalog/skill-clarify.json': JSON.stringify(entry),
+    'catalog/questions/planning.json': JSON.stringify({ id: 'planning', title: hostile, order: 1, kind: 'multi', intro: hostile, condition: null }),
+    'catalog/cards/pitches.json': JSON.stringify({ 'skill-clarify': hostile }),
+  });
+  copyLib(dir);
+  try {
+    const html = await render(dir);
+    assert.ok(!html.includes('<script>alert'));
+    assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+    assert.equal(html.split('<script').length - 1, 0);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('token stats are null when no cost is measured and a sum when one is', async () => {
   const mk = async (values) => {
     const dir = makeRepo({});
     fs.mkdirSync(path.join(dir, 'catalog'));
-    fs.mkdirSync(path.join(dir, 'sync/lib'), { recursive: true });
-    fs.copyFileSync(path.join(ROOT, 'sync/lib/display.mjs'), path.join(dir, 'sync/lib/display.mjs'));
+    copyLib(dir);
     values.forEach((v, i) => {
       const id = ['skill-clarify', 'skill-research'][i];
       const base = entryV2(id);
