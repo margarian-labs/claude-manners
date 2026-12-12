@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { footprint, validateStory, model, render, problems, choicesHtml, flagsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
+import { footprint, validateStory, model, render, problems, choicesHtml, packHtml, flagsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
 import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -31,7 +31,7 @@ const mdl = (parts, questions) => ({ parts, questions: questions ?? [{ id: 'q1',
 
 const SITE_IDS = ['core', 'sync-engine', 'update-check', 'orchestration', 'skill-clarify', 'away-mode'];
 const QUESTIONS = [['planning', 'Planning', 1], ['away-mode', 'Away mode', 3]];
-const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<!-- site:choices -->\n<!-- site:flags -->\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
+const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<!-- site:choices -->\n<!-- site:pack -->\n<!-- site:flags -->\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
 
 function siteRepo() {
   const dir = makeRepo({});
@@ -339,5 +339,39 @@ test('stat markers render the recommended and question counts', async () => {
     fs.writeFileSync(path.join(dir, 'owner/site/page.html'), TEMPLATE.replace('<!-- site:js -->', '<b><!-- site:stat:questions --></b><!-- site:js -->'));
     const html = await render(dir);
     assert.ok(html.includes('<b>2</b>') && html.includes('<p>5 / 2</p>'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('packHtml lists only the recommended parts in order, with escaped titles and part links', () => {
+  const html = packHtml(mdl([
+    cpart({ id: 'a1', title: 'A <b> & "x"', level: 'recommended', pitch: 'Pitch <i>' }),
+    cpart({ id: 'b2', title: 'Not rec', level: 'optional' }),
+    cpart({ id: 'c3', title: 'Third', level: 'recommended', pitch: null }),
+  ]));
+  assert.ok(html.includes('href="#part-a1">A &lt;b&gt; &amp; &quot;x&quot;</a>'));
+  assert.ok(html.includes('Pitch &lt;i&gt;'));
+  assert.ok(html.includes('href="#part-c3">Third</a>'));
+  assert.ok(!html.includes('b2') && !html.includes('Not rec'));
+  assert.ok(html.indexOf('part-a1') < html.indexOf('part-c3'));
+  assert.equal((html.match(/class="pack__item"/g) ?? []).length, 2);
+});
+
+test('render fills the pack marker with the recommended parts of the catalog', async () => {
+  const dir = siteRepo();
+  try {
+    const html = await render(dir);
+    assert.ok(html.includes('class="pack"'));
+    assert.ok(html.includes('href="#part-orchestration">Title of orchestration</a>'));
+    assert.ok(html.includes('href="#part-skill-clarify">Title of skill-clarify</a>'));
+    assert.ok(!html.includes('class="pack__name" href="#part-core"'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('problems names a missing pack marker in page.html', async () => {
+  const dir = siteRepo();
+  try {
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), TEMPLATE.replace('<!-- site:pack -->', ''));
+    const p = await problems(dir);
+    assert.ok(p.includes('page.html: missing marker <!-- site:pack -->'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

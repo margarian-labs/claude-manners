@@ -284,3 +284,13 @@ html:not(.js) .card__chev { display: none; }
   .fs__diff, .fs__track { max-width: none; }
   .fs__leadrow { padding-left: var(--space-xs); }
 }
+
+.pack { margin-top: var(--space-lg); }
+.pack__lead { margin-top: var(--space-xs); }
+.pack__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); margin: var(--space-sm) 0 0; padding: 0; list-style: none; }
+.pack__item { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; padding: var(--space-md); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
+.pack__name { font-weight: 600; overflow-wrap: anywhere; }
+.pack__pitch { color: var(--color-muted); overflow-wrap: anywhere; }
+@media (min-width: 45rem) {
+  .pack__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
+}

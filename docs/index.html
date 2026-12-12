@@ -371,6 +371,16 @@ html:not(.js) .card__chev { display: none; }
   .fs__diff, .fs__track { max-width: none; }
   .fs__leadrow { padding-left: var(--space-xs); }
 }
+
+.pack { margin-top: var(--space-lg); }
+.pack__lead { margin-top: var(--space-xs); }
+.pack__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); margin: var(--space-sm) 0 0; padding: 0; list-style: none; }
+.pack__item { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; padding: var(--space-md); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
+.pack__name { font-weight: 600; overflow-wrap: anywhere; }
+.pack__pitch { color: var(--color-muted); overflow-wrap: anywhere; }
+@media (min-width: 45rem) {
+  .pack__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
+}
 </style>
 </head>
 <body>
@@ -579,6 +589,20 @@ html:not(.js) .card__chev { display: none; }
   <div class="container">
     <h2 id="pick-h">Pick only what you want</h2>
     <p class="part__text">The core rules are always on. The recommended parts come ticked: orchestration and what keeps long sessions on track. Everything else is your choice, so if you never build a UI, you never install the UI parts.</p>
+    <div class="pack" aria-labelledby="pack-h">
+<h3 id="pack-h">The recommended pack</h3>
+<p class="pack__lead">What Core + recommended installs today:</p>
+<ul class="pack__list">
+<li class="pack__item"><a class="pack__name" href="#part-skill-clarify">Clarify</a><span class="pack__pitch">Every open choice settled before work starts.</span></li>
+<li class="pack__item"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks split over cheap Haiku workers, each result checked.</span></li>
+<li class="pack__item"><a class="pack__name" href="#part-compact-recovery">Compaction recovery</a><span class="pack__pitch">Claude keeps your exact words after a compaction.</span></li>
+<li class="pack__item"><a class="pack__name" href="#part-compact-summary">Compaction summary template</a><span class="pack__pitch">Compactions keep your instructions and next steps.</span></li>
+<li class="pack__item"><a class="pack__name" href="#part-compact-window">Compaction window</a><span class="pack__pitch">Compact sooner on 1M-token models to save usage.</span></li>
+<li class="pack__item"><a class="pack__name" href="#part-handoff">Handoff</a><span class="pack__pitch">Move a big session into a fresh one, nothing lost.</span></li>
+<li class="pack__item"><a class="pack__name" href="#part-skill-systematic-debugging">Systematic debugging</a><span class="pack__pitch">Finds a bug’s cause before trying any fix.</span></li>
+<li class="pack__item"><a class="pack__name" href="#part-status-line">Status line</a><span class="pack__pitch">Context size and usage limits under every prompt.</span></li>
+</ul>
+</div>
     <div class="choose">
       <div class="choose__item">
         <h3>Core + recommended</h3>

@@ -195,7 +195,23 @@ export function choicesHtml(m) {
   return `<div class="cards">\n${m.questions.map((q) => questionCard(q, m.parts)).join('\n')}\n</div>`;
 }
 
-const FALLBACK_PAGE = `<!doctype html>
+export function packHtml(m) {
+  const items = m.questions
+    .flatMap((q) => m.parts.filter((p) => p.group === q.id))
+    .filter((p) => p.level === 'recommended')
+    .map((p) => `<li class="pack__item"><a class="pack__name" href="#part-${esc(p.id)}">${esc(p.title)}</a><span class="pack__pitch">${rich(p.pitch || p.card?.what || '')}</span></li>`);
+  return [
+    '<div class="pack" aria-labelledby="pack-h">',
+    '<h3 id="pack-h">The recommended pack</h3>',
+    '<p class="pack__lead">What Core + recommended installs today:</p>',
+    '<ul class="pack__list">',
+    ...items,
+    '</ul>',
+    '</div>',
+  ].join('\n');
+}
+
+const FALLBACK_PAGE =`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -226,6 +242,7 @@ export async function render(repoDir) {
     'site:css': css ? `<style>\n${css}\n</style>` : '',
     'site:js': js ? `<script>\n${js}\n</script>` : '',
     'site:choices': choicesHtml(m),
+    'site:pack': packHtml(m),
     'site:flags': flagsHtml(m.flags),
   };
   for (const [k, v] of Object.entries(m.stats)) fill[`site:stat:${k}`] = v === null ? 'not measured' : num(v).replace(/,/g, '<span class="num-sep">,</span>');
@@ -248,7 +265,7 @@ export async function problems(repoDir) {
   }
   const template = readIf(path.join(dir, 'page.html'));
   if (template !== null) {
-    for (const k of ['css', 'js', 'choices', 'flags']) if (!template.includes(`<!-- site:${k} -->`)) out.push(`page.html: missing marker <!-- site:${k} -->`);
+    for (const k of ['css', 'js', 'choices', 'pack', 'flags']) if (!template.includes(`<!-- site:${k} -->`)) out.push(`page.html: missing marker <!-- site:${k} -->`);
     for (const f of VENDOR) if (!template.includes(`<script src="vendor/${f}"></script>`)) out.push(`page.html: missing script vendor/${f}`);
   }
   const m = await model(repoDir);
