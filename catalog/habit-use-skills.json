@@ -11,8 +11,8 @@
     "gain": "Your installed skills get used without you naming them, and Claude names them in plans and worker briefs.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 129,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

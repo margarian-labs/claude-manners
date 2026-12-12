@@ -10,7 +10,7 @@
     "when": "Long sessions that get compacted, by itself or when you run /compact.",
     "gain": "The summary keeps what you told Claude and the next steps, so work goes on without asking you again.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 0, "how": "estimated chars/2.6" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
       "disk": "About 4 KB",
       "installs": [],

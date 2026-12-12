@@ -3,7 +3,7 @@
   "title": "Plan mode for big tasks",
   "question": "work-habits",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "One short rule in the always-on file: Claude switches to plan mode by itself when a task touches 3 or more files.",
@@ -11,8 +11,8 @@
     "gain": "Big changes are planned and agreed before any file is edited.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 85,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

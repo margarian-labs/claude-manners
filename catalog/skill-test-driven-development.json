@@ -11,12 +11,12 @@
     "gain": "New code and fixes come with a test that failed first, so the test proves the change.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 32,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 3678,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 10 KB",
       "installs": [],

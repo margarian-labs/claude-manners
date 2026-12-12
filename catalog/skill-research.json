@@ -11,12 +11,12 @@
     "gain": "Answers rest on primary sources, each claim cites its source, and you keep working while it reads.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 125,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 415,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 2 KB",
       "installs": [],

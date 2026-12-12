@@ -139,7 +139,7 @@ function markOwned(state, ops) {
   });
 }
 
-function recordSetting(state, w, part, run) {
+export function recordSetting(state, w, part, run) {
   const key = settingKey(w);
   const old = state.settings[key];
   const entry = { part, pointer: w.pointer, value: w.value, prev: old ? old.prev : w.prev, run };

@@ -3,15 +3,15 @@
   "title": "Away mode",
   "question": "away-mode",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "Add -away to a message: Claude asks its questions once, then finishes the task alone. -back ends it. Optional links: Status line, Tidy.",
     "when": "You must leave your desk in the middle of a task and still want it finished. Add a number, like -away 85, to stop at that weekly usage.",
     "gain": "You come back to finished work and a final report, not to a question waiting for an answer.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
-      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 71, "how": "estimated chars/2.6" },
+      "tokens_on_use": { "value": 1500, "how": "estimated chars/2.6" },
       "disk": "About 50 KB",
       "installs": [],
       "network": "None. Its hooks run on every prompt, tool call and stop, even when not away: local, cheap.",

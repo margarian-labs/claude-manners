@@ -3,7 +3,7 @@
   "title": "Short and direct answers",
   "question": "answer-style",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "One short rule in the always-on file: Claude answers in as few words as possible, answer first, with no preamble, summary or padding.",
@@ -11,8 +11,8 @@
     "gain": "Short plain answers you can read fast. Numbers, paths, code and error text stay exact, and warnings get full sentences.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 246,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

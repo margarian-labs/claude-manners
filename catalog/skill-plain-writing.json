@@ -11,12 +11,12 @@
     "gain": "Text reads like a careful person wrote it, with every fact kept.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 116,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 1775,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 5 KB",
       "installs": [],

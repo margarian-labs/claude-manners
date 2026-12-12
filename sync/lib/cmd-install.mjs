@@ -2,14 +2,15 @@ import { PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
 import { cardBlock, cardList, choicePreview, previewCard, unifiedDiff } from './display.mjs';
+import { COMPACT, applyCompactChoice, compactForPlan, legacyWindow } from './compact.mjs';
 import { renderEntry } from './entry.mjs';
-import { findCollisions } from './install.mjs';
+import { findCollisions, revertEntry } from './install.mjs';
 import { ENTRY_POINT, GUEST } from './layout.mjs';
 import { headCommit, showFileAt } from './repo.mjs';
 import { catalogAt } from './rollback.mjs';
-import { installedIds } from './state.mjs';
+import { installedIds, runDirOf } from './state.mjs';
 import { mergedValues } from './values.mjs';
-import { CORE, ENGINE, ask, baseX, condCtx, crashGuard, engineItem, execute, fetchHead, finalize, has, list, loadCat, ok, one, order, pairs, planPartItem, resLines, riskQuestion, stepsOf, tagAt, uniq, updateEngine, withEntries } from './cli.mjs';
+import { CORE, ENGINE, ask, baseX, condCtx, crashGuard, engineItem, execute, fetchHead, finalize, has, list, loadCat, ok, one, order, pairs, planPartItem, resLines, revertSettings, riskQuestion, stepsOf, tagAt, uniq, updateEngine, withEntries } from './cli.mjs';
 
 const CHOICES = ['core-recommended', 'core-only', 'pick'];
 const ALWAYS = [CORE, ENGINE];
@@ -26,6 +27,11 @@ const recommendedAtInstall = (b) => {
   } catch {
     return [];
   }
+};
+const compactModeOf = (a) => {
+  const mode = one(a, 'compact');
+  if (mode !== undefined && mode !== 'auto' && mode !== 'keep') throw new Error('--compact needs auto or keep');
+  return mode;
 };
 const reqs = (e) => [...(e.parent ? [e.parent] : []), ...e.needs.filter((n) => n.startsWith('part:')).map((n) => n.slice(5))];
 const sorted = (ids) => [...PART_IDS].filter((id) => ids.has(id));
@@ -260,6 +266,7 @@ const commandCount = (v) => (Array.isArray(v) ? v.reduce((n, x) => n + commandCo
 const leafCount = (v) => (Array.isArray(v) ? v.reduce((n, x) => n + leafCount(x), 0) : v && typeof v === 'object' ? (typeof v.command === 'string' ? 1 : Object.values(v).reduce((n, x) => n + leafCount(x), 0)) : 1);
 
 function addsOf(e, read) {
+  if (!e.always_on && !e.files.length && !e.settings.length && !e.values.length && !e.mcp.length && !e.plugins.length) return 'a check only, nothing written unless you agree';
   const dests = e.files.map((f) => f.dest);
   const skills = uniq(dests.map((d) => /^skills\/([^/]+)/.exec(d)?.[1]).filter(Boolean));
   const agents = dests.filter((d) => /^agents\/[^/]+$/.test(d)).map((d) => d.slice(7).replace(/\.md$/, ''));
@@ -338,6 +345,21 @@ function shortSummary({ b, head, items, set, skipped, steps, cat, pitches }) {
   return lines;
 }
 
+const CHOICE_LABELS = { 'core-recommended': 'Core + recommended', 'core-only': 'Core only', pick: 'Your pick' };
+
+function confirmList({ choice, set, skipped, cat, pitches }) {
+  const gone = new Set(skipped.filter((s) => !s.kept).map((s) => s.part));
+  const ids = new Set([...set.ids.keys()].filter((id) => !gone.has(id)));
+  const order = [...ALWAYS.filter((id) => ids.has(id)), ...sorted(ids).filter((id) => !ALWAYS.includes(id))];
+  const line = (id) => {
+    const e = cat.get(id);
+    const given = pitches[id];
+    const pitch = typeof given === 'string' && given.trim() ? given : e.card?.what ?? e.title;
+    return `- ${e.title}: ${pitch}`;
+  };
+  return [`${CHOICE_LABELS[choice]} installs these ${order.length} parts:`, ...order.map(line), 'Nothing is written until you choose Install.'];
+}
+
 export function cmdInstall(b) {
   const a = b.a;
   crashGuard(b);
@@ -361,6 +383,8 @@ export function cmdInstall(b) {
   const chosen = new Set([...set.ids.keys(), ...installedIds(b.state).filter((id) => cat.has(id))]);
   oneOfGuard(qs, chosen);
   const x = baseX(b);
+  const compactAnswer = compactModeOf(a);
+  const compact = compactForPlan(b, set.ids.has(COMPACT) || isIn(b, COMPACT));
   const asks = valueQuestions(sorted(set.ids).map((id) => cat.get(id)), x);
   if (asks.length) return ask(asks);
   let items = buildItems(b, head, cat, chosen, x);
@@ -375,11 +399,13 @@ export function cmdInstall(b) {
     const settings = settingsOf(items, x);
     const steps = stepsFor(b, items, x);
     const summary = installSummary({ b, items, set, skipped, settings, steps, cat, x });
-    const short_summary = shortSummary({ b, head, items, set, skipped, steps, cat, pitches: pitchesAt(b.repo, head) });
-    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
+    const pitches = pitchesAt(b.repo, head);
+    const short_summary = shortSummary({ b, head, items, set, skipped, steps, cat, pitches });
+    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, confirm: confirmList({ choice, set, skipped, cat, pitches }), ...(compact && { compact_check: compact }), files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
   }
   if (questions.length) return ask(questions);
   const { run, res } = execute(b, head, items, x, { answers });
+  if (compact && compactAnswer) applyCompactChoice(b, run, compactAnswer, compact.large, res);
   b.state.seen = [...cat.keys()];
   b.state.seen_recommended = recommendedIds(cat);
   finalize(b, head, run);
@@ -480,6 +506,9 @@ export function cmdUpdate(b) {
   const fresh = new Set([...set.ids.keys()].filter((id) => !isIn(b, id) && (!only.length || only.includes(id))));
   const chosen = new Set([...set.ids.keys()].filter((id) => isIn(b, id) || fresh.has(id)));
   oneOfGuard(qs, chosen);
+  const compactAnswer = compactModeOf(a);
+  const compact = compactForPlan(b, set.ids.has(COMPACT));
+  const legacy = legacyWindow(b);
   const badOnly = only.filter((id) => !set.ids.has(id));
   if (badOnly.length) throw new Error(`--only names part(s) that are not in this update: ${badOnly.join(', ')}`);
   const asks = valueQuestions([...fresh].map((id) => cat.get(id)), x);
@@ -503,7 +532,7 @@ export function cmdUpdate(b) {
   const open = (id) => !isIn(b, id) && !set.unmet(id).length && !skipped.some((s) => s.part === id);
   const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && open(id));
   const newParts = sorted(cat).filter((id) => open(id) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
-  const idle = items.every((it) => it.noop) && b.state.repo.commit === head && !fresh.size;
+  const idle = items.every((it) => it.noop) && b.state.repo.commit === head && !fresh.size && !legacy && !(compact && compactAnswer);
   const steps = stepsFor(b, items, x, new Set(fresh));
   const warns = [...warnings, ...set.warnings, ...items.flatMap((it) => it.plan.warnings)];
   const common = { command: 'update', head, tag, from_tag: b.state.repo.tag, engine_update: false, changes, new_parts: newParts, retired, skipped, unavailable: set.unavailable, added_needed: set.added };
@@ -511,6 +540,7 @@ export function cmdUpdate(b) {
   const lines = [];
   if (changes.length) lines.push('What is new in this release:', ...changesSummary(changes));
   else if (!tag) lines.push('This version has no release tag, so there is no change list.');
+  if (legacy) lines.push("Compaction window: back to Claude Code's auto (400K today).");
   lines.push(...settingLines(settings), ...declinedLines(b, items, x), ...confirmLines(items));
   if (rules.length) lines.push(`Rule and skill text that changes: ${rules.join(', ')}.`);
   if (files.length) lines.push(`${files.length} file change${files.length === 1 ? '' : 's'} in total.`);
@@ -522,7 +552,7 @@ export function cmdUpdate(b) {
   if (idle) lines.push('Everything is up to date.');
 
   if (dry) {
-    const rest = { ...common, mode: 'plan', nothing_to_do: idle, parts: items.map((it) => ({ id: it.entry.id, title: it.entry.title, noop: it.noop, new: fresh.has(it.entry.id) })), rules_changed: rules, settings, files, mcp: mcpOf(items), steps, questions: openQuestions(items, x, answers), summary: lines, warnings: warns };
+    const rest = { ...common, mode: 'plan', nothing_to_do: idle, parts: items.map((it) => ({ id: it.entry.id, title: it.entry.title, noop: it.noop, new: fresh.has(it.entry.id) })), rules_changed: rules, settings, files, mcp: mcpOf(items), steps, questions: openQuestions(items, x, answers), ...(compact && { compact_check: compact }), summary: lines, warnings: warns };
     if (has(a, 'diff')) rest.diffs = diffsOf(items, list(a, 'diff'));
     return ok(rest, lines);
   }
@@ -530,6 +560,8 @@ export function cmdUpdate(b) {
   const questions = openQuestions(targets, x, answers);
   if (questions.length) return ask(questions, lines);
   const { run, res } = execute(b, head, targets, x, { answers });
+  if (legacy) revertSettings(b, [{ key: '/autoCompactWindow', entry: revertEntry(legacy) }], runDirOf(run, b.cfg), res);
+  if (compact && compactAnswer) applyCompactChoice(b, run, compactAnswer, compact.large, res);
   const pending = live.filter((id) => b.state.parts[id]?.at_commit !== head);
   const advance = !pending.length && !res.held.length;
   if (advance) {

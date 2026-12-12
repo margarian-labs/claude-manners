@@ -3,7 +3,7 @@
   "title": "Notify sessions on this PC",
   "question": "sessions",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "Lets your other Claude sessions on this PC send messages into this one (one setting, crossSessionInbound).",
@@ -11,8 +11,8 @@
     "gain": "A handoff can go straight into a running session on this PC. Only sessions on this PC can reach it.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 53,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

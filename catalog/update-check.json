@@ -10,7 +10,7 @@
     "when": "You want to hear about new versions without checking the repo yourself.",
     "gain": "You learn about fixes and new parts. It only tells you: it never pulls or changes anything, and you can turn it off.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 0, "how": "estimated chars/2.6" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
       "disk": "About 4 KB",
       "installs": ["Node.js", "Git"],

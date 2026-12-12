@@ -219,6 +219,21 @@ export function applyOps(settingsPath, ops, { accept = [] } = {}) {
   return { written, skipped };
 }
 
+export function applyEdits(settingsPath, edits) {
+  const doc = readSettings(settingsPath);
+  const written = [];
+  for (const { pointer, value } of edits) {
+    const tokens = toTokens(pointer);
+    const cur = getAt(doc, tokens);
+    if (cur === undefined) continue;
+    if (value === undefined) removeAt(doc, tokens, []);
+    else setAt(doc, tokens, clone(value));
+    written.push({ pointer, value: value === undefined ? absent() : clone(value), prev: clone(cur) });
+  }
+  if (written.length) writeSettings(settingsPath, doc);
+  return { written };
+}
+
 function findHook(doc, e) {
   const event = toTokens(e.pointer)[1];
   const groups = own(doc.hooks, event);
@@ -255,6 +270,15 @@ function revertDoc(doc, entries) {
     const cur = e.match ? (hit ? hit.groups[hit.i].hooks[hit.j] : undefined) : getAt(doc, tokens);
     const atPrev = isAbsent(e.prev) ? cur === undefined : deepEqual(cur, e.prev);
     if (atPrev) { reverted.push(e.pointer); continue; }
+    if (isAbsent(e.value)) {
+      if (cur !== undefined || !setAt(doc, tokens, clone(e.prev))) {
+        conflicts.push({ pointer: e.pointer, expected: e.value, actual: cur === undefined ? absent() : cur });
+        continue;
+      }
+      changed = true;
+      reverted.push(e.pointer);
+      continue;
+    }
     if (cur === undefined || !deepEqual(cur, e.value)) {
       conflicts.push({ pointer: e.pointer, expected: e.value, actual: cur === undefined ? absent() : cur });
       continue;

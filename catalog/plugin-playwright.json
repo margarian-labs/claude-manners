@@ -11,8 +11,8 @@
     "gain": "Claude opens pages, clicks, fills forms and sees the result, instead of guessing how a page behaves.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 0,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

@@ -11,12 +11,12 @@
     "gain": "Bugs get fixed at the cause, not patched by guesswork. After three failed fixes Claude stops and questions the approach.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 45,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 3810,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 29 KB",
       "installs": [],

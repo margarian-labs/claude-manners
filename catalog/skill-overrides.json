@@ -11,8 +11,8 @@
     "gain": "Lighter sessions. Skills that run only when typed still work when you call them.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 0,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

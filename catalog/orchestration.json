@@ -10,8 +10,8 @@
     "when": "When you use -o, or say yes when Claude suggests it for a task that fits. It never starts on its own.",
     "gain": "Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
-      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 1028, "how": "estimated chars/2.6" },
+      "tokens_on_use": { "value": 19520, "how": "estimated chars/2.6" },
       "disk": "About 50 KB",
       "installs": ["Node.js, for the reviewer's read-only hook"],
       "network": "None",

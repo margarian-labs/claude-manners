@@ -11,12 +11,12 @@
     "gain": "PRs a non-technical reader can follow, with the review details kept short and apart.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 84,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 406,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 2 KB",
       "installs": [],

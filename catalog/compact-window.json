@@ -5,43 +5,30 @@
   "parent": null,
   "level": "recommended",
   "default_ticked": false,
-  "condition": "1M model only",
   "card": {
-    "what": "Sets how many tokens a conversation can reach before Claude Code compacts it by itself. Only useful with a model that has a 1M-token window.",
-    "when": "You use a 1M-token model and want compaction to start before the window is full.",
-    "gain": "A smaller window saves usage. The cost: it compacts sooner, so less of the conversation is kept in one go.",
+    "what": "Claude Code compacts near 400K tokens by default. This part checks that no saved setting raised that to 1M, and offers to switch back if one did.",
+    "when": "You use a 1M-token model and want long sessions to stay cheaper.",
+    "gain": "Long sessions use less of your limit: each message re-sends the whole chat, so a session near 400K costs far less per message than one near 900K.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 0, "how": "estimated chars/2.6" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
-      "disk": "Under 1 KB (one setting in settings.json)",
+      "disk": "None. It changes a setting only if you say yes.",
       "installs": [],
       "network": "None",
       "writes_to_projects": []
     },
     "example": null
   },
-  "use_when": "The user asks when or why Claude compacts by itself, or wants the automatic compaction to start earlier or later.",
+  "use_when": "The user asks when or why Claude compacts by itself, or wants long sessions to use less of their usage limit.",
   "always_on": null,
   "needs": [],
   "files": [],
   "settings": [],
   "mcp": [],
   "plugins": [],
-  "values": [
-    {
-      "key": "AUTO_COMPACT_WINDOW",
-      "type": "number",
-      "default": 400000,
-      "ask": "At how many tokens should automatic compaction start? Offer 400000, 600000 or your own number (at least 100000). A smaller window saves usage.",
-      "target": { "setting": "/autoCompactWindow" },
-      "min": 100000,
-      "whole": true
-    }
-  ],
+  "values": [],
   "user_steps": [],
   "machine_steps": [],
-  "verify": [
-    "grep -q autoCompactWindow \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\""
-  ],
+  "verify": [],
   "license": null
 }

@@ -11,12 +11,12 @@
     "gain": "Screens look designed by a person. Your project's own design system is kept and worked inside.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 151,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 3654,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 12 KB",
       "installs": [],

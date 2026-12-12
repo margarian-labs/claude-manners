@@ -3,7 +3,7 @@
   "bypass-mode": "No permission prompts while away, for containers or VMs.",
   "compact-recovery": "Claude keeps your exact words after a compaction.",
   "compact-summary": "Compactions keep your instructions and next steps.",
-  "compact-window": "Compact sooner on 1M-token models to save usage.",
+  "compact-window": "Long sessions compact near 400K, not 1M, to save usage.",
   "contribute": "Send an idea, a bug or a fix to claude-manners with one yes.",
   "core": "Honest answers, small changes, proof before done.",
   "fullscreen": "Claude Code's cleaner fullscreen view.",

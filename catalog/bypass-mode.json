@@ -10,7 +10,7 @@
     "when": "Only in a VM or container. Docs: \"Only use this mode in isolated environments like containers or VMs where Claude Code can't cause damage\".",
     "gain": "With Away mode, Claude runs fully unattended. Without this mode it may stop and wait for you to click.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 0, "how": "estimated chars/2.6" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
       "disk": "About 1 KB",
       "installs": [],
