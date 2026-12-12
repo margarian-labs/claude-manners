@@ -1,6 +1,6 @@
 # Changes
 
-## v2026.12.13.1 - 2026-12-13
+## v2026.12.12.3 - 2026-12-12
 
 - The guide page shows the Margarian Labs mark as its browser tab icon and the Margarian Labs logo in its footer. The README ends with the logo too.
 
