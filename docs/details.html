@@ -523,7 +523,7 @@ html:not(.js) .card__chev { display: none; }
   <div class="container">
     <div class="pack" aria-labelledby="pack-h">
 <h2 id="pack-h">What Core + recommended installs</h2>
-<p class="pack__lead">Pick &ldquo;Core + recommended&rdquo; and you get these 15 parts (16 on Windows). Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>
+<p class="pack__lead">Pick &ldquo;Core + recommended&rdquo; and you get these 16 parts (17 on Windows). Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>
 <h3 class="pack__group">Always installed</h3>
 <ul class="pack__list">
 <li class="pack__item">
@@ -547,15 +547,15 @@ html:not(.js) .card__chev { display: none; }
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-compact-recovery">Compaction recovery</a><span class="pack__pitch">Claude keeps your exact words after a compaction.</span></div>
-<div class="pack__meta"><span>Adds: 1 hook, 2 files</span><span>~0 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: 1 hook, 2 files</span><span>nothing in every session</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-compact-summary">Compaction summary template</a><span class="pack__pitch">Compactions keep your instructions and next steps.</span></div>
-<div class="pack__meta"><span>Adds: 1 hook, 1 file</span><span>~0 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: 1 hook, 1 file</span><span>nothing in every session</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-compact-window">Compaction window</a><span class="pack__pitch">Long sessions compact near 400K, not 1M, to save usage.</span></div>
-<div class="pack__meta"><span>Adds: a check only, nothing written unless you agree</span><span>~0 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: a check only, nothing written unless you agree</span><span>nothing in every session</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-handoff">Handoff</a><span class="pack__pitch">Move a big session into a fresh one, nothing lost.</span></div>
@@ -583,7 +583,7 @@ html:not(.js) .card__chev { display: none; }
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-status-line">Status line</a><span class="pack__pitch">Context size and usage limits under every prompt.</span></div>
-<div class="pack__meta"><span>Adds: 1 setting, 1 file</span><span>~0 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: 1 setting, 1 file</span><span>nothing in every session</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-inbound-sessions">Notify sessions on this PC</a><span class="pack__pitch">Sessions on this PC can message each other.</span></div>
@@ -594,7 +594,11 @@ html:not(.js) .card__chev { display: none; }
 <ul class="pack__list">
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-setting-utf8">Readable text in any language</a><span class="pack__os"> (Windows only)</span><span class="pack__pitch">No garbled text from Python on Windows.</span></div>
-<div class="pack__meta"><span>Adds: 1 setting</span><span>~0 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: 1 setting</span><span>nothing in every session</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><span class="pack__name">Update notice</span><span class="pack__pitch">One line when a new version is out.</span></div>
+<div class="pack__meta"><span>Adds: 1 hook, 2 files</span><span>nothing in every session</span></div>
 </li>
 </ul>
 <p class="pack__total">Together: about 3,912 tokens in every session (estimated).</p>
@@ -1109,7 +1113,7 @@ html:not(.js) .card__chev { display: none; }
 <dl class="facts">
 <div><dt>What it is</dt><dd>Lets your other Claude sessions on this PC send messages into this one (one setting, crossSessionInbound).</dd></div>
 <div><dt>When you need it</dt><dd>When you run several sessions at once and want them to hand work or notices to each other, as a handoff does.</dd></div>
-<div><dt>What you gain</dt><dd>A handoff can go straight into a running session on this PC. Only sessions on this PC can reach it.</dd></div>
+<div><dt>What you gain</dt><dd>A handoff can go straight into a running session on this PC. Sessions that skip permission prompts take these messages without asking you.</dd></div>
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
 </dl>
 </section>
