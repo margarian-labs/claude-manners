@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## v2026.12.12.5 - 2026-12-12
 
 - claude-manners now runs on Linux and macOS as well as Windows. macOS is beta: it is tested by automatic checks, not yet on a real Mac.
 - Hook scripts are executable on Linux and macOS.
