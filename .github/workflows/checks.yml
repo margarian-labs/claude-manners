@@ -61,7 +61,8 @@ jobs:
           which -a bash
           bash --version | head -1
           if [ "$RUNNER_OS" != "Windows" ]; then ls -l /bin/sh; fi
-      - name: START.md and sync skill snippets under zsh
+          if [ "$RUNNER_OS" != "Windows" ] && [ -x /bin/bash ]; then /bin/bash --version | head -1; fi
+      - name: Sync skill snippet and basic checks under zsh
         if: runner.os == 'macOS'
         shell: bash
         run: |

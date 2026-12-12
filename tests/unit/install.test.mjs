@@ -462,9 +462,11 @@ test('move: the same owner stays a no-op and an unchanged untracked file is stil
   assert.deepEqual(adopt.ops.map((o) => [o.kind, o.why]), [['adopt', 'same-as-existing'], ['adopt', 'same-as-existing']]);
 });
 
-test('an identical file without the exec bit is planned as a rewrite (not on Windows)', { skip: process.platform === 'win32' ? 'win32 has no exec bit' : false }, () => {
-  const repoX = path.join(root, 'repo-exec');
-  const cfgX = path.join(root, 'config-exec');
+const NO_EXEC_BIT = process.platform === 'win32' ? 'win32 has no exec bit' : false;
+
+function execFixture(name) {
+  const repoX = path.join(root, `repo-${name}`);
+  const cfgX = path.join(root, `config-${name}`);
   fs.mkdirSync(repoX);
   git(['init', '-q', '-b', 'main'], repoX);
   git(['config', 'core.autocrlf', 'false'], repoX);
@@ -474,12 +476,49 @@ test('an identical file without the exec bit is planned as a rewrite (not on Win
   git(['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'x'], repoX);
   const e = entry('execp', { files: [{ src: 'payload/hooks/x.sh', dest: 'claude-manners/hooks/x.sh', mode: 'managed' }] });
   const dest = path.join(cfgX, 'claude-manners', 'hooks', 'x.sh');
+  const st = emptyState();
+  const commitX = headCommit(repoX);
+  const run = newRun(st, 'apply', null, commitX, cfgX);
+  save(st, cfgX);
+  const ctx = { repo: repoX, commit: commitX, configDir: cfgX, state: st, values: {}, runDir: runDirOf(run, cfgX), merge };
+  return { cfgX, e, dest, st, ctx };
+}
+const opsOf = (plan) => plan.ops.map((o) => [o.kind, o.why]);
+
+test('an identical file without the exec bit is planned as a rewrite (not on Windows)', { skip: NO_EXEC_BIT }, () => {
+  const { cfgX, e, dest, ctx } = execFixture('exec');
   write('claude-manners/hooks/x.sh', 'echo x\n', cfgX);
   fs.chmodSync(dest, 0o644);
-  const ctx = { repo: repoX, commit: headCommit(repoX), configDir: cfgX, state: emptyState(), values: {}, merge };
-  assert.deepEqual(planPart(e, ctx).ops.map((o) => [o.kind, o.why]), [['write', 'fix-mode']]);
+  assert.deepEqual(opsOf(planPart(e, ctx)), [['write', 'fix-mode']]);
   fs.chmodSync(dest, 0o755);
-  assert.deepEqual(planPart(e, ctx).ops.map((o) => [o.kind, o.why]), [['adopt', 'same-as-existing']]);
+  assert.deepEqual(opsOf(planPart(e, ctx)), [['adopt', 'same-as-existing']]);
+});
+
+test('applying a fix-mode rewrite sets the exec bit and the next plan has no write (not on Windows)', { skip: NO_EXEC_BIT }, () => {
+  const { cfgX, e, dest, ctx } = execFixture('exec-apply');
+  write('claude-manners/hooks/x.sh', 'echo x\n', cfgX);
+  fs.chmodSync(dest, 0o644);
+  applyPlan(planPart(e, ctx), ctx);
+  assert.ok((fs.statSync(dest).mode & 0o111) !== 0);
+  assert.equal(planPart(e, ctx).ops.some((o) => o.kind === 'write'), false);
+});
+
+test('a tracked identical file whose exec bit was removed later is left alone (not on Windows)', { skip: NO_EXEC_BIT }, () => {
+  const { e, dest, ctx } = execFixture('exec-tracked');
+  applyPlan(planPart(e, ctx), ctx);
+  fs.chmodSync(dest, 0o644);
+  const plan = planPart(e, ctx);
+  assert.equal(plan.ops.some((o) => o.kind === 'write'), false);
+  assert.equal(plan.unchanged, 1);
+});
+
+test('a symlink to an identical file without the exec bit gets no fix-mode rewrite (not on Windows)', { skip: NO_EXEC_BIT }, () => {
+  const { cfgX, e, dest, ctx } = execFixture('exec-link');
+  write('elsewhere/x.sh', 'echo x\n', cfgX);
+  fs.chmodSync(path.join(cfgX, 'elsewhere', 'x.sh'), 0o644);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.symlinkSync(path.join(cfgX, 'elsewhere', 'x.sh'), dest);
+  assert.equal(planPart(e, ctx).ops.some((o) => o.why === 'fix-mode'), false);
 });
 
 const NOTE = 'Line one\n<!-- if part:extra -->\nExtra line\n<!-- endif -->\n<!-- if !part:extra -->\nNo extra\n<!-- endif -->\nDone\n';

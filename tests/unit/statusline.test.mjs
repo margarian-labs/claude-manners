@@ -89,3 +89,24 @@ test('the status line works without jq and with only the tools it needs', { skip
   assert.equal(fs.existsSync(path.join(dir, 'jq')), false);
   expectLine(runLine(home, input, dir));
 });
+
+test('an away state older than 72 hours is not shown', { skip: BASH ? false : 'no bash' }, () => {
+  const { home, input } = setup();
+  const file = path.join(home, '.claude', 'claude-manners', 'state', 'away', 'sl-test-1.json');
+  fs.writeFileSync(file, JSON.stringify({ since: new Date(Date.now() - 4 * 86400e3).toISOString(), cwd: '', cap: 85, plan: false }));
+  const r = runLine(home, input);
+  assert.equal(r.status, 0, r.stderr);
+  assert.doesNotMatch(r.stdout.replace(/\x1b\[[0-9;]*m/g, ''), /away/);
+});
+
+test('the compaction count follows lines added to the transcript', { skip: BASH ? false : 'no bash' }, () => {
+  const { home, input } = setup();
+  const plain = (r) => {
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.replace(/\x1b\[[0-9;]*m/g, '');
+  };
+  assert.match(plain(runLine(home, input)), /2 compacts/);
+  fs.appendFileSync(path.join(home, 'transcript.jsonl'), '{"type":"system","subtype":"compact_boundary"}\n');
+  assert.match(plain(runLine(home, input)), /3 compacts/);
+  assert.match(plain(runLine(home, input)), /3 compacts/);
+});

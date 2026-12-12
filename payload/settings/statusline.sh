@@ -126,7 +126,8 @@ fmt_limit() {  # label pct reset-epoch -> "5h 42% · ↻ 2h14m"
 seg_lim5=$(fmt_limit 5h "$lim5_pct" "$lim5_rst")
 seg_lim7=$(fmt_limit 7d "$lim7_pct" "$lim7_rst")
 
-lc() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+if (( BASH_VERSINFO[0] >= 4 )); then lc() { printf -v "$1" '%s' "${2,,}"; }
+else lc() { printf -v "$1" '%s' "$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')"; }; fi
 to_epoch() {
   local out ts=$1
   out=$(date -d "$ts" +%s 2>/dev/null) && [[ "$out" =~ ^[0-9]+$ ]] && { printf '%s' "$out"; return; }
@@ -142,10 +143,11 @@ if [[ -f "$accts_file" ]]; then
   cfg="${CLAUDE_CONFIG_DIR:-$HOME}"
   email=$(grep -o -m1 '"emailAddress": *"[^"]*"' "${cfg//\\//}/.claude.json" 2>/dev/null)
   email="${email%\"}"; email="${email##*\"}"
-  email_lc=$(lc "$email")
+  lc email_lc "$email"
+  lc m1_lc "$ACCT1_MATCH"; lc m2_lc "$ACCT2_MATCH"
   if [[ -z "$email" ]]; then seg_acct=""
-  elif [[ -n "$ACCT1_MATCH" && "$email_lc" == $(lc "$ACCT1_MATCH") ]]; then seg_acct="${!ACCT1_COLOR}${ACCT1_LABEL}${RST}"
-  elif [[ -n "$ACCT2_MATCH" && "$email_lc" == $(lc "$ACCT2_MATCH") ]]; then seg_acct="${!ACCT2_COLOR}${ACCT2_LABEL}${RST}"
+  elif [[ -n "$ACCT1_MATCH" && "$email_lc" == $m1_lc ]]; then seg_acct="${!ACCT1_COLOR}${ACCT1_LABEL}${RST}"
+  elif [[ -n "$ACCT2_MATCH" && "$email_lc" == $m2_lc ]]; then seg_acct="${!ACCT2_COLOR}${ACCT2_LABEL}${RST}"
   else seg_acct="$email"; fi
 fi
 
@@ -172,8 +174,10 @@ level_color() {  # 1 calm .. 4 aggressive
   case $1 in 1) printf '%s' "$CALM" ;; 2) printf '%s' "$GREEN" ;; 3) printf '%s' "$ORANGE" ;; 4) printf '%s' "$RED" ;; *) printf '%s' "$GRAY" ;; esac
 }
 model="${model%% (*}"   # drop context-size suffix, e.g. "Opus 5 (1M context)"
-case "$(lc "$model")" in *haiku*) mlvl=1 ;; *sonnet*) mlvl=2 ;; *opus*) mlvl=3 ;; *fable*) mlvl=4 ;; *) mlvl=0 ;; esac
-case "$(lc "$effort")" in low) elvl=1 ;; medium) elvl=2 ;; high) elvl=3 ;; xhigh|max) elvl=4 ;; *) elvl=0 ;; esac
+lc model_lc "$model"
+case "$model_lc" in *haiku*) mlvl=1 ;; *sonnet*) mlvl=2 ;; *opus*) mlvl=3 ;; *fable*) mlvl=4 ;; *) mlvl=0 ;; esac
+lc effort_lc "$effort"
+case "$effort_lc" in low) elvl=1 ;; medium) elvl=2 ;; high) elvl=3 ;; xhigh|max) elvl=4 ;; *) elvl=0 ;; esac
 seg_model="$(level_color $mlvl)$model$RST"
 [[ -n "$effort" ]] && seg_model+=" ${GRAY}·${RST} $(level_color $elvl)$effort$RST"
 

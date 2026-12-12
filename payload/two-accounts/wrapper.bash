@@ -2,8 +2,6 @@
 claude() {
   local second_flag='{{SECOND_FLAG}}' second_dir='{{SECOND_DIR}}'
   local a second= after= rest=() rc
-  local home=$HOME cfg
-  if command -v cygpath >/dev/null 2>&1; then home=$(cygpath -m "$USERPROFILE"); cfg="${USERPROFILE}\\${second_dir}"; else cfg="$home/$second_dir"; fi
   for a in "$@"; do
     if [ -z "$after" ] && [ "$a" = "$second_flag" ]; then second=1; continue; fi
     [ "$a" = "--" ] && after=1
@@ -13,6 +11,8 @@ claude() {
     command claude "$@"
     return
   fi
+  local home=$HOME cfg
+  if command -v cygpath >/dev/null 2>&1; then home=$(cygpath -m "$USERPROFILE"); cfg="${USERPROFILE}\\${second_dir}"; else cfg="$home/$second_dir"; fi
   if ! command -v node >/dev/null 2>&1; then
     echo "[claude accounts] node not found on PATH; second profile not launched" >&2
     return 1

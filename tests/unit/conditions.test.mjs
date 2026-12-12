@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { check, defaultRun, runVerify, makeFableAccess, makeSecondProfile, makeMemohopperConnected, makeWhich, defaultCtx } from '../../sync/lib/conditions.mjs';
 
 const ctx = (o = {}) => ({
@@ -141,7 +142,9 @@ test('defaultRun starts an npm-style claude shim (no claude.exe) and passes ever
   }
 });
 
-test('runVerify gives the command the config folder, but a child program sees it only when it was exported before', { skip: process.platform !== 'win32' || !gitBashDir() }, () => {
+const hasBash = () => (process.platform === 'win32' ? Boolean(gitBashDir()) : spawnSync('bash', ['-c', 'true']).status === 0);
+
+test('runVerify gives the command the config folder, but a child program sees it only when it was exported before', { skip: !hasBash() }, () => {
   const cfg = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-verify-'));
   try {
     const env = { ...process.env };
