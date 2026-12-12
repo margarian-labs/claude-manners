@@ -81,3 +81,4 @@ Show the person the issue text and the full diff. Ask one yes. Send it: `gh issu
 - Send anything without the person's yes.
 - Include secrets, tokens, keys or personal data.
 - Run `git credential fill` yourself, or print, copy or pass the GitHub token. Only the script reads it.
+
