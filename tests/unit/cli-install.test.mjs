@@ -74,7 +74,7 @@ before(() => {
   env.putPart(entryV2('fullscreen', { settings: ['payload/settings/fragments/fullscreen.json'] }), { 'payload/settings/fragments/fullscreen.json': JSON.stringify({ env: { CLAUDE_FULL: '1', CLAUDE_FULL_B: '1' } }) });
   env.putPart(entryV2('setting-utf8', { default_ticked: true, settings: ['payload/settings/fragments/setting-utf8.json'] }), { 'payload/settings/fragments/setting-utf8.json': JSON.stringify({ env: { PYTHONUTF8: '1' } }) });
   env.putPart(JSON.parse(fs.readFileSync(path.join(PROJECT, 'catalog', 'skill-overrides.json'), 'utf8')));
-  env.write('catalog/cards/pitches.json', JSON.stringify({ 'update-check': 'One line when a new version is out.', 'skill-clarify': 'Every open choice settled before work starts.', 'setting-utf8': 'No garbled text from Python on Windows.', orchestration: 'Big tasks split over cheap Haiku workers.' }));
+  env.write('catalog/cards/pitches.json', JSON.stringify({ 'update-check': 'One line when a new version is out.', 'skill-clarify': 'Every open choice settled before work starts.', 'setting-utf8': 'No garbled text from Python on Windows.', orchestration: 'Big tasks split over cheap Haiku workers.', 'skill-research': '   ' }));
   head = env.release('fixture catalog', 'v2026.12.09.1');
   clone = env.cloneAt(head);
 });
@@ -589,4 +589,11 @@ test('install records every recommended part as seen, even when it is left out',
   const dir = fresh();
   ok(cli(dir, ['install', '--choice', 'core-only']));
   assert.deepEqual(stateOf(dir).seen_recommended, ['skill-clarify']);
+});
+
+test('catalog treats a blank pitch as no pitch', () => {
+  const j = ok(cli(fresh(), ['catalog']));
+  const row = j.questions.find((q) => q.id === 'coding-skills').parts.find((p) => p.id === 'skill-research');
+  assert.equal(row.pitch, null);
+  assert.equal(row.preview.split('\n')[1], 'Does one small thing for the person.');
 });

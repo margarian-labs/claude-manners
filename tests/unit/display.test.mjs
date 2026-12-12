@@ -147,3 +147,23 @@ test('every real part gives a preview of at most 8 lines that carries its pitch'
     assert.ok(t.split('\n')[1] === pitches[id], id);
   }
 });
+
+test('previewCard: the network line is hidden for plain None and shown when None has an exception', () => {
+  const base = prow().card;
+  const withNet = (network) => ({ ...base, cost: { ...base.cost, network } });
+  assert.ok(!previewCard(prow({ card: withNet('None') })).includes('Network:'));
+  assert.ok(!previewCard(prow({ card: withNet('None. Local only.') })).includes('Network:'));
+  assert.ok(previewCard(prow({ card: withNet('None, except Wikimedia photos') })).includes('Network: None, except Wikimedia photos'));
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const real = loadCatalog(root).get('skill-real-design');
+  const t = previewCard({ title: real.title, pitch: null, level: real.level, card: real.card });
+  assert.ok(t.includes('Network: None, except library photos from Wikimedia Commons when a build saves them'));
+  assert.ok(t.split('\n').length <= 8);
+});
+
+test('previewCard: a token with angle brackets is wrapped in backticks', () => {
+  const base = prow().card;
+  const card = { ...base, cost: { ...base.cost, writes_to_projects: ['docs/specs/<date>-<topic>-design.md', 'notes.md'] } };
+  assert.equal(previewCard(prow({ card })).split('\n').at(-1), 'Costs: Not measured. Writes to projects: `docs/specs/<date>-<topic>-design.md`; notes.md.');
+  assert.equal(previewCard(prow({ pitch: 'Use <id> to add.' })).split('\n')[1], 'Use `<id>` to add.');
+});

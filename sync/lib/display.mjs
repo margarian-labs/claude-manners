@@ -116,19 +116,25 @@ export function partCard(e) {
 
 const stripDot = (s) => s.replace(/\.+$/, '');
 
+const wrapAngles = (s) => s.replace(/\S*<[^<>\s]*>\S*/g, (t) => {
+  if (t.startsWith('`')) return t;
+  const tail = /[;,.:]+$/.exec(t)?.[0] ?? '';
+  return `\`${t.slice(0, t.length - tail.length)}\`${tail}`;
+});
+
 export function previewCard({ title, pitch, level, card }) {
   const cost = card.cost;
   const bits = [
     cost.disk,
     cost.installs.length ? `Installs ${cost.installs.join(', ')}` : '',
-    /^none/i.test(cost.network) ? '' : `Network: ${cost.network}`,
+    /^none/i.test(cost.network) && !/except/i.test(cost.network) ? '' : `Network: ${cost.network}`,
     cost.writes_to_projects.length ? `Writes to projects: ${cost.writes_to_projects.join('; ')}` : '',
   ].filter(Boolean).map(stripDot);
   const out = [`**${title}**`, pitch || card.what, ''];
   if (level === 'recommended') out.push('Recommended');
   out.push(`When: ${card.when}`);
   if (bits.length) out.push(`Costs: ${bits.join('. ')}.`);
-  return out.join('\n');
+  return wrapAngles(out.join('\n'));
 }
 
 export function choicePreview(title, rows) {

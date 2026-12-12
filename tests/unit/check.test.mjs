@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { doubleShipped } from '../../owner/check.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { doubleShipped, pitchProblems } from '../../owner/check.mjs';
 
 const part = (id, question, dests, settings = []) => ({ id, question, files: dests.map((dest) => ({ dest })), settings });
 const qs = (kind) => new Map([['sessions', { id: 'sessions', kind }]]);
@@ -31,4 +35,20 @@ test('doubleShipped: without questions the old behavior stays', () => {
 test('doubleShipped: a third part outside the one-of question is still reported', () => {
   const entries = [part('a', 'sessions', ['x.md']), part('b', 'sessions', ['x.md']), part('c', 'other', ['x.md'])];
   assert.deepEqual(doubleShipped(entries, qs('one-of')), ['file x.md is shipped by both a and c']);
+});
+
+test('pitchProblems: a broken pitches file gives one clear message, a missing file the missing parts', async () => {
+  const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-check-'));
+  try {
+    fs.cpSync(path.join(project, 'sync', 'lib'), path.join(dir, 'sync', 'lib'), { recursive: true });
+    assert.deepEqual(await pitchProblems(dir, ['a', 'b']), ['pitches: missing pitch for a', 'pitches: missing pitch for b']);
+    fs.mkdirSync(path.join(dir, 'catalog', 'cards'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'catalog', 'cards', 'pitches.json'), '{ nope');
+    assert.deepEqual(await pitchProblems(dir, ['a', 'b']), ['pitches: catalog/cards/pitches.json is not valid JSON']);
+    fs.writeFileSync(path.join(dir, 'catalog', 'cards', 'pitches.json'), JSON.stringify({ a: 'One.' }));
+    assert.deepEqual(await pitchProblems(dir, ['a', 'b']), ['pitches: missing pitch for b']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

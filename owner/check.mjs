@@ -19,6 +19,19 @@ export function readCatalog(repoDir) {
     .map((n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')));
 }
 
+export async function pitchProblems(repoDir, ids) {
+  const { loadPitches, validatePitches } = await loadLib(repoDir, 'catalog.mjs');
+  const file = path.join(repoDir, 'catalog', 'cards', 'pitches.json');
+  if (fs.existsSync(file)) {
+    try {
+      JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      return ['pitches: catalog/cards/pitches.json is not valid JSON'];
+    }
+  }
+  return validatePitches(loadPitches(repoDir), ids);
+}
+
 export async function checkSite(repoDir, fix) {
   if (!fs.existsSync(path.join(repoDir, 'owner', 'site', 'page.html'))) return { ok: true, details: ['no guide page sources'] };
   const errs = await problems(repoDir);
@@ -91,10 +104,7 @@ async function steps(repoDir, fixSite) {
     for (const [id, e] of catalog) for (const m of validateEntry(e, ids)) out.push(`${id}: ${m}`);
     return [...out, ...validateCatalog(catalog, loadQuestions(repoDir))];
   });
-  await run('pitch lines valid', async () => {
-    const { loadPitches, validatePitches } = await loadLib(repoDir, 'catalog.mjs');
-    return validatePitches(loadPitches(repoDir), entries.map((e) => e.id));
-  });
+  await run('pitch lines valid', () => pitchProblems(repoDir, entries.map((e) => e.id)));
   await run('catalog src paths exist', () => missingSrc(entries, repoDir));
   await run('no file or settings fragment shipped by two parts', async () => {
     const { loadQuestions } = await loadLib(repoDir, 'catalog.mjs');

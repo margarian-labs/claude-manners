@@ -6,6 +6,7 @@ import { renderEntry } from './entry.mjs';
 import { findCollisions } from './install.mjs';
 import { ENTRY_POINT, GUEST } from './layout.mjs';
 import { headCommit, showFileAt } from './repo.mjs';
+import { catalogAt } from './rollback.mjs';
 import { installedIds } from './state.mjs';
 import { mergedValues } from './values.mjs';
 import { CORE, ENGINE, ask, baseX, condCtx, crashGuard, engineItem, execute, fetchHead, finalize, has, list, loadCat, ok, one, order, pairs, planPartItem, resLines, riskQuestion, stepsOf, tagAt, uniq, updateEngine, withEntries } from './cli.mjs';
@@ -19,6 +20,13 @@ const TRY_LINE_ORCH = 'Try it first: ask Claude to explain a change before it is
 
 const isIn = (b, id) => b.state.parts[id]?.installed === true;
 const recommendedIds = (cat) => [...cat.values()].filter((e) => e.level === 'recommended').map((e) => e.id);
+const recommendedAtInstall = (b) => {
+  try {
+    return [...catalogAt(b.repo, b.state.repo.commit).values()].filter((e) => e.level === 'recommended').map((e) => e.id);
+  } catch {
+    return [];
+  }
+};
 const reqs = (e) => [...(e.parent ? [e.parent] : []), ...e.needs.filter((n) => n.startsWith('part:')).map((n) => n.slice(5))];
 const sorted = (ids) => [...PART_IDS].filter((id) => ids.has(id));
 const readAt = (b, head, file) => {
@@ -319,7 +327,8 @@ export function cmdInstall(b) {
 
 function partRow(b, e, unmet, pitches) {
   const u = unmet(e.id);
-  const pitch = pitches[e.id] ?? null;
+  const given = pitches[e.id];
+  const pitch = typeof given === 'string' && given.trim() ? given : null;
   return {
     id: e.id, title: e.title, question: e.question, level: e.level, default_ticked: e.default_ticked, parent: e.parent, condition: e.condition ?? null, card: e.card, use_when: e.use_when,
     installed: isIn(b, e.id), available: !u.length, unmet_needs: u, needs_parts: e.needs.filter((n) => n.startsWith('part:')).map((n) => n.slice(5)),
@@ -409,6 +418,7 @@ export function cmdUpdate(b) {
   const settings = settingsOf(items, x);
   const seen = new Set(b.state.seen);
   const offered = new Set(b.state.seen_recommended);
+  if (!offered.size && b.state.seen.length) for (const id of recommendedAtInstall(b)) offered.add(id);
   const open = (id) => !isIn(b, id) && !set.unmet(id).length && !skipped.some((s) => s.part === id);
   const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && open(id));
   const newParts = sorted(cat).filter((id) => open(id) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));

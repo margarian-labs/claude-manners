@@ -28,11 +28,11 @@ Node 18+ ESM, no npm dependencies. Every write goes through `lib/fsx.mjs`. Windo
   "mcp": { "<name>": { "part": "<id>", "prev": { "$absent": true } } },
   "steps": [ { "part": "<id>", "index": 0, "at": "ISO" } ],
   "seen": [ "<partId of every part the catalog had at the last full sync>" ],
-  "seen_recommended": [ "<partId of every recommended part at the last full sync>" ],
+  "seen_recommended": [ "<partId of every recommended part at the last applied install or update>" ],
   "runs": [ { "id": "<runId>", "kind": "apply|rollback|remove", "at": "ISO", "from": "<sha>", "to": "<sha>", "status": "started|done|rolled-back", "backup": "<dir>", "undoes": ["<runId>"] } ]
 }
 ```
-`runId` = `yyyymmdd-hhmmss`. A run is `started` until it finishes; a run found `started` on the next command is a crash: the tool asks (`--crash finish`, or `rollback --crashed`). `steps` lists the machine steps the person ran (`steps --done`). `seen` makes `update` offer only parts that did not exist at the last full sync. `seen_recommended` lists the recommended parts the person was already offered: `update` offers a recommended part that is not installed and not in it once, with `now_recommended: true`. `facts` caches `fable_access` for a week.
+`runId` = `yyyymmdd-hhmmss`. A run is `started` until it finishes; a run found `started` on the next command is a crash: the tool asks (`--crash finish`, or `rollback --crashed`). `steps` lists the machine steps the person ran (`steps --done`). `seen` makes `update` offer only parts that did not exist at the last full sync. `seen_recommended` holds every recommended id at the last applied install or update: `update` offers a recommended part that is not installed and not in it once, with `now_recommended: true`. A state without it (installed before the field existed) starts from the recommended ids of the commit it was installed at. `facts` caches `fable_access` for a week.
 
 ## Modules (lib/)
 - `fsx.mjs`: `configDir`, `assertAllowed` (test-mode path guard), `hashFile`, `hashBuffer`, `hashTree`, `walk`, `readJson`, `writeFileAtomic`, `writeJsonAtomic` (temp file + rename), `copyAtomic`, `relInside`, `backupFile(runDir, abs, cfg)`, `removeFile` (prunes empty folders), `journal(runDir, event)`, `readJournal`.

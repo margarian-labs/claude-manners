@@ -406,3 +406,20 @@ test('a recommended part named in --parts is added and offered no more', () => {
   assert.equal(stateOf(dir).parts['status-line'].installed, true);
   assert.deepEqual(ok(cli(dir, ['update', '--plan'])).new_parts, []);
 });
+
+test('an old state without seen_recommended is offered only the parts that became recommended since its install', () => {
+  const dir = path.join(env.root, `cfg-${++n}`);
+  fs.mkdirSync(dir, { recursive: true });
+  env.cloneAt(c4);
+  ok(cli(dir, ['install', '--choice', 'core-only']));
+  const file = path.join(dir, 'claude-manners', 'state', 'state.json');
+  const old = JSON.parse(fs.readFileSync(file, 'utf8'));
+  delete old.seen_recommended;
+  fs.writeFileSync(file, JSON.stringify(old));
+  assert.equal(stateOf(dir).parts['skill-clarify'], undefined);
+  assert.deepEqual(ok(cli(dir, ['update', '--plan'])).new_parts, []);
+  to(c5);
+  const plan = ok(cli(dir, ['update', '--plan']));
+  assert.deepEqual(plan.new_parts.map((p) => p.id), ['status-line']);
+  assert.equal(plan.new_parts[0].now_recommended, true);
+});
