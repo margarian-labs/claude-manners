@@ -74,6 +74,7 @@ before(() => {
   env.putPart(entryV2('fullscreen', { settings: ['payload/settings/fragments/fullscreen.json'] }), { 'payload/settings/fragments/fullscreen.json': JSON.stringify({ env: { CLAUDE_FULL: '1', CLAUDE_FULL_B: '1' } }) });
   env.putPart(entryV2('setting-utf8', { default_ticked: true, settings: ['payload/settings/fragments/setting-utf8.json'] }), { 'payload/settings/fragments/setting-utf8.json': JSON.stringify({ env: { PYTHONUTF8: '1' } }) });
   env.putPart(JSON.parse(fs.readFileSync(path.join(PROJECT, 'catalog', 'skill-overrides.json'), 'utf8')));
+  env.write('catalog/cards/pitches.json', JSON.stringify({ 'update-check': 'One line when a new version is out.', 'skill-clarify': 'Every open choice settled before work starts.', 'setting-utf8': 'No garbled text from Python on Windows.', orchestration: 'Big tasks split over cheap Haiku workers.' }));
   head = env.release('fixture catalog', 'v2026.12.09.1');
   clone = env.cloneAt(head);
 });
@@ -99,6 +100,13 @@ test('catalog lists the questions, choices, availability and first run', () => {
   for (const k of ['id', 'title', 'level', 'default_ticked', 'parent', 'card', 'use_when', 'installed', 'available', 'unmet_needs', 'needs_parts', 'values']) assert.ok(k in row, k);
   assert.equal(row.installed, false);
   assert.equal(row.available, true);
+  for (const k of ['pitch', 'preview']) assert.ok(k in row, k);
+  assert.equal(row.pitch, 'Every open choice settled before work starts.');
+  assert.equal(row.preview, ['**Part skill-clarify**', 'Every open choice settled before work starts.', '', 'Recommended', 'When: Used when the person asks for it.', 'Costs: Not measured.'].join('\n'));
+  assert.equal(planning.parts[1].pitch, 'Big tasks split over cheap Haiku workers.');
+  const bare = j.questions.find((q) => q.id === 'coding-skills').parts.find((p) => p.id === 'tidy');
+  assert.equal(bare.pitch, null);
+  assert.equal(bare.preview.split('\n')[1], 'Does one small thing for the person.');
   assert.deepEqual(j.questions.find((q) => q.id === 'planning').parts[1].needs_parts, []);
   assert.deepEqual(j.questions.find((q) => q.id === 'coding-skills').parts.find((p) => p.id === 'tidy').needs_parts, ['part:orchestration'].map((s) => s.slice(5)));
   const cron = j.questions.find((q) => q.id === 'cc-settings').parts.find((p) => p.id === 'setting-no-cron');
@@ -111,6 +119,18 @@ test('catalog lists the questions, choices, availability and first run', () => {
   assert.ok(j.questions[0].parts.length >= 0);
   assert.equal(has(dir, 'claude-manners'), false);
   assert.ok(j.warnings.every((w) => !/skipped:/.test(w)), j.warnings.join('|'));
+});
+
+test('catalog gives a preview for each install choice, without core and the engine', () => {
+  const j = ok(cli(fresh(), ['catalog']));
+  assert.deepEqual(Object.keys(j.choice_previews), ['core-recommended', 'core-only']);
+  assert.equal(j.choice_previews['core-only'], ['**Core only**', '- Part update-check: One line when a new version is out.'].join('\n'));
+  assert.equal(j.choice_previews['core-recommended'], [
+    '**Core + recommended**',
+    '- Part update-check: One line when a new version is out.',
+    '- Part skill-clarify: Every open choice settled before work starts.',
+    '- Part setting-utf8: No garbled text from Python on Windows.',
+  ].join('\n'));
 });
 
 test('install core-only writes core, the engine and update-check only', () => {

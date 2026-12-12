@@ -1,7 +1,7 @@
-import { PART_IDS, PART_QUESTIONS } from './catalog.mjs';
+import { PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
-import { unifiedDiff } from './display.mjs';
+import { choicePreview, previewCard, unifiedDiff } from './display.mjs';
 import { renderEntry } from './entry.mjs';
 import { findCollisions } from './install.mjs';
 import { ENTRY_POINT, GUEST } from './layout.mjs';
@@ -315,30 +315,36 @@ export function cmdInstall(b) {
     [`Installed ${rows.length} part${rows.length === 1 ? '' : 's'}: ${rows.map((e) => e.id).join(', ')}.`, ...skippedLines(skipped, cat), ...resLines(res)]);
 }
 
-function partRow(b, e, unmet) {
+function partRow(b, e, unmet, pitches) {
   const u = unmet(e.id);
+  const pitch = pitches[e.id] ?? null;
   return {
     id: e.id, title: e.title, question: e.question, level: e.level, default_ticked: e.default_ticked, parent: e.parent, condition: e.condition ?? null, card: e.card, use_when: e.use_when,
     installed: isIn(b, e.id), available: !u.length, unmet_needs: u, needs_parts: e.needs.filter((n) => n.startsWith('part:')).map((n) => n.slice(5)),
     values: e.values.map((v) => Object.fromEntries(['key', 'ask', 'type', 'default', 'options', 'min', 'max', 'whole'].filter((k) => k in v).map((k) => [k, v[k]]))),
+    pitch,
+    preview: previewCard({ title: e.title, pitch, level: e.level, card: e.card }),
   };
 }
 
 export function cmdCatalog(b) {
   const head = headCommit(b.repo);
   const { cat, questions, warnings } = loadCat(b, head);
+  const pitches = pitchesAt(b.repo, head);
   const base = ALWAYS.map((id) => [id, 'always']);
   const { unmet, warnings: more } = resolve(b, cat, [], new Map());
-  const rows = (ids) => ids.filter((id) => cat.has(id)).map((id) => partRow(b, cat.get(id), unmet));
+  const rows = (ids) => ids.filter((id) => cat.has(id)).map((id) => partRow(b, cat.get(id), unmet, pitches));
   const choices = Object.fromEntries(['core-recommended', 'core-only'].map((c) => [c, sorted(resolve(b, cat, base, wanted(c, cat, [])).ids)]));
   const qs = [...questions.values()].map((q) => ({ id: q.id, title: q.title, order: q.order, kind: q.kind, intro: q.intro, parts: rows(PART_QUESTIONS[q.id] ?? []) }));
+  const withoutAlways = (c) => rows(choices[c].filter((id) => !ALWAYS.includes(id)));
+  const choice_previews = { 'core-recommended': choicePreview('Core + recommended', withoutAlways('core-recommended')), 'core-only': choicePreview('Core only', withoutAlways('core-only')) };
   const unavailable = sorted(cat).map((id) => ({ id, unmet: unmet(id) })).filter((u) => u.unmet.length);
   const mark = (p) => (p.installed ? 'installed' : !p.available ? 'n/a' : p.level === 'recommended' || p.default_ticked ? 'x' : ' ');
   const lines = qs.flatMap((q) => [`${q.title}:`, ...q.parts.map((p) => `  [${mark(p)}] ${p.id} - ${p.title}`)]);
   const outside = rows(PART_QUESTIONS.outside);
   if (outside.length) lines.push('Outside the questions:', ...outside.map((p) => `  [${mark(p)}] ${p.id} - ${p.title}`));
   return ok({
-    command: 'catalog', head, tag: tagAt(b, head), first_run: !installedIds(b.state).some((id) => id !== ENGINE), core: ALWAYS.filter((id) => cat.has(id)), outside, choices, questions: qs, unavailable, warnings: [...warnings, ...more],
+    command: 'catalog', head, tag: tagAt(b, head), first_run: !installedIds(b.state).some((id) => id !== ENGINE), core: ALWAYS.filter((id) => cat.has(id)), outside, choices, choice_previews, questions: qs, unavailable, warnings: [...warnings, ...more],
   }, lines);
 }
 
@@ -362,6 +368,7 @@ export function cmdUpdate(b) {
   const { cat, questions: qs, warnings } = loadCat(b, head);
   const x = baseX(b);
   const tag = tagAt(b, head);
+  const pitches = pitchesAt(b.repo, head);
   const eng = engineItem(b, head, cat, x);
   if (eng) {
     if (!dry) return updateEngine(b, head, x, eng);
@@ -399,7 +406,7 @@ export function cmdUpdate(b) {
   const rules = files.filter((f) => f.action === 'write' && f.dest.endsWith('.md') && (f.dest === ENTRY_POINT || /^(skills|agents)\//.test(f.dest))).map((f) => f.dest);
   const settings = settingsOf(items, x);
   const seen = new Set(b.state.seen);
-  const newParts = sorted(cat).filter((id) => !isIn(b, id) && !seen.has(id) && !set.unmet(id).length && !skipped.some((s) => s.part === id)).map((id) => ({ ...partRow(b, cat.get(id), set.unmet), selected: fresh.has(id) }));
+  const newParts = sorted(cat).filter((id) => !isIn(b, id) && !seen.has(id) && !set.unmet(id).length && !skipped.some((s) => s.part === id)).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id) }));
   const idle = items.every((it) => it.noop) && b.state.repo.commit === head && !fresh.size;
   const steps = stepsFor(b, items, x, new Set(fresh));
   const warns = [...warnings, ...set.warnings, ...items.flatMap((it) => it.plan.warnings)];

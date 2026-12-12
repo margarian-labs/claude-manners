@@ -367,3 +367,41 @@ export function validateCatalog(catalog, questions) {
 export function missingParts(catalog) {
   return [...PART_IDS].filter((id) => !catalog.has(id)).sort();
 }
+
+export const PITCH_MAX = 70;
+
+const PITCH_FILE = 'catalog/cards/pitches.json';
+
+export function validatePitches(pitches, ids) {
+  if (!isObj(pitches)) return ['pitches: must be an object'];
+  const known = [...ids];
+  const errs = [];
+  for (const id of known) if (typeof pitches[id] !== 'string') errs.push(`pitches: missing pitch for ${id}`);
+  for (const id of Object.keys(pitches)) if (!known.includes(id)) errs.push(`pitches: unknown part ${id}`);
+  for (const id of known) {
+    const p = pitches[id];
+    if (typeof p !== 'string') continue;
+    if (!p.trim()) errs.push(`pitches: ${id} is empty`);
+    else if (p.length > PITCH_MAX) errs.push(`pitches: ${id} is longer than ${PITCH_MAX} characters`);
+    if (DASH_RE.test(p)) errs.push(`pitches: ${id} has an em or en dash`);
+  }
+  return errs;
+}
+
+function parsePitches(read) {
+  try {
+    const p = JSON.parse(read());
+    return isObj(p) ? p : {};
+  } catch {
+    return {};
+  }
+}
+
+export function pitchesAt(repo, commit) {
+  if (!commit) return {};
+  return parsePitches(() => showFileAt(repo, commit, PITCH_FILE).toString('utf8'));
+}
+
+export function loadPitches(repoDir) {
+  return parsePitches(() => fs.readFileSync(path.join(repoDir, PITCH_FILE), 'utf8'));
+}

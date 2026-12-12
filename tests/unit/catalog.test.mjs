@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadCatalog, loadQuestions, validateCatalog, missingParts, PART_IDS } from '../../sync/lib/catalog.mjs';
+import { loadCatalog, loadPitches, loadQuestions, validateCatalog, validatePitches, missingParts, PART_IDS } from '../../sync/lib/catalog.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const fragment = (s) => JSON.parse(fs.readFileSync(path.join(repo, s), 'utf8'));
@@ -16,6 +16,10 @@ test('the real catalog holds exactly the 41 part ids and validates', () => {
   assert.deepEqual([...cat.keys()].sort(), [...PART_IDS].sort());
   assert.deepEqual(missingParts(cat), []);
   assert.deepEqual(validateCatalog(cat, loadQuestions(repo)), []);
+});
+
+test('the real pitch lines cover every part and validate', () => {
+  assert.deepEqual(validatePitches(loadPitches(repo), [...PART_IDS]), []);
 });
 
 test('every file, settings fragment and always-on file named in an entry exists', () => {

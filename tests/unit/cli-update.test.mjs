@@ -70,6 +70,7 @@ before(() => {
   env.write('payload/always-on/skill-clarify.md', 'Clarify rule v2.\n');
   env.write('payload/skills/clarify/SKILL.md', '# Clarify v2\n');
   env.putPart(entryV2('away-mode', { always_on: on('away-mode') }), { [on('away-mode')]: 'Away rule.\n' });
+  env.write('catalog/cards/pitches.json', JSON.stringify({ 'away-mode': 'Add -away, leave, and come back to finished work.' }));
   env.write('CHANGES.md', '# Changes\n\n## v2026.12.09.2 - 2026-12-09\n\n- Clarify got sharper\n- Added away mode\n\n## v2026.12.09.1 - 2026-12-09\n\n- First release\n');
   c2 = env.release('second', 'v2026.12.09.2');
 
@@ -166,7 +167,9 @@ test('a new part is offered but not applied unless it is named in --parts', () =
   assert.deepEqual(plan.new_parts.map((p) => p.id), ['away-mode']);
   const row = plan.new_parts[0];
   assert.equal(row.selected, false);
-  for (const k of ['title', 'card', 'use_when', 'level', 'available']) assert.ok(k in row, k);
+  for (const k of ['title', 'card', 'use_when', 'level', 'available', 'pitch', 'preview']) assert.ok(k in row, k);
+  assert.equal(row.pitch, 'Add -away, leave, and come back to finished work.');
+  assert.equal(row.preview, ['**Part away-mode**', 'Add -away, leave, and come back to finished work.', '', 'When: Used when the person asks for it.', 'Costs: Not measured.'].join('\n'));
   assert.ok(plan.summary.some((l) => l.startsWith('New parts you can add (pass --parts <id>):')));
   assert.equal(plan.parts.some((p) => p.id === 'away-mode'), false);
   ok(cli(dir, ['update']));

@@ -91,6 +91,10 @@ async function steps(repoDir, fixSite) {
     for (const [id, e] of catalog) for (const m of validateEntry(e, ids)) out.push(`${id}: ${m}`);
     return [...out, ...validateCatalog(catalog, loadQuestions(repoDir))];
   });
+  await run('pitch lines valid', async () => {
+    const { loadPitches, validatePitches } = await loadLib(repoDir, 'catalog.mjs');
+    return validatePitches(loadPitches(repoDir), entries.map((e) => e.id));
+  });
   await run('catalog src paths exist', () => missingSrc(entries, repoDir));
   await run('no file or settings fragment shipped by two parts', async () => {
     const { loadQuestions } = await loadLib(repoDir, 'catalog.mjs');

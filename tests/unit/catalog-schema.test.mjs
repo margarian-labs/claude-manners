@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { PART_IDS, PART_QUESTIONS, QUESTION_IDS, loadCatalog, loadQuestions, missingParts, questionsAt, validateCatalog, validateEntry, validateQuestion } from '../../sync/lib/catalog.mjs';
+import { PART_IDS, PART_QUESTIONS, PITCH_MAX, QUESTION_IDS, loadCatalog, loadPitches, loadQuestions, missingParts, pitchesAt, questionsAt, validateCatalog, validateEntry, validatePitches, validateQuestion } from '../../sync/lib/catalog.mjs';
 import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -453,4 +453,64 @@ test('the real sync-engine entry validates alone and with the real questions', (
   assert.equal(e.question, 'core');
   assert.equal(e.level, 'core');
   assert.deepEqual(e.files.map((f) => f.dest), ['claude-manners/sync', 'skills/claude-manners-sync']);
+});
+
+test('validatePitches accepts a full set and reports each kind of error', () => {
+  const ids = ['a', 'b'];
+  const good = { a: 'One.', b: 'Two.' };
+  assert.equal(PITCH_MAX, 70);
+  assert.deepEqual(validatePitches(good, ids), []);
+  assert.deepEqual(validatePitches([], ids), ['pitches: must be an object']);
+  assert.deepEqual(validatePitches(null, ids), ['pitches: must be an object']);
+  assert.deepEqual(validatePitches({ a: 'One.' }, ids), ['pitches: missing pitch for b']);
+  assert.deepEqual(validatePitches({ ...good, b: 5 }, ids), ['pitches: missing pitch for b']);
+  assert.deepEqual(validatePitches({ ...good, c: 'Three.' }, ids), ['pitches: unknown part c']);
+  assert.deepEqual(validatePitches({ ...good, a: '   ' }, ids), ['pitches: a is empty']);
+  assert.deepEqual(validatePitches({ ...good, a: '' }, ids), ['pitches: a is empty']);
+  assert.deepEqual(validatePitches({ ...good, a: 'x'.repeat(71) }, ids), ['pitches: a is longer than 70 characters']);
+  assert.deepEqual(validatePitches({ ...good, a: 'x'.repeat(70) }, ids), []);
+  assert.deepEqual(validatePitches({ ...good, a: `One${String.fromCharCode(0x2014)}two` }, ids), ['pitches: a has an em or en dash']);
+  assert.deepEqual(validatePitches({ ...good, b: `One${String.fromCharCode(0x2013)}two` }, ids), ['pitches: b has an em or en dash']);
+  assert.deepEqual(validatePitches(good, new Set(ids)), []);
+});
+
+test('pitchesAt and loadPitches read catalog/cards/pitches.json and never throw', () => {
+  const dir = tmp();
+  const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
+  const git = (...args) => {
+    const r = spawnSync('git', args, { cwd: dir, env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  try {
+    git('init', '-q');
+    fs.mkdirSync(path.join(dir, 'catalog'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'catalog', 'tidy.json'), JSON.stringify(entryV2('tidy')));
+    git('add', '-A');
+    git('commit', '-q', '-m', 'one');
+    const first = git('rev-parse', 'HEAD');
+    assert.deepEqual(pitchesAt(dir, first), {});
+    assert.deepEqual(pitchesAt(dir, ''), {});
+    assert.deepEqual(loadPitches(dir), {});
+    assert.equal(loadCatalog(dir).size, 1);
+    const file = path.join(dir, 'catalog', 'cards', 'pitches.json');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({ tidy: 'No stray files left.' }));
+    git('add', '-A');
+    git('commit', '-q', '-m', 'two');
+    const second = git('rev-parse', 'HEAD');
+    assert.deepEqual(pitchesAt(dir, second), { tidy: 'No stray files left.' });
+    assert.deepEqual(loadPitches(dir), { tidy: 'No stray files left.' });
+    assert.deepEqual(pitchesAt(dir, first), {});
+    assert.equal(loadCatalog(dir).size, 1);
+    fs.writeFileSync(file, '{ nope');
+    git('add', '-A');
+    git('commit', '-q', '-m', 'three');
+    assert.deepEqual(pitchesAt(dir, git('rev-parse', 'HEAD')), {});
+    assert.deepEqual(loadPitches(dir), {});
+    fs.writeFileSync(file, '[1]');
+    assert.deepEqual(loadPitches(dir), {});
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

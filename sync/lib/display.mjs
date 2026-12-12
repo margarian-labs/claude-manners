@@ -113,3 +113,27 @@ export function partCard(e) {
   if (c.example) out.push(`Example: ${c.example}`);
   return out.join('\n');
 }
+
+const stripDot = (s) => s.replace(/\.+$/, '');
+
+export function previewCard({ title, pitch, level, card }) {
+  const cost = card.cost;
+  const bits = [
+    cost.disk,
+    cost.installs.length ? `Installs ${cost.installs.join(', ')}` : '',
+    /^none/i.test(cost.network) ? '' : `Network: ${cost.network}`,
+    cost.writes_to_projects.length ? `Writes to projects: ${cost.writes_to_projects.join('; ')}` : '',
+  ].filter(Boolean).map(stripDot);
+  const out = [`**${title}**`, pitch || card.what, ''];
+  if (level === 'recommended') out.push('Recommended');
+  out.push(`When: ${card.when}`);
+  if (bits.length) out.push(`Costs: ${bits.join('. ')}.`);
+  return out.join('\n');
+}
+
+export function choicePreview(title, rows) {
+  const shown = rows.length > 11 ? rows.slice(0, 10) : rows;
+  const out = [`**${title}**`, ...shown.map((r) => `- ${r.title}: ${r.pitch || r.card.what}`)];
+  if (rows.length > 11) out.push(`- and ${rows.length - 10} more`);
+  return out.join('\n');
+}

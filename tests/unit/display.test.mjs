@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { partCard, unifiedDiff, riskyPointers, hookPointers } from '../../sync/lib/display.mjs';
+import { partCard, unifiedDiff, riskyPointers, hookPointers, previewCard, choicePreview } from '../../sync/lib/display.mjs';
 import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadCatalog, loadPitches } from '../../sync/lib/catalog.mjs';
 
 const set = (op, pointer, value, prev) => ({ kind: 'settings', op, pointer, value, prev });
 
@@ -86,4 +89,61 @@ test('partCard never writes an em or en dash and has no trailing newline', () =>
   const text = partCard(withCard({ example: 'x' }));
   assert.ok(!text.endsWith('\n'));
   assert.ok(!new RegExp('[' + String.fromCharCode(0x2014) + String.fromCharCode(0x2013) + ']').test(text));
+});
+
+const prow = (extra = {}) => ({ title: 'Part x', pitch: 'A short pitch.', level: 'optional', card: entryV2('tidy').card, ...extra });
+const WHAT = 'Does one small thing for the person.';
+
+test('previewCard: title, pitch, When and Costs, no Recommended line for an optional part', () => {
+  assert.equal(previewCard(prow()), ['**Part x**', 'A short pitch.', '', 'When: Used when the person asks for it.', 'Costs: Not measured.'].join('\n'));
+  assert.ok(!previewCard(prow({ level: 'core' })).includes('Recommended'));
+});
+
+test('previewCard: Recommended line only for recommended parts, card.what when there is no pitch', () => {
+  assert.equal(previewCard(prow({ level: 'recommended', pitch: null })), ['**Part x**', WHAT, '', 'Recommended', 'When: Used when the person asks for it.', 'Costs: Not measured.'].join('\n'));
+  assert.equal(previewCard(prow({ pitch: '' })).split('\n')[1], WHAT);
+});
+
+test('previewCard: Costs joins disk, installs, network and project writes', () => {
+  const base = prow().card;
+  const card = { ...base, cost: { ...base.cost, disk: 'About 2 MB.', installs: ['ffmpeg', 'yt-dlp'], network: 'Pages you ask for', writes_to_projects: ['notes.md', 'docs/'] } };
+  assert.equal(previewCard(prow({ card })).split('\n').at(-1), 'Costs: About 2 MB. Installs ffmpeg, yt-dlp. Network: Pages you ask for. Writes to projects: notes.md; docs/.');
+  const quiet = { ...base, cost: { ...base.cost, disk: 'About 2 MB.', network: 'None. Local only.' } };
+  assert.equal(previewCard(prow({ card: quiet })).split('\n').at(-1), 'Costs: About 2 MB.');
+});
+
+test('previewCard: no Costs line when nothing costs, never more than 8 lines', () => {
+  const base = prow().card;
+  const card = { ...base, cost: { ...base.cost, disk: '' } };
+  assert.ok(!previewCard(prow({ card })).includes('Costs:'));
+  const full = { ...base, cost: { ...base.cost, installs: ['a'], network: 'Web', writes_to_projects: ['b'] } };
+  assert.ok(previewCard(prow({ level: 'recommended', card: full })).split('\n').length <= 8);
+});
+
+test('choicePreview: one line per row with the pitch, card.what when there is none', () => {
+  const rows = [prow({ title: 'A', pitch: 'Pa.' }), prow({ title: 'B', pitch: null })];
+  assert.equal(choicePreview('Core only', rows), ['**Core only**', '- A: Pa.', `- B: ${WHAT}`].join('\n'));
+  assert.equal(choicePreview('Empty', []), '**Empty**');
+});
+
+test('choicePreview: 11 rows fit in 12 lines, more rows end with an "and n more" line', () => {
+  const many = (n) => Array.from({ length: n }, (_, i) => prow({ title: `P${i + 1}`, pitch: `Pitch ${i + 1}.` }));
+  assert.equal(choicePreview('T', many(11)).split('\n').length, 12);
+  const t = choicePreview('T', many(15)).split('\n');
+  assert.equal(t.length, 12);
+  assert.equal(t[10], '- P10: Pitch 10.');
+  assert.equal(t[11], '- and 5 more');
+});
+
+test('every real part gives a preview of at most 8 lines that carries its pitch', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const pitches = loadPitches(root);
+  const cat = loadCatalog(root);
+  assert.ok(cat.size > 0);
+  for (const [id, e] of cat) {
+    assert.ok(typeof pitches[id] === 'string', id);
+    const t = previewCard({ title: e.title, pitch: pitches[id], level: e.level, card: e.card });
+    assert.ok(t.split('\n').length <= 8, id);
+    assert.ok(t.split('\n')[1] === pitches[id], id);
+  }
 });

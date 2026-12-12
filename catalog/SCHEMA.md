@@ -197,6 +197,12 @@ Say -away to leave.<!-- if part:bypass-mode --> Bypass mode skips permission pro
 
 This works in `.md` files only. It is not applied in `.js`, `.sh`, `.json` or any other file type; hooks decide at run time from `claude-manners/state/parts.json` instead. Directives are also processed inside code fences. An `if` without `endif`, an `endif` without `if` and an unknown term are errors.
 
+## Pitch lines
+
+`catalog/cards/pitches.json` holds one short line per part. Setup questions show it on the part's card. Format: one JSON object, `{ "<part id>": "<pitch>" }`, with a pitch for every part and no other keys. A pitch is at most 70 characters, in plain words, with no em or en dash. The step "pitch lines valid" in `node owner/check.mjs` fails otherwise.
+
+The file lives in `catalog/cards/`, not inside the part files, because older sync tools read only `catalog/*.json` and reject any field they do not know: a new field in a part file would make them skip that part.
+
 ## Removed version 1 keys
 
 These keys are rejected: `group`, `summary`, `benefit`, `solves`, `use_cases`, `details`, `use`, `trigger`, `rules`, `drop_settings`, `quality`, `risk`, `ask_alone`, `cost_note`, and `tokens_always_on` / `tokens_on_use` at the top level (they live in `card.cost`). The `{memory_dir}` form in `dest` is gone, and `dest` can no longer point into `rules/`, `state/` or `backups/` as before.
