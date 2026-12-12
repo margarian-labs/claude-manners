@@ -237,6 +237,7 @@ a:hover { text-decoration-thickness: 3px; }
 .install__box .btn { margin-top: var(--space-sm); }
 .install__steps { max-width: var(--measure); margin: var(--space-lg) 0 0; }
 .install__note { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+.install__os { max-width: var(--measure); margin-top: var(--space-md); }
 
 
 /* every detail */
@@ -265,10 +266,6 @@ a:hover { text-decoration-thickness: 3px; }
 .list-num li::marker { color: var(--color-muted); font-weight: 700; }
 .code { margin: var(--space-xs) 0 0; padding: var(--space-xs) var(--space-sm); background: var(--color-code); border-radius: var(--radius); white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--text-code); }
 .code code { padding: 0; background: none; }
-.shot { margin-left: 0; margin-right: 0; margin-bottom: 0; }
-.shot a { display: block; width: min(420px, 100%); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); overflow: hidden; }
-.shot img { width: 100%; }
-.shot figcaption { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
 .checks { list-style: none; margin-bottom: 0; padding: 0; }
 .list-plain { margin-bottom: 0; padding-left: var(--space-md); }
 .checks li { display: flex; gap: var(--space-sm); }
@@ -466,11 +463,31 @@ html:not(.js) .card__chev { display: none; }
 
 .pack { margin-top: var(--space-lg); }
 .pack h2 { font-size: var(--text-lg); }
-.pack__lead { margin-top: var(--space-xs); }
-.pack__list { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-sm) 0 0; padding: 0; list-style: none; }
-.pack__item { min-width: 0; padding: var(--space-xs) var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
-.pack__name { font-weight: 600; overflow-wrap: anywhere; }
-.pack__pitch { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pack__lead { margin-top: var(--space-xs); max-width: var(--measure); }
+.pack__group { margin-top: var(--space-lg); font-size: var(--text-md); }
+.pack__list { margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.pack__item { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--gap-columns); align-items: baseline; padding: var(--space-xs) 0; border-top: 1px solid var(--color-wash); }
+.pack__item:last-child { border-bottom: 1px solid var(--color-wash); }
+.pack__main { min-width: 0; }
+.pack__name { font-weight: 700; overflow-wrap: anywhere; }
+.pack__os { color: var(--color-muted); font-size: var(--text-sm); }
+.pack__pitch { display: block; max-width: var(--measure); }
+.pack__meta { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; color: var(--color-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.pack__total { margin-top: var(--space-md); font-weight: 700; }
+.pack__more { margin-top: var(--space-xs); }
+@media (max-width: 40rem) { .pack__item { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); } }
+
+.tabs__list { display: flex; flex-wrap: wrap; gap: var(--space-2xs); border-bottom: 1px solid var(--color-wash); }
+.tabs__tab { min-height: 44px; padding: 0 var(--space-sm); border: var(--border-w) solid transparent; border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; background: none; color: var(--color-muted); cursor: pointer; }
+.tabs__tab:hover { color: var(--color-ink); background: var(--color-code); }
+.tabs__tab[aria-selected="true"] { border-color: var(--color-line); background: var(--color-code); color: var(--color-ink); }
+.tabs__panel { padding-top: var(--space-md); }
+.tabs__panel + .tabs__panel { margin-top: var(--space-lg); }
+.js .tabs__panel + .tabs__panel { margin-top: 0; }
+.tabs__h { font-size: var(--text-lg); margin-bottom: var(--space-sm); }
+.tabs__panel li p, .tabs__note { margin-top: var(--space-xs); }
+.tabs__note { color: var(--color-muted); }
+.tabs .list-plain li + li { margin-top: var(--space-sm); }
 </style>
 </head>
 <body>
@@ -505,18 +522,62 @@ html:not(.js) .card__chev { display: none; }
 <section class="band" id="pack">
   <div class="container">
     <div class="pack" aria-labelledby="pack-h">
-<h2 id="pack-h">The recommended pack</h2>
-<p class="pack__lead">Ticked when you install. Skip any you don&rsquo;t need.</p>
+<h2 id="pack-h">What Core + recommended installs</h2>
+<p class="pack__lead">Pick &ldquo;Core + recommended&rdquo; and you get these 10 parts (11 on Windows). Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>
+<h3 class="pack__group">Always installed</h3>
 <ul class="pack__list">
-<li class="pack__item"><a class="pack__name" href="#part-skill-clarify">Clarify</a><span class="pack__pitch">Every open choice settled before work starts.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks cut into briefed parts, each on the right model, checked.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-compact-recovery">Compaction recovery</a><span class="pack__pitch">Claude keeps your exact words after a compaction.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-compact-summary">Compaction summary template</a><span class="pack__pitch">Compactions keep your instructions and next steps.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-compact-window">Compaction window</a><span class="pack__pitch">Compact sooner on 1M-token models to save usage.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-handoff">Handoff</a><span class="pack__pitch">Move a big session into a fresh one, nothing lost.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-skill-systematic-debugging">Systematic debugging</a><span class="pack__pitch">Finds a bug’s cause before trying any fix.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-status-line">Status line</a><span class="pack__pitch">Context size and usage limits under every prompt.</span></li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#always-on">Core rules</a><span class="pack__pitch">Honest answers, small changes, proof before done.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, skill verification-before-completion, 3 files</span><span>token cost not measured yet</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><span class="pack__name">Sync engine</span><span class="pack__pitch">Install, update, roll back or remove it all by asking.</span></div>
+<div class="pack__meta"><span>Adds: skill claude-manners-sync, 21 files</span><span>token cost not measured yet</span></div>
+</li>
 </ul>
+<h3 class="pack__group">Recommended</h3>
+<ul class="pack__list">
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-skill-clarify">Clarify</a><span class="pack__pitch">Every open choice settled before work starts.</span></div>
+<div class="pack__meta"><span>Adds: skill clarify</span><span>token cost not measured yet</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks cut into briefed parts, each on the right model, checked.</span></div>
+<div class="pack__meta"><span>Adds: skill orchestration, 7 agents, 1 setting, 2 files</span><span>token cost not measured yet</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-compact-recovery">Compaction recovery</a><span class="pack__pitch">Claude keeps your exact words after a compaction.</span></div>
+<div class="pack__meta"><span>Adds: 1 hook, 2 files</span><span>token cost not measured yet</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-compact-summary">Compaction summary template</a><span class="pack__pitch">Compactions keep your instructions and next steps.</span></div>
+<div class="pack__meta"><span>Adds: 1 hook, 1 file</span><span>token cost not measured yet</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-compact-window">Compaction window</a><span class="pack__pitch">Compact sooner on 1M-token models to save usage.</span></div>
+<div class="pack__meta"><span>Adds: a check only, nothing written unless you agree</span><span>token cost not measured yet</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-handoff">Handoff</a><span class="pack__pitch">Move a big session into a fresh one, nothing lost.</span></div>
+<div class="pack__meta"><span>Adds: skill handoff</span><span>token cost not measured yet</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-skill-systematic-debugging">Systematic debugging</a><span class="pack__pitch">Finds a bug’s cause before trying any fix.</span></div>
+<div class="pack__meta"><span>Adds: skill systematic-debugging</span><span>token cost not measured yet</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-status-line">Status line</a><span class="pack__pitch">Context size and usage limits under every prompt.</span></div>
+<div class="pack__meta"><span>Adds: 1 setting, 1 file</span><span>token cost not measured yet</span></div>
+</li>
+</ul>
+<h3 class="pack__group">On by default</h3>
+<ul class="pack__list">
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-setting-utf8">Readable text in any language</a><span class="pack__os"> (Windows only)</span><span class="pack__pitch">No garbled text from Python on Windows.</span></div>
+<div class="pack__meta"><span>Adds: 1 setting</span><span>token cost not measured yet</span></div>
+</li>
+</ul>
+<p class="pack__more">Everything else is optional: see the <a href="#choices">13 choices</a> below.</p>
 </div>
   </div>
 </section>
@@ -549,21 +610,61 @@ html:not(.js) .card__chev { display: none; }
 
         <section class="sec" id="install" aria-labelledby="install-h">
           <h2 id="install-h">Install</h2>
-          <p>You need Windows, macOS (beta) or Linux, Git, Node 18 or newer and Claude Code. On Windows, Git means Git for Windows (Git Bash). No GitHub account needed.</p>
+          <p>claude-manners runs on Windows, macOS (beta) and Linux. Install three things first, then the same three steps everywhere. No GitHub account needed.</p>
+          <h3>Install these first</h3>
+          <div class="tabs" data-tabs="Your system">
+            <section class="tabs__panel" id="install-windows" data-tab="Windows" aria-labelledby="install-windows-h">
+              <h4 class="tabs__h" id="install-windows-h">Windows</h4>
+              <ul class="list-plain" role="list">
+                <li><a href="https://git-scm.com/downloads/win">Git for Windows</a>. Needed: the hooks run in Git Bash.</li>
+                <li><a href="https://nodejs.org">Node 18 or newer</a>.</li>
+                <li>Claude Code, in PowerShell:
+                  <div class="copy"><pre class="code"><code>irm https://claude.ai/install.ps1 | iex</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the Windows install command for Claude Code">Copy</button></div>
+                </li>
+              </ul>
+            </section>
+            <section class="tabs__panel" id="install-macos" data-tab="macOS (beta)" aria-labelledby="install-macos-h">
+              <h4 class="tabs__h" id="install-macos-h">macOS (beta)</h4>
+              <ul class="list-plain" role="list">
+                <li>Git. In Terminal, run this (or <code>brew install git</code>):
+                  <div class="copy"><pre class="code"><code>xcode-select --install</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the command that installs Git on macOS">Copy</button></div>
+                </li>
+                <li><a href="https://nodejs.org">Node 18 or newer</a>, or <code>brew install node</code>.</li>
+                <li>Claude Code, in Terminal:
+                  <div class="copy"><pre class="code"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the macOS install command for Claude Code">Copy</button></div>
+                </li>
+                <li>Optional: <code>jq</code> (<code>brew install jq</code>) for a more exact status line.</li>
+              </ul>
+              <p class="tabs__note">macOS support is beta: automatic checks cover it, but it has not been tried on a real Mac yet.</p>
+            </section>
+            <section class="tabs__panel" id="install-linux" data-tab="Linux" aria-labelledby="install-linux-h">
+              <h4 class="tabs__h" id="install-linux-h">Linux</h4>
+              <ul class="list-plain" role="list">
+                <li>Git and Node 18 or newer, from your package manager. On Ubuntu or Debian:
+                  <div class="copy"><pre class="code"><code>sudo apt install git nodejs</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the command that installs Git and Node on Ubuntu or Debian">Copy</button></div>
+                  <p>Then run <code>node --version</code>. If it shows less than 18, install Node LTS from <a href="https://nodejs.org">nodejs.org</a>.</p>
+                </li>
+                <li>Claude Code, in a terminal:
+                  <div class="copy"><pre class="code"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the Linux install command for Claude Code">Copy</button></div>
+                </li>
+                <li>Optional: <code>jq</code> (<code>sudo apt install jq</code>) for a more exact status line.</li>
+              </ul>
+              <p class="tabs__note">On WSL, start Claude Code from a Linux folder (for example after <code>cd ~</code>), not from <code>/mnt/c</code>.</p>
+            </section>
+          </div>
+          <h3>Then the same three steps everywhere</h3>
           <ol class="list-num">
             <li>Clone the repo anywhere:
               <div class="copy"><pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the clone command">Copy</button></div>
             </li>
-            <li>Open Claude Code in the clone and say:
+            <li>Go into the clone and start Claude Code:
+              <div class="copy"><pre class="code"><code>cd claude-manners &amp;&amp; claude</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the commands that open Claude Code in the clone">Copy</button></div>
+              <p>Then say:</p>
               <div class="copy"><pre class="code"><code>Follow START.md</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the prompt">Copy</button></div>
             </li>
-            <li>Pick &ldquo;Core + recommended&rdquo;, &ldquo;Core only&rdquo; or &ldquo;Let me pick&rdquo;. Each part shows as a short card in the question.</li>
+            <li>Pick &ldquo;Core + recommended&rdquo;, &ldquo;Core only&rdquo; or &ldquo;Let me pick&rdquo;. Before anything is written, the question lists every part it will add, one line each, and you say Install once.</li>
           </ol>
-          <p>First it asks one small yes to add its sync tool. Then one summary screen lists everything else it will add, and you say yes once.</p>
-          <figure class="shot">
-            <a href="install-summary.png"><img src="install-summary.png" width="2800" height="1376" alt="The claude-manners install summary for Core + recommended: each part with the files, hooks and settings it adds, and how to remove it all."></a>
-            <figcaption>The install summary, from a test run. Click to open it full size.</figcaption>
-          </figure>
+          <p>First it asks one small yes to add its sync tool.</p>
         </section>
 
         <section class="sec" id="always-on" aria-labelledby="always-h">
@@ -597,7 +698,7 @@ html:not(.js) .card__chev { display: none; }
 
         <section class="sec" id="choices" aria-labelledby="choices-h">
           <h2 id="choices-h">The 13 choices</h2>
-          <p>Recommended parts are marked; everything else is optional. Add any of them now or later. Token cost per part is not measured yet.</p>
+          <p>Recommended parts are marked; everything else is optional. Add any of them now or later. Token costs are estimates (characters divided by 2.6), not exact counts.</p>
           <div class="choices__bar"><button class="btn btn--secondary btn--sm" type="button" data-toggle-all hidden>Open all</button></div>
           <div class="cards">
 <article class="card" id="card-planning" data-card>
@@ -1216,6 +1317,48 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
     clearTimeout(timer);
     timer = setTimeout(() => { btn.textContent = 'Copy'; btn.setAttribute('aria-label', label); }, 1600);
   });
+});
+
+document.querySelectorAll('[data-tabs]').forEach((set) => {
+  const panels = [...set.querySelectorAll('[data-tab]')];
+  const list = document.createElement('div');
+  list.className = 'tabs__list';
+  list.setAttribute('role', 'tablist');
+  list.setAttribute('aria-label', set.getAttribute('data-tabs'));
+  const tabs = panels.map((panel) => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'tabs__tab';
+    tab.setAttribute('role', 'tab');
+    tab.id = `${panel.id}-tab`;
+    tab.setAttribute('aria-controls', panel.id);
+    tab.textContent = panel.getAttribute('data-tab');
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.querySelector('.tabs__h').hidden = true;
+    list.append(tab);
+    return tab;
+  });
+  const select = (i, focus) => {
+    tabs.forEach((tab, j) => {
+      tab.setAttribute('aria-selected', String(i === j));
+      tab.tabIndex = i === j ? 0 : -1;
+      panels[j].hidden = i !== j;
+    });
+    if (focus) tabs[i].focus();
+  };
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i, false)));
+  list.addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (i < 0 || to === undefined) return;
+    e.preventDefault();
+    select(to, true);
+  });
+  set.insertBefore(list, set.firstChild);
+  const platform = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+  const want = platform.includes('win') ? 'Windows' : platform.includes('mac') ? 'macOS (beta)' : 'Linux';
+  select(Math.max(0, panels.findIndex((p) => p.getAttribute('data-tab') === want)), false);
 });
 })();
 (() => {

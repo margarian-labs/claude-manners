@@ -1,5 +1,14 @@
 # Changes
 
+## Unreleased
+
+- Core + recommended now also installs Away mode, Tidy, Short and direct answers, Plan mode for big tasks and Notify sessions on this PC. Your next update offers them, ticked.
+- Before anything is written, the install lists every part it will add, one line each, inside the question.
+- Compaction window is now a check: if a saved setting makes Claude Code compact later than 400K tokens, it explains the cost and offers to switch back to Claude Code's default. A fixed 400K set by the old version goes back to the default.
+- After a change, the sync can tell your other open sessions on this PC. It asks first.
+- Cards show an estimated token cost per session.
+- The guide page shows what Core + recommended installs and how to install on Windows, macOS and Linux.
+
 ## v2026.12.12.5 - 2026-12-12
 
 - claude-manners now runs on Linux and macOS as well as Windows. macOS is beta: it is tested by automatic checks, not yet on a real Mac.
