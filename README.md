@@ -1,28 +1,25 @@
-<a href="https://margarian-labs.github.io/claude-manners/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png"><img src="docs/banner-light.png" alt="claude-manners by Margarian Labs. Claude, on its best behavior. You see every change first. It all comes off cleanly." width="100%"></picture></a>
+<a href="https://margarian-labs.github.io/claude-manners/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png"><img src="docs/banner-light.png" alt="claude-manners by Margarian Labs. One lead, many cheap workers. Orchestration for Claude Code. Pick only the parts you want." width="100%"></picture></a>
 
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/margarian-labs/claude-manners" alt="License: MIT"></a> <a href="#install"><img src="https://img.shields.io/badge/platform-Windows-0078D6" alt="Platform: Windows"></a> <a href="https://github.com/margarian-labs/claude-manners/tags"><img src="https://img.shields.io/github/v/tag/margarian-labs/claude-manners?sort=date&amp;label=version" alt="Version"></a></p>
 
 # claude-manners
 
-A Claude Code setup that adds good habits without taking over your machine.
+**One lead, many cheap workers.** Orchestration for Claude Code: parallel work on cheap Haiku workers, every result checked. Pick only the parts you want.
 
-✓ **Own folder.** Everything it adds lives in `~/.claude/claude-manners/` plus one rule file.<br>
-✓ **Nothing overwritten.** Your CLAUDE.md, settings and skills stay yours, and you see every change before it is made.<br>
-✓ **Clean removal.** Say "remove claude-manners" and it takes everything off and puts back what it replaced.
+- **Orchestration.** When a task fits, Claude offers to split it: the lead plans and checks, Haiku workers do the legwork in parallel. Or add `-o` yourself.
+- **Cheaper tokens.** Haiku 5.5 costs $0.10 per million input tokens against $4 for Opus 5.5 ([price list](https://platform.claude.com/docs/en/about-claude/pricing), prompts under 100k tokens). The lead's own context stays small. Orchestration uses more tokens in total; it moves most of them to the cheaper model.
+- **Checked quality.** The lead reads every diff and reruns the tests before it reports. A weak result goes back with a better brief.
+- **Pick what you install.** The core rules are always on. Orchestration and the parts that keep long sessions on track come recommended; everything else is optional. You see every change first, and it all comes off cleanly.
 
-Two examples, a small part of what the setup does:
+An example:
 
-> **You:** Add dark mode to all settings screens `-o`
+> **You:** Add dark mode to all settings screens
 >
-> **Claude:** Two questions first: follow the system theme, and should the PDF export stay light? *(You answer. Later:)* I split it into 4 parts and 3 workers ran them in parallel. I checked each diff and sent one part back with a better brief. Done: 9 files changed, tests pass.
+> **Claude:** This touches about 9 files on 3 screens. Orchestrate it? *(You say yes. One question later:)* I split it into 3 parts, one Haiku worker each, running at the same time. I checked each diff and sent one part back with a better brief. Done: 9 files changed, tests pass.
 
-> **You:** Move the settings page to the new API `-away`
->
-> **Claude:** Two questions before you go: keep the old endpoint as a fallback, and can the phone field be empty? *(You answer and leave. Later:)* Done: 6 files changed, tests pass. Decided for you: kept the fallback. Needs you: the deploy. Nothing was pushed.
+Also included: away mode (`-away`: answer once, come back to finished work), short flags such as `-p` (plan first) and `-d` (discuss only), clarify, systematic debugging, handoff, a status line and more, 13 choices in all.
 
-Always on: pushback when a plan looks wrong, checks before "done", and flags like `-p` (plan first) and `-d` (discuss only). On top of that, 13 choices you can add, such as away mode, planning with sub-agents and a status line.
-
-### [See all 13 choices, what each one costs, and real examples](https://margarian-labs.github.io/claude-manners/)
+### [See every part, what it costs, and the orchestration film](https://margarian-labs.github.io/claude-manners/)
 
 ## Install
 
@@ -33,7 +30,7 @@ You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. 
    git clone https://github.com/margarian-labs/claude-manners.git
    ```
 2. Open Claude Code in the clone and say **Follow START.md**.
-3. Pick **Core + recommended**, **Core only** or **Let me pick**.
+3. Pick **Core + recommended**, **Core only** or **Let me pick**. Each part shows as a short card.
 
 <img src="docs/install-summary.png" alt="The claude-manners install summary for Core + recommended: each part with the files, hooks and settings it adds, and how to remove it all." width="100%">
 <sub>The install summary, from a test run.</sub>
@@ -52,6 +49,6 @@ Open an [issue](https://github.com/margarian-labs/claude-manners/issues/new/choo
 
 ## License
 
-MIT for this repo's own content, see [LICENSE](LICENSE). Some skills include work from other open-source projects; their original copyright notices and licenses are in [THIRD-PARTY-NOTICES.md](payload/skills/THIRD-PARTY-NOTICES.md). The Margarian Labs name and logo, also in the images in `docs`, are not part of the MIT license.
+MIT for this repo's own content, see [LICENSE](LICENSE). Some skills include work from other open-source projects; their original copyright notices and licenses are in [THIRD-PARTY-NOTICES.md](payload/skills/THIRD-PARTY-NOTICES.md). The Margarian Labs name and logo, also in the images in `docs`, are not part of the MIT license. The vendored GSAP files in `docs/vendor/` are under GSAP's own standard license (see `docs/vendor/GSAP-LICENSE.md`), not MIT.
 
 By [Margarian Labs](https://github.com/margarian-labs).

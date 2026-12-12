@@ -1,5 +1,13 @@
 # Changes
 
+## v2026.12.12.1 - 2026-12-12
+
+- Setup questions now show each part as a short card: one line on why you would want it, and in the terminal a preview with when it helps and what it costs. The full card is still one click away under "Show details". Nothing heavy is printed above a question any more.
+- The recommended set is now orchestration and the parts that keep long sessions on track: Orchestration, Clarify, Compaction recovery, Compaction summary template, Compaction window, Handoff, Systematic debugging and Status line. "Core + recommended" installs them, and "Let me pick" ticks them; you can untick any.
+- If you installed earlier, the next "sync my setup" offers the parts that became recommended once, ticked, and installs nothing without your yes.
+- The README and the guide page now lead with what claude-manners is for: one lead and many cheap Haiku workers, cheaper tokens, checked results, and only the parts you pick. The guide page has a new orchestration film.
+- The orchestration card now says plainly that it uses more tokens in total and moves most of them to the cheaper model.
+
 ## v2026.12.11.7 - 2026-12-11
 
 - Claude now suggests orchestration when a task fits. With Orchestration installed, the rule file has a short section: after a quick look at the code, when a task splits into parallel parts, touches several files or modules, or needs a careful review of a big diff, Claude suggests it once, in one line with the reason. It starts only after your yes or `-o`. Before, the hint lived only inside the orchestration skill, which loads only after `-o`, so Claude never offered it.

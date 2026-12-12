@@ -33,8 +33,8 @@ const page = ({ theme, share }) => `<!doctype html><meta charset="utf-8">
 <style>${CSS}</style>
 <body class="${theme}"><div class="card${share ? ' share' : ''}">
 <div class="top"><span class="name">claude-manners</span><img class="logo" src="${pathToFileURL(path.join(DOCS, `logo-on-${theme}.svg`)).href}" alt=""></div>
-<h1>Claude,<br>on its best behavior.${share ? '<small>A shared Claude Code setup for Windows</small>' : ''}</h1>
-<div class="course"><div>You see every change first.</div><div class="key">It all comes off cleanly.</div></div>
+<h1>One lead,<br>many cheap workers.${share ? '<small>Orchestration for Claude Code on Windows</small>' : ''}</h1>
+<div class="course"><div>Orchestration for Claude Code.</div><div class="key">Pick only the parts you want.</div></div>
 </div>`;
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-manners-images-'));
