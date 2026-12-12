@@ -1096,7 +1096,7 @@ html:not(.js) .card__chev { display: none; }
         <section class="sec" id="faq" aria-labelledby="faq-h">
           <h2 id="faq-h">FAQ</h2>
           <div class="faq">
-            <details><summary>Does orchestration use more tokens?</summary><p>Yes, in total: each worker reads its own context. Steps that fit a smaller model run on Haiku, which costs far less per token than Opus, and the lead&rsquo;s own context stays smaller. We have not measured the net effect on a plan&rsquo;s usage limit.</p></details>
+            <details><summary>What does orchestration cost?</summary><p>Each step runs on the model that fits it, so most of the work goes to smaller models that cost far less per token, and the lead&rsquo;s own context stays small. In total it reads more, because each worker reads its own context.</p></details>
             <details><summary>Do I have to type <code>-o</code>?</summary><p>No. When a task fits, Claude offers it once with the reason, and starts only after your yes. <code>-o</code> starts it straight away.</p></details>
             <details><summary>Will it change my CLAUDE.md or my project files?</summary><p>It never edits your CLAUDE.md. A few parts write into a project, and only when you ask, for example Clarify&rsquo;s written design. Each card says so.</p></details>
             <details><summary>What if my project has its own rules?</summary><p>Your project&rsquo;s rules win.</p></details>

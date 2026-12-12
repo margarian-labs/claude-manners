@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.12.2 - 2026-12-12
+
+- The guide page FAQ answers "What does orchestration cost?" in plain words.
+
 ## v2026.12.12.1 - 2026-12-12
 
 - Setup now shows each part as a small card before you choose: its name, why you would want it, and what it adds (skills, agents, hooks, settings). The cards come before the install choice, before each "Let me pick" question, and before the final "Install". The full card is still one click away under "Show details".
