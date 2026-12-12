@@ -41,7 +41,7 @@ If it exits with code 2, read `questions`, ask the person, and run it again with
 
 Tell the person: "The sync tool is installed. I will now show you what claude-manners is and what I can add. Nothing is written until you say yes."
 
-Then invoke the `claude-manners-sync` skill (if it is not listed yet, tell the person to start a new Claude Code session in this clone and say "sync my setup"). Follow it. The person sees this, in three layers:
+Then invoke the `claude-manners-sync` skill. If it is not listed yet (it was installed during this session), read `<your Claude config folder>/skills/claude-manners-sync/SKILL.md` with the Read tool instead and follow it here; do not ask the person to restart. Follow it. The person sees this, in three layers:
 
 1. **Everyone, about 20 seconds.**
    - A short intro: what claude-manners is, that it is a guest in their Claude Code folder, that nothing is written without approval, and that it all comes off cleanly.
