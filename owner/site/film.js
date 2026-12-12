@@ -60,7 +60,33 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   };
   const topLeft = (c, w, h) => ({ x: c.x - w / 2, y: c.y - h / 2 });
   const flight = (pts, w, h) => ({ path: pts.map((p) => topLeft(p, w, h)), type: 'cubic', autoRotate: false });
-  const focus = (c, s) => ({ x: c.x * (1 - s), y: c.y * (1 - s), scale: s });
+  const lerp = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+  const roundedBus = (v, r) => {
+    const pts = [v[0]];
+    let cur = v[0];
+    const line = (to) => { pts.push(lerp(cur, to, 1 / 3), lerp(cur, to, 2 / 3), to); cur = to; };
+    for (let k = 1; k < v.length - 1; k++) {
+      const a = v[k - 1];
+      const c = v[k];
+      const n = v[k + 1];
+      const da = Math.hypot(c.x - a.x, c.y - a.y);
+      const dn = Math.hypot(n.x - c.x, n.y - c.y);
+      const rr = Math.min(r, da / 2, dn / 2);
+      const e = lerp(c, a, rr / da);
+      const x = lerp(c, n, rr / dn);
+      line(e);
+      pts.push(lerp(e, c, 0.55), lerp(x, c, 0.55), x);
+      cur = x;
+    }
+    line(v[v.length - 1]);
+    return pts;
+  };
+  const pathData = (p) => {
+    const f = (n) => n.toFixed(1);
+    let d = `M${f(p[0].x)} ${f(p[0].y)}`;
+    for (let i = 1; i < p.length; i += 3) d += `C${f(p[i].x)} ${f(p[i].y)} ${f(p[i + 1].x)} ${f(p[i + 1].y)} ${f(p[i + 2].x)} ${f(p[i + 2].y)}`;
+    return d;
+  };
 
   const run = (phone) => {
     let tl = null;
@@ -112,7 +138,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       wireSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const node = where(el.node);
       const msgBox = where(el.msg);
-      const youBox = where(el.you);
+      const termBoxes = terms.map((x) => where(x.term));
       const ib = where(el.inbox);
       const REST = Math.min(phone ? 0.8 : 0.9, (ib.w - 12) / cards[0].offsetWidth);
       const slots = terms.map((x) => where(x.slot));
@@ -122,29 +148,34 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const th = el.task.offsetHeight;
       const rw = el.report.offsetWidth;
       const rh = el.report.offsetHeight;
-      const R = { x: phone ? W / 2 : node.x, y: node.y + (phone ? -6 : 40) };
+      const R = { x: W / 2, y: H / 2 - 16 };
       const reportTL = topLeft(R, rw, rh);
-      const orY = R.y + rh / 2 + (phone ? 6 : 12);
+      const orY = R.y + rh / 2 + 12;
 
-      const rest = [0, 1, 2].map((i) => topLeft({ x: ib.x + JITTER[i].x * (phone ? 0.4 : 1), y: ib.y - ib.h / 2 + 14 + (ch * REST) / 2 + i * PITCH }, cw, ch));
+      const rest = [0, 1, 2].map((i) => topLeft({ x: ib.x + JITTER[i].x * (phone ? 0.4 : 1), y: ib.y - ib.h / 2 + 26 + (ch * REST) / 2 + i * PITCH }, cw, ch));
+      const trunkX = 30;
+      const turnY = termBoxes[0].y - termBoxes[0].h / 2 - 8;
       const wirePts = slots.map((b) => {
         if (!phone) {
           const m = (b.x - node.x) / 2;
           return [{ x: node.x, y: node.y }, { x: node.x + m, y: node.y }, { x: b.x - m, y: b.y }, { x: b.x, y: b.y }];
         }
-        const cx = (28 - 0.0911 * node.x - 0.1664 * b.x) / 0.7425;
-        return [{ x: node.x, y: node.y }, { x: cx, y: node.y }, { x: cx, y: b.y }, { x: b.x, y: b.y }];
+        return roundedBus([{ x: node.x, y: node.y }, { x: node.x, y: turnY }, { x: trunkX, y: turnY }, { x: trunkX, y: b.y }, { x: b.x, y: b.y }], 8);
       });
-      wirePts.forEach((p, i) => {
-        const f = (n) => n.toFixed(1);
-        wires[i].setAttribute('d', `M${f(p[0].x)} ${f(p[0].y)}C${f(p[1].x)} ${f(p[1].y)} ${f(p[2].x)} ${f(p[2].y)} ${f(p[3].x)} ${f(p[3].y)}`);
-      });
-      const out = (i, from) => [from, wirePts[i][1], wirePts[i][2], wirePts[i][3]];
-      const back = (i) => [wirePts[i][3], wirePts[i][2], wirePts[i][1], wirePts[i][0]];
+      wirePts.forEach((p, i) => wires[i].setAttribute('d', pathData(p)));
+      const out = (i, from) => (phone ? [from, lerp(from, wirePts[i][0], 1 / 3), lerp(from, wirePts[i][0], 2 / 3), ...wirePts[i]] : [from, wirePts[i][1], wirePts[i][2], wirePts[i][3]]);
+      const back = (i) => [...wirePts[i]].reverse();
+      const restCentre = (i) => ({ x: rest[i].x + cw / 2, y: rest[i].y + ch / 2 });
+      const returnPath = (i) => {
+        const from = restCentre(i);
+        const to = slots[i];
+        if (phone) return roundedBus([from, { x: from.x, y: turnY }, { x: trunkX, y: turnY }, { x: trunkX, y: to.y }, { x: to.x, y: to.y }], 8);
+        const m = (to.x - from.x) / 2;
+        return [from, { x: from.x + m, y: from.y }, { x: to.x - m, y: to.y }, to];
+      };
 
-      const camYou = focus({ x: youBox.x, y: H / 2 }, 1.06);
-      const camLead = focus({ x: node.x, y: node.y + 40 }, 1.045);
-      const camFull = { x: 0, y: 0, scale: 1 };
+      const camFull = { scale: 1 };
+      const camPush = { scale: 1.02 };
 
       const t = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: 'power2.out' } });
       const chrome = [cam, meter];
@@ -162,7 +193,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       };
 
       t.set(chrome, { opacity: 0 }, 0)
-        .set(cam, { transformOrigin: '0 0', ...(phone ? camFull : camYou) }, 0)
+        .set(cam, { transformOrigin: '50% 50%', ...(phone ? camFull : camPush) }, 0)
         .set(el.msg, { opacity: 0, scale: 0.96 }, 0)
         .set(chars, { opacity: 0 }, 0)
         .set(el.caret, { opacity: 0, x: 0, y: 0 }, 0)
@@ -173,7 +204,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set(el.node, { opacity: 0.45 }, 0)
         .set(el.inbox, { opacity: 1 }, 0)
         .set(el.ring, { opacity: 0, scale: 1 }, 0)
-        .set(terms.map((x) => x.slot), { opacity: 1 }, 0)
         .set(terms.map((x) => x.term), { opacity: 0.45 }, 0)
         .set(el.caption, { opacity: 0 }, 0)
         .set(wires, { opacity: 0, strokeDashoffset: 1 }, 0)
@@ -193,8 +223,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set(el.or, { opacity: 0, x: reportTL.x, y: orY + 8 }, 0);
 
       t.to(chrome, { opacity: 1, duration: 0.3, ease: 'none' }, 0);
-
-      // beat 1: ask
       const typeAt = 0.5;
       const step = 1.4 / chars.length;
       t.to(el.msg, { opacity: 1, scale: 1, duration: 0.4 }, 0.25)
@@ -203,21 +231,15 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       chars.forEach((c, i) => {
         t.set(c, { opacity: 1 }, typeAt + i * step).set(el.caret, { x: caretAt[i].x, y: caretAt[i].y }, typeAt + i * step);
       });
-
-      // beat 2: offer
       t.to(el.node, { opacity: 1, duration: 0.3 }, 2.0)
         .fromTo(el.ring, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: 'power1.out', immediateRender: false }, 2.0)
         .to(el.reply, { opacity: 1, y: 0, duration: 0.5 }, 2.2)
         .to(el.yes1, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, 2.9);
       press(el.yes1, 3.35);
-
-      // beat 3: clarify
       t.to(el.ask, { opacity: 1, x: 0, duration: 0.45 }, 3.65)
         .to(el.yes2, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, 4.2);
       press(el.yes2, 4.6);
       t.set(el.caret, { opacity: 0 }, 4.7);
-
-      // beat 4: split
       if (!phone) t.to(cam, { ...camFull, duration: 1.0, ease: EIO }, 4.7);
       const liftY = topLeft(msgBox, tw, th).y - 10;
       const lifted = { x: topLeft(msgBox, tw, th).x, y: liftY };
@@ -244,10 +266,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
           .to(card, { rotation: 0, scale: flightScale, duration: 0.3 }, dep)
           .to(card, { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, dep + 0.65);
         arrive[i] = dep + 0.75;
-        t.to(terms[i].term, { opacity: 1, duration: 0.3 }, arrive[i]).set(terms[i].slot, { opacity: 0 }, arrive[i]);
+        t.to(terms[i].term, { opacity: 1, duration: 0.3 }, arrive[i]);
       });
-
-      // beat 5: work in parallel
       const w0 = 8.05;
       terms.forEach((tm, i) => {
         const per = WORK[i] / nLines;
@@ -256,12 +276,9 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       });
       t.to(el.caption, { opacity: 1, duration: 0.4 }, 8.0)
         .to(el.mwork, { scaleX: 0.85, duration: 3.6, ease: 'none' }, w0);
-
-      // beat 6: report and review
       const done = WORK.map((d) => w0 + d);
       const report = (i, d) => {
-        t.set(terms[i].slot, { opacity: 1 }, d + 0.3)
-          .set(packets[i], { opacity: 1 }, d)
+        t.set(packets[i], { opacity: 1 }, d)
           .to(packets[i], { motionPath: flight(back(i), 10, 10), duration: 0.45, ease: 'power1.inOut' }, d)
           .set(packets[i], { opacity: 0 }, d + 0.45)
           .to(cards[i], { motionPath: flight(back(i), cw, ch), scale: flightScale, rotation: 0, duration: 0.55, ease: EIO }, d + 0.3)
@@ -272,7 +289,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       [2, 0, 1].forEach((i) => { land[i] = report(i, done[i]); });
       const sweep = (i, at0) => t.to(marks[i].ul, { scaleX: 1, duration: 0.35, ease: 'power1.inOut' }, at0);
 
-      if (!phone) t.to(cam, { ...camLead, duration: 1.0, ease: EIO }, 11.4);
+      if (!phone) t.to(cam, { ...camPush, duration: 1.0, ease: EIO }, 11.4);
       t.to(el.mlead, { scaleX: 0.14, duration: 7, ease: 'none' }, 11.5);
 
       sweep(0, land[0] + 0.05);
@@ -290,17 +307,16 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .fromTo(marks[1].stamp, { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.in', immediateRender: false }, b + 1.0);
 
       const fly = b + 1.3;
-      t.to(cards[1], { x: topLeft(node, cw, ch).x, y: topLeft(node, cw, ch).y, scale: flightScale, rotation: 0, duration: 0.3, ease: 'power2.in' }, fly)
-        .to(cards[1], { motionPath: flight(wirePts[1], cw, ch), duration: 0.65, ease: EIO }, fly + 0.3)
-        .to(cards[1], { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, fly + 0.85);
-      const back1 = fly + 0.95;
+      t.to(cards[1], { scale: flightScale, rotation: 0, duration: 0.3 }, fly)
+        .to(cards[1], { motionPath: flight(returnPath(1), cw, ch), duration: 0.9, ease: EIO }, fly)
+        .to(cards[1], { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, fly + 0.8);
+      const back1 = fly + 0.9;
 
       sweep(2, fly);
       draw(marks[2].ok, fly + 0.35, 0.35);
 
       t.to(marks[1].x, { opacity: 0, duration: 0.2 }, back1)
         .set(marks[1].ul, { opacity: 0 }, back1)
-        .set(terms[1].slot, { opacity: 0 }, back1)
         .to(terms[1].lines, { opacity: 0, duration: 0.2 }, back1 + 0.05)
         .set(terms[1].covers, { scaleX: 1 }, back1 + 0.25)
         .set(terms[1].lines, { opacity: 1 }, back1 + 0.25)
@@ -315,21 +331,16 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       sweep(1, land1 + 0.05);
       draw(marks[1].ok, land1 + 0.4, 0.35);
       t.to(marks[1].stamp, { opacity: 0, duration: 0.25 }, land1 + 0.4);
-
-      // beat 7: done
       const finale = land1 + 0.1;
       if (!phone) t.to(cam, { ...camFull, duration: 0.9, ease: EIO }, finale);
       const fold = finale + (phone ? 0.2 : 0.9);
       cards.forEach((c, i) => {
         t.to(c, { x: R.x - cw / 2 + (i - 1) * 5, y: R.y - ch / 2 + (i - 1) * 5, rotation: 0, scale: REST, duration: 0.5, ease: EIO }, fold + i * 0.06);
       });
-      t.to(wires, { opacity: 0.3, duration: 0.4 }, fold)
-        .to([el.node, el.inbox], { opacity: 0.2, duration: 0.4 }, fold)
+      t.to([wires, el.you, el.node, el.inbox, el.caption, terms.map((x) => x.term)].flat(), { opacity: 0.25, duration: 0.4 }, fold)
         .set(el.report, { opacity: 1 }, fold + 0.7)
         .to(cards, { opacity: 0, duration: 0.15 }, fold + 0.75)
         .to(el.flip, { scale: 1, rotationY: 180, duration: 0.9, ease: EIO }, fold + 0.75);
-
-      // beat 8: tagline, hold, fade
       const tag = fold + 1.6;
       t.to(el.or, { opacity: 1, y: orY, duration: 0.5 }, tag);
       const hold = tag + 0.6 + 3;
