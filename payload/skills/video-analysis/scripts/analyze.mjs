@@ -77,7 +77,7 @@ function die(msg) { console.error(`error: ${msg}`); process.exit(2); }
 // ---------- helpers ----------
 function run(cmd, cmdArgs, extra = {}) {
   const r = spawnSync(cmd, cmdArgs, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, ...extra });
-  if (r.error && r.error.code === 'ENOENT') die(`${cmd} not found on PATH (install ffmpeg, e.g. winget install Gyan.FFmpeg)`);
+  if (r.error && r.error.code === 'ENOENT') die(`${cmd} not found on PATH (install ffmpeg, e.g. winget install Gyan.FFmpeg on Windows, brew install ffmpeg on macOS, apt install ffmpeg on Linux)`);
   if (r.error) die(`${cmd} failed: ${r.error.message}`);
   return r;
 }

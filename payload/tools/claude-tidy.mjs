@@ -18,7 +18,7 @@ function arg(name) {
   return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : undefined;
 }
 
-const home = process.env.USERPROFILE || os.homedir();
+const home = process.platform === 'win32' ? process.env.USERPROFILE || os.homedir() : os.homedir();
 const cwdArg = arg('--cwd') || process.cwd();
 const scratchArg = arg('--scratchpad');
 const sinceArg = arg('--since');
@@ -132,13 +132,13 @@ console.log(
 
 // ---- 1. created since start in top-level folders ----
 section('1. Created since start (top level)', () => {
-  const local = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+  const local = process.platform === 'win32' ? process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local') : null;
   const dirs = [
     home,
     path.join(home, 'Desktop'),
     path.join(home, 'Downloads'),
     path.join(home, 'Documents'),
-    path.join(local, 'Temp'),
+    local ? path.join(local, 'Temp') : os.tmpdir(),
     path.join(home, '.claude'),
     path.join(home, '.claude', 'tools'),
     ...configDirs(home).slice(1),
@@ -152,7 +152,7 @@ section('1. Created since start (top level)', () => {
       continue;
     }
     for (const n of names) {
-      if (d.toLowerCase().endsWith(path.join('local', 'temp')) && n.toLowerCase() === 'claude') continue;
+      if ((d.toLowerCase().endsWith(path.join('local', 'temp')) || d === os.tmpdir()) && n.toLowerCase() === 'claude') continue;
       const p = path.join(d, n);
       try {
         const st = fs.lstatSync(p);

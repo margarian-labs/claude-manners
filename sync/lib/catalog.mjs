@@ -3,7 +3,7 @@ import path from 'node:path';
 import { destAllowed } from './layout.mjs';
 import { lsTree, showFileAt } from './repo.mjs';
 
-export const NEEDS_RE = /^(windows|second-profile|memohopper-connected|fable-access|haiku-access|part:[a-z0-9-]+|plugin:[a-z0-9-]+|cmd:[a-z0-9.-]+|claude>=[0-9.]+)$/;
+export const NEEDS_RE = /^(windows|macos|linux|second-profile|memohopper-connected|fable-access|haiku-access|part:[a-z0-9-]+|plugin:[a-z0-9-]+|cmd:[a-z0-9.-]+|claude>=[0-9.]+)$/;
 
 export const QUESTION_IDS = ['planning', 'long-sessions', 'away-mode', 'coding-skills', 'work-habits', 'answer-style', 'writing', 'design', 'extra-abilities', 'terminal-look', 'sessions', 'cc-settings', 'your-setup'];
 

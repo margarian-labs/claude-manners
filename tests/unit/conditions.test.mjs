@@ -14,6 +14,10 @@ test('each need form', () => {
   const c = ctx();
   assert.equal(check('windows', c), true);
   assert.equal(check('windows', ctx({ platform: 'linux' })), false);
+  assert.equal(check('macos', ctx({ platform: 'darwin' })), true);
+  assert.equal(check('macos', c), false);
+  assert.equal(check('linux', ctx({ platform: 'linux' })), true);
+  assert.equal(check('linux', c), false);
   assert.equal(check('second-profile', c), true);
   assert.equal(check('memohopper-connected', c), false);
   assert.equal(check('fable-access', c), 'unknown');

@@ -126,6 +126,14 @@ fmt_limit() {  # label pct reset-epoch -> "5h 42% · ↻ 2h14m"
 seg_lim5=$(fmt_limit 5h "$lim5_pct" "$lim5_rst")
 seg_lim7=$(fmt_limit 7d "$lim7_pct" "$lim7_rst")
 
+lc() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+to_epoch() {
+  local out ts=$1
+  out=$(date -d "$ts" +%s 2>/dev/null) && [[ "$out" =~ ^[0-9]+$ ]] && { printf '%s' "$out"; return; }
+  ts="${ts%Z}"; ts="${ts%%.*}"
+  date -j -u -f '%Y-%m-%dT%H:%M:%S' "$ts" +%s 2>/dev/null
+}
+
 seg_acct=""
 accts_file="$HOME/.claude/claude-manners/tools/two-accounts/accounts.sh"
 if [[ -f "$accts_file" ]]; then
@@ -134,10 +142,10 @@ if [[ -f "$accts_file" ]]; then
   cfg="${CLAUDE_CONFIG_DIR:-$HOME}"
   email=$(grep -o -m1 '"emailAddress": *"[^"]*"' "${cfg//\\//}/.claude.json" 2>/dev/null)
   email="${email%\"}"; email="${email##*\"}"
-  email_lc="${email,,}"
+  email_lc=$(lc "$email")
   if [[ -z "$email" ]]; then seg_acct=""
-  elif [[ -n "$ACCT1_MATCH" && "$email_lc" == ${ACCT1_MATCH,,} ]]; then seg_acct="${!ACCT1_COLOR}${ACCT1_LABEL}${RST}"
-  elif [[ -n "$ACCT2_MATCH" && "$email_lc" == ${ACCT2_MATCH,,} ]]; then seg_acct="${!ACCT2_COLOR}${ACCT2_LABEL}${RST}"
+  elif [[ -n "$ACCT1_MATCH" && "$email_lc" == $(lc "$ACCT1_MATCH") ]]; then seg_acct="${!ACCT1_COLOR}${ACCT1_LABEL}${RST}"
+  elif [[ -n "$ACCT2_MATCH" && "$email_lc" == $(lc "$ACCT2_MATCH") ]]; then seg_acct="${!ACCT2_COLOR}${ACCT2_LABEL}${RST}"
   else seg_acct="$email"; fi
 fi
 
@@ -149,7 +157,7 @@ seg_away=""
 afile="$HOME/.claude/claude-manners/state/away/${sid//[^A-Za-z0-9_-]/_}.json"
 if [[ -n "$sid" && -f "$afile" ]]; then
   astate=$(<"$afile")
-  [[ "$astate" =~ \"since\":\"([^\"]+)\" ]] && since=$(date -d "${BASH_REMATCH[1]}" +%s 2>/dev/null) || since=0
+  [[ "$astate" =~ \"since\":\"([^\"]+)\" ]] && since=$(to_epoch "${BASH_REMATCH[1]}") || since=0
   if (( $(date +%s) - ${since:-0} < 259200 )); then
     seg_away="${ORANGE}away"
     [[ "$astate" =~ \"cap\":([0-9]+) ]] && seg_away+=" ${BASH_REMATCH[1]}%"
@@ -164,8 +172,8 @@ level_color() {  # 1 calm .. 4 aggressive
   case $1 in 1) printf '%s' "$CALM" ;; 2) printf '%s' "$GREEN" ;; 3) printf '%s' "$ORANGE" ;; 4) printf '%s' "$RED" ;; *) printf '%s' "$GRAY" ;; esac
 }
 model="${model%% (*}"   # drop context-size suffix, e.g. "Opus 5 (1M context)"
-case "${model,,}" in *haiku*) mlvl=1 ;; *sonnet*) mlvl=2 ;; *opus*) mlvl=3 ;; *fable*) mlvl=4 ;; *) mlvl=0 ;; esac
-case "${effort,,}" in low) elvl=1 ;; medium) elvl=2 ;; high) elvl=3 ;; xhigh|max) elvl=4 ;; *) elvl=0 ;; esac
+case "$(lc "$model")" in *haiku*) mlvl=1 ;; *sonnet*) mlvl=2 ;; *opus*) mlvl=3 ;; *fable*) mlvl=4 ;; *) mlvl=0 ;; esac
+case "$(lc "$effort")" in low) elvl=1 ;; medium) elvl=2 ;; high) elvl=3 ;; xhigh|max) elvl=4 ;; *) elvl=0 ;; esac
 seg_model="$(level_color $mlvl)$model$RST"
 [[ -n "$effort" ]] && seg_model+=" ${GRAY}·${RST} $(level_color $elvl)$effort$RST"
 
@@ -189,7 +197,7 @@ fmt_size() {
 }
 tpath="${tpath//\\//}"
 if [[ -n "$tpath" && -f "$tpath" ]]; then
-  tsize=$(stat -c %s "$tpath" 2>/dev/null)
+  tsize=$(wc -c < "$tpath" 2>/dev/null | tr -d ' ')
   [[ "$tsize" =~ ^[0-9]+$ ]] && seg_ctx+=" ${GRAY}·${RST} $(fmt_size "$tsize")"
   # Compactions in this session: real compact_boundary records (escaped copies in tool text don't match).
   # Counted incrementally: a cache keeps "bytes-read count", so each refresh scans only the new bytes.

@@ -7,12 +7,12 @@
   "default_ticked": false,
   "card": {
     "what": "Two Claude accounts signed in at once: claude opens one, claude -P (your flag) the other. Edits your shell profiles in marked blocks, removed on uninstall.",
-    "when": "You use more than one Claude account on this PC and want them signed in at the same time. Two accounts only.",
+    "when": "You use more than one Claude account on this PC and want them signed in at the same time. Two accounts only. Windows, Linux, macOS (beta).",
     "gain": "No signing out and in. Settings, skills, hooks and sessions are shared; the second account's settings.json is copied from the main one at every start.",
     "cost": {
       "tokens_always_on": { "value": null, "how": "not measured yet" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
-      "disk": "About 23 KB, plus links (junctions) from the second folder back to ~/.claude",
+      "disk": "About 23 KB, plus links from the second folder back to ~/.claude",
       "installs": ["Node.js"],
       "network": "None",
       "writes_to_projects": []
@@ -21,7 +21,7 @@
   },
   "use_when": "The user changes the setup (settings, hooks, skills, MCP servers, plugins, rules) on a PC with two Claude accounts, or something fails on the other account.",
   "always_on": "payload/always-on/two-accounts.md",
-  "needs": ["windows", "cmd:node"],
+  "needs": ["cmd:node"],
   "files": [
     { "src": "payload/two-accounts/sync-second-profile.mjs", "dest": "claude-manners/tools/two-accounts/sync-second-profile.mjs", "mode": "managed" },
     { "src": "payload/two-accounts/wrapper.bash", "dest": "claude-manners/tools/two-accounts/wrapper.bash", "mode": "rendered" },
@@ -138,18 +138,18 @@
   ],
   "machine_steps": [
     {
-      "run": "Insert the rendered claude-manners/tools/two-accounts/wrapper.bash into ~/.bashrc between the markers # >>> claude accounts >>> and # <<< claude accounts <<<, replacing an older block",
-      "undo": "Remove the block between those markers from ~/.bashrc",
-      "ask": "Add a claude function to ~/.bashrc so the second account opens with its own flag?"
+      "run": "Insert the rendered claude-manners/tools/two-accounts/wrapper.bash between the markers # >>> claude accounts >>> and # <<< claude accounts <<< into the shell rc file, replacing an older block: ~/.zshrc when $SHELL ends in zsh, ~/.bashrc when it ends in bash (on Windows always ~/.bashrc), otherwise ask which file",
+      "undo": "Remove the block between those markers from that rc file",
+      "ask": "Add a claude function to your shell profile (~/.zshrc or ~/.bashrc) so the second account opens with its own flag?"
     },
     {
-      "run": "Insert the rendered claude-manners/tools/two-accounts/wrapper.ps1 into $PROFILE.CurrentUserAllHosts between the markers # >>> claude accounts >>> and # <<< claude accounts <<<, replacing an older block; once for each PowerShell the person uses",
-      "undo": "Remove the block between those markers from $PROFILE.CurrentUserAllHosts",
-      "ask": "Add a claude function to the PowerShell profile so the second account opens with its own flag?"
+      "run": "Windows only: Insert the rendered claude-manners/tools/two-accounts/wrapper.ps1 into $PROFILE.CurrentUserAllHosts between the markers # >>> claude accounts >>> and # <<< claude accounts <<<, replacing an older block; once for each PowerShell the person uses",
+      "undo": "Windows only: Remove the block between those markers from $PROFILE.CurrentUserAllHosts",
+      "ask": "On Windows, add a claude function to the PowerShell profile so the second account opens with its own flag?"
     },
     {
       "run": "node ~/.claude/claude-manners/tools/two-accounts/sync-second-profile.mjs --profile-dir <second folder>",
-      "undo": "Offer to remove, one at a time, what sync-second-profile.mjs made in the second folder: the links (junctions) to ~/.claude folders such as projects, skills, plugins and agents, each with `cmd //c rmdir`, never a recursive delete; the copies of settings.json and keybindings.json (the settings.json copy can hold hooks and a status line that point at removed claude-manners scripts); CLAUDE.md if it holds only the line @~/.claude/CLAUDE.md; the MCP servers it copied from ~/.claude.json into the folder's .claude.json (name them, remove each in the second account with claude mcp remove); the marker .accounts-setup-done; and the claude-manners folder with the status line's usage files. The folder itself and its login stay",
+      "undo": "Offer to remove, one at a time, what sync-second-profile.mjs made in the second folder: the links (junctions on Windows, symlinks on macOS and Linux) to ~/.claude folders such as projects, skills, plugins and agents, each with `cmd //c rmdir` on Windows or a plain `rm` of the link (never `rm -r`, no trailing slash) elsewhere, never a recursive delete; the copies of settings.json and keybindings.json (the settings.json copy can hold hooks and a status line that point at removed claude-manners scripts); CLAUDE.md if it holds only the line @~/.claude/CLAUDE.md; the MCP servers it copied from ~/.claude.json into the folder's .claude.json (name them, remove each in the second account with claude mcp remove); the marker .accounts-setup-done; and the claude-manners folder with the status line's usage files. The folder itself and its login stay",
       "ask": "Create the second account's config folder, link the shared folders into it, copy your settings.json, keybindings.json and MCP servers there, and add a CLAUDE.md that imports yours if it has none?"
     }
   ],

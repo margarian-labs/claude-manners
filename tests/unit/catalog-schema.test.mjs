@@ -139,7 +139,8 @@ test('always_on and needs', () => {
   assert.deepEqual(check('away-mode', { needs: ['windows', 'cmd:node', 'part:status-line'] }), []);
   assert.ok(has(check('away-mode', { needs: ['part:away-mode'] }), 'refers to itself'));
   assert.ok(has(check('away-mode', { needs: ['part:ghost'] }), 'does not exist'));
-  assert.ok(has(check('away-mode', { needs: ['linux'] }), 'not an allowed form'));
+  assert.deepEqual(check('away-mode', { needs: ['macos', 'linux'] }), []);
+  assert.ok(has(check('away-mode', { needs: ['freebsd'] }), 'not an allowed form'));
 });
 
 test('file dest rules', () => {

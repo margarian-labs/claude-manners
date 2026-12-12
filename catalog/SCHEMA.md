@@ -78,7 +78,7 @@ needs, files, settings, mcp, plugins, values, user_steps, machine_steps, verify,
   - `example`: `null`, or a non-empty text of at most 320 characters.
 - `use_when`: one non-empty line (no line break), at most 200 characters. A concrete trigger for the index (what the person says or does), not a topic.
 - `always_on`: `null`, or a relative repo path (no `..`, no drive, no leading slash) to a `.md` file with the part's always-on lines.
-- `needs`: conditions checked before the part is shown. Allowed forms only: `windows`, `second-profile`, `memohopper-connected`, `fable-access`, `haiku-access`, `part:<id>`, `plugin:<name>`, `cmd:<executable>`, `claude>=<version>`. `part:<id>` must name another part that exists in the catalog.
+- `needs`: conditions checked before the part is shown. Allowed forms only: `windows`, `macos`, `linux`, `second-profile`, `memohopper-connected`, `fable-access`, `haiku-access`, `part:<id>`, `plugin:<name>`, `cmd:<executable>`, `claude>=<version>`. `part:<id>` must name another part that exists in the catalog.
 - `files`: list of `{ src, dest, mode }` in that key order.
   - `src`: relative repo path (a file or a folder).
   - `dest`: relative to the Claude config dir (`~/.claude`). Allowed: anything under `claude-manners/` except `claude-manners/state/` and `claude-manners/backups/`; anything under `skills/<name>/` (or the folder `skills/<name>` itself); `agents/<file>`. Never allowed: `rules/...`, `settings.json`, `.claude.json`, `..`, absolute paths, drive letters, the old `{memory_dir}` form. The engine itself owns `rules/claude-manners.md`, the state folder and the backups folder.

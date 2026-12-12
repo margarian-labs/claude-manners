@@ -21,7 +21,7 @@
   },
   "use_when": "The user adds -away to a message (or -away 85 for a weekly usage stop point) because they are leaving and want the task finished without questions.",
   "always_on": null,
-  "needs": ["windows", "cmd:node"],
+  "needs": ["cmd:node"],
   "files": [
     { "src": "payload/hooks/away-mode.sh", "dest": "claude-manners/hooks/away-mode.sh", "mode": "managed" },
     { "src": "payload/hooks/away-mode.js", "dest": "claude-manners/hooks/away-mode.js", "mode": "managed" },

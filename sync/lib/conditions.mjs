@@ -21,6 +21,8 @@ function atLeast(have, want) {
 
 export function check(need, ctx) {
   if (need === 'windows') return ctx.platform === 'win32';
+  if (need === 'macos') return ctx.platform === 'darwin';
+  if (need === 'linux') return ctx.platform === 'linux';
   if (need === 'second-profile') return !!ctx.secondProfile();
   if (need === 'memohopper-connected') return !!ctx.memohopperConnected();
   if (need === 'fable-access') return ctx.fableAccess();

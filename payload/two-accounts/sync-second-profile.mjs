@@ -73,9 +73,22 @@ function findProject(projects, key) {
   return hit ? projects[hit] : undefined;
 }
 
+function findClaudeUnix() {
+  const native = `${HOME}/.local/bin/claude`;
+  if (fs.existsSync(native)) return native;
+  for (const dir of (process.env.PATH || '').split(path.delimiter)) {
+    const candidate = path.join(dir, 'claude');
+    try {
+      if (fs.statSync(candidate).isFile()) return candidate;
+    } catch {}
+  }
+  return null;
+}
+
 function findClaude() {
   const fromEnv = process.env.CLAUDE_ACCOUNTS_CLAUDE_BIN;
   if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
+  if (process.platform !== 'win32') return findClaudeUnix();
   const native = `${HOME}/.local/bin/claude.exe`;
   if (fs.existsSync(native)) return native;
   const r = spawnSync('where.exe', ['$PATH:claude'], { encoding: 'utf8', windowsHide: true });

@@ -44,7 +44,7 @@
   "plugins": [],
   "values": [],
   "user_steps": [
-    "Install jq for the best status line (winget install --exact jqlang.jq); without it a weaker fallback parser is used."
+    "Install jq for the best status line (Windows: winget install --exact jqlang.jq; macOS: brew install jq; Linux: apt install jq or your package manager); without it a weaker fallback parser is used."
   ],
   "machine_steps": [],
   "verify": [
