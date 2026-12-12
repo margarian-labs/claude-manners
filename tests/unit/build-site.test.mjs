@@ -31,7 +31,7 @@ const mdl = (parts, questions) => ({ parts, questions: questions ?? [{ id: 'q1',
 
 const SITE_IDS = ['core', 'sync-engine', 'update-check', 'orchestration', 'skill-clarify', 'away-mode'];
 const QUESTIONS = [['planning', 'Planning', 1], ['away-mode', 'Away mode', 3]];
-const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<!-- site:choices -->\n<!-- site:flags -->\n<!-- site:js -->\n</body></html>\n';
+const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<!-- site:choices -->\n<!-- site:flags -->\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
 
 function siteRepo() {
   const dir = makeRepo({});
@@ -287,4 +287,57 @@ test('token stats are null when no cost is measured and a sum when one is', asyn
   const mixed = await mk([null, 500]);
   assert.equal(mixed['tokens-recommended'], 500);
   assert.equal(mixed['tokens-all'], 500);
+});
+
+test('problems names a missing marker and a missing vendor script tag in page.html', async () => {
+  const dir = siteRepo();
+  try {
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), TEMPLATE.replace('<!-- site:flags -->', '').replace('<script src="vendor/gsap.min.js"></script>', ''));
+    const p = await problems(dir);
+    assert.ok(p.includes('page.html: missing marker <!-- site:flags -->'));
+    assert.ok(p.includes('page.html: missing script vendor/gsap.min.js'));
+    assert.ok(!p.some((e) => /missing script vendor\/Motion/.test(e)));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('problems names a broken anchor and a part missing from the page', async () => {
+  const dir = siteRepo();
+  try {
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), TEMPLATE.replace('<!-- site:js -->', '<a href="#nowhere">x</a><!-- site:js -->'));
+    assert.ok((await problems(dir)).includes('broken link #nowhere'));
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), TEMPLATE.replace('<!-- site:choices -->', '<!-- site:choices --><i id="part-skill-clarify"></i>'));
+    assert.ok((await problems(dir)).includes('part missing from the page: skill-clarify'));
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), TEMPLATE.replace('<!-- site:choices -->', ''));
+    assert.ok((await problems(dir)).some((e) => /^part missing from the page: /.test(e)));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('an invalid or null story.json does not throw and is reported', async () => {
+  const dir = siteRepo();
+  try {
+    for (const bad of ['{not json', 'null']) {
+      fs.writeFileSync(path.join(dir, 'owner/site/story.json'), bad);
+      assert.ok((await problems(dir)).includes('story.json: not valid JSON'));
+      assert.ok((await render(dir)).includes('class="flags"'));
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('flags that are not an array do not throw', async () => {
+  assert.ok(flagsHtml({ a: 1 }).includes('class="flags"'));
+  const dir = siteRepo();
+  try {
+    fs.writeFileSync(path.join(dir, 'owner/site/story.json'), JSON.stringify({ flags: 'x' }));
+    assert.ok((await render(dir)).includes('class="flags"'));
+    assert.ok((await problems(dir)).includes('story.json: flags must be a list of { flag, does }'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('stat markers render the recommended and question counts', async () => {
+  const dir = siteRepo();
+  try {
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), TEMPLATE.replace('<!-- site:js -->', '<b><!-- site:stat:questions --></b><!-- site:js -->'));
+    const html = await render(dir);
+    assert.ok(html.includes('<b>2</b>') && html.includes('<p>5 / 2</p>'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

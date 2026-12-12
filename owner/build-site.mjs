@@ -48,7 +48,12 @@ export function footprint(repoDir, e, byId) {
 
 export function loadStory(repoDir) {
   const raw = readIf(path.join(repoDir, SITE, 'story.json'));
-  return { flags: raw ? (JSON.parse(raw).flags ?? []) : [] };
+  if (!raw) return { flags: [] };
+  try {
+    return { flags: JSON.parse(raw)?.flags ?? [] };
+  } catch {
+    return { flags: [] };
+  }
 }
 
 export function validateStory(story) {
@@ -110,12 +115,12 @@ export async function model(repoDir) {
   const flags = loadStory(repoDir).flags;
   const sum = (list) => (list.some((p) => p.tokens_always_on != null) ? list.reduce((n, p) => n + (p.tokens_always_on ?? 0), 0) : null);
   const rec = parts.filter((p) => p.level === 'recommended');
-  const stats = { parts: parts.length, recommended: rec.length, 'tokens-recommended': sum(rec), 'tokens-all': sum(parts) };
+  const stats = { parts: parts.length, recommended: rec.length, 'tokens-recommended': sum(rec), 'tokens-all': sum(parts), questions: readQuestions(repoDir).length };
   return { parts, flags, questions: readQuestions(repoDir), stats, groups: GROUPS.filter((g) => parts.some((p) => p.group === g)) };
 }
 
 export function flagsHtml(flags) {
-  return ['<ul class="flags" id="flags">', ...flags.map((f) => `<li class="flag" data-flag="${esc(f.flag)}"><code class="flag__name measured">${esc(f.flag)}</code><span class="flag__does">${esc(f.does)}</span></li>`), '</ul>'].join('\n');
+  return ['<ul class="flags" id="flags">', ...(Array.isArray(flags) ? flags : []).map((f) => `<li class="flag" data-flag="${esc(f.flag)}"><code class="flag__name measured">${esc(f.flag)}</code><span class="flag__does">${esc(f.does)}</span></li>`), '</ul>'].join('\n');
 }
 
 const CODE = new RegExp([
@@ -235,12 +240,30 @@ const DASH = new RegExp(`[${String.fromCharCode(0x2014)}${String.fromCharCode(0x
 export async function problems(repoDir) {
   const dir = path.join(repoDir, SITE);
   const out = REQUIRED.filter((f) => !fs.existsSync(path.join(dir, f))).map((f) => `missing owner/site/${f}`);
-  if (fs.existsSync(path.join(dir, 'story.json'))) out.push(...validateStory(loadStory(repoDir)));
-  const { flags } = await model(repoDir);
-  if (flags.length < 8) out.push(`only ${flags.length} flags parsed from the flags part (need 8 or more)`);
+  if (fs.existsSync(path.join(dir, 'story.json'))) {
+    let parsed = null;
+    try { parsed = JSON.parse(readIf(path.join(dir, 'story.json'))); } catch { parsed = null; }
+    if (parsed && typeof parsed === 'object') out.push(...validateStory(loadStory(repoDir)));
+    else out.push('story.json: not valid JSON');
+  }
+  const template = readIf(path.join(dir, 'page.html'));
+  if (template !== null) {
+    for (const k of ['css', 'js', 'choices', 'flags']) if (!template.includes(`<!-- site:${k} -->`)) out.push(`page.html: missing marker <!-- site:${k} -->`);
+    for (const f of VENDOR) if (!template.includes(`<script src="vendor/${f}"></script>`)) out.push(`page.html: missing script vendor/${f}`);
+  }
+  const m = await model(repoDir);
+  const nFlags = Array.isArray(m.flags) ? m.flags.length : 0;
+  if (nFlags < 8) out.push(`only ${nFlags} flags parsed from the flags part (need 8 or more)`);
   for (const f of VENDOR) if (!fs.existsSync(path.join(repoDir, 'docs', 'vendor', f))) out.push(`missing docs/vendor/${f}`);
   const html = await render(repoDir);
   for (const k of uniq(html.match(/<!-- (?:site|include):[\s\S]*?-->/g) ?? [])) out.push(`marker left in the page: ${k}`);
+  const ids = new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((x) => x[1]));
+  for (const id of uniq([...html.matchAll(/href="#([^"]+)"/g)].map((x) => x[1]))) if (!ids.has(id)) out.push(`broken link #${id}`);
+  const shown = new Set(m.questions.map((q) => q.id));
+  for (const p of m.parts) {
+    if (!shown.has(p.group)) continue;
+    if (html.split(`id="part-${esc(p.id)}"`).length - 1 !== 1) out.push(`part missing from the page: ${p.id}`);
+  }
   html.split('\n').forEach((l, i) => { if (DASH.test(l)) out.push(`em or en dash on line ${i + 1} of the page`); });
   return out;
 }
