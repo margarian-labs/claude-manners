@@ -1661,7 +1661,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const pc = where(el.plan);
       const planOut = { x: subs[0].x - pc.x, y: subs[0].y - pc.y };
       const planIn = { x: node.x - pc.x, y: node.y - pc.y };
-      const slide = phone ? 0 : 24;
+      const slide = 0;
       const magAt = [0, 1, 2].map((k) => {
         const pl = planLines[k].parentNode;
         return { x: pl.offsetLeft + Math.max(20, Math.min(pl.offsetWidth * 0.55, 80)) - 12, y: pl.offsetTop + pl.offsetHeight / 2 - 12 };
