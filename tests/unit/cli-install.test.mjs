@@ -584,3 +584,9 @@ test('the plan summary leaves out installed parts that have nothing to write', (
   assert.ok(j.summary.some((l) => l.startsWith('- Part skill-clarify:')));
   assert.ok(j.summary.some((l) => l.startsWith('- Part setting-utf8:')));
 });
+
+test('install records every recommended part as seen, even when it is left out', () => {
+  const dir = fresh();
+  ok(cli(dir, ['install', '--choice', 'core-only']));
+  assert.deepEqual(stateOf(dir).seen_recommended, ['skill-clarify']);
+});

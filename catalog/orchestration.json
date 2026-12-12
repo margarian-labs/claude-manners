@@ -8,7 +8,7 @@
   "card": {
     "what": "A skill and seven agents: the main session decides and writes briefs, Haiku workers do most of the work, Sonnet takes only critical parts and diff reviews.",
     "when": "When you use -o, or say yes when Claude suggests it for a task that fits. It never starts on its own.",
-    "gain": "Big tasks run in parallel and you talk to one session. It costs more usage in total, because workers run in their own contexts.",
+    "gain": "Big tasks run in parallel; you talk to one session. Haiku workers do most of the work, the lead checks each result. Uses more tokens in total.",
     "cost": {
       "tokens_always_on": { "value": null, "how": "not measured yet" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },

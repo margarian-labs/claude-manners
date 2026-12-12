@@ -3,7 +3,7 @@
   "title": "Status line",
   "question": "terminal-look",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "Shows model, effort, context, usage limits and folder under each prompt. It sets only statusLine type and command; a command it replaces is put back on removal.",

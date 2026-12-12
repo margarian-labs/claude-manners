@@ -3,7 +3,7 @@
   "title": "Handoff",
   "question": "long-sessions",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "A skill that writes a full handoff of the job (decisions, your own words, status, next steps) so a fresh session can carry on.",

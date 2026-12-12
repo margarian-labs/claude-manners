@@ -18,6 +18,7 @@ const TRY_LINE = 'Try it first: ask Claude to explain a change before it is made
 const TRY_LINE_ORCH = 'Try it first: ask Claude to explain a change before it is made (-d), to plan before editing (-p), or to orchestrate a big task (-o).';
 
 const isIn = (b, id) => b.state.parts[id]?.installed === true;
+const recommendedIds = (cat) => [...cat.values()].filter((e) => e.level === 'recommended').map((e) => e.id);
 const reqs = (e) => [...(e.parent ? [e.parent] : []), ...e.needs.filter((n) => n.startsWith('part:')).map((n) => n.slice(5))];
 const sorted = (ids) => [...PART_IDS].filter((id) => ids.has(id));
 const readAt = (b, head, file) => {
@@ -309,6 +310,7 @@ export function cmdInstall(b) {
   if (questions.length) return ask(questions);
   const { run, res } = execute(b, head, items, x, { answers });
   b.state.seen = [...cat.keys()];
+  b.state.seen_recommended = recommendedIds(cat);
   finalize(b, head, run);
   res.steps = res.steps.filter((s) => !recorded(b, s));
   return ok({ ...base, mode: 'applied', run: run.id, parts: rows.map((e) => e.id), steps: res.steps, result: res, warnings: warns },
@@ -406,7 +408,10 @@ export function cmdUpdate(b) {
   const rules = files.filter((f) => f.action === 'write' && f.dest.endsWith('.md') && (f.dest === ENTRY_POINT || /^(skills|agents)\//.test(f.dest))).map((f) => f.dest);
   const settings = settingsOf(items, x);
   const seen = new Set(b.state.seen);
-  const newParts = sorted(cat).filter((id) => !isIn(b, id) && !seen.has(id) && !set.unmet(id).length && !skipped.some((s) => s.part === id)).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id) }));
+  const offered = new Set(b.state.seen_recommended);
+  const open = (id) => !isIn(b, id) && !set.unmet(id).length && !skipped.some((s) => s.part === id);
+  const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && open(id));
+  const newParts = sorted(cat).filter((id) => open(id) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
   const idle = items.every((it) => it.noop) && b.state.repo.commit === head && !fresh.size;
   const steps = stepsFor(b, items, x, new Set(fresh));
   const warns = [...warnings, ...set.warnings, ...items.flatMap((it) => it.plan.warnings)];
@@ -418,7 +423,9 @@ export function cmdUpdate(b) {
   lines.push(...settingLines(settings), ...declinedLines(b, items, x), ...confirmLines(items));
   if (rules.length) lines.push(`Rule and skill text that changes: ${rules.join(', ')}.`);
   if (files.length) lines.push(`${files.length} file change${files.length === 1 ? '' : 's'} in total.`);
-  if (newParts.length) lines.push('New parts you can add (pass --parts <id>):', ...newParts.map((p) => `- ${p.title} (${p.id}): ${p.use_when}`));
+  const plainParts = newParts.filter((p) => !p.now_recommended);
+  if (plainParts.length) lines.push('New parts you can add (pass --parts <id>):', ...plainParts.map((p) => `- ${p.title} (${p.id}): ${p.use_when}`));
+  if (nowRec.length) lines.push('Now recommended and not installed (pass --parts <id> to add):', ...newParts.filter((p) => p.now_recommended).map((p) => `- ${p.title} (${p.id}): ${p.pitch ?? p.card.what}`));
   if (retired.length) lines.push(`No longer in the catalog, left as they are: ${retired.join(', ')}.`);
   lines.push(...skippedLines(skipped, cat));
   if (idle) lines.push('Everything is up to date.');
@@ -434,7 +441,10 @@ export function cmdUpdate(b) {
   const { run, res } = execute(b, head, targets, x, { answers });
   const pending = live.filter((id) => b.state.parts[id]?.at_commit !== head);
   const advance = !pending.length && !res.held.length;
-  if (advance) b.state.seen = [...cat.keys()];
+  if (advance) {
+    b.state.seen = [...cat.keys()];
+    b.state.seen_recommended = recommendedIds(cat);
+  }
   finalize(b, head, run, { setCommit: advance });
   res.steps = res.steps.filter((s) => !recorded(b, s) && !(s.kind === 'user' && !fresh.has(s.part)));
   const done = targets.map((it) => it.entry.id);

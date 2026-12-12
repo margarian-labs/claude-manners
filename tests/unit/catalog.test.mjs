@@ -22,6 +22,11 @@ test('the real pitch lines cover every part and validate', () => {
   assert.deepEqual(validatePitches(loadPitches(repo), [...PART_IDS]), []);
 });
 
+test('the recommended parts are exactly the eight mission parts', () => {
+  const rec = [...loadCatalog(repo).values()].filter((e) => e.level === 'recommended').map((e) => e.id).sort();
+  assert.deepEqual(rec, ['compact-recovery', 'compact-summary', 'compact-window', 'handoff', 'orchestration', 'skill-clarify', 'skill-systematic-debugging', 'status-line']);
+});
+
 test('every file, settings fragment and always-on file named in an entry exists', () => {
   for (const [id, e] of loadCatalog(repo)) {
     for (const f of e.files) assert.ok(fs.existsSync(path.join(repo, f.src)), `${id}: ${f.src}`);

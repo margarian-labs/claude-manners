@@ -3,7 +3,7 @@
   "title": "Compaction summary template",
   "question": "long-sessions",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "Before every compaction, a hook gives Claude a summary template: your words, the task, decisions, paths, status, running agents, open items and what failed.",

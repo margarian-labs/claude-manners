@@ -3,7 +3,7 @@
   "title": "Compaction window",
   "question": "long-sessions",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "condition": "1M model only",
   "card": {

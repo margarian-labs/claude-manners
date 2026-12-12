@@ -21,6 +21,7 @@ export const emptyState = () => ({
   mcp_kept: {},
   steps: [],
   seen: [],
+  seen_recommended: [],
   runs: [],
 });
 

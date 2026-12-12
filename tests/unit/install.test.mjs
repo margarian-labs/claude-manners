@@ -937,3 +937,7 @@ test('removeEmptyDirs refuses a path outside the test root', () => {
     fs.rmSync(other, { recursive: true, force: true });
   }
 });
+
+test('emptyState starts with no recommended parts offered', () => {
+  assert.deepEqual(emptyState().seen_recommended, []);
+});

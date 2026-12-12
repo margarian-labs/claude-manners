@@ -36,7 +36,14 @@ Answer flags (run the same command again with them): `--keep <dest>`, `--overwri
 
 ## Asking
 
-Ask every question with AskUserQuestion (at most 4 questions per call, at most 4 options each; the person can always type under Other). Use plain, short English. Never write em or en dashes. Never use the words "risk" or "risky" in a question. Show the fields of a `card` (what, when, gain, cost, example) as the tool gives them; do not reword numbers.
+Ask every question with AskUserQuestion (at most 4 questions per call, at most 4 options each; the person can always type under Other). Use plain, short English. Never write em or en dashes. Never use the words "risk" or "risky" in a question. Show parts as cards (below), and the full card only after "Show details" or when the person asks; do not reword numbers.
+
+Cards: a part is a small card inside the question, never text above it. Above a question write at most one short plain sentence.
+- An option that is a part: `label` is its `title`; `description` is its `pitch` (its `card.what` when `pitch` is null), plus " Recommended." when `level` is `recommended`.
+- A single-choice question also passes `preview` on its options: a part's `preview`; for the install choice, `choice_previews["core-recommended"]`, `choice_previews["core-only"]`, and for "Let me pick" the text "**Let me pick**\n13 short questions. Recommended parts come ticked." A yes or no question about a group passes on its Yes option the previews of the group's parts joined by a blank line (at most 4; split a larger group), and on its No option "Nothing from this group is added."
+- A multi-select question uses descriptions only; previews do not work there.
+- Never pass a preview on a question whose answer is typed under Other (a `value` question, or the bypass-mode confirm): the preview layout can hide the Other row.
+- The full card (what, when, gain, cost including `cost.tokens_always_on`, example; "not measured yet" when a value is null) is for "Show details" only.
 
 Questions from the tool (exit 2), one at a time:
 - `value`: ask the `ask` text. Numbers must respect `min`, `max` and `whole`. A list is words separated by commas. For a list value such as the skills that `skill-overrides` switches off or makes call-only, the person names the skills, an empty answer means none, and nothing is chosen for them. Pass `--values key=value`. One question per key, even when several parts use it. A value with a default is asked only when the person wants to change it.
@@ -67,9 +74,9 @@ Never do any of this when `CLAUDE_SETUP_TEST=1` is set.
 ## First run
 
 1. `catalog --json`. Say in a few lines: claude-manners is a guest in their Claude Code folder, nothing is written until they say yes, and all of it comes off cleanly with "remove claude-manners". The core is installed for everyone and is not a question.
-2. Ask ONE question with options "Core + recommended", "Core only", "Let me pick", "Show details". Under "Core + recommended" list the titles of `choices.core-recommended` without `core` and `sync-engine` (titles come from the part rows in `questions[].parts` and `outside`). "Core only" is `core`, `sync-engine` and `update-check` only (`choices.core-only`); the setting `setting-utf8` is not in it.
+2. Ask ONE question with options "Core + recommended", "Core only", "Let me pick", "Show details". Use the card rules: the install choice shows `choice_previews`. "Core only" is `core`, `sync-engine` and `update-check` only (`choices.core-only`); the setting `setting-utf8` is not in it.
 3. "Show details": for each part show its card (what, when, gain, cost including `cost.tokens_always_on`, example; say "not measured yet" when `value` is null), then ask the question again.
-4. "Let me pick": walk `questions` in `order`. For each: its `title`, `intro` and the cards of its `parts`. By `kind`: `yes-no` is asked as one yes or no; a yes opens a multi-select of that question's parts and the person picks which, `multi` lets the person pick any parts at once, `one-of` lets them pick at most one (none is fine). A part whose `parent` is not null is shown only after its parent part is picked or already installed. Pre-tick only parts with `default_ticked: true` and parts with `installed: true`; never pre-tick `bypass-mode`, `skill-real-design` or `skill-design-md`, whatever their flags say. "setting-utf8" is pre-ticked here. Parts with `available: false` are shown as not available, with `unmet_needs`. A question with more than 4 parts is split over several AskUserQuestion questions. Also offer the parts in `outside`.
+4. "Let me pick": walk `questions` in `order`. For each: its `title` as the header, its `intro` as the one sentence, and its `parts` as option cards. By `kind`: `yes-no` is asked as one yes or no; a yes opens a multi-select of that question's parts and the person picks which, `multi` lets the person pick any parts at once, `one-of` lets them pick at most one (none is fine). A part whose `parent` is not null is shown only after its parent part is picked or already installed. Pre-tick parts with `level: recommended`, `default_ticked: true` or `installed: true`; never pre-tick `bypass-mode`, `skill-real-design` or `skill-design-md`, whatever their flags say. "setting-utf8" is pre-ticked here. Parts with `available: false` are shown as not available, with `unmet_needs`. A question with more than 4 parts is split over several AskUserQuestion questions. Also offer the parts in `outside`.
 5. Ask the `condition` sentences (see above) for parts that are in the chosen set or picked.
 6. `install --choice <choice> [--parts <picked>] [--without <ids>] --plan --json`. Exit 2 with `value` questions: ask them, run again with `--values`. For `choice` pick, `--parts` is every picked part.
 7. The person cannot see command output. Paste the `summary` lines into your message unchanged, in one code block: this is the one summary screen (every file, every setting as `pointer = value`, every hook, a `Confirm step:` line when it applies, `Left alone:` and `Skipped` lines, how to undo, a try-first note, steps). Never shorten it or retell it in your own words. Handle existing settings. Then ask one question: "Install" or "Cancel". The try-first note is already in the summary: do not repeat it.
@@ -78,7 +85,7 @@ Never do any of this when `CLAUDE_SETUP_TEST=1` is set.
 
 ## Add a part
 
-"sync my setup, add <part>": find the part in `catalog` (match `id` or `title`). If `installed`, say so. If `available` is false, give `unmet_needs` and stop. Ask its `condition` if it has one. Show its card.
+"sync my setup, add <part>": find the part in `catalog` (match `id` or `title`). If `installed`, say so. If `available` is false, give `unmet_needs` and stop. Ask its `condition` if it has one. Ask yes or no with the part as one option card (its `preview` on the Yes option).
 
 One-of questions (`kind: one-of`, for example sessions): at most one of the parts may be installed, never pass two. If a part of the same question is installed, tell the person the new one replaces it and ask yes. Then see Remove one part for the old one (`uninstall --parts <old> --plan`, then apply) and then continue with the add.
 
@@ -89,7 +96,7 @@ Run `update --parts <id> --plan --json`, show it as in Update, one yes, then run
 1. `update --plan --json`.
 2. If `engine_update` is true: say the sync tool itself has an update (`engine_files`), ask yes, run `update --json` (it updates only the tool), then start Update again.
 3. The person cannot see command output. Paste the plan unchanged in a code block, then show one short list in plain words: the move from `from_tag` to `tag`; for each entry of `changes` its tag, date, `lines` and Settings lines (`settings`); `rules_changed`; setting conflicts (ask once per setting); `retired` parts (left as they are); parts in `skipped` or `unavailable`. When `tag` is null there is no change list: say so.
-4. Offer `new_parts` without installing: title and `use_when`. Parts in `new_parts` with `selected: false` are installed only when the person says yes: add `--parts <id>` (see Add a part for one-of parts and conditions).
+4. Offer `new_parts` without installing, as one multi-select of option cards. Pre-tick those with `now_recommended: true` and say once, in one sentence, that they are now recommended. Parts the person keeps ticked are added with `--parts <id>` (see Add a part for one-of parts and conditions); nothing is installed without a yes.
 5. Show diffs only when asked: `update --plan --diff <dest>` (or `all`), then show `diffs`.
 6. When `nothing_to_do` is true and there are no new parts, say it is all up to date and stop.
 7. Ask one question: "Update" or "Not now". On yes run `update --json` with the flags (`--parts`, answers). Answer exit-2 questions one at a time.

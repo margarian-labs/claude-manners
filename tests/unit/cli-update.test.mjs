@@ -14,6 +14,7 @@ let c1;
 let c2;
 let c3;
 let c4;
+let c5;
 let n = 0;
 
 const ok = (r) => {
@@ -50,6 +51,13 @@ const setup = () => {
   return dir;
 };
 const to = (sha) => env.cloneAt(sha);
+const setupAt = (sha) => {
+  const dir = path.join(env.root, `cfg-${++n}`);
+  fs.mkdirSync(dir, { recursive: true });
+  env.cloneAt(sha);
+  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  return dir;
+};
 
 before(() => {
   env = createEnv({ questions: true });
@@ -65,6 +73,7 @@ before(() => {
   }), { [on('skill-clarify')]: 'Clarify rule v1.\n', 'payload/skills/clarify/SKILL.md': '# Clarify v1\n' });
   env.putPart(entryV2('orchestration', { files: [{ src: 'payload/scripts/orch.sh', dest: 'claude-manners/scripts/orch.sh', mode: 'managed' }] }), { 'payload/scripts/orch.sh': 'echo orch\n' });
   env.putPart(entryV2('skill-liteparse', { machine_steps: [{ run: 'echo install-it', undo: 'echo undo-it', ask: 'Install the helper tool?' }] }));
+  env.putPart(entryV2('status-line'));
   c1 = env.release('base', 'v2026.12.09.1');
 
   env.write('payload/always-on/skill-clarify.md', 'Clarify rule v2.\n');
@@ -80,6 +89,8 @@ before(() => {
 
   env.write('sync/INTERFACES.md', `${fs.readFileSync(path.join(env.owner, 'sync', 'INTERFACES.md'), 'utf8')}\nExtra line for the engine test.\n`);
   c4 = env.release('fourth', 'v2026.12.09.4');
+  env.putPart(entryV2('status-line', { level: 'recommended' }));
+  c5 = env.release('fifth', 'v2026.12.09.5');
   clone = env.user;
   env.cloneAt(c1);
 });
@@ -351,4 +362,47 @@ test('a crashed run blocks update until it is finished', () => {
   st.runs.push({ id: '20990101-000000', kind: 'apply', at: new Date().toISOString(), from: null, to: null, status: 'started', backup: 'claude-manners/backups/2099-01-01/20990101-000000' });
   fs.writeFileSync(path.join(dir, 'claude-manners', 'state', 'state.json'), JSON.stringify(st));
   assert.equal(asked(cli(dir, ['update']))[0].kind, 'crash');
+});
+
+test('a part that became recommended is offered once, never again, and never when installed', () => {
+  const dir = setupAt(c4);
+  assert.deepEqual(stateOf(dir).seen_recommended, ['skill-clarify']);
+  to(c5);
+  const plan = ok(cli(dir, ['update', '--plan']));
+  assert.deepEqual(plan.new_parts.map((p) => p.id), ['status-line']);
+  const row = plan.new_parts[0];
+  assert.equal(row.now_recommended, true);
+  assert.equal(row.level, 'recommended');
+  assert.equal(row.selected, false);
+  assert.ok(plan.summary.includes('Now recommended and not installed (pass --parts <id> to add):'));
+  assert.ok(plan.summary.some((l) => l.startsWith('- Part status-line (status-line): ')));
+  assert.equal(plan.summary.some((l) => l.startsWith('New parts you can add')), false);
+  ok(cli(dir, ['update']));
+  const st = stateOf(dir);
+  assert.equal(st.parts['status-line'], undefined);
+  assert.ok(st.seen_recommended.includes('status-line'));
+  assert.deepEqual(ok(cli(dir, ['update', '--plan'])).new_parts, []);
+});
+
+test('an installed recommended part is never offered, even with an old state', () => {
+  const dir = setupAt(c4);
+  const file = path.join(dir, 'claude-manners', 'state', 'state.json');
+  const old = JSON.parse(fs.readFileSync(file, 'utf8'));
+  delete old.seen_recommended;
+  fs.writeFileSync(file, JSON.stringify(old));
+  const plan = ok(cli(dir, ['update', '--plan']));
+  assert.deepEqual(plan.new_parts, []);
+  to(c5);
+  const plan5 = ok(cli(dir, ['update', '--plan']));
+  assert.deepEqual(plan5.new_parts.map((p) => p.id), ['status-line']);
+  assert.equal(plan5.new_parts[0].now_recommended, true);
+});
+
+test('a recommended part named in --parts is added and offered no more', () => {
+  const dir = setupAt(c4);
+  to(c5);
+  const j = ok(cli(dir, ['update', '--parts', 'status-line']));
+  assert.ok(j.applied.includes('status-line'));
+  assert.equal(stateOf(dir).parts['status-line'].installed, true);
+  assert.deepEqual(ok(cli(dir, ['update', '--plan'])).new_parts, []);
 });
