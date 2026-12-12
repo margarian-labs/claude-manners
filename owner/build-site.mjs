@@ -16,12 +16,12 @@ const num = (n) => n.toLocaleString('en-US');
 const uniq = (a) => [...new Set(a)];
 const readIf = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : null);
 
-export function readCatalog(repoDir) {
+export function readCatalog(repoDir, all = false) {
   const dir = path.join(repoDir, 'catalog');
   const rank = (id) => { const i = ORDER.indexOf(id); return i < 0 ? ORDER.length : i; };
   return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()
     .map((n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')))
-    .filter((e) => !hiddenFromSite(e))
+    .filter((e) => all || !hiddenFromSite(e))
     .sort((a, b) => rank(a.id) - rank(b.id) || a.title.localeCompare(b.title));
 }
 
@@ -76,6 +76,41 @@ function affects(foot) {
   return out.join(' ');
 }
 
+const named = (n, one, many, names) => (n === 1 ? `${one} ${names[0]}` : n === 2 ? `${many} ${names.join(', ')}` : `${n} ${many}`);
+
+function settingCounts(repoDir, e) {
+  let hooks = 0;
+  let other = 0;
+  for (const f of e.settings ?? []) {
+    const doc = JSON.parse(fs.readFileSync(path.join(repoDir, f), 'utf8'));
+    for (const [k, v] of Object.entries(doc)) {
+      if (k === 'hooks') hooks += Object.values(v).flat().flatMap((g) => g.hooks ?? []).filter((h) => h.command).length;
+      else if (k === 'env') other += Object.keys(v).length;
+      else other += 1;
+    }
+  }
+  return { hooks, other };
+}
+
+export function addsText(repoDir, e) {
+  const dests = (e.files ?? []).flatMap((f) => walk(path.join(repoDir, f.src)).map((r) => (r ? `${f.dest}/${r}` : f.dest)));
+  const skills = uniq(dests.map((d) => /^skills\/([^/]+)/.exec(d)?.[1]).filter(Boolean));
+  const agents = uniq(dests.map((d) => /^agents\/([^/]+)\.md$/.exec(d)?.[1]).filter(Boolean));
+  const otherFiles = dests.filter((d) => !/^skills\/|^agents\//.test(d)).length;
+  const { hooks, other } = settingCounts(repoDir, e);
+  const bits = [
+    e.always_on && 'text in your rule file',
+    skills.length && named(skills.length, 'skill', 'skills', skills),
+    agents.length && named(agents.length, 'agent', 'agents', agents),
+    hooks && count(hooks, 'hook', 'hooks'),
+    other && count(other, 'setting', 'settings'),
+    otherFiles && count(otherFiles, 'file', 'files'),
+    (e.mcp ?? []).length && count(e.mcp.length, 'MCP server', 'MCP servers'),
+    (e.plugins ?? []).length && count(e.plugins.length, 'plugin', 'plugins'),
+  ].filter(Boolean);
+  return bits.length ? bits.join(', ') : 'a check only, nothing written unless you agree';
+}
+
 function readPitches(repoDir) {
   const raw = readIf(path.join(repoDir, 'catalog', 'cards', 'pitches.json'));
   if (!raw) return {};
@@ -101,7 +136,7 @@ export async function model(repoDir) {
   const byId = new Map(entries.map((e) => [e.id, e]));
   const pitches = readPitches(repoDir);
   const line = (card, label) => (card.split('\n').find((l) => l.startsWith(`${label}: `)) ?? '').slice(label.length + 2);
-  const parts = entries.map((e) => {
+  const toPart = (e) => {
     const foot = footprint(repoDir, e, byId);
     const card = partCard(e);
     return {
@@ -110,13 +145,16 @@ export async function model(repoDir) {
       affects: affects(foot), cost: line(card, 'Cost'), needs: foot.needs.join(', '),
       tokens_always_on: e.card.cost.tokens_always_on.value, tokens_on_use: e.card.cost.tokens_on_use.value,
       pitch: pitches[e.id] ?? null, card: e.card,
+      needs_raw: e.needs ?? [], default_ticked: e.default_ticked === true, adds: addsText(repoDir, e),
     };
-  });
+  };
+  const parts = entries.map(toPart);
+  const hidden = readCatalog(repoDir, true).filter(hiddenFromSite).map(toPart);
   const flags = loadStory(repoDir).flags;
   const sum = (list) => (list.some((p) => p.tokens_always_on != null) ? list.reduce((n, p) => n + (p.tokens_always_on ?? 0), 0) : null);
   const rec = parts.filter((p) => p.level === 'recommended');
   const stats = { parts: parts.length, recommended: rec.length, 'tokens-recommended': sum(rec), 'tokens-all': sum(parts), questions: readQuestions(repoDir).length };
-  return { parts, flags, questions: readQuestions(repoDir), stats, groups: GROUPS.filter((g) => parts.some((p) => p.group === g)) };
+  return { parts, hidden, flags, questions: readQuestions(repoDir), stats, groups: GROUPS.filter((g) => parts.some((p) => p.group === g)) };
 }
 
 export function flagsHtml(flags) {
@@ -195,20 +233,46 @@ export function choicesHtml(m) {
   return `<div class="cards">\n${m.questions.map((q) => questionCard(q, m.parts)).join('\n')}\n</div>`;
 }
 
+const NOT_MEASURED = 'token cost not measured yet';
+const NOTHING_WRITTEN = 'a check only, nothing written unless you agree';
+const forWindows = (p) => (p.needs_raw ?? []).includes('windows');
+
+function packItem(p, href) {
+  const name = href ? `<a class="pack__name" href="${href}">${esc(p.title)}</a>` : `<span class="pack__name">${esc(p.title)}</span>`;
+  const os = forWindows(p) ? '<span class="pack__os"> (Windows only)</span>' : '';
+  const tokens = p.tokens_always_on == null ? NOT_MEASURED : `~${num(p.tokens_always_on)} tokens per session (estimated)`;
+  return [
+    '<li class="pack__item">',
+    `<div class="pack__main">${name}${os}<span class="pack__pitch">${rich(p.pitch || p.card?.what || '')}</span></div>`,
+    `<div class="pack__meta"><span>Adds: ${esc(p.adds ?? NOTHING_WRITTEN)}</span><span>${tokens}</span></div>`,
+    '</li>',
+  ].join('\n');
+}
+
 export function packHtml(m) {
-  const items = m.questions
-    .flatMap((q) => m.parts.filter((p) => p.group === q.id))
-    .filter((p) => p.level === 'recommended')
-    .map((p) => `<li class="pack__item"><a class="pack__name" href="#part-${esc(p.id)}">${esc(p.title)}</a><span class="pack__pitch">${rich(p.pitch || p.card?.what || '')}</span></li>`);
+  const hidden = m.hidden ?? [];
+  const shown = new Set(m.questions.map((q) => q.id));
+  const inOrder = m.questions.flatMap((q) => m.parts.filter((p) => p.group === q.id));
+  const core = [...m.parts.filter((p) => p.level === 'core'), ...hidden.filter((p) => p.level === 'core')];
+  const recommended = inOrder.filter((p) => p.level === 'recommended');
+  const onByDefault = inOrder.filter((p) => p.level === 'optional' && p.default_ticked);
+  const all = [...core, ...recommended, ...onByDefault];
+  const href = (p) => (hidden.includes(p) ? null : p.level === 'core' ? '#always-on' : shown.has(p.group) ? `#part-${esc(p.id)}` : null);
+  const group = (title, list) => (list.length ? [`<h3 class="pack__group">${title}</h3>`, '<ul class="pack__list">', ...list.map((p) => packItem(p, href(p))), '</ul>'] : []);
+  const windows = all.filter(forWindows).length;
+  const everywhere = all.length - windows;
+  const measured = all.filter((p) => p.tokens_always_on != null);
   return [
     '<div class="pack" aria-labelledby="pack-h">',
-    '<h2 id="pack-h">The recommended pack</h2>',
-    '<p class="pack__lead">Ticked when you install. Skip any you don&rsquo;t need.</p>',
-    '<ul class="pack__list">',
-    ...items,
-    '</ul>',
+    '<h2 id="pack-h">What Core + recommended installs</h2>',
+    `<p class="pack__lead">Pick &ldquo;Core + recommended&rdquo; and you get these ${count(everywhere, 'part', 'parts')}${windows ? ` (${everywhere + windows} on Windows)` : ''}. Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>`,
+    ...group('Always installed', core),
+    ...group('Recommended', recommended),
+    ...group('On by default', onByDefault),
+    measured.length ? `<p class="pack__total">Together: about ${num(measured.reduce((s, p) => s + p.tokens_always_on, 0))} tokens in every session (estimated).</p>` : '',
+    `<p class="pack__more">Everything else is optional: see the <a href="#choices">${m.questions.length} choices</a> below.</p>`,
     '</div>',
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 const FALLBACK_PAGE =`<!doctype html>

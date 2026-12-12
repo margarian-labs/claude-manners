@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { footprint, validateStory, model, render, renderAll, problems, choicesHtml, packHtml, flagsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
+import { footprint, addsText, validateStory, model, render, renderAll, problems, choicesHtml, packHtml, flagsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
 import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -31,7 +31,7 @@ const mdl = (parts, questions) => ({ parts, questions: questions ?? [{ id: 'q1',
 
 const SITE_IDS = ['core', 'sync-engine', 'update-check', 'orchestration', 'skill-clarify', 'away-mode'];
 const QUESTIONS = [['planning', 'Planning', 1], ['away-mode', 'Away mode', 3]];
-const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<!-- site:choices -->\n<!-- site:pack -->\n<!-- site:flags -->\n<!-- site:js -->\n</body></html>\n';
+const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<section id="always-on"></section>\n<section id="choices"></section>\n<!-- site:choices -->\n<!-- site:pack -->\n<!-- site:flags -->\n<!-- site:js -->\n</body></html>\n';
 const PAGE_TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<a href="details.html#part-skill-clarify">x</a>\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
 
 function siteRepo() {
@@ -350,28 +350,95 @@ test('stat markers render the recommended and question counts', async () => {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('packHtml lists only the recommended parts in order, with escaped titles and part links', () => {
-  const html = packHtml(mdl([
-    cpart({ id: 'a1', title: 'A <b> & "x"', level: 'recommended', pitch: 'Pitch <i>' }),
-    cpart({ id: 'b2', title: 'Not rec', level: 'optional' }),
-    cpart({ id: 'c3', title: 'Third', level: 'recommended', pitch: null }),
-  ]));
+const ppart = (over = {}) => cpart({ needs_raw: [], default_ticked: false, adds: '1 file', tokens_always_on: null, ...over });
+
+test('packHtml groups the parts: always installed, recommended, on by default', () => {
+  const html = packHtml({
+    ...mdl([
+      ppart({ id: 'c0', title: 'Core <b>', level: 'core' }),
+      ppart({ id: 'a1', title: 'A <b> & "x"', level: 'recommended', pitch: 'Pitch <i>' }),
+      ppart({ id: 'b2', title: 'Not rec', level: 'optional' }),
+      ppart({ id: 'd4', title: 'Ticked', level: 'optional', default_ticked: true }),
+      ppart({ id: 'c3', title: 'Third', level: 'recommended' }),
+    ]),
+    hidden: [ppart({ id: 'eng', title: 'Engine', level: 'core' })],
+  });
+  assert.ok(html.includes('<h2 id="pack-h">What Core + recommended installs</h2>'));
+  const at = (s) => html.indexOf(s);
+  assert.ok(at('>Always installed<') < at('>Recommended<') && at('>Recommended<') < at('>On by default<'));
+  assert.ok(html.includes('href="#always-on">Core &lt;b&gt;</a>'));
   assert.ok(html.includes('href="#part-a1">A &lt;b&gt; &amp; &quot;x&quot;</a>'));
   assert.ok(html.includes('Pitch &lt;i&gt;'));
-  assert.ok(html.includes('href="#part-c3">Third</a>'));
+  assert.ok(html.includes('<span class="pack__name">Engine</span>') && !html.includes('href="#part-eng"'));
   assert.ok(!html.includes('b2') && !html.includes('Not rec'));
-  assert.ok(html.indexOf('part-a1') < html.indexOf('part-c3'));
-  assert.equal((html.match(/class="pack__item"/g) ?? []).length, 2);
+  assert.ok(at('part-a1') < at('part-c3'));
+  assert.equal((html.match(/class="pack__item"/g) ?? []).length, 5);
+  assert.ok(html.includes('you get these 5 parts.'));
+  assert.ok(html.includes('href="#choices">1 choices</a>'));
 });
 
-test('render fills the pack marker with the recommended parts of the catalog', async () => {
+test('packHtml marks Windows-only parts and counts them apart', () => {
+  const html = packHtml(mdl([
+    ppart({ id: 'a1', title: 'Everywhere', level: 'recommended' }),
+    ppart({ id: 'w1', title: 'Only Win', level: 'optional', default_ticked: true, needs_raw: ['windows'] }),
+  ]));
+  assert.ok(html.includes('Only Win</a><span class="pack__os"> (Windows only)</span>'));
+  assert.ok(html.includes('you get these 1 part (2 on Windows).'));
+  assert.ok(!html.includes('Everywhere</a><span class="pack__os">'));
+});
+
+test('packHtml shows the adds line, estimated tokens, the not-measured text and the total', () => {
+  const html = packHtml(mdl([
+    ppart({ id: 'a1', level: 'recommended', adds: 'skill <x>, 2 hooks', tokens_always_on: 1200 }),
+    ppart({ id: 'b1', level: 'recommended', adds: undefined, tokens_always_on: null }),
+  ]));
+  assert.ok(html.includes('Adds: skill &lt;x&gt;, 2 hooks'));
+  assert.ok(html.includes('~1,200 tokens per session (estimated)'));
+  assert.ok(html.includes('token cost not measured yet'));
+  assert.ok(html.includes('Adds: a check only, nothing written unless you agree'));
+  assert.ok(html.includes('Together: about 1,200 tokens in every session (estimated).'));
+});
+
+test('packHtml leaves out the total when no part has a token value', () => {
+  assert.ok(!packHtml(mdl([ppart({ level: 'recommended' })])).includes('Together:'));
+});
+
+test('addsText names skills, agents, hooks, settings and files from the catalog data', () => {
+  const dir = makeRepo({
+    'src/skills/one/SKILL.md': 's', 'src/skills/one/extra.md': 'e',
+    'src/agents/a.md': 'a', 'src/agents/b.md': 'b', 'src/agents/c.md': 'c',
+    'src/tools/t.sh': 't',
+    'set/h.json': JSON.stringify({ hooks: { Stop: [{ matcher: '', hooks: [{ type: 'command', command: 'x' }] }], PreToolUse: [{ matcher: '', hooks: [{ type: 'command', command: 'y' }] }] }, env: { A: '1', B: '2' }, statusLine: { type: 'command', command: 'z' } }),
+  });
+  const files = [
+    { src: 'src/skills/one', dest: 'skills/one' },
+    { src: 'src/agents/a.md', dest: 'agents/a.md' }, { src: 'src/agents/b.md', dest: 'agents/b.md' }, { src: 'src/agents/c.md', dest: 'agents/c.md' },
+    { src: 'src/tools', dest: 'claude-manners/tools' },
+  ];
+  assert.equal(addsText(dir, { files, settings: ['set/h.json'], always_on: 'x.md', mcp: [], plugins: [] }), 'text in your rule file, skill one, 3 agents, 2 hooks, 3 settings, 1 file');
+  assert.equal(addsText(dir, { files: [{ src: 'src/agents/a.md', dest: 'agents/a.md' }, { src: 'src/agents/b.md', dest: 'agents/b.md' }], mcp: [{ name: 'm' }], plugins: [{ name: 'p' }, { name: 'q' }] }), 'agents a, b, 1 MCP server, 2 plugins');
+  assert.equal(addsText(dir, { files: [], settings: [], mcp: [], plugins: [] }), 'a check only, nothing written unless you agree');
+});
+
+test('model carries the install fields and the hidden core parts', async () => {
+  const dir = siteRepo();
+  try {
+    const m = await model(dir);
+    assert.deepEqual(m.hidden.map((p) => p.id), ['sync-engine']);
+    assert.ok(m.parts.every((p) => typeof p.adds === 'string' && Array.isArray(p.needs_raw) && typeof p.default_ticked === 'boolean'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('render fills the pack marker with the install set of the catalog', async () => {
   const dir = siteRepo();
   try {
     const html = await render(dir, 'details.html');
-    assert.ok(html.includes('class="pack"'));
+    assert.ok(html.includes('class="pack"') && html.includes('What Core + recommended installs'));
     assert.ok(html.includes('href="#part-orchestration">Title of orchestration</a>'));
     assert.ok(html.includes('href="#part-skill-clarify">Title of skill-clarify</a>'));
-    assert.ok(!html.includes('class="pack__name" href="#part-core"'));
+    assert.ok(html.includes('href="#always-on">Title of core</a>'));
+    assert.ok(html.includes('<span class="pack__name">Title of sync-engine</span>'));
+    assert.ok(!html.includes('href="#part-core"'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
