@@ -82,21 +82,61 @@
 
         <section class="sec" id="install" aria-labelledby="install-h">
           <h2 id="install-h">Install</h2>
-          <p>You need Windows, macOS (beta) or Linux, Git, Node 18 or newer and Claude Code. On Windows, Git means Git for Windows (Git Bash). No GitHub account needed.</p>
+          <p>claude-manners runs on Windows, macOS (beta) and Linux. Install three things first, then the same three steps everywhere. No GitHub account needed.</p>
+          <h3>Install these first</h3>
+          <div class="tabs" data-tabs="Your system">
+            <section class="tabs__panel" id="install-windows" data-tab="Windows" aria-labelledby="install-windows-h">
+              <h4 class="tabs__h" id="install-windows-h">Windows</h4>
+              <ul class="list-plain" role="list">
+                <li><a href="https://git-scm.com/downloads/win">Git for Windows</a>. Needed: the hooks run in Git Bash.</li>
+                <li><a href="https://nodejs.org">Node 18 or newer</a>.</li>
+                <li>Claude Code, in PowerShell:
+                  <div class="copy"><pre class="code"><code>irm https://claude.ai/install.ps1 | iex</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the Windows install command for Claude Code">Copy</button></div>
+                </li>
+              </ul>
+            </section>
+            <section class="tabs__panel" id="install-macos" data-tab="macOS (beta)" aria-labelledby="install-macos-h">
+              <h4 class="tabs__h" id="install-macos-h">macOS (beta)</h4>
+              <ul class="list-plain" role="list">
+                <li>Git. In Terminal, run this (or <code>brew install git</code>):
+                  <div class="copy"><pre class="code"><code>xcode-select --install</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the command that installs Git on macOS">Copy</button></div>
+                </li>
+                <li><a href="https://nodejs.org">Node 18 or newer</a>, or <code>brew install node</code>.</li>
+                <li>Claude Code, in Terminal:
+                  <div class="copy"><pre class="code"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the macOS install command for Claude Code">Copy</button></div>
+                </li>
+                <li>Optional: <code>jq</code> (<code>brew install jq</code>) for a more exact status line.</li>
+              </ul>
+              <p class="tabs__note">macOS support is beta: automatic checks cover it, but it has not been tried on a real Mac yet.</p>
+            </section>
+            <section class="tabs__panel" id="install-linux" data-tab="Linux" aria-labelledby="install-linux-h">
+              <h4 class="tabs__h" id="install-linux-h">Linux</h4>
+              <ul class="list-plain" role="list">
+                <li>Git and Node 18 or newer, from your package manager. On Ubuntu or Debian:
+                  <div class="copy"><pre class="code"><code>sudo apt install git nodejs</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the command that installs Git and Node on Ubuntu or Debian">Copy</button></div>
+                  <p>Then run <code>node --version</code>. If it shows less than 18, install Node LTS from <a href="https://nodejs.org">nodejs.org</a>.</p>
+                </li>
+                <li>Claude Code, in a terminal:
+                  <div class="copy"><pre class="code"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the Linux install command for Claude Code">Copy</button></div>
+                </li>
+                <li>Optional: <code>jq</code> (<code>sudo apt install jq</code>) for a more exact status line.</li>
+              </ul>
+              <p class="tabs__note">On WSL, start Claude Code from a Linux folder (for example after <code>cd ~</code>), not from <code>/mnt/c</code>.</p>
+            </section>
+          </div>
+          <h3>Then the same three steps everywhere</h3>
           <ol class="list-num">
             <li>Clone the repo anywhere:
               <div class="copy"><pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the clone command">Copy</button></div>
             </li>
-            <li>Open Claude Code in the clone and say:
+            <li>Go into the clone and start Claude Code:
+              <div class="copy"><pre class="code"><code>cd claude-manners &amp;&amp; claude</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the commands that open Claude Code in the clone">Copy</button></div>
+              <p>Then say:</p>
               <div class="copy"><pre class="code"><code>Follow START.md</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the prompt">Copy</button></div>
             </li>
-            <li>Pick &ldquo;Core + recommended&rdquo;, &ldquo;Core only&rdquo; or &ldquo;Let me pick&rdquo;. Each part shows as a short card in the question.</li>
+            <li>Pick &ldquo;Core + recommended&rdquo;, &ldquo;Core only&rdquo; or &ldquo;Let me pick&rdquo;. Before anything is written, the question lists every part it will add, one line each, and you say Install once.</li>
           </ol>
-          <p>First it asks one small yes to add its sync tool. Then one summary screen lists everything else it will add, and you say yes once.</p>
-          <figure class="shot">
-            <a href="install-summary.png"><img src="install-summary.png" width="2800" height="1376" alt="The claude-manners install summary for Core + recommended: each part with the files, hooks and settings it adds, and how to remove it all."></a>
-            <figcaption>The install summary, from a test run. Click to open it full size.</figcaption>
-          </figure>
+          <p>First it asks one small yes to add its sync tool.</p>
         </section>
 
         <section class="sec" id="always-on" aria-labelledby="always-h">
@@ -120,7 +160,7 @@
 
         <section class="sec" id="choices" aria-labelledby="choices-h">
           <h2 id="choices-h">The <!-- site:stat:questions --> choices</h2>
-          <p>Recommended parts are marked; everything else is optional. Add any of them now or later. Token cost per part is not measured yet.</p>
+          <p>Recommended parts are marked; everything else is optional. Add any of them now or later. Token costs are estimates (characters divided by 2.6), not exact counts.</p>
           <div class="choices__bar"><button class="btn btn--secondary btn--sm" type="button" data-toggle-all hidden>Open all</button></div>
           <!-- site:choices -->
         </section>

@@ -475,3 +475,14 @@ test('problems reports a cross-page dead link and accepts a good one', async () 
     assert.ok((await problems(dir)).includes('broken link index.html#gone'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('the install section has a panel per system, the official commands and no screenshot', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'owner/site/details.html'), 'utf8');
+  for (const id of ['install-windows', 'install-macos', 'install-linux']) assert.ok(html.includes(`id="${id}"`), id);
+  assert.ok(html.includes('role="tablist"') === false && html.includes('data-tabs="Your system"'));
+  assert.ok(html.includes('irm https://claude.ai/install.ps1 | iex'));
+  assert.equal((html.match(/curl -fsSL https:\/\/claude\.ai\/install\.sh \| bash/g) ?? []).length, 2);
+  assert.ok(html.includes('cd claude-manners &amp;&amp; claude'));
+  assert.ok(!html.includes('install-summary.png') && !html.includes('class="shot"'));
+  assert.ok(html.includes('Token costs are estimates (characters divided by 2.6), not exact counts.'));
+});
