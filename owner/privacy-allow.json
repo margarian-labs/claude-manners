@@ -58,6 +58,10 @@
         "word"
       ],
       "why": "The planning documents name the owner by first name on purpose; only the first-name rule is skipped here."
+    },
+    {
+      "glob": "docs/vendor/**",
+      "why": "Third-party GSAP files, unchanged: their license header names the author's email."
     }
   ]
 }

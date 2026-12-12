@@ -1,173 +1,415 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>claude-manners: Claude, on its best behavior</title>
-<meta name="description" content="A shared Claude Code setup for Windows in optional parts: you approve every change and can undo any.">
+<title>claude-manners: one lead, many cheap workers</title>
+<meta name="description" content="Orchestration for Claude Code: parallel work on cheap Haiku workers, every result checked. Pick only the parts you want.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="claude-manners: Claude, on its best behavior">
-<meta property="og:description" content="A shared Claude Code setup for Windows in optional parts: you approve every change and can undo any.">
-<meta property="og:url" content="https://margarian-labs.github.io/claude-manners/">
+<meta property="og:site_name" content="claude-manners">
+<meta property="og:title" content="claude-manners">
+<meta property="og:description" content="Orchestration for Claude Code: parallel work on cheap Haiku workers, every result checked. Pick only the parts you want.">
 <meta property="og:image" content="https://margarian-labs.github.io/claude-manners/share.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="claude-manners by Margarian Labs. Claude, on its best behavior. You see every change first. It all comes off cleanly.">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 58 58'%3E%3Cstyle%3E.e%7Bfill:%23fff;stroke:%23fff;stroke-width:4;stroke-linejoin:round%7D.i%7Bfill:%2315181C%7D.k%7Bfill:%23B0304A%7D@media (prefers-color-scheme:dark)%7B.e%7Bdisplay:none%7D.i%7Bfill:%23EEF0F2%7D.k%7Bfill:%23E8667E%7D%7D%3C/style%3E%3Cpath class='e' d='M58.97 37.2A27 27 0 0 0 54.58 23.7L42.82 32.24A12.5 12.5 0 0 1 44.43 37.2ZM53.05 21.6A27 27 0 0 0 41.57 13.25L37.08 27.08A12.5 12.5 0 0 1 41.29 30.14ZM22.43 13.25A27 27 0 0 0 10.95 21.6L22.71 30.14A12.5 12.5 0 0 1 26.92 27.08ZM9.42 23.7A27 27 0 0 0 5.03 37.2L19.57 37.2A12.5 12.5 0 0 1 21.18 32.24ZM5 39.8H19.5V53.5H5ZM44.5 39.8H59V53.5H44.5ZM39.1 7.45A27 27 0 0 0 24.9 7.45L29.39 21.27A12.5 12.5 0 0 1 34.61 21.27Z'/%3E%3Cpath class='i' d='M58.97 37.2A27 27 0 0 0 54.58 23.7L42.82 32.24A12.5 12.5 0 0 1 44.43 37.2ZM53.05 21.6A27 27 0 0 0 41.57 13.25L37.08 27.08A12.5 12.5 0 0 1 41.29 30.14ZM22.43 13.25A27 27 0 0 0 10.95 21.6L22.71 30.14A12.5 12.5 0 0 1 26.92 27.08ZM9.42 23.7A27 27 0 0 0 5.03 37.2L19.57 37.2A12.5 12.5 0 0 1 21.18 32.24ZM5 39.8H19.5V53.5H5ZM44.5 39.8H59V53.5H44.5Z'/%3E%3Cpath class='k' d='M39.1 7.45A27 27 0 0 0 24.9 7.45L29.39 21.27A12.5 12.5 0 0 1 34.61 21.27Z'/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<meta property="og:image:alt" content="claude-manners. One lead, many cheap workers. Orchestration for Claude Code.">
+<meta name="color-scheme" content="light dark">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
 <!-- site:css -->
 </head>
 <body>
-<a class="site-skip" href="#top">Skip to content</a>
-<header class="site-nav">
-<div class="container">
-<nav class="site-nav__bar" aria-label="Sections">
-<a class="site-nav__mark" href="#top" aria-label="claude-manners, top of page"><span>claude-manners</span> <span class="site-nav__what">A shared Claude Code setup for Windows</span></a>
-<ul class="site-nav__links">
-<li><a href="#join">Start</a></li>
-<li><a href="#session">One session</a></li>
-<li><a href="#start">What you start</a></li>
-<li><a href="#yours">Stays yours</a></li>
-<li><a href="#parts">Every part</a></li>
-<li><a href="https://github.com/margarian-labs/claude-manners">GitHub</a></li>
-</ul>
-</nav>
-</div>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="d-tick" viewBox="0 0 16 14"><path d="M1.5 7.5 L6 12 L14.5 2"/></symbol>
+    <symbol id="d-arrow" viewBox="0 0 16 14"><path d="M8 1 L8 12 M3 7.5 L8 12.5 L13 7.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="container topbar__row">
+    <a class="wordmark" href="#top" aria-label="claude-manners, back to the top">claude-manners</a>
+    <nav class="topbar__links" aria-label="Page">
+      <a href="#install">Install</a>
+      <a href="#details">Every detail</a>
+      <a href="https://github.com/margarian-labs/claude-manners">GitHub</a>
+    </nav>
+  </div>
 </header>
-<main>
-<section id="top" class="site-hero">
-<div class="container site-hero__inner">
-<div class="site-hero__text">
-<h1><span>Claude,</span> <span>on its best behavior.</span></h1>
-<p class="lead">A setup for Claude Code users on Windows, in <!-- site:stat:parts --> optional parts. Your agent asks about each one and installs only what you approve.</p>
-</div>
-<div id="join" class="site-hero__join">
-<h2>Start in 3 steps</h2>
-<p class="site-join__needs">You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. No GitHub account is needed.</p>
-<ol class="site-steps">
-<li class="site-step">
-<div class="site-step__body">
-<h3>Clone the repo anywhere</h3>
-<div class="site-clone">
-<code class="site-cmd measured"><span>git clone https://github.com/<wbr>margarian-labs/<wbr>claude-manners.git</span></code>
-<button class="btn btn--primary site-copy" type="button" data-copy="git clone https://github.com/margarian-labs/claude-manners.git"><span aria-live="polite">Copy command</span></button>
-</div>
-</div>
-</li>
-<li class="site-step">
-<div class="site-step__body">
-<h3>Open Claude Code in the clone</h3>
-<p class="site-step__line">Say <code class="measured site-typed">Follow START.md</code>. Your agent checks your PC and installs only the sync tool and its skill.</p>
-</div>
-</li>
-<li class="site-step">
-<div class="site-step__body">
-<h3>Answer install or skip for each part</h3>
-<p class="site-step__line">You see what each part solves, what it changes on your PC and what it costs. Only the parts you approve are installed.</p>
-</div>
-</li>
-</ol>
-</div>
-</div>
+
+<main id="main">
+
+<section class="hero" id="top" aria-labelledby="top-h">
+  <div class="container">
+    <h1 id="top-h">One lead, many cheap workers.</h1>
+    <p class="hero__line">Orchestration for Claude Code: parallel work on cheap Haiku workers, every result checked. Pick only the parts you want.</p>
+    <div class="hero__act">
+      <a class="btn btn--primary" href="#install">Install</a>
+      <a class="btn btn--secondary" href="#details">See every detail</a>
+    </div>
+  </div>
 </section>
-<section id="questions" class="site-section">
-<div class="container">
-<header class="site-head site-head--split">
-<h2>What your agent will ask you</h2>
-<p class="lead">Your agent asks this question for each of the <!-- site:stat:parts --> parts, one at a time, and shows what the part solves and what it costs.</p>
-</header>
-<!-- site:ask -->
-</div>
+
+<section class="film band" id="film" aria-labelledby="film-t">
+  <div class="container">
+    <header class="film__head">
+      <h2 class="film__t" id="film-t">Orchestration</h2>
+      <p class="film__cap">An example run. You don&rsquo;t need a flag: Claude offers it when a task fits.</p>
+    </header>
+    <ol class="film__still" aria-hidden="true">
+      <li class="frame">
+        <div class="fr">
+          <code class="fr__msg">Add dark mode to all settings screens</code>
+        </div>
+      </li>
+      <li class="frame">
+        <div class="fr">
+          <p class="fr__bub">This touches about 9 files on 3 screens. Orchestrate it?</p>
+          <span class="chip chip--yes">Yes</span>
+        </div>
+      </li>
+      <li class="frame">
+        <div class="fr">
+          <span class="chip">Follow the system theme?</span>
+          <span class="chip chip--yes">Yes</span>
+        </div>
+      </li>
+      <li class="frame">
+        <div class="fr">
+          <span class="fr__lead">Lead</span>
+          <div class="fr__task">
+            <svg class="fr__arrow" width="16" height="14" focusable="false"><use href="#d-arrow"/></svg>
+            <div class="fr__card">
+              <span class="fr__name">Profile</span>
+              <div class="fr__lane"><span>Haiku worker</span><svg class="fr__diff" width="48" height="14" viewBox="0 0 48 14" focusable="false"><path d="M1 2 H40 M1 7 H28 M1 12 H44"/></svg></div>
+            </div>
+          </div>
+          <div class="fr__task">
+            <svg class="fr__arrow" width="16" height="14" focusable="false"><use href="#d-arrow"/></svg>
+            <div class="fr__card">
+              <span class="fr__name">Billing</span>
+              <div class="fr__lane"><span>Haiku worker</span><svg class="fr__diff" width="48" height="14" viewBox="0 0 48 14" focusable="false"><path d="M1 2 H34 M1 7 H44 M1 12 H22"/></svg></div>
+            </div>
+          </div>
+          <div class="fr__task">
+            <svg class="fr__arrow" width="16" height="14" focusable="false"><use href="#d-arrow"/></svg>
+            <div class="fr__card">
+              <span class="fr__name">Notifications</span>
+              <div class="fr__lane"><span>Haiku worker</span><svg class="fr__diff" width="48" height="14" viewBox="0 0 48 14" focusable="false"><path d="M1 2 H44 M1 7 H36 M1 12 H30"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="frame">
+        <div class="fr">
+          <span class="fr__lead">Lead</span>
+          <div class="fr__card fr__card--row"><span class="fr__name">Profile</span><svg class="tick" width="16" height="14" focusable="false"><use href="#d-tick"/></svg></div>
+          <div class="fr__card fr__card--row"><span class="fr__name">Billing</span><span class="tag">Better brief</span></div>
+          <div class="fr__card fr__card--row"><span class="fr__name">Notifications</span><svg class="tick" width="16" height="14" focusable="false"><use href="#d-tick"/></svg></div>
+        </div>
+      </li>
+      <li class="frame">
+        <div class="fr">
+          <p class="fr__rep">Done: 9 files changed, tests pass. One part went back once.</p>
+          <p class="fr__or">Or start it yourself with <code>-o</code>.</p>
+        </div>
+      </li>
+    </ol>
+    <div class="film__live" hidden>
+      <div class="film__stage" id="film-stage" aria-hidden="true">
+        <div class="fs__conv">
+          <div class="fs__msg"><code class="fs__msgtext">Add dark mode to all settings screens</code></div>
+          <p class="fs__reply">This touches about 9 files on 3 screens. Orchestrate it?</p>
+          <span class="fs__chip fs__chip--yes" data-k="yes1">Yes</span>
+          <div class="fs__asks">
+            <span class="fs__chip" data-k="ask">Follow the system theme?</span>
+            <span class="fs__chip fs__chip--yes" data-k="yes2">Yes</span>
+          </div>
+        </div>
+        <div class="fs__leadrow">
+          <div class="fs__lead">Lead</div>
+          <div class="fs__checks">
+            <svg class="fs__check" viewBox="0 0 16 14" width="24" height="21" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2" pathLength="1"/></svg>
+            <svg class="fs__check" viewBox="0 0 16 14" width="24" height="21" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2" pathLength="1"/></svg>
+            <svg class="fs__check" viewBox="0 0 16 14" width="24" height="21" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2" pathLength="1"/></svg>
+          </div>
+        </div>
+        <div class="fs__lanes">
+          <div class="fs__lane" data-lane="1">
+            <span class="fs__slot"></span>
+            <div class="fs__work">
+              <span class="fs__label">Haiku worker</span>
+              <svg class="fs__diff" viewBox="0 0 96 28" focusable="false"><line pathLength="1" x1="2" y1="3" x2="84" y2="3"/><line pathLength="1" x1="2" y1="10" x2="58" y2="10"/><line pathLength="1" x1="2" y1="17" x2="92" y2="17"/><line pathLength="1" x1="2" y1="24" x2="40" y2="24"/></svg>
+              <span class="fs__track"><span class="fs__prog"></span></span>
+            </div>
+          </div>
+          <div class="fs__lane" data-lane="2">
+            <span class="fs__slot"></span>
+            <div class="fs__work">
+              <span class="fs__label">Haiku worker</span>
+              <svg class="fs__diff" viewBox="0 0 96 28" focusable="false"><line pathLength="1" x1="2" y1="3" x2="66" y2="3"/><line pathLength="1" x1="2" y1="10" x2="90" y2="10"/><line pathLength="1" x1="2" y1="17" x2="48" y2="17"/><line pathLength="1" x1="2" y1="24" x2="78" y2="24"/></svg>
+              <span class="fs__track"><span class="fs__prog"></span></span>
+            </div>
+          </div>
+          <div class="fs__lane" data-lane="3">
+            <span class="fs__slot"></span>
+            <div class="fs__work">
+              <span class="fs__label">Haiku worker</span>
+              <svg class="fs__diff" viewBox="0 0 96 28" focusable="false"><line pathLength="1" x1="2" y1="3" x2="88" y2="3"/><line pathLength="1" x1="2" y1="10" x2="44" y2="10"/><line pathLength="1" x1="2" y1="17" x2="72" y2="17"/><line pathLength="1" x1="2" y1="24" x2="60" y2="24"/></svg>
+              <span class="fs__track"><span class="fs__prog"></span></span>
+            </div>
+          </div>
+        </div>
+        <div class="fs__card" data-lane="1"><span class="fs__name">Profile</span></div>
+        <div class="fs__card" data-lane="2"><span class="fs__name">Billing</span><span class="fs__tag">Better brief</span></div>
+        <div class="fs__card" data-lane="3"><span class="fs__name">Notifications</span></div>
+        <div class="fs__report">
+          <p class="fs__done">Done: 9 files changed, tests pass. One part went back once.</p>
+          <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
+        </div>
+      </div>
+      <div class="film__ctl">
+        <button class="btn btn--secondary btn--sm" type="button" data-film-pause aria-pressed="false">Pause</button>
+        <button class="btn btn--secondary btn--sm" type="button" data-film-replay>Replay</button>
+      </div>
+    </div>
+    <ol class="visually-hidden">
+      <li>You ask for dark mode on all settings screens, without a flag.</li>
+      <li>Claude says the task touches about 9 files on 3 screens and offers to orchestrate it. You say yes.</li>
+      <li>Clarify asks one question first: follow the system theme? You say yes.</li>
+      <li>The lead splits the task into three parts, one Haiku worker each, running at the same time.</li>
+      <li>The lead checks each result. One part goes back with a better brief, runs again and passes.</li>
+      <li>The lead reports: 9 files changed, tests pass.</li>
+    </ol>
+    <a class="film__link" href="#part-orchestration">How orchestration works</a>
+  </div>
 </section>
-<section id="roles" class="site-section">
-<div class="container">
-<header class="site-head site-head--split">
-<h2>Who does the work</h2>
-<p class="lead">Big jobs run in parallel on cheaper models, and every result is checked before you see it.</p>
-</header>
-<div class="wg-flow__panel">
-<ol class="wg-steps" role="list">
-<li class="wg-step"><span class="chip chip--you">You</span><p>Give Claude a task.</p></li>
-<li class="wg-step"><span class="chip chip--auto">MO: Opus, effort high</span><p>The main session, your team lead. On a big task it asks you questions first, then plans and decides who does what.</p></li>
-<li class="wg-step"><span class="chip chip--auto">Opus, effort medium</span><p>Plans big tasks before work starts, at high effort for critical work, and gives a strict second opinion on hard calls.</p></li>
-<li class="wg-step"><span class="chip chip--auto">SO: Sonnet, effort high</span><p>Only for jobs with 4+ worker parts or 2+ streams: one sub-orchestrator per stream turns its part of the plan into step-by-step worker briefs, answers the workers' questions and checks their results.</p></li>
-<li class="wg-step"><span class="chip chip--auto">Haiku and Sonnet workers</span><p>haiku-worker does most of the work from exact steps and asks when a step needs a decision. sonnet-worker takes only critical parts, and a read-only reviewer reads diffs for bugs.</p></li>
-<li class="wg-step"><span class="chip chip--auto">MO: Opus, effort high</span><p>Checks every result before it reaches you, answers for the whole job and reports progress as % done and % left.</p></li>
-</ol>
-<p class="wg-flow__note">Fable 5.2 runs only when you ask for it, or after Claude suggests it once and you say yes. These roles come with the <a href="#part-orchestration">Orchestration</a> part.</p>
-</div>
-</div>
+
+<section class="band" id="why" aria-labelledby="why-h">
+  <div class="container">
+    <h2 id="why-h">Why it pays off</h2>
+    <div class="pillars">
+      <article class="pillar">
+        <h3>Cheaper tokens</h3>
+        <div class="price">
+          <div class="price__row"><span class="price__n">Haiku 5.5</span><span class="price__track" aria-hidden="true"><span class="price__bar price__bar--haiku"></span></span><span class="price__v">$0.10</span></div>
+          <div class="price__row"><span class="price__n">Opus 5.5</span><span class="price__track" aria-hidden="true"><span class="price__bar price__bar--opus"></span></span><span class="price__v">$4</span></div>
+        </div>
+        <p class="pillar__cap">Per million input tokens, prompts under 100k tokens. <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic&rsquo;s price list</a>, December 2026.</p>
+        <p>Most of the work is meant to run on Haiku. The lead stays small, so the expensive model re-reads less on every turn. Orchestration uses more tokens in total; it moves them to a cheaper model.</p>
+        <h4>Habits that save tokens, always on</h4>
+        <ul class="list-plain" role="list">
+          <li>Reads files by line range, not whole.</li>
+          <li>Keeps long command output in a log and reads only what it needs.</li>
+          <li>Suggests a fresh session for an unrelated task.</li>
+          <li>Answers short, answer first.</li>
+          <li>Skills load only when a task needs them.</li>
+        </ul>
+        <p class="pillar__cap">Based on <a href="https://code.claude.com/docs/en/costs">Anthropic&rsquo;s Claude Code cost guide</a>.</p>
+      </article>
+      <article class="pillar">
+        <h3>Faster</h3>
+        <p>Parts that don&rsquo;t depend on each other run at the same time, each in its own worker. You keep talking to one session, and it tells you how far along the job is.</p>
+      </article>
+      <article class="pillar">
+        <h3>Checked</h3>
+        <p>The lead reads every diff and reruns the tests before it reports. A weak result goes back with a better brief. A big diff gets a separate reviewer, and the report says what was checked and what was not.</p>
+      </article>
+    </div>
+  </div>
 </section>
-<section id="session" class="site-section">
-<div class="container">
-<header class="site-head">
-<div class="site-head__text">
-<h2>One session, moment by moment</h2>
-<p class="lead">Follow one session from start to finish and see which parts act at each moment.</p>
-<p class="sx-legend"><span class="sx-key sx-key--you">Pomegranate: something you do</span><span class="sx-key sx-key--setup">Grey: the setup, on its own</span><span class="sx-key sx-key--open">White: the one you opened</span></p>
-</div>
-<p class="site-stat site-stat--auto"><span class="site-stat__num"><!-- site:stat:auto --></span> <span>parts work on their own</span></p>
-</header>
-<!-- include:session.html -->
-</div>
+
+<section class="band" id="pick" aria-labelledby="pick-h">
+  <div class="container">
+    <h2 id="pick-h">Pick only what you want</h2>
+    <p class="part__text">The core rules are always on. The recommended parts come ticked: orchestration and what keeps long sessions on track. Everything else is your choice, so if you never build a UI, you never install the UI parts.</p>
+    <div class="choose">
+      <div class="choose__item">
+        <h3>Core + recommended</h3>
+        <p>The core, the 8 recommended parts and two small defaults (update notice, readable text on Windows).</p>
+      </div>
+      <div class="choose__item">
+        <h3>Core only</h3>
+        <p>Just the core rules and the update notice.</p>
+      </div>
+      <div class="choose__item">
+        <h3>Let me pick</h3>
+        <p>13 short questions, recommended parts already ticked.</p>
+      </div>
+    </div>
+    <p class="part__line">You see every file and setting before anything changes, and it all comes off cleanly.</p>
+    <a class="btn btn--secondary" href="#choices">See all the choices</a>
+  </div>
 </section>
-<section id="start" class="site-section">
-<div class="container">
-<header class="site-head">
-<div class="site-head__text">
-<h2>What you can start yourself</h2>
-<p class="lead">The other parts stay quiet until you start them yourself.</p>
-</div>
-<p class="site-stat site-stat--you"><span class="site-stat__num"><!-- site:stat:you --></span> <span>parts you start</span></p>
-</header>
-<!-- include:start.html -->
-</div>
+
+<section class="band" id="small" aria-labelledby="small-h">
+  <div class="container">
+    <h2 id="small-h">Also in the box</h2>
+    <div class="small">
+      <article class="small__card">
+        <h3>Away mode</h3>
+        <p>Add <code>-away</code>, answer its questions once, and come back to finished work.</p>
+        <a class="small__more" href="#part-away-mode">More<span class="visually-hidden"> about Away mode</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Flags</h3>
+        <p>One short flag steers a single message: <code>-p</code> plans first, <code>-d</code> only discusses.</p>
+        <a class="small__more" href="#flags">More<span class="visually-hidden"> about Flags</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Clarify</h3>
+        <p>Asks the questions you didn&rsquo;t know were open before a big task.</p>
+        <a class="small__more" href="#part-skill-clarify">More<span class="visually-hidden"> about Clarify</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Systematic debugging</h3>
+        <p>Finds the cause of a bug before any fix.</p>
+        <a class="small__more" href="#part-skill-systematic-debugging">More<span class="visually-hidden"> about Systematic debugging</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Compaction recovery</h3>
+        <p>After a compaction, Claude reads your exact words back.</p>
+        <a class="small__more" href="#part-compact-recovery">More<span class="visually-hidden"> about Compaction recovery</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Status line</h3>
+        <p>Context size and usage limits under every prompt.</p>
+        <a class="small__more" href="#part-status-line">More<span class="visually-hidden"> about Status line</span></a>
+      </article>
+    </div>
+  </div>
 </section>
-<section id="yours" class="site-section">
-<div class="container">
-<header class="site-head site-head--split">
-<h2>How it stays yours</h2>
-<p class="lead">Every release comes with a plain-words entry in the change list, and a rollback restores only what sync wrote.</p>
-</header>
-<!-- include:flow.html -->
-</div>
+
+<section class="container band" aria-label="Install">
+  <div class="promise">
+    <p class="promise__t">It lives in its own folder, shows every change before making it, and removes cleanly.</p>
+    <a class="btn btn--primary" href="#install">Install</a>
+  </div>
 </section>
-<section id="parts" class="site-section">
-<div class="container">
-<header class="site-head">
-<div class="site-head__text">
-<h2>Every part and what it costs</h2>
-<p class="lead">Open any part to see what it solves, what it changes on your PC and what it costs.</p>
-</div>
-<p class="site-stat site-stat--auto"><span class="site-stat__num"><!-- site:stat:tokens-recommended --></span> <span>in every session for the <span class="measured"><!-- site:stat:recommended --></span> recommended parts, an estimate without hook and plugin text</span></p>
-</header>
-<!-- include:explorer.html -->
-</div>
+
+<section class="details band" id="details" aria-labelledby="details-h">
+  <div class="container">
+    <h2 class="details__h" id="details-h">Every detail</h2>
+
+    <details class="jump">
+      <summary>Jump to a section</summary>
+      <ul role="list">
+        <li><a href="#install">Install</a></li>
+        <li><a href="#always-on">Always on</a></li>
+        <li><a href="#choices">The 13 choices</a></li>
+        <li><a href="#guest">It stays a guest</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </details>
+
+    <div class="details__grid">
+      <nav class="side" aria-label="Sections">
+        <ul role="list">
+          <li><a href="#install">Install</a></li>
+          <li><a href="#always-on">Always on</a></li>
+          <li><a href="#choices">The 13 choices</a></li>
+          <li><a href="#guest">It stays a guest</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="col">
+
+        <section class="sec" id="install" aria-labelledby="install-h">
+          <h2 id="install-h">Install</h2>
+          <p>You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. No GitHub account needed.</p>
+          <ol class="list-num">
+            <li>Clone the repo anywhere:
+              <pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre>
+            </li>
+            <li>Open Claude Code in the clone and say &ldquo;Follow START.md&rdquo;.</li>
+            <li>Pick &ldquo;Core + recommended&rdquo;, &ldquo;Core only&rdquo; or &ldquo;Let me pick&rdquo;. Each part shows as a short card in the question.</li>
+          </ol>
+          <p>First it asks one small yes to add its sync tool. Then one summary screen lists everything else it will add, and you say yes once.</p>
+          <figure class="shot">
+            <a href="install-summary.png"><img src="install-summary.png" width="2800" height="1376" alt="The claude-manners install summary for Core + recommended: each part with the files, hooks and settings it adds, and how to remove it all."></a>
+            <figcaption>The install summary, from a test run. Click to open it full size.</figcaption>
+          </figure>
+        </section>
+
+        <section class="sec" id="always-on" aria-labelledby="always-h">
+          <h2 id="always-h">Always on</h2>
+          <h3>Core rules</h3>
+          <ul class="checks" role="list">
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Honest: says what it has not checked, never invents commands or sources, and pushes back once when a plan looks wrong.</span></li>
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Minimal changes: touches only what your request needs.</span></li>
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Checks before &ldquo;done&rdquo;: runs the checks and shows the output.</span></li>
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Keeps its context small: line-range reads, long output to logs, a fresh session for a new task.</span></li>
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Your project&rsquo;s own rules win.</span></li>
+          </ul>
+          <h3>Flags, at the start or end of a message</h3>
+          <!-- site:flags -->
+          <h3>Also included</h3>
+          <ul class="list-plain" role="list">
+            <li>Update notice: a new session shows one line when a newer version is out.</li>
+            <li>Send an idea: say &ldquo;suggest this to claude-manners&rdquo; and Claude drafts an issue, sent only after your yes.</li>
+          </ul>
+        </section>
+
+        <section class="sec" id="choices" aria-labelledby="choices-h">
+          <h2 id="choices-h">The 13 choices</h2>
+          <p>Recommended parts are marked; everything else is optional. Add any of them now or later. Token cost per part is not measured yet.</p>
+          <div class="choices__bar"><button class="btn btn--secondary btn--sm" type="button" data-toggle-all hidden>Open all</button></div>
+          <!-- site:choices -->
+        </section>
+
+        <section class="sec" id="guest" aria-labelledby="guest-h">
+          <h2 id="guest-h">It stays a guest</h2>
+          <p>It writes only what the summary listed and records each file. Removal reverses that record.</p>
+          <dl class="kv kv--paths">
+            <div><dt><code>~/.claude/claude-manners/</code></dt><dd>Its own folder: the sync tool, hooks, scripts, the record and backups.</dd></div>
+            <div><dt><code>~/.claude/rules/claude-manners.md</code></dt><dd>One rule file with the rules of the parts you chose.</dd></div>
+            <div><dt><code>skills/</code> and <code>agents/</code></dt><dd>One per part you chose. If you already have one by that name, that part is skipped and you are told.</dd></div>
+            <div><dt><code>settings.json</code></dt><dd>Entries added key by key. A value you set yourself stays unless you choose the new one.</dd></div>
+          </dl>
+          <p>Your CLAUDE.md and your own files are never touched. A part that installs a program elsewhere, like LiteParse with npm, asks first, and removal offers to undo it.</p>
+          <h3>Three things to say</h3>
+          <dl class="kv kv--say">
+            <div><dt><code>"sync my setup"</code></dt><dd>Updates it. You see what changes before it applies.</dd></div>
+            <div><dt><code>"roll back my last sync"</code></dt><dd>Undoes the last update.</dd></div>
+            <div><dt><code>"remove claude-manners"</code></dt><dd>Takes it all off and puts back what it replaced.</dd></div>
+          </dl>
+        </section>
+
+        <section class="sec" id="faq" aria-labelledby="faq-h">
+          <h2 id="faq-h">FAQ</h2>
+          <div class="faq">
+            <details><summary>Does orchestration use more tokens?</summary><p>Yes, in total: each worker reads its own context. Most of the work is meant to run on Haiku, which costs far less per token than Opus, and the lead&rsquo;s own context stays smaller. We have not measured the net effect on a plan&rsquo;s usage limit.</p></details>
+            <details><summary>Do I have to type <code>-o</code>?</summary><p>No. When a task fits, Claude offers it once with the reason, and starts only after your yes. <code>-o</code> starts it straight away.</p></details>
+            <details><summary>Will it change my CLAUDE.md or my project files?</summary><p>It never edits your CLAUDE.md. A few parts write into a project, and only when you ask, for example Clarify&rsquo;s written design. Each card says so.</p></details>
+            <details><summary>What if my project has its own rules?</summary><p>Your project&rsquo;s rules win.</p></details>
+            <details><summary>Can I add a part later?</summary><p>Yes. Say &ldquo;sync my setup, add&rdquo; and the part&rsquo;s name.</p></details>
+            <details><summary>Is it Windows only?</summary><p>Yes, for now.</p></details>
+            <details><summary>How do I report a problem?</summary><p>Open <a href="https://github.com/margarian-labs/claude-manners/issues/new/choose">an issue on GitHub</a> with the bug or idea template.</p></details>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
 </section>
-<section class="site-join">
-<div class="container">
-<h2>Set it up on your PC</h2>
-<p class="site-join__needs">Clone the repo, open Claude Code in the clone and say <code class="measured site-typed">Follow START.md</code>. Your agent asks before it installs each part.</p>
-<div class="site-clone">
-<code class="site-cmd measured"><span>git clone https://github.com/<wbr>margarian-labs/<wbr>claude-manners.git</span></code>
-<button class="btn btn--primary site-copy" type="button" data-copy="git clone https://github.com/margarian-labs/claude-manners.git"><span aria-live="polite">Copy command</span></button>
-</div>
-</div>
-</section>
+
 </main>
-<footer class="site-foot">
-<div class="container site-foot__grid">
-<div class="site-foot__brand">
-<p class="site-foot__mark">claude-manners</p>
-<a class="site-foot__by" href="https://github.com/margarian-labs"><!-- The Margarian Labs logo is not covered by the MIT license. --><svg class="site-foot__logo" viewBox="4 6.5 56 53" aria-hidden="true" focusable="false"><path d="M58.97 37.2A27 27 0 0 0 54.58 23.7L42.82 32.24A12.5 12.5 0 0 1 44.43 37.2ZM53.05 21.6A27 27 0 0 0 41.57 13.25L37.08 27.08A12.5 12.5 0 0 1 41.29 30.14ZM22.43 13.25A27 27 0 0 0 10.95 21.6L22.71 30.14A12.5 12.5 0 0 1 26.92 27.08ZM9.42 23.7A27 27 0 0 0 5.03 37.2L19.57 37.2A12.5 12.5 0 0 1 21.18 32.24ZM5 39.8H19.5V53.5H5ZM44.5 39.8H59V53.5H44.5Z"/><path class="site-foot__logo-key" d="M39.1 7.45A27 27 0 0 0 24.9 7.45L29.39 21.27A12.5 12.5 0 0 1 34.61 21.27Z"/></svg><span>by Margarian Labs</span></a>
-</div>
-<div class="site-foot__text">
-<p class="site-foot__line">A shared Claude Code setup for Windows, with every part optional, published under the MIT license. The source is at <a href="https://github.com/margarian-labs/claude-manners">github.com/margarian-labs/claude-manners</a>, and this guide is generated from its catalog.</p>
-</div>
-</div>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__row">
+      <a class="wordmark" href="#top" aria-label="claude-manners, back to the top">claude-manners</a>
+      <a href="https://github.com/margarian-labs/claude-manners">GitHub</a>
+    </div>
+    <p>MIT license for this repo&rsquo;s own content. Some skills include work from other open-source projects, credited in <a href="https://github.com/margarian-labs/claude-manners/blob/main/payload/skills/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>. The film uses GSAP under its own <a href="https://gsap.com/standard-license/">standard license</a>. The Margarian Labs name and logo are not part of the MIT license.</p>
+    <p>By <a href="https://github.com/margarian-labs">Margarian Labs</a>.</p>
+  </div>
 </footer>
-<!-- site:data -->
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/MotionPathPlugin.min.js"></script>
 <!-- site:js -->
 </body>
 </html>
