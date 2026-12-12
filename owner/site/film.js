@@ -99,8 +99,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     let nativePause = null;
 
     const setButton = () => {
-      pauseBtn.textContent = userPaused ? 'Play' : 'Pause';
-      pauseBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      pauseBtn.setAttribute('aria-label', userPaused ? 'Play the film' : 'Pause the film');
+      pauseBtn.toggleAttribute('data-paused', userPaused);
     };
 
     const sync = () => {

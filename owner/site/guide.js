@@ -48,3 +48,25 @@ if ('IntersectionObserver' in window && sections.length) {
 
 const jump = document.querySelector('.jump');
 if (jump) jump.addEventListener('click', (e) => { if (e.target.closest('a')) jump.open = false; });
+
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+  if (!navigator.clipboard) return;
+  btn.hidden = false;
+  let timer = 0;
+  const label = btn.getAttribute('aria-label');
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.parentElement.querySelector('code').textContent);
+      btn.textContent = 'Copied';
+      btn.setAttribute('aria-label', 'Copied');
+    } catch {
+      btn.textContent = 'Press Ctrl+C';
+      const range = document.createRange();
+      range.selectNodeContents(btn.parentElement.querySelector('code'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { btn.textContent = 'Copy'; btn.setAttribute('aria-label', label); }, 1600);
+  });
+});

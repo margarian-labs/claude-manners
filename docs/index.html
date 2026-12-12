@@ -146,7 +146,20 @@ a:hover { text-decoration-thickness: 3px; }
 .film__still { list-style: none; margin: var(--space-lg) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); counter-reset: f; align-items: start; }
 .film--live .film__still { display: none; }
 .film__live { margin-top: var(--space-lg); }
-.film__ctl { display: flex; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-sm); }
+:root { --film-bar: 56px; }
+.film__live { position: relative; }
+.film__ctl { position: absolute; z-index: 10; top: var(--border-w); right: var(--space-xs); display: flex; align-items: center; gap: var(--space-2xs); height: var(--film-bar); }
+.film__btn { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); color: var(--color-ink); cursor: pointer; }
+.film__btn:hover { background: var(--color-code); }
+.film__btn:active { background: var(--color-wash); }
+.film__btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.film__btn [data-icon="play"] path { fill: currentColor; }
+.film__btn [data-icon="play"], .film__btn[data-paused] [data-icon="pause"] { display: none; }
+.film__btn[data-paused] [data-icon="play"] { display: block; }
+.copy { position: relative; margin-top: var(--space-xs); }
+.copy .code { display: flex; align-items: center; margin: 0; min-height: calc(44px + 2 * var(--space-2xs)); padding-right: var(--space-3xl); }
+.copy__btn { position: absolute; top: var(--space-2xs); right: var(--space-2xs); min-height: 44px; padding: 0 var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.copy__btn:hover { background: var(--color-wash); }
 .film__link { display: inline-block; margin-top: var(--space-md); }
 
 .frame { position: relative; counter-increment: f; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-xs); padding: var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
@@ -350,7 +363,7 @@ html:not(.js) .card__chev { display: none; }
 
 /* film stage */
 .film__stage { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); }
-.fs__narr { position: relative; z-index: 9; display: grid; padding: var(--space-xs) var(--space-sm); border-bottom: var(--border-w) solid var(--color-line); background: var(--color-paper); }
+.fs__narr { position: relative; z-index: 9; display: grid; align-items: center; min-height: var(--film-bar); padding: var(--space-xs) calc(var(--space-3xl) + var(--space-sm)) var(--space-xs) var(--space-sm); border-bottom: var(--border-w) solid var(--color-line); background: var(--color-paper); }
 .fs__n { grid-area: 1 / 1; display: flex; align-items: baseline; gap: var(--space-sm); margin: 0; font-size: var(--text-md); line-height: 1.4; color: var(--color-ink); will-change: transform, opacity; }
 .fs__nc { flex: none; min-width: 3.75em; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-muted); }
 .film--live:not(.film--ready) .film__stage { visibility: hidden; }
@@ -711,8 +724,8 @@ html:not(.js) .card__chev { display: none; }
         </div>
       </div>
       <div class="film__ctl">
-        <button class="btn btn--secondary btn--sm" type="button" data-film-pause aria-pressed="false">Pause</button>
-        <button class="btn btn--secondary btn--sm" type="button" data-film-replay>Replay</button>
+        <button class="film__btn" type="button" data-film-pause aria-label="Pause the film"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="pause"><path d="M8 5v14M16 5v14"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="play"><path d="M7 5l12 7-12 7z"/></svg></button>
+        <button class="film__btn" type="button" data-film-replay aria-label="Replay the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
       </div>
     </div>
     <ol class="visually-hidden">
@@ -797,9 +810,11 @@ html:not(.js) .card__chev { display: none; }
     </div>
     <ol class="list-num install__steps">
       <li>Clone the repo:
-        <pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre>
+        <div class="copy"><pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the clone command">Copy</button></div>
       </li>
-      <li>Open Claude Code in the clone and say &ldquo;Follow START.md&rdquo;.</li>
+      <li>Open Claude Code in the clone and say:
+        <div class="copy"><pre class="code"><code>Follow START.md</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the prompt">Copy</button></div>
+      </li>
       <li>Pick &ldquo;Core + recommended&rdquo;, or &ldquo;Let me pick&rdquo; to choose part by part.</li>
     </ol>
     <p class="install__note">Update, roll back or remove any time by asking Claude.</p>
@@ -873,6 +888,28 @@ if ('IntersectionObserver' in window && sections.length) {
 
 const jump = document.querySelector('.jump');
 if (jump) jump.addEventListener('click', (e) => { if (e.target.closest('a')) jump.open = false; });
+
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+  if (!navigator.clipboard) return;
+  btn.hidden = false;
+  let timer = 0;
+  const label = btn.getAttribute('aria-label');
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.parentElement.querySelector('code').textContent);
+      btn.textContent = 'Copied';
+      btn.setAttribute('aria-label', 'Copied');
+    } catch {
+      btn.textContent = 'Press Ctrl+C';
+      const range = document.createRange();
+      range.selectNodeContents(btn.parentElement.querySelector('code'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { btn.textContent = 'Copy'; btn.setAttribute('aria-label', label); }, 1600);
+  });
+});
 })();
 (() => {
 const film = document.getElementById('film');
@@ -976,8 +1013,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     let nativePause = null;
 
     const setButton = () => {
-      pauseBtn.textContent = userPaused ? 'Play' : 'Pause';
-      pauseBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      pauseBtn.setAttribute('aria-label', userPaused ? 'Play the film' : 'Pause the film');
+      pauseBtn.toggleAttribute('data-paused', userPaused);
     };
 
     const sync = () => {

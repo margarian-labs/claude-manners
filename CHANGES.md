@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.12.4 - 2026-12-12
+
+- The guide page has Copy buttons on the install commands, and "Follow START.md" now sits in its own box. The film's pause and replay controls are small buttons in its top bar.
+
 ## v2026.12.12.3 - 2026-12-12
 
 - The guide page shows the Margarian Labs mark as its browser tab icon and the Margarian Labs logo in its footer. The README ends with the logo too.

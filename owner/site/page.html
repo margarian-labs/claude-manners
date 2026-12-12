@@ -270,8 +270,8 @@
         </div>
       </div>
       <div class="film__ctl">
-        <button class="btn btn--secondary btn--sm" type="button" data-film-pause aria-pressed="false">Pause</button>
-        <button class="btn btn--secondary btn--sm" type="button" data-film-replay>Replay</button>
+        <button class="film__btn" type="button" data-film-pause aria-label="Pause the film"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="pause"><path d="M8 5v14M16 5v14"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="play"><path d="M7 5l12 7-12 7z"/></svg></button>
+        <button class="film__btn" type="button" data-film-replay aria-label="Replay the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
       </div>
     </div>
     <ol class="visually-hidden">
@@ -356,9 +356,11 @@
     </div>
     <ol class="list-num install__steps">
       <li>Clone the repo:
-        <pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre>
+        <div class="copy"><pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the clone command">Copy</button></div>
       </li>
-      <li>Open Claude Code in the clone and say &ldquo;Follow START.md&rdquo;.</li>
+      <li>Open Claude Code in the clone and say:
+        <div class="copy"><pre class="code"><code>Follow START.md</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the prompt">Copy</button></div>
+      </li>
       <li>Pick &ldquo;Core + recommended&rdquo;, or &ldquo;Let me pick&rdquo; to choose part by part.</li>
     </ol>
     <p class="install__note">Update, roll back or remove any time by asking Claude.</p>
