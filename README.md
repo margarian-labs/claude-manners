@@ -12,7 +12,7 @@
 
 ### [Start with the guide page](https://margarian-labs.github.io/claude-manners/)
 
-The best way to see what claude-manners includes: the recommended pack, every part with what it adds, and a short film of orchestration.
+The best way to see what claude-manners includes: [the recommended pack, every part with what it adds](https://margarian-labs.github.io/claude-manners/details.html), and a short film of orchestration.
 
 ## Install
 
@@ -23,7 +23,7 @@ You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. 
    git clone https://github.com/margarian-labs/claude-manners.git
    ```
 2. Open Claude Code in the clone and say **Follow START.md**.
-3. Pick **Core + recommended** (the recommended pack: you see its cards, say yes once, and it installs), **Core only**, or **Let me pick** (one question per group, each part shown as a card). Not sure which parts you want? Look at the [guide page](https://margarian-labs.github.io/claude-manners/) first.
+3. Pick **Core + recommended** (the recommended pack: you see its cards, say yes once, and it installs), **Core only**, or **Let me pick** (one question per group, each part shown as a card). Not sure which parts you want? Look at the [guide page](https://margarian-labs.github.io/claude-manners/details.html) first.
 
 <img src="docs/install-summary.png" alt="The claude-manners install summary for Core + recommended: each part with the files, hooks and settings it adds, and how to remove it all." width="100%">
 <sub>The full list behind "Show every file and setting", from a test run.</sub>

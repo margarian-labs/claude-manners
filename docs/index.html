@@ -210,11 +210,15 @@ a:hover { text-decoration-thickness: 3px; }
 .small__card p { margin-top: 0; }
 .small__card h3 a { color: inherit; text-decoration: none; }
 .small__card h3 a:hover { text-decoration: underline; }
-.pick__act { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-lg); }
+.install__box { max-width: var(--measure); padding: var(--space-md); border: var(--border-w) solid var(--color-accent); border-radius: var(--radius); background: var(--color-paper); }
+.install__box h2 { font-size: var(--text-lg); }
+.install__box p { margin-top: var(--space-xs); }
+.install__box .btn { margin-top: var(--space-sm); }
+.install__steps { max-width: var(--measure); margin: var(--space-lg) 0 0; }
+.install__note { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 
 
 /* every detail */
-.details__h { padding-top: var(--space-lg); border-top: var(--border-w) solid var(--color-line); }
 .details__grid { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: var(--gap-columns); align-items: start; margin-top: var(--space-xl); }
 .side { position: sticky; top: calc(64px + var(--space-md)); }
 .side ul, .jump ul { list-style: none; margin: 0; padding: 0; }
@@ -444,6 +448,7 @@ html:not(.js) .card__chev { display: none; }
 }
 
 .pack { margin-top: var(--space-lg); }
+.pack h2 { font-size: var(--text-lg); }
 .pack__lead { margin-top: var(--space-xs); }
 .pack__list { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-sm) 0 0; padding: 0; list-style: none; }
 .pack__item { min-width: 0; padding: var(--space-xs) var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
@@ -464,8 +469,8 @@ html:not(.js) .card__chev { display: none; }
   <div class="container topbar__row">
     <a class="wordmark" href="#top" aria-label="claude-manners, back to the top">claude-manners</a>
     <nav class="topbar__links" aria-label="Page">
+      <a href="details.html">What&rsquo;s inside</a>
       <a href="#install">Install</a>
-      <a href="#details">Every detail</a>
       <a href="https://github.com/margarian-labs/claude-manners">GitHub</a>
     </nav>
   </div>
@@ -479,7 +484,7 @@ html:not(.js) .card__chev { display: none; }
     <p class="hero__line">Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.</p>
     <div class="hero__act">
       <a class="btn btn--primary" href="#install">Install</a>
-      <a class="btn btn--secondary" href="#details">See every detail</a>
+      <a class="btn btn--secondary" href="details.html">See what&rsquo;s inside</a>
     </div>
   </div>
 </section>
@@ -708,7 +713,7 @@ html:not(.js) .card__chev { display: none; }
       <li>The lead checks each result. Profile and Notifications pass. Billing goes back with a better brief, runs again and passes.</li>
       <li>The lead reports: 9 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
     </ol>
-    <a class="film__link" href="#part-orchestration">How orchestration works</a>
+    <a class="film__link" href="details.html#part-orchestration">How orchestration works</a>
   </div>
 </section>
 
@@ -717,47 +722,47 @@ html:not(.js) .card__chev { display: none; }
     <h2 id="small-h">And much more</h2>
     <div class="small">
       <article class="small__card">
-        <h3><a href="#part-skill-clarify">Clarify</a></h3>
+        <h3><a href="details.html#part-skill-clarify">Clarify</a></h3>
         <div class="small__art" aria-hidden="true"><span class="sa__stack"><span class="sa__chip">Which theme?</span><span class="sa__row"><span class="sa__chip sa__chip--on">System</span><span class="sa__chip">Dark</span></span></span></div>
         <p>Open questions settled first.</p>
       </article>
       <article class="small__card">
-        <h3><a href="#part-orchestration">Reviews and a second opinion</a></h3>
+        <h3><a href="details.html#part-orchestration">Reviews and a second opinion</a></h3>
         <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><path class="k" d="M4 14 H12 M8 10 V18"/><path d="M20 14 H124"/><path class="k" d="M4 36 H12"/><path d="M20 36 H98"/><path class="k" d="M4 58 H12 M8 54 V62"/><path d="M20 58 H136"/><path class="a w" d="M150 38 L163 52 L190 18"/><path class="k" d="M198 50 L203 56 L213 42"/></svg></div>
         <p>Big diffs and hard calls checked.</p>
       </article>
       <article class="small__card">
-        <h3><a href="#part-skill-systematic-debugging">Systematic debugging</a></h3>
+        <h3><a href="details.html#part-skill-systematic-debugging">Systematic debugging</a></h3>
         <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><path d="M6 14 H112"/><path class="k" d="M6 34 H170"/><path class="a w" d="M6 43 H170"/><path d="M6 62 H92"/><circle class="k" cx="140" cy="34" r="13"/><path class="k" d="M150 44 L164 58"/></svg></div>
         <p>The cause before any fix.</p>
       </article>
       <article class="small__card">
-        <h3><a href="#part-compact-recovery">Compaction recovery</a></h3>
+        <h3><a href="details.html#part-compact-recovery">Compaction recovery</a></h3>
         <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><path class="k" d="M110 3 V15 M104 10 L110 16 L116 10"/><path class="k" d="M110 69 V57 M104 62 L110 56 L116 62"/><rect x="40" y="22" width="140" height="28" rx="4"/><path class="t" d="M48 28 H150 M48 32 H128 M48 36 H162"/><path class="a w" d="M48 43 H172"/></svg></div>
         <p>Your exact words survive.</p>
       </article>
       <article class="small__card">
-        <h3><a href="#part-handoff">Handoff</a></h3>
+        <h3><a href="details.html#part-handoff">Handoff</a></h3>
         <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><rect x="2" y="6" width="84" height="60" rx="4"/><path class="t" d="M10 18 H70 M10 28 H78 M10 38 H62 M10 48 H74 M10 58 H56"/><path class="k" d="M96 36 H122 M115 29 L123 36 L115 43"/><rect x="134" y="6" width="84" height="60" rx="4"/><rect class="a" x="146" y="20" width="60" height="32" rx="3"/><path class="k t" d="M154 31 H196 M154 41 H184"/></svg></div>
         <p>A big session moves to a fresh one.</p>
       </article>
       <article class="small__card">
-        <h3><a href="#part-inbound-sessions">Sessions that talk</a></h3>
+        <h3><a href="details.html#part-inbound-sessions">Sessions that talk</a></h3>
         <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><rect x="2" y="14" width="64" height="44" rx="4"/><path class="t" d="M10 26 H48 M10 36 H56 M10 46 H40"/><rect x="154" y="14" width="64" height="44" rx="4"/><path class="t" d="M162 26 H200 M162 36 H208 M162 46 H192"/><path d="M66 36 H154" stroke-dasharray="4 4"/><rect class="a p" x="88" y="22" width="44" height="26" rx="8"/><path class="k t" d="M98 32 H122 M98 39 H114"/></svg></div>
         <p>Your sessions message each other.</p>
       </article>
       <article class="small__card">
-        <h3><a href="#part-away-mode">Away mode</a></h3>
+        <h3><a href="details.html#part-away-mode">Away mode</a></h3>
         <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><circle class="k" cx="28" cy="36" r="20"/><path class="k" d="M28 36 V22 M28 36 L38 42"/><rect class="k" x="84" y="12" width="132" height="48" rx="6"/><path class="a w" d="M100 36 L109 46 L126 26"/><text x="142" y="41">Done</text></svg></div>
         <p>Leave, come back to finished work.</p>
       </article>
       <article class="small__card">
-        <h3><a href="#flags">Flags</a></h3>
+        <h3><a href="details.html#flags">Flags</a></h3>
         <div class="small__art" aria-hidden="true"><span class="sa__bar"><span class="sa__flag"><code>-p</code></span><span>plan the redesign</span></span></div>
         <p>One flag steers one message.</p>
       </article>
       <article class="small__card">
-        <h3><a href="#part-status-line">Status line</a></h3>
+        <h3><a href="details.html#part-status-line">Status line</a></h3>
         <div class="small__art" aria-hidden="true"><span class="sa__status"><span class="sa__m">context<span class="sa__mt"><span class="sa__mf sa__mf--c"></span></span></span><span class="sa__m">usage<span class="sa__mt"><span class="sa__mf sa__mf--u"></span></span></span></span></div>
         <p>Context and usage, always in view.</p>
       </article>
@@ -765,636 +770,21 @@ html:not(.js) .card__chev { display: none; }
   </div>
 </section>
 
-<section class="band" id="pick" aria-labelledby="pick-h">
+<section class="band" id="install" aria-labelledby="install-h">
   <div class="container">
-    <h2 id="pick-h">Pick only what you want</h2>
-    <div class="pack" aria-labelledby="pack-h">
-<h3 id="pack-h">The recommended pack</h3>
-<p class="pack__lead">Ticked when you install. Skip any you don&rsquo;t need.</p>
-<ul class="pack__list">
-<li class="pack__item"><a class="pack__name" href="#part-skill-clarify">Clarify</a><span class="pack__pitch">Every open choice settled before work starts.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks cut into briefed parts, each on the right model, checked.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-compact-recovery">Compaction recovery</a><span class="pack__pitch">Claude keeps your exact words after a compaction.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-compact-summary">Compaction summary template</a><span class="pack__pitch">Compactions keep your instructions and next steps.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-compact-window">Compaction window</a><span class="pack__pitch">Compact sooner on 1M-token models to save usage.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-handoff">Handoff</a><span class="pack__pitch">Move a big session into a fresh one, nothing lost.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-skill-systematic-debugging">Systematic debugging</a><span class="pack__pitch">Finds a bug’s cause before trying any fix.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-status-line">Status line</a><span class="pack__pitch">Context size and usage limits under every prompt.</span></li>
-</ul>
-</div>
-    <div class="pick__act">
-      <a class="btn btn--primary" href="#install">Install</a>
-      <a class="btn btn--secondary" href="#choices">See all 13 choices</a>
+    <div class="install__box">
+      <h2 id="install-h">Before you install, see what&rsquo;s inside</h2>
+      <p>Every part, what it adds, and what it changes on your machine.</p>
+      <a class="btn btn--primary" href="details.html">See what&rsquo;s inside</a>
     </div>
-  </div>
-</section>
-
-<section class="details band" id="details" aria-labelledby="details-h">
-  <div class="container">
-    <h2 class="details__h" id="details-h">Every detail</h2>
-
-    <details class="jump">
-      <summary>Jump to a section</summary>
-      <ul role="list">
-        <li><a href="#install">Install</a></li>
-        <li><a href="#always-on">Always on</a></li>
-        <li><a href="#choices">The 13 choices</a></li>
-        <li><a href="#guest">It stays a guest</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-    </details>
-
-    <div class="details__grid">
-      <nav class="side" aria-label="Sections">
-        <ul role="list">
-          <li><a href="#install">Install</a></li>
-          <li><a href="#always-on">Always on</a></li>
-          <li><a href="#choices">The 13 choices</a></li>
-          <li><a href="#guest">It stays a guest</a></li>
-          <li><a href="#faq">FAQ</a></li>
-        </ul>
-      </nav>
-
-      <div class="col">
-
-        <section class="sec" id="install" aria-labelledby="install-h">
-          <h2 id="install-h">Install</h2>
-          <p>You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. No GitHub account needed.</p>
-          <ol class="list-num">
-            <li>Clone the repo anywhere:
-              <pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre>
-            </li>
-            <li>Open Claude Code in the clone and say &ldquo;Follow START.md&rdquo;.</li>
-            <li>Pick &ldquo;Core + recommended&rdquo;, &ldquo;Core only&rdquo; or &ldquo;Let me pick&rdquo;. Each part shows as a short card in the question.</li>
-          </ol>
-          <p>First it asks one small yes to add its sync tool. Then one summary screen lists everything else it will add, and you say yes once.</p>
-          <figure class="shot">
-            <a href="install-summary.png"><img src="install-summary.png" width="2800" height="1376" alt="The claude-manners install summary for Core + recommended: each part with the files, hooks and settings it adds, and how to remove it all."></a>
-            <figcaption>The install summary, from a test run. Click to open it full size.</figcaption>
-          </figure>
-        </section>
-
-        <section class="sec" id="always-on" aria-labelledby="always-h">
-          <h2 id="always-h">Always on</h2>
-          <h3>Core rules</h3>
-          <ul class="checks" role="list">
-            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Honest: says what it has not checked, never invents commands or sources, and pushes back once when a plan looks wrong.</span></li>
-            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Minimal changes: touches only what your request needs.</span></li>
-            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Checks before &ldquo;done&rdquo;: runs the checks and shows the output.</span></li>
-            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Keeps its context small: line-range reads, long output to logs, a fresh session for a new task.</span></li>
-            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Your project&rsquo;s own rules win.</span></li>
-          </ul>
-          <h3>Flags, at the start or end of a message</h3>
-          <ul class="flags" id="flags">
-<li class="flag" data-flag="-d"><code class="flag__name measured">-d</code><span class="flag__does">discussion only, no edits or state-changing commands.</span></li>
-<li class="flag" data-flag="-w"><code class="flag__name measured">-w</code><span class="flag__does">search the web first and cite what was found.</span></li>
-<li class="flag" data-flag="-nc"><code class="flag__name measured">-nc</code><span class="flag__does">no commits until you say so.</span></li>
-<li class="flag" data-flag="-q"><code class="flag__name measured">-q</code><span class="flag__does">Claude asks before acting if anything is unclear.</span></li>
-<li class="flag" data-flag="-rc"><code class="flag__name measured">-rc</code><span class="flag__does">extra rigor: verify end to end, re-run checks, say what could not be verified.</span></li>
-<li class="flag" data-flag="-a"><code class="flag__name measured">-a</code><span class="flag__does">analyze deeply first: read files, trace logic, weigh options.</span></li>
-<li class="flag" data-flag="-p"><code class="flag__name measured">-p</code><span class="flag__does">plan mode and a plan for approval, even for a small task.</span></li>
-<li class="flag" data-flag="-m"><code class="flag__name measured">-m</code><span class="flag__does">keep it for good: a rule goes to CLAUDE.md, a fact to memory.</span></li>
-<li class="flag" data-flag="-away"><code class="flag__name measured">-away</code><span class="flag__does">leave and let Claude finish alone; “-back” ends it. Both come with the Away mode part.</span></li>
-</ul>
-          <h3>Also included</h3>
-          <ul class="list-plain" role="list">
-            <li>Update notice: a new session shows one line when a newer version is out.</li>
-            <li>Send an idea: say &ldquo;suggest this to claude-manners&rdquo; and Claude drafts an issue, sent only after your yes.</li>
-          </ul>
-        </section>
-
-        <section class="sec" id="choices" aria-labelledby="choices-h">
-          <h2 id="choices-h">The 13 choices</h2>
-          <p>Recommended parts are marked; everything else is optional. Add any of them now or later. Token cost per part is not measured yet.</p>
-          <div class="choices__bar"><button class="btn btn--secondary btn--sm" type="button" data-toggle-all hidden>Open all</button></div>
-          <div class="cards">
-<article class="card" id="card-planning" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-planning"><span class="card__title">Planning</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">Tools for big tasks. Clarify finds the questions you did not know were open. Orchestration splits a large task into parts that helpers work on.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-planning">
-<section class="pb" id="part-skill-clarify" aria-labelledby="pt-skill-clarify">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-clarify">Clarify</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Every open choice settled before work starts.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that asks you questions in rounds, each with a recommended answer, until a plan has nothing left assumed. Then it plays your answers back.</dd></div>
-<div><dt>When you need it</dt><dd>Before a large or vague task, when you say clarify or ask me everything, use <code>-p</code> or <code>-o</code>, or when Claude enters plan mode.</dd></div>
-<div><dt>What you gain</dt><dd>The open choices, even ones you never knew were open, are settled before any work is done.</dd></div>
-<div><dt>Example</dt><dd>You say: build a login page. Claude asks what you had not thought of: what happens after five wrong passwords, whether people can reset by email, and who may open the admin screen.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 69 KB. Installs: Node.js, only for the optional browser mockups. Writes to projects: <code>docs/specs/&lt;date&gt;-&lt;topic&gt;-design.md</code>, only if you ask for a written design.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-orchestration" aria-labelledby="pt-orchestration">
-<div class="pb__head"><h4 class="pb__t" id="pt-orchestration">Orchestration</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Big tasks cut into briefed parts, each on the right model, checked.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill and seven agents: the main session writes detailed briefs, workers run them on the model that fits, and reviewers check the hard parts.</dd></div>
-<div><dt>When you need it</dt><dd>When you use <code>-o</code>, or say yes when Claude suggests it for a task that fits. It never starts on its own.</dd></div>
-<div><dt>What you gain</dt><dd>Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 50 KB. Installs: Node.js, for the reviewer’s read-only hook.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-long-sessions" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-long-sessions"><span class="card__title">Long sessions</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">Help for sessions that grow long: recovery after compaction, a better compaction summary, a smaller compaction window, and handoff to a new session.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-long-sessions">
-<section class="pb" id="part-compact-recovery" aria-labelledby="pt-compact-recovery">
-<div class="pb__head"><h4 class="pb__t" id="pt-compact-recovery">Compaction recovery</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Claude keeps your exact words after a compaction.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>After a compaction, a hook tells Claude where the full transcript is and how to read your own words back. With Away mode on, it also says you are away.</dd></div>
-<div><dt>When you need it</dt><dd>Long sessions, when the conversation is compacted by itself or when you run <code>/compact</code>.</dd></div>
-<div><dt>What you gain</dt><dd>Claude keeps your exact wording and instructions after a compaction, not only a short summary of them.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 2 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-compact-summary" aria-labelledby="pt-compact-summary">
-<div class="pb__head"><h4 class="pb__t" id="pt-compact-summary">Compaction summary template</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Compactions keep your instructions and next steps.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Before every compaction, a hook gives Claude a summary template: your words, the task, decisions, paths, status, running agents, open items and what failed.</dd></div>
-<div><dt>When you need it</dt><dd>Long sessions that get compacted, by itself or when you run <code>/compact</code>.</dd></div>
-<div><dt>What you gain</dt><dd>The summary keeps what you told Claude and the next steps, so work goes on without asking you again.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 4 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-compact-window" aria-labelledby="pt-compact-window">
-<div class="pb__head"><h4 class="pb__t" id="pt-compact-window">Compaction window</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Compact sooner on 1M-token models to save usage.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Sets how many tokens a conversation can reach before Claude Code compacts it by itself. Only useful with a model that has a 1M-token window.</dd></div>
-<div><dt>When you need it</dt><dd>You use a 1M-token model and want compaction to start before the window is full.</dd></div>
-<div><dt>What you gain</dt><dd>A smaller window saves usage. The cost: it compacts sooner, so less of the conversation is kept in one go.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB (one setting in <code>settings.json</code>).</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-handoff" aria-labelledby="pt-handoff">
-<div class="pb__head"><h4 class="pb__t" id="pt-handoff">Handoff</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Move a big session into a fresh one, nothing lost.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that writes a full handoff of the job (decisions, your own words, status, next steps) so a fresh session can carry on.</dd></div>
-<div><dt>When you need it</dt><dd>A session has grown too big, or you want to move a job to a new session.</dd></div>
-<div><dt>What you gain</dt><dd>A fresh session continues without asking again. Sending to another session needs Notify sessions; without it you paste the start line.</dd></div>
-<div><dt>Example</dt><dd>You say: write a handoff. Claude saves the job, every decision and your own words to <code>~/.claude/handoffs/&lt;date&gt;-&lt;slug&gt;/</code> and gives you one start line to paste into a new session.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 12 KB. Writes to projects: A <code>handoff/</code> folder in the job’s own working folder, only if the job has one.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-away-mode" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-away-mode"><span class="card__title">Away mode</span></button></h3></div>
-<p class="card__intro">Say <code>-away</code> and leave. Claude asks everything first, then finishes the task without you.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-away-mode">
-<section class="pb" id="part-away-mode" aria-labelledby="pt-away-mode">
-<div class="pb__head"><h4 class="pb__t" id="pt-away-mode">Away mode</h4></div>
-<p class="pb__pitch">Add <code>-away</code>, leave, and come back to finished work.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Add <code>-away</code> to a message: Claude asks its questions once, then finishes the task alone. <code>-back</code> ends it. Optional links: Status line, Tidy.</dd></div>
-<div><dt>When you need it</dt><dd>You must leave your desk in the middle of a task and still want it finished. Add a number, like <code>-away</code> 85, to stop at that weekly usage.</dd></div>
-<div><dt>What you gain</dt><dd>You come back to finished work and a final report, not to a question waiting for an answer.</dd></div>
-<div><dt>Example</dt><dd>You give Claude a big task, add <code>-away</code> and leave. When you come back the task is done and a final report is waiting: done, decided for you, needs you, skipped. It won’t push, merge, deploy or message anyone unless the task asked for it, and if a usage limit hits, it carries on after the reset.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 50 KB.</dd></div>
-</dl>
-<section class="pb pb--child" id="part-bypass-mode" aria-labelledby="pt-bypass-mode">
-<div class="pb__head"><h4 class="pb__t" id="pt-bypass-mode">Bypass mode</h4></div>
-<p class="pb__pitch">No permission prompts while away, for containers or VMs.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Not recommended. Claude runs every command and edit without asking, and a hook approves shell prompts. The start-up warning is skipped.</dd></div>
-<div><dt>When you need it</dt><dd>Only in a VM or container. Docs: “Only use this mode in isolated environments like containers or VMs where Claude Code can’t cause damage”.</dd></div>
-<div><dt>What you gain</dt><dd>With Away mode, Claude runs fully unattended. Without this mode it may stop and wait for you to click.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 1 KB.</dd></div>
-</dl>
-</section>
-</section>
-</div>
-</article>
-<article class="card" id="card-coding-skills" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-coding-skills"><span class="card__title">Coding skills</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">Skills for finding bugs, writing tests first, researching and cleaning up after a task.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-coding-skills">
-<section class="pb" id="part-skill-systematic-debugging" aria-labelledby="pt-skill-systematic-debugging">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-systematic-debugging">Systematic debugging</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Finds a bug’s cause before trying any fix.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that makes Claude find the root cause of a bug or failing test before it proposes any fix.</dd></div>
-<div><dt>When you need it</dt><dd>You hit a bug, a failing test or behaviour you did not expect.</dd></div>
-<div><dt>What you gain</dt><dd>Bugs get fixed at the cause, not patched by guesswork. After three failed fixes Claude stops and questions the approach.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 29 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-skill-test-driven-development" aria-labelledby="pt-skill-test-driven-development">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-test-driven-development">Test-driven development</h4></div>
-<p class="pb__pitch">A failing test first, then the code.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that makes Claude write a failing test first, then the least code that passes, then clean up.</dd></div>
-<div><dt>When you need it</dt><dd>You ask for TDD or test-first development. It does not run otherwise.</dd></div>
-<div><dt>What you gain</dt><dd>New code and fixes come with a test that failed first, so the test proves the change.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 10 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-skill-research" aria-labelledby="pt-skill-research">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-research">Research</h4></div>
-<p class="pb__pitch">Answers from primary sources, each with its source.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that sends a background agent to read official docs and source code and report findings with sources.</dd></div>
-<div><dt>When you need it</dt><dd>You ask for a topic to be researched, or for docs or API facts to be gathered.</dd></div>
-<div><dt>What you gain</dt><dd>Answers rest on primary sources, each claim cites its source, and you keep working while it reads.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 2 KB. Network: Web pages and documentation the background agent reads. Writes to projects: A findings file, only if you ask or the repo has a notes folder.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-tidy" aria-labelledby="pt-tidy">
-<div class="pb__head"><h4 class="pb__t" id="pt-tidy">Tidy</h4></div>
-<p class="pb__pitch">No stray files, worktrees or containers left behind.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>After a task Claude lists what the session left behind and removes only its own throwaway files, worktrees and containers.</dd></div>
-<div><dt>When you need it</dt><dd>After any task that created files, worktrees or containers, or when you say tidy, clean up or leftovers.</dd></div>
-<div><dt>What you gain</dt><dd>Tasks leave no stray helper files, worktrees or containers. The final reply says what was removed and what was kept.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 14 KB.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-work-habits" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-work-habits"><span class="card__title">Work habits</span></button></h3></div>
-<p class="card__intro">Habits Claude follows in every project. Each one is your choice.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-work-habits">
-<section class="pb" id="part-habit-plan-mode" aria-labelledby="pt-habit-plan-mode">
-<div class="pb__head"><h4 class="pb__t" id="pt-habit-plan-mode">Plan mode for big tasks</h4></div>
-<p class="pb__pitch">Big changes get a plan you approve first.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>One short rule in the always-on file: Claude switches to plan mode by itself when a task touches 3 or more files.</dd></div>
-<div><dt>When you need it</dt><dd>Every session. It applies when a task touches 3 or more files, a big bug fix included. Never while you are away (<code>-away</code>).</dd></div>
-<div><dt>What you gain</dt><dd>Big changes are planned and agreed before any file is edited.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-habit-use-skills" aria-labelledby="pt-habit-use-skills">
-<div class="pb__head"><h4 class="pb__t" id="pt-habit-use-skills">Use my skills</h4></div>
-<p class="pb__pitch">Your installed skills get used without asking.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>One short rule in the always-on file: before its first action Claude checks the skill list and uses every skill that fits, even unasked.</dd></div>
-<div><dt>When you need it</dt><dd>Every session, before Claude starts work on a task.</dd></div>
-<div><dt>What you gain</dt><dd>Your installed skills get used without you naming them, and Claude names them in plans and worker briefs.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-answer-style" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-answer-style"><span class="card__title">Answer style</span></button></h3></div>
-<p class="card__intro">How Claude words its answers.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-answer-style">
-<section class="pb" id="part-style-short" aria-labelledby="pt-style-short">
-<div class="pb__head"><h4 class="pb__t" id="pt-style-short">Short and direct answers</h4></div>
-<p class="pb__pitch">Short answers, the answer first.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>One short rule in the always-on file: Claude answers in as few words as possible, answer first, with no preamble, summary or padding.</dd></div>
-<div><dt>When you need it</dt><dd>Every reply. Depth is added only when you ask or the task needs it.</dd></div>
-<div><dt>What you gain</dt><dd>Short plain answers you can read fast. Numbers, paths, code and error text stay exact, and warnings get full sentences.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-style-no-dashes" aria-labelledby="pt-style-no-dashes">
-<div class="pb__head"><h4 class="pb__t" id="pt-style-no-dashes">No em dash or en dash</h4></div>
-<p class="pb__pitch">No long dashes that give away AI text.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>One short rule in the always-on file: Claude never writes an em dash or an en dash in anything it writes for you. It uses a hyphen.</dd></div>
-<div><dt>When you need it</dt><dd>Every time Claude writes something for you: replies, files, code, commits or memory notes.</dd></div>
-<div><dt>What you gain</dt><dd>Text without the long dashes that mark AI-written prose. In code, Claude builds them from character codes when it must.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-writing" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-writing"><span class="card__title">Writing</span></button></h3></div>
-<p class="card__intro">Skills for text other people will read.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-writing">
-<section class="pb" id="part-skill-plain-writing" aria-labelledby="pt-skill-plain-writing">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-plain-writing">Plain writing</h4></div>
-<p class="pb__pitch">Text that reads like a careful person wrote it.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that rewrites prose other people will read: it removes AI writing tells and checks that no fact, number or link was lost.</dd></div>
-<div><dt>When you need it</dt><dd>You write or edit docs, READMEs, reports, PR descriptions, posts, emails, website copy or code review comments.</dd></div>
-<div><dt>What you gain</dt><dd>Text reads like a careful person wrote it, with every fact kept.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 5 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-skill-pr-description" aria-labelledby="pt-skill-pr-description">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-pr-description">Pull request descriptions</h4></div>
-<p class="pb__pitch">Pull requests anyone can follow.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill for pull request text: first a plain-words part anyone can read, then a short part for the reviewer.</dd></div>
-<div><dt>When you need it</dt><dd>Claude writes or edits a PR description (gh pr create, gh pr edit, <code>/ship</code>).</dd></div>
-<div><dt>What you gain</dt><dd>PRs a non-technical reader can follow, with the review details kept short and apart.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 2 KB.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-design" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-design"><span class="card__title">Design</span></button></h3></div>
-<p class="card__intro">Skills for screens, pages and visual style. Say yes to choose which ones.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-design">
-<section class="pb" id="part-skill-ui-craft" aria-labelledby="pt-skill-ui-craft">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-ui-craft">UI craft</h4></div>
-<p class="pb__pitch">Screens that don’t look AI-generated.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill with rules that keep screens, dashboards, forms and sites from looking AI-generated, plus a checklist for redesigns.</dd></div>
-<div><dt>When you need it</dt><dd>You build, restyle or review the look of an app screen, dashboard, form, website or HTML report.</dd></div>
-<div><dt>What you gain</dt><dd>Screens look designed by a person. Your project’s own design system is kept and worked inside.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 12 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-skill-readable-pages" aria-labelledby="pt-skill-readable-pages">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-readable-pages">Readable pages</h4></div>
-<p class="pb__pitch">Reports and pages that lead with the answer.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill plus one always-on line: before building a page or report, Claude loads rules for pages a busy person reads.</dd></div>
-<div><dt>When you need it</dt><dd>You ask for an HTML page, artifact, report, dashboard, markdown report or Claude Doc.</dd></div>
-<div><dt>What you gain</dt><dd>Reports lead with the answer, keep detail behind collapsed sections and are checked with a screenshot.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 4 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-skill-real-design" aria-labelledby="pt-skill-real-design">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-real-design">Real Design</h4></div>
-<p class="pb__pitch">Websites that look made, not generated.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that builds a website or landing page to look made, not generated. It can also redesign or audit an existing page.</dd></div>
-<div><dt>When you need it</dt><dd>You ask for a new site or landing page: Claude asks first, then a page takes about 4 to 6 minutes. Also <code>/real-design</code> redesign or audit. Off unless chosen.</dd></div>
-<div><dt>What you gain</dt><dd>A page with a distinct, finished look. It never invents a number, quote or logo you did not give.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 7 MB. Installs: puppeteer-core and Chrome or Chromium (optional). Network: None, except library photos from Wikimedia Commons when a build saves them. Writes to projects: <code>.real-design/</code> working folder (ignores itself); The page it builds, with tokens.css and base.css beside the stylesheet.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-skill-design-md" aria-labelledby="pt-skill-design-md">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-design-md">Design MD</h4></div>
-<p class="pb__pitch">A <code>DESIGN.md</code> in the style of a known brand.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that writes a <code>DESIGN.md</code> from one of 84 real brands' looks. It copies their colours and type as inspiration, not names or logos.</dd></div>
-<div><dt>When you need it</dt><dd>You call <code>/design-md</code> or ask for a brand style like Linear, Stripe or Notion. It is never offered on its own.</dd></div>
-<div><dt>What you gain</dt><dd>A new project gets one consistent look from day one.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 3 MB. Writes to projects: <code>DESIGN.md</code> (asks before replacing an existing one).</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-extra-abilities" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-extra-abilities"><span class="card__title">Extra abilities</span></button></h3></div>
-<p class="card__intro">Extra tools that need something installed: a browser, video reading, document OCR.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-extra-abilities">
-<section class="pb" id="part-plugin-playwright" aria-labelledby="pt-plugin-playwright">
-<div class="pb__head"><h4 class="pb__t" id="pt-plugin-playwright">Playwright browser</h4></div>
-<p class="pb__pitch">A real browser Claude can click through.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Gives Claude a real browser, for research on sites that need clicking through or JavaScript, testing web apps, and screenshots.</dd></div>
-<div><dt>When you need it</dt><dd>When a task needs a page that plain text cannot show, a web app to click through, or a screenshot of a page.</dd></div>
-<div><dt>What you gain</dt><dd>Claude opens pages, clicks, fills forms and sees the result, instead of guessing how a page behaves.</dd></div>
-<div><dt>Example</dt><dd>You say: open localhost:4200, log in with the test user and take a screenshot of the dashboard. Claude opens a real browser, clicks through the login and shows you the screenshot.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Not measured (the plugin is stored by Claude Code, nothing is copied by this setup). Installs: Node.js (npx starts the browser server), A browser, downloaded on first use. Network: Plugin from the official marketplace; the browser opens the pages you ask for.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-skill-video-analysis" aria-labelledby="pt-skill-video-analysis">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-video-analysis">Video analysis</h4></div>
-<p class="pb__pitch">Claude watches a video and tells you what happens.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that looks at frames from a video or screen recording and transcribes the speech, so Claude can tell you what happens and what is said.</dd></div>
-<div><dt>When you need it</dt><dd>You have a bug recording, a phone capture or a talk, as a file or a public link, and want to know what happens in it.</dd></div>
-<div><dt>What you gain</dt><dd>Claude reports timestamped steps from frames it really looked at, instead of you describing the video by hand.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 30 KB, plus the tools in the skill’s own .venv (not measured). Installs: ffmpeg, uv, faster-whisper and yt-dlp in the skill’s own .venv. Network: Public links are downloaded (up to 720p); the speech model downloads on first transcribing.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-skill-liteparse" aria-labelledby="pt-skill-liteparse">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-liteparse">OCR with LiteParse</h4></div>
-<p class="pb__pitch">Scans and long PDFs read on your PC, with fewer tokens.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that turns scanned, image-only or long PDFs and document photos into text on your own PC, so Claude searches text instead of reading page images.</dd></div>
-<div><dt>When you need it</dt><dd>You give Claude a scanned PDF, photos of documents, or many or long documents that it has to search.</dd></div>
-<div><dt>What you gain</dt><dd>Much less to read than page images, and your files stay on this PC.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 11 KB (the lit program itself is extra, not measured). Installs: lit command (npm install -g @llamaindex/liteparse), uv. Network: OCR language models download once from GitHub; your files are not sent anywhere.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-terminal-look" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-terminal-look"><span class="card__title">Terminal look</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">How your terminal looks and how sessions get their names.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-terminal-look">
-<section class="pb" id="part-status-line" aria-labelledby="pt-status-line">
-<div class="pb__head"><h4 class="pb__t" id="pt-status-line">Status line</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Context size and usage limits under every prompt.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Shows model, effort, context, usage limits and folder under each prompt. It sets only statusLine type and command; a command it replaces is put back on removal.</dd></div>
-<div><dt>When you need it</dt><dd>When you want context size and usage limits in view all the time. The account tag shows only with Two accounts.</dd></div>
-<div><dt>What you gain</dt><dd>You see how close you are to a limit. It writes the usage files that the stop point of away mode reads.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 11 KB. Installs: jq (optional, a weaker fallback works without it).</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-fullscreen" aria-labelledby="pt-fullscreen">
-<div class="pb__head"><h4 class="pb__t" id="pt-fullscreen">Fullscreen</h4></div>
-<p class="pb__pitch">Claude Code’s cleaner fullscreen view.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Switches Claude Code to its fullscreen terminal interface (one display setting, tui).</dd></div>
-<div><dt>When you need it</dt><dd>When you want the conversation to fill the whole terminal window instead of sitting in inline scrollback.</dd></div>
-<div><dt>What you gain</dt><dd>A cleaner screen. Nothing else changes.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-session-names" aria-labelledby="pt-session-names">
-<div class="pb__head"><h4 class="pb__t" id="pt-session-names">Session names</h4></div>
-<p class="pb__pitch">Short readable names for every session.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Shows the session id at each session start and gives each session a short name that starts with a project key, such as WEB fix login.</dd></div>
-<div><dt>When you need it</dt><dd>When you run many sessions and want to find one by name, or need a session id to pass work to another session.</dd></div>
-<div><dt>What you gain</dt><dd>A readable session list. The main session title with MO appears only with Orchestration.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 31 KB. Network: Background Haiku call on prompt 1, 3, then every 3 to 12 prompts and after a pause; uses your usage.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-sessions" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-sessions"><span class="card__title">Sessions and remote access</span></button></h3></div>
-<p class="card__intro">Whether other Claude sessions can send messages to this one: none, this PC only, or all your sessions.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-sessions">
-<section class="pb" id="part-inbound-sessions" aria-labelledby="pt-inbound-sessions">
-<div class="pb__head"><h4 class="pb__t" id="pt-inbound-sessions">Notify sessions on this PC</h4></div>
-<p class="pb__pitch">Sessions on this PC can message each other.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Lets your other Claude sessions on this PC send messages into this one (one setting, crossSessionInbound).</dd></div>
-<div><dt>When you need it</dt><dd>When you run several sessions at once and want them to hand work or notices to each other, as a handoff does.</dd></div>
-<div><dt>What you gain</dt><dd>A handoff can go straight into a running session on this PC. Only sessions on this PC can reach it.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-remote-control" aria-labelledby="pt-remote-control">
-<div class="pb__head"><h4 class="pb__t" id="pt-remote-control">Notify sessions on all my machines</h4></div>
-<p class="pb__pitch">Reach your sessions from your other machines.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Every session becomes reachable through your Claude account. Claude Code’s own auto-continue after a usage limit does not start.</dd></div>
-<div><dt>When you need it</dt><dd>When you work on more than one machine and want your sessions to message each other, or to follow a session from another device.</dd></div>
-<div><dt>What you gain</dt><dd>Notices and handoffs reach your sessions on other machines too. It includes what the PC-only choice does.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB. Network: Sessions connect via your Claude account; other machines need Remote Control and claude.ai sign-in.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-cc-settings" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-cc-settings"><span class="card__title">Claude Code settings</span></button></h3></div>
-<p class="card__intro">Single settings in your Claude Code settings file. Each one is shown before it is written.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-cc-settings">
-<section class="pb" id="part-setting-utf8" aria-labelledby="pt-setting-utf8">
-<div class="pb__head"><h4 class="pb__t" id="pt-setting-utf8">Readable text in any language</h4></div>
-<p class="pb__pitch">No garbled text from Python on Windows.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Sets PYTHONUTF8=1 for the commands Claude runs, so Python programs read and write text as UTF-8 on Windows.</dd></div>
-<div><dt>When you need it</dt><dd>When Claude runs Python scripts on Windows that handle accented letters or non-Latin scripts, such as Armenian or Russian.</dd></div>
-<div><dt>What you gain</dt><dd>Fewer garbled characters and encoding errors from Python on Windows.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-setting-no-cron" aria-labelledby="pt-setting-no-cron">
-<div class="pb__head"><h4 class="pb__t" id="pt-setting-no-cron">No background schedules</h4></div>
-<p class="pb__pitch">Nothing runs on a schedule behind your back.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Turns off scheduled and repeating tasks in Claude Code, including <code>/loop</code> and CronCreate.</dd></div>
-<div><dt>When you need it</dt><dd>When you do not want a session to start tasks on a timer by itself.</dd></div>
-<div><dt>What you gain</dt><dd>Nothing runs in the background on a schedule, so no surprise usage.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-setting-transcript-days" aria-labelledby="pt-setting-transcript-days">
-<div class="pb__head"><h4 class="pb__t" id="pt-setting-transcript-days">Transcript retention</h4></div>
-<p class="pb__pitch">Choose how many days old transcripts are kept.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Sets how many days Claude Code keeps old session transcripts (cleanupPeriodDays). Older ones are deleted.</dd></div>
-<div><dt>When you need it</dt><dd>When you want to choose how long old sessions stay on disk.</dd></div>
-<div><dt>What you gain</dt><dd>You pick the time. Compaction recovery and handoff can read back only that many days.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-setting-worktree-fresh" aria-labelledby="pt-setting-worktree-fresh">
-<div class="pb__head"><h4 class="pb__t" id="pt-setting-worktree-fresh">Fresh worktree base</h4></div>
-<p class="pb__pitch">New worktrees start from the latest remote branch.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>New git worktrees start from the remote default branch (worktree setting baseRef is fresh).</dd></div>
-<div><dt>When you need it</dt><dd>When you use git worktrees for parallel work and want each one to start from current upstream code.</dd></div>
-<div><dt>What you gain</dt><dd>New worktrees do not start from a stale local branch.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB. Network: May contact the git remote when a new worktree is created.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-skill-overrides" aria-labelledby="pt-skill-overrides">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-overrides">Quiet skills</h4></div>
-<p class="pb__pitch">Switch off built-in skills you never use.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Lets you switch off built-in skills, or make them run only when you type them. You choose which ones.</dd></div>
-<div><dt>When you need it</dt><dd>When you want fewer skill descriptions loaded into every session.</dd></div>
-<div><dt>What you gain</dt><dd>Lighter sessions. Skills that run only when typed still work when you call them.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-your-setup" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-your-setup"><span class="card__title">Your setup</span></button></h3></div>
-<p class="card__intro">Things that depend on how you work: several accounts and a memory layer. Each is asked only if it applies.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-your-setup">
-<section class="pb" id="part-two-accounts" aria-labelledby="pt-two-accounts">
-<div class="pb__head"><h4 class="pb__t" id="pt-two-accounts">Two accounts</h4></div>
-<p class="pb__pitch">Two Claude accounts at once, no signing out.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Two Claude accounts signed in at once: claude opens one, claude -P (your flag) the other. Edits your shell profiles in marked blocks, removed on uninstall.</dd></div>
-<div><dt>When you need it</dt><dd>You use more than one Claude account on this PC and want them signed in at the same time. Two accounts only.</dd></div>
-<div><dt>What you gain</dt><dd>No signing out and in. Settings, skills, hooks and sessions are shared; the second account’s <code>settings.json</code> is copied from the main one at every start.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 23 KB, plus links (junctions) from the second folder back to <code>~/.claude</code>. Installs: Node.js.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-memohopper" aria-labelledby="pt-memohopper">
-<div class="pb__head"><h4 class="pb__t" id="pt-memohopper">Memohopper memory</h4></div>
-<p class="pb__pitch">Memory of decisions and tasks across sessions.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A memory service that keeps notes, decisions and tasks across sessions and projects. Claude saves to it and recalls from it. One option among several.</dd></div>
-<div><dt>When you need it</dt><dd>You have, or want, a memohopper account and want your notes to carry from one session or project to the next.</dd></div>
-<div><dt>What you gain</dt><dd>Decisions and facts can be recalled later. The author of this setup is connected to memohopper.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB. Network: What Claude saves and recalls goes to the memohopper service (mcp.memohopper.com).</dd></div>
-</dl>
-</section>
-</div>
-</article>
-</div>
-        </section>
-
-        <section class="sec" id="guest" aria-labelledby="guest-h">
-          <h2 id="guest-h">It stays a guest</h2>
-          <p>It writes only what the summary listed and records each file. Removal reverses that record.</p>
-          <dl class="kv kv--paths">
-            <div><dt><code>~/.claude/claude-manners/</code></dt><dd>Its own folder: the sync tool, hooks, scripts, the record and backups.</dd></div>
-            <div><dt><code>~/.claude/rules/claude-manners.md</code></dt><dd>One rule file with the rules of the parts you chose.</dd></div>
-            <div><dt><code>skills/</code> and <code>agents/</code></dt><dd>One per part you chose. If you already have one by that name, that part is skipped and you are told.</dd></div>
-            <div><dt><code>settings.json</code></dt><dd>Entries added key by key. A value you set yourself stays unless you choose the new one.</dd></div>
-          </dl>
-          <p>Your CLAUDE.md and your own files are never touched. A part that installs a program elsewhere, like LiteParse with npm, asks first, and removal offers to undo it.</p>
-          <h3>Three things to say</h3>
-          <dl class="kv kv--say">
-            <div><dt><code>"sync my setup"</code></dt><dd>Updates it. You see what changes before it applies.</dd></div>
-            <div><dt><code>"roll back my last sync"</code></dt><dd>Undoes the last update.</dd></div>
-            <div><dt><code>"remove claude-manners"</code></dt><dd>Takes it all off and puts back what it replaced.</dd></div>
-          </dl>
-        </section>
-
-        <section class="sec" id="faq" aria-labelledby="faq-h">
-          <h2 id="faq-h">FAQ</h2>
-          <div class="faq">
-            <details><summary>Does orchestration use more tokens?</summary><p>Yes, in total: each worker reads its own context. Steps that fit a smaller model run on Haiku, which costs far less per token than Opus, and the lead&rsquo;s own context stays smaller. We have not measured the net effect on a plan&rsquo;s usage limit.</p></details>
-            <details><summary>Do I have to type <code>-o</code>?</summary><p>No. When a task fits, Claude offers it once with the reason, and starts only after your yes. <code>-o</code> starts it straight away.</p></details>
-            <details><summary>Will it change my CLAUDE.md or my project files?</summary><p>It never edits your CLAUDE.md. A few parts write into a project, and only when you ask, for example Clarify&rsquo;s written design. Each card says so.</p></details>
-            <details><summary>What if my project has its own rules?</summary><p>Your project&rsquo;s rules win.</p></details>
-            <details><summary>Can I add a part later?</summary><p>Yes. Say &ldquo;sync my setup, add&rdquo; and the part&rsquo;s name.</p></details>
-            <details><summary>Is it Windows only?</summary><p>Yes, for now.</p></details>
-            <details><summary>How do I report a problem?</summary><p>Open <a href="https://github.com/margarian-labs/claude-manners/issues/new/choose">an issue on GitHub</a> with the bug or idea template.</p></details>
-          </div>
-        </section>
-
-      </div>
-    </div>
+    <ol class="list-num install__steps">
+      <li>Clone the repo:
+        <pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre>
+      </li>
+      <li>Open Claude Code in the clone and say &ldquo;Follow START.md&rdquo;.</li>
+      <li>Pick &ldquo;Core + recommended&rdquo;, or &ldquo;Let me pick&rdquo; to choose part by part.</li>
+    </ol>
+    <p class="install__note">Update, roll back or remove any time by asking Claude.</p>
   </div>
 </section>
 

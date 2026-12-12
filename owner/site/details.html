@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-manners: what&rsquo;s inside</title>
+<meta name="description" content="Every part claude-manners can install, what it adds and what it costs.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="claude-manners">
+<meta property="og:title" content="claude-manners: what&rsquo;s inside">
+<meta property="og:description" content="Every part claude-manners can install, what it adds and what it costs.">
+<meta property="og:image" content="https://margarian-labs.github.io/claude-manners/share.png">
+<meta property="og:image:alt" content="claude-manners. Better habits for Claude Code. Orchestration and much more.">
+<meta name="color-scheme" content="light dark">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<!-- site:css -->
+</head>
+<body>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="d-tick" viewBox="0 0 16 14"><path d="M1.5 7.5 L6 12 L14.5 2"/></symbol>
+    <symbol id="d-arrow" viewBox="0 0 16 14"><path d="M8 1 L8 12 M3 7.5 L8 12.5 L13 7.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="container topbar__row">
+    <a class="wordmark" href="index.html" aria-label="claude-manners, back to the overview">claude-manners</a>
+    <nav class="topbar__links" aria-label="Page">
+      <a href="index.html">Overview</a>
+      <a href="index.html#install">Install</a>
+      <a href="https://github.com/margarian-labs/claude-manners">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top" aria-labelledby="top-h">
+  <div class="container">
+    <h1 id="top-h">What&rsquo;s inside</h1>
+    <p class="hero__line">Every part claude-manners can install, what it adds and what it costs. The recommended ones come ticked.</p>
+  </div>
+</section>
+
+<section class="band" id="pack">
+  <div class="container">
+    <!-- site:pack -->
+  </div>
+</section>
+
+<section class="details band" id="details" aria-label="Details">
+  <div class="container">
+    <details class="jump">
+      <summary>Jump to a section</summary>
+      <ul role="list">
+        <li><a href="#install">Install</a></li>
+        <li><a href="#always-on">Always on</a></li>
+        <li><a href="#choices">The <!-- site:stat:questions --> choices</a></li>
+        <li><a href="#guest">It stays a guest</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </details>
+
+    <div class="details__grid">
+      <nav class="side" aria-label="Sections">
+        <ul role="list">
+          <li><a href="#install">Install</a></li>
+          <li><a href="#always-on">Always on</a></li>
+          <li><a href="#choices">The <!-- site:stat:questions --> choices</a></li>
+          <li><a href="#guest">It stays a guest</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="col">
+
+        <section class="sec" id="install" aria-labelledby="install-h">
+          <h2 id="install-h">Install</h2>
+          <p>You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. No GitHub account needed.</p>
+          <ol class="list-num">
+            <li>Clone the repo anywhere:
+              <pre class="code"><code>git clone https://github.com/margarian-labs/claude-manners.git</code></pre>
+            </li>
+            <li>Open Claude Code in the clone and say &ldquo;Follow START.md&rdquo;.</li>
+            <li>Pick &ldquo;Core + recommended&rdquo;, &ldquo;Core only&rdquo; or &ldquo;Let me pick&rdquo;. Each part shows as a short card in the question.</li>
+          </ol>
+          <p>First it asks one small yes to add its sync tool. Then one summary screen lists everything else it will add, and you say yes once.</p>
+          <figure class="shot">
+            <a href="install-summary.png"><img src="install-summary.png" width="2800" height="1376" alt="The claude-manners install summary for Core + recommended: each part with the files, hooks and settings it adds, and how to remove it all."></a>
+            <figcaption>The install summary, from a test run. Click to open it full size.</figcaption>
+          </figure>
+        </section>
+
+        <section class="sec" id="always-on" aria-labelledby="always-h">
+          <h2 id="always-h">Always on</h2>
+          <h3>Core rules</h3>
+          <ul class="checks" role="list">
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Honest: says what it has not checked, never invents commands or sources, and pushes back once when a plan looks wrong.</span></li>
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Minimal changes: touches only what your request needs.</span></li>
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Checks before &ldquo;done&rdquo;: runs the checks and shows the output.</span></li>
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Keeps its context small: line-range reads, long output to logs, a fresh session for a new task.</span></li>
+            <li><svg class="tick" width="16" height="14" aria-hidden="true" focusable="false"><use href="#d-tick"/></svg><span>Your project&rsquo;s own rules win.</span></li>
+          </ul>
+          <h3>Flags, at the start or end of a message</h3>
+          <!-- site:flags -->
+          <h3>Also included</h3>
+          <ul class="list-plain" role="list">
+            <li>Update notice: a new session shows one line when a newer version is out.</li>
+            <li>Send an idea: say &ldquo;suggest this to claude-manners&rdquo; and Claude drafts an issue, sent only after your yes.</li>
+          </ul>
+        </section>
+
+        <section class="sec" id="choices" aria-labelledby="choices-h">
+          <h2 id="choices-h">The <!-- site:stat:questions --> choices</h2>
+          <p>Recommended parts are marked; everything else is optional. Add any of them now or later. Token cost per part is not measured yet.</p>
+          <div class="choices__bar"><button class="btn btn--secondary btn--sm" type="button" data-toggle-all hidden>Open all</button></div>
+          <!-- site:choices -->
+        </section>
+
+        <section class="sec" id="guest" aria-labelledby="guest-h">
+          <h2 id="guest-h">It stays a guest</h2>
+          <p>It writes only what the summary listed and records each file. Removal reverses that record.</p>
+          <dl class="kv kv--paths">
+            <div><dt><code>~/.claude/claude-manners/</code></dt><dd>Its own folder: the sync tool, hooks, scripts, the record and backups.</dd></div>
+            <div><dt><code>~/.claude/rules/claude-manners.md</code></dt><dd>One rule file with the rules of the parts you chose.</dd></div>
+            <div><dt><code>skills/</code> and <code>agents/</code></dt><dd>One per part you chose. If you already have one by that name, that part is skipped and you are told.</dd></div>
+            <div><dt><code>settings.json</code></dt><dd>Entries added key by key. A value you set yourself stays unless you choose the new one.</dd></div>
+          </dl>
+          <p>Your CLAUDE.md and your own files are never touched. A part that installs a program elsewhere, like LiteParse with npm, asks first, and removal offers to undo it.</p>
+          <h3>Three things to say</h3>
+          <dl class="kv kv--say">
+            <div><dt><code>"sync my setup"</code></dt><dd>Updates it. You see what changes before it applies.</dd></div>
+            <div><dt><code>"roll back my last sync"</code></dt><dd>Undoes the last update.</dd></div>
+            <div><dt><code>"remove claude-manners"</code></dt><dd>Takes it all off and puts back what it replaced.</dd></div>
+          </dl>
+        </section>
+
+        <section class="sec" id="faq" aria-labelledby="faq-h">
+          <h2 id="faq-h">FAQ</h2>
+          <div class="faq">
+            <details><summary>Does orchestration use more tokens?</summary><p>Yes, in total: each worker reads its own context. Steps that fit a smaller model run on Haiku, which costs far less per token than Opus, and the lead&rsquo;s own context stays smaller. We have not measured the net effect on a plan&rsquo;s usage limit.</p></details>
+            <details><summary>Do I have to type <code>-o</code>?</summary><p>No. When a task fits, Claude offers it once with the reason, and starts only after your yes. <code>-o</code> starts it straight away.</p></details>
+            <details><summary>Will it change my CLAUDE.md or my project files?</summary><p>It never edits your CLAUDE.md. A few parts write into a project, and only when you ask, for example Clarify&rsquo;s written design. Each card says so.</p></details>
+            <details><summary>What if my project has its own rules?</summary><p>Your project&rsquo;s rules win.</p></details>
+            <details><summary>Can I add a part later?</summary><p>Yes. Say &ldquo;sync my setup, add&rdquo; and the part&rsquo;s name.</p></details>
+            <details><summary>Is it Windows only?</summary><p>Yes, for now.</p></details>
+            <details><summary>How do I report a problem?</summary><p>Open <a href="https://github.com/margarian-labs/claude-manners/issues/new/choose">an issue on GitHub</a> with the bug or idea template.</p></details>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__row">
+      <a class="wordmark" href="#top" aria-label="claude-manners, back to the top">claude-manners</a>
+      <a href="https://github.com/margarian-labs/claude-manners">GitHub</a>
+    </div>
+    <p>MIT license for this repo&rsquo;s own content. Some skills include work from other open-source projects, credited in <a href="https://github.com/margarian-labs/claude-manners/blob/main/payload/skills/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>. The film uses GSAP under its own <a href="https://gsap.com/standard-license/">standard license</a>. The Margarian Labs name and logo are not part of the MIT license.</p>
+    <p>By <a href="https://github.com/margarian-labs">Margarian Labs</a>.</p>
+  </div>
+</footer>
+
+<!-- site:js -->
+</body>
+</html>

@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { versionTags } from './tag-release.mjs';
 import { parseChanges, compareTags } from '../sync/lib/changes.mjs';
 import { listFiles, scanFiles } from './dash-scan.mjs';
-import { render, problems } from './build-site.mjs';
+import { renderAll, problems } from './build-site.mjs';
 
 async function loadLib(repoDir, file) {
   return import(pathToFileURL(path.join(repoDir, 'sync', 'lib', file)).href);
@@ -36,12 +36,14 @@ export async function checkSite(repoDir, fix) {
   if (!fs.existsSync(path.join(repoDir, 'owner', 'site', 'page.html'))) return { ok: true, details: ['no guide page sources'] };
   const errs = await problems(repoDir);
   if (errs.length) return { ok: false, details: errs };
-  const html = await render(repoDir);
-  const p = path.join(repoDir, 'docs', 'index.html');
-  if (fs.existsSync(p) && fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') === html) return { ok: true, details: [] };
+  const pages = await renderAll(repoDir);
+  const docs = path.join(repoDir, 'docs');
+  const same = (file) => fs.existsSync(path.join(docs, file)) && fs.readFileSync(path.join(docs, file), 'utf8').replace(/\r\n/g, '\n') === pages[file];
+  const stale = Object.keys(pages).filter((file) => !same(file));
+  if (!stale.length) return { ok: true, details: [] };
   if (!fix) return { ok: false, details: ['guide page is out of date (run: node owner/check.mjs --fix-site)'] };
-  fs.mkdirSync(path.dirname(p), { recursive: true });
-  fs.writeFileSync(p, html);
+  fs.mkdirSync(docs, { recursive: true });
+  for (const file of stale) fs.writeFileSync(path.join(docs, file), pages[file]);
   return { ok: true, details: ['guide page regenerated'] };
 }
 

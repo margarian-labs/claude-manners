@@ -6,7 +6,7 @@ import { PART_QUESTIONS } from '../sync/lib/catalog.mjs';
 const GROUPS = Object.keys(PART_QUESTIONS);
 const ORDER = Object.values(PART_QUESTIONS).flat();
 const SITE = path.join('owner', 'site');
-const OUT = path.join('docs', 'index.html');
+const OUT = 'docs';
 export const hiddenFromSite = (e) => e.id === 'sync-engine';
 const NEED_LABEL = { node: 'Node', python: 'Python', git: 'Git', pwsh: 'PowerShell 7' };
 const SKILL_DOC = /^skills\/[^/]+\/(?!(?:SKILL|VENDOR|SOURCES|LICENSE|README)\.md$).+\.md$/;
@@ -202,7 +202,7 @@ export function packHtml(m) {
     .map((p) => `<li class="pack__item"><a class="pack__name" href="#part-${esc(p.id)}">${esc(p.title)}</a><span class="pack__pitch">${rich(p.pitch || p.card?.what || '')}</span></li>`);
   return [
     '<div class="pack" aria-labelledby="pack-h">',
-    '<h3 id="pack-h">The recommended pack</h3>',
+    '<h2 id="pack-h">The recommended pack</h2>',
     '<p class="pack__lead">Ticked when you install. Skip any you don&rsquo;t need.</p>',
     '<ul class="pack__list">',
     ...items,
@@ -232,10 +232,11 @@ const FALLBACK_PAGE =`<!doctype html>
 const CSS_FILES = ['tokens.css', 'base.css', 'page.css'];
 const JS_FILES = ['guide.js', 'film.js'];
 
-export async function render(repoDir) {
+export const PAGES = [['page.html', 'index.html'], ['details.html', 'details.html']];
+
+function renderPage(m, repoDir, template) {
   const dir = path.join(repoDir, SITE);
-  const m = await model(repoDir);
-  let html = readIf(path.join(dir, 'page.html')) ?? FALLBACK_PAGE;
+  let html = readIf(path.join(dir, template)) ?? FALLBACK_PAGE;
   const css = CSS_FILES.map((f) => (readIf(path.join(dir, f)) ?? '').trim()).filter(Boolean).join('\n');
   const js = JS_FILES.map((f) => readIf(path.join(dir, f))).filter(Boolean).map((s) => `(() => {\n${s.trim()}\n})();`).join('\n');
   const fill = {
@@ -250,8 +251,18 @@ export async function render(repoDir) {
   return html.replace(/\r\n/g, '\n');
 }
 
-const REQUIRED = ['page.html', 'tokens.css', 'base.css', 'page.css', 'guide.js', 'film.js', 'story.json'];
+export async function render(repoDir, template = 'page.html') {
+  return renderPage(await model(repoDir), repoDir, template);
+}
+
+export async function renderAll(repoDir) {
+  const m = await model(repoDir);
+  return Object.fromEntries(PAGES.map(([template, out]) => [out, renderPage(m, repoDir, template)]));
+}
+
+const REQUIRED = ['page.html', 'details.html', 'tokens.css', 'base.css', 'page.css', 'guide.js', 'film.js', 'story.json'];
 const VENDOR = ['gsap.min.js', 'MotionPathPlugin.min.js'];
+const MARKERS = { 'page.html': ['css', 'js'], 'details.html': ['css', 'js', 'choices', 'pack', 'flags'] };
 const DASH = new RegExp(`[${String.fromCharCode(0x2014)}${String.fromCharCode(0x2013)}]`);
 
 export async function problems(repoDir) {
@@ -263,26 +274,33 @@ export async function problems(repoDir) {
     if (parsed && typeof parsed === 'object') out.push(...validateStory(loadStory(repoDir)));
     else out.push('story.json: not valid JSON');
   }
-  const template = readIf(path.join(dir, 'page.html'));
-  if (template !== null) {
-    for (const k of ['css', 'js', 'choices', 'pack', 'flags']) if (!template.includes(`<!-- site:${k} -->`)) out.push(`page.html: missing marker <!-- site:${k} -->`);
-    for (const f of VENDOR) if (!template.includes(`<script src="vendor/${f}"></script>`)) out.push(`page.html: missing script vendor/${f}`);
+  for (const [name, keys] of Object.entries(MARKERS)) {
+    const template = readIf(path.join(dir, name));
+    if (template === null) continue;
+    for (const k of keys) if (!template.includes(`<!-- site:${k} -->`)) out.push(`${name}: missing marker <!-- site:${k} -->`);
+    if (name === 'page.html') for (const f of VENDOR) if (!template.includes(`<script src="vendor/${f}"></script>`)) out.push(`page.html: missing script vendor/${f}`);
   }
   const m = await model(repoDir);
   const nFlags = Array.isArray(m.flags) ? m.flags.length : 0;
   if (nFlags < 8) out.push(`only ${nFlags} flags parsed from the flags part (need 8 or more)`);
   for (const f of VENDOR) if (!fs.existsSync(path.join(repoDir, 'docs', 'vendor', f))) out.push(`missing docs/vendor/${f}`);
-  const html = await render(repoDir);
-  for (const k of uniq(html.match(/<!-- (?:site|include):[\s\S]*?-->/g) ?? [])) out.push(`marker left in the page: ${k}`);
-  const ids = new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((x) => x[1]));
-  for (const id of uniq([...html.matchAll(/href="#([^"]+)"/g)].map((x) => x[1]))) if (!ids.has(id)) out.push(`broken link #${id}`);
+  const pages = await renderAll(repoDir);
+  for (const k of uniq(Object.values(pages).flatMap((h) => h.match(/<!-- (?:site|include):[\s\S]*?-->/g) ?? []))) out.push(`marker left in the page: ${k}`);
+  const idsOf = (h) => new Set([...h.matchAll(/\sid="([^"]*)"/g)].map((x) => x[1]));
+  const ids = { 'index.html': idsOf(pages['index.html']), 'details.html': idsOf(pages['details.html']) };
+  for (const [file, h] of Object.entries(pages)) {
+    for (const link of uniq([...h.matchAll(/href="(index\.html|details\.html)?#([^"]+)"/g)].map((x) => `${x[1] ?? ''}#${x[2]}`))) {
+      const [page, id] = link.split('#');
+      if (!ids[page || file].has(id)) out.push(`broken link ${link}`);
+    }
+  }
   const shown = new Set(m.questions.map((q) => q.id));
   for (const p of m.parts) {
     if (!shown.has(p.group)) continue;
-    if (html.split(`id="part-${esc(p.id)}"`).length - 1 !== 1) out.push(`part missing from the page: ${p.id}`);
+    if (pages['details.html'].split(`id="part-${esc(p.id)}"`).length - 1 !== 1) out.push(`part missing from the page: ${p.id}`);
   }
-  html.split('\n').forEach((l, i) => { if (DASH.test(l)) out.push(`em or en dash on line ${i + 1} of the page`); });
-  return out;
+  for (const [file, h] of Object.entries(pages)) h.split('\n').forEach((l, i) => { if (DASH.test(l)) out.push(`em or en dash on line ${i + 1} of ${file}`); });
+  return uniq(out);
 }
 
 async function main(argv) {
@@ -295,21 +313,23 @@ async function main(argv) {
     else if (argv[i] === '--out') out = path.resolve(argv[++i]);
     else if (argv[i] === '--check') check = true;
     else if (argv[i] === '--strict') strict = true;
-    else { console.error('usage: build-site.mjs [--out file] [--check] [--strict] [--repo dir]'); return 2; }
+    else { console.error('usage: build-site.mjs [--out folder] [--check] [--strict] [--repo dir]'); return 2; }
   }
-  const target = out ?? path.join(repoDir, OUT);
-  const html = await render(repoDir);
+  const folder = out ?? path.join(repoDir, OUT);
+  const pages = await renderAll(repoDir);
   const errs = strict || check || !out ? await problems(repoDir) : [];
   for (const e of errs) console.error(e);
   if (check) {
-    const same = readIf(target) === html;
+    const same = Object.entries(pages).every(([file, html]) => readIf(path.join(folder, file)) === html);
     console.log(same ? 'guide page is up to date' : 'guide page is out of date (run: node owner/build-site.mjs)');
     return same && !errs.length ? 0 : 1;
   }
   if (errs.length) return 1;
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, html);
-  console.log(`wrote ${target} (${html.length} characters)`);
+  fs.mkdirSync(folder, { recursive: true });
+  for (const [file, html] of Object.entries(pages)) {
+    fs.writeFileSync(path.join(folder, file), html);
+    console.log(`wrote ${path.join(folder, file)} (${html.length} characters)`);
+  }
   return 0;
 }
 
