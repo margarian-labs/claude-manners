@@ -34,7 +34,7 @@
     },
     {
       "flag": "-away",
-      "does": "leave and let Claude finish alone; \"-back\" ends it. Both come with the Away mode part."
+      "does": "leave and let Claude finish alone; “-back” ends it. Both come with the Away mode part."
     }
   ]
 }
