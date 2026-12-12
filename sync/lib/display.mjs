@@ -137,6 +137,19 @@ export function previewCard({ title, pitch, level, card }) {
   return wrapAngles(out.join('\n'));
 }
 
+export function cardBlock({ title, pitch, card, adds, recommended }) {
+  const out = [`▸ ${title}${recommended ? ' (recommended)' : ''}`, `  ${pitch || card.what}`];
+  if (adds) out.push(`  Adds: ${adds}`);
+  return out.join('\n');
+}
+
+export function cardList(header, blocks, footer) {
+  const out = [header];
+  if (blocks.length) out.push('', blocks.join('\n\n'));
+  if (footer) out.push('', footer);
+  return out.join('\n');
+}
+
 export function choicePreview(title, rows) {
   const shown = rows.length > 11 ? rows.slice(0, 10) : rows;
   const out = [`**${title}**`, ...shown.map((r) => `- ${r.title}: ${r.pitch || r.card.what}`)];

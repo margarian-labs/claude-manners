@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { partCard, unifiedDiff, riskyPointers, hookPointers, previewCard, choicePreview } from '../../sync/lib/display.mjs';
+import { partCard, unifiedDiff, riskyPointers, hookPointers, previewCard, choicePreview, cardBlock, cardList } from '../../sync/lib/display.mjs';
 import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -166,4 +166,25 @@ test('previewCard: a token with angle brackets is wrapped in backticks', () => {
   const card = { ...base, cost: { ...base.cost, writes_to_projects: ['docs/specs/<date>-<topic>-design.md', 'notes.md'] } };
   assert.equal(previewCard(prow({ card })).split('\n').at(-1), 'Costs: Not measured. Writes to projects: `docs/specs/<date>-<topic>-design.md`; notes.md.');
   assert.equal(previewCard(prow({ pitch: 'Use <id> to add.' })).split('\n')[1], 'Use `<id>` to add.');
+});
+
+test('cardBlock: title, pitch and Adds lines', () => {
+  const card = prow().card;
+  assert.equal(cardBlock({ title: 'Handoff', pitch: 'Move a big session into a fresh one.', card, adds: 'skill handoff' }), '▸ Handoff\n  Move a big session into a fresh one.\n  Adds: skill handoff');
+  assert.equal(cardBlock({ title: 'Handoff', pitch: 'Move it.', card, adds: 'skill handoff', recommended: true }).split('\n')[0], '▸ Handoff (recommended)');
+  assert.equal(cardBlock({ title: 'x', pitch: 'p', card, adds: 'a', recommended: false }).split('\n')[0], '▸ x');
+});
+
+test('cardBlock: two lines without adds, card.what when there is no pitch', () => {
+  const card = prow().card;
+  assert.equal(cardBlock({ title: 'x', pitch: 'p', card, adds: '' }), '▸ x\n  p');
+  assert.equal(cardBlock({ title: 'x', card }), `▸ x\n  ${card.what}`);
+  assert.equal(cardBlock({ title: 'x', pitch: null, card, adds: 'a' }).split('\n')[1], `  ${card.what}`);
+});
+
+test('cardList: header, blank line, blocks one blank line apart, then a footer after a blank line', () => {
+  assert.equal(cardList('H', ['a\nb', 'c'], 'F'), 'H\n\na\nb\n\nc\n\nF');
+  assert.equal(cardList('H', ['a', 'b'], ''), 'H\n\na\n\nb');
+  assert.equal(cardList('H', ['a'], undefined), 'H\n\na');
+  assert.equal(cardList('H', [], ''), 'H');
 });

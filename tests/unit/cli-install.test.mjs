@@ -291,27 +291,32 @@ test('the plan summary has the undo line and the try-first line and writes nothi
   assert.equal(runCli(env, ['versions', '--repo', clone], { dir }).json.runs.length, 0);
 });
 
-test('the short summary has one line per part and none of the file, hook or setting lines', () => {
+test('the short summary has one card block per new part and none of the file, hook or setting lines', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
   const cat = ok(cli(dir, ['catalog']));
   const rows = cat.questions.flatMap((q) => q.parts);
   const pitchOf = (title) => { const p = rows.find((r) => r.title === title); return p ? (p.pitch ?? p.card.what) : null; };
   assert.equal(j.short_summary[0], j.summary[0]);
-  const partLines = j.short_summary.filter((l) => l.startsWith('- '));
+  assert.equal(j.short_summary[1], '');
+  const partLines = j.short_summary.filter((l) => l.startsWith('▸ '));
   assert.ok(partLines.length >= 3);
   for (const l of partLines) {
-    const title = l.slice(2, l.indexOf(': '));
+    const title = l.slice(2);
     const want = pitchOf(title);
-    if (want) assert.equal(l, `- ${title}: ${want}`);
-    else assert.ok(l.length > title.length + 4, l);
+    const next = j.short_summary[j.short_summary.indexOf(l) + 1];
+    if (want) assert.equal(next, `  ${want}`);
+    else assert.ok(next.length > 4, l);
+    assert.ok(j.short_summary[j.short_summary.indexOf(l) + 2].startsWith('  Adds: ') || j.short_summary[j.short_summary.indexOf(l) + 2] === '', l);
   }
-  assert.ok(j.short_summary.includes('- Part skill-clarify: Every open choice settled before work starts.'));
+  assert.equal(j.short_summary.some((l) => l.startsWith('- ')), false);
+  assert.ok(j.short_summary.includes('▸ Part skill-clarify'));
+  assert.ok(j.short_summary.includes('  Every open choice settled before work starts.'));
+  assert.ok(j.short_summary.includes('  Adds: skill clarify'));
   assert.equal(j.short_summary.some((l) => /^(Setting|Hook|Folders outside)/.test(l) || l.includes(ENTRY)), false);
   assert.equal(j.short_summary.includes(TRY), false);
   assert.equal(j.short_summary.at(-2), 'Every file, hook and setting is listed under "Show every file and setting".');
   assert.equal(j.short_summary.at(-1), UNDO);
-  assert.ok(j.short_summary.length < j.summary.length);
   assert.equal(j.short_summary.some(dash), false);
   const own = j.steps.filter((s) => s.kind === 'user');
   assert.equal(j.short_summary.includes('Steps for you:'), own.length > 0);
@@ -652,4 +657,67 @@ test('catalog treats a blank pitch as no pitch', () => {
   const row = j.questions.find((q) => q.id === 'coding-skills').parts.find((p) => p.id === 'skill-research');
   assert.equal(row.pitch, null);
   assert.equal(row.preview.split('\n')[1], 'Does one small thing for the person.');
+});
+
+const blocksOf = (text) => text.split('\n\n').filter((b) => b.startsWith('▸ '));
+
+test('catalog gives install_cards: one block per part of Core + recommended, a footer, no dashes', () => {
+  const j = ok(cli(fresh(), ['catalog']));
+  const head = j.install_cards.split('\n')[0];
+  const n = Number(/^Core \+ recommended adds these (\d+) parts$/.exec(head)?.[1]);
+  const blocks = blocksOf(j.install_cards);
+  assert.equal(blocks.length, n);
+  assert.deepEqual(blocks.map((b) => b.split('\n')[0].slice(2)), j.choices['core-recommended'].filter((id) => !j.core.includes(id)).map((id) => [...j.questions.flatMap((q) => q.parts), ...j.outside].find((p) => p.id === id).title));
+  assert.equal(blocks.some((b) => b.includes('(recommended)')), false);
+  assert.ok(j.install_cards.endsWith('\n\nEverything else is optional: pick it under "Let me pick".'));
+  assert.equal(dash(j.install_cards), false);
+  assert.ok(blocks.find((b) => b.startsWith('▸ Part skill-clarify')).includes('\n  Adds: skill clarify'));
+});
+
+test('each catalog question has cards with one block per part', () => {
+  const j = ok(cli(fresh(), ['catalog']));
+  for (const q of j.questions) {
+    assert.equal(q.cards.split('\n')[0], q.title);
+    const blocks = blocksOf(q.cards);
+    assert.equal(blocks.length, q.parts.length, q.id);
+    q.parts.forEach((p, i) => assert.equal(blocks[i].split('\n')[0].slice(2).replace(' (recommended)', ''), p.title));
+    assert.equal(blocks.some((b, i) => b.includes('(recommended)') !== (q.parts[i].level === 'recommended')), false, q.id);
+    assert.equal(dash(q.cards), false);
+    assert.equal(q.cards.endsWith('\n'), false);
+  }
+  const cron = ok(cli(fresh(), ['catalog'])).questions.find((q) => q.id === 'cc-settings');
+  assert.ok(cron.cards.includes('▸ Part setting-no-cron\n  Not available here: cmd:no-such-tool-xyz'));
+});
+
+test('a part writing no files, hooks or settings gets the rule-text line, and the install plan agrees with the catalog', () => {
+  const dir = fresh();
+  const cat = ok(cli(dir, ['catalog']));
+  const plan = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  assert.ok(blocksOf(cat.questions.find((q) => q.id === 'coding-skills').cards).find((b) => b.startsWith('▸ Part tidy')).endsWith('Adds: rule text in the rule file'));
+  const addsIn = (lines, title) => {
+    const i = lines.indexOf(`▸ ${title}`);
+    return i < 0 ? null : lines[i + 2];
+  };
+  const catLines = cat.install_cards.split('\n');
+  for (const title of ['Part update-check', 'Part skill-clarify', 'Part setting-utf8']) {
+    assert.ok(addsIn(catLines, title), title);
+    assert.equal(addsIn(plan.short_summary, title), addsIn(catLines, title), title);
+  }
+});
+
+test('catalog cards and the install plan give the same Adds line for orchestration and status-line', () => {
+  const dir = fresh();
+  const cat = ok(cli(dir, ['catalog']));
+  const plan = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'orchestration,status-line', '--plan']));
+  const cards = cat.questions.map((q) => q.cards).join('\n\n');
+  const addsOf = (lines, title) => lines[lines.indexOf(`▸ ${title}`) + 2] ?? lines[lines.indexOf(`▸ ${title} (recommended)`) + 2];
+  for (const title of ['Part orchestration', 'Part status-line']) {
+    const want = addsOf(cards.split('\n'), title);
+    assert.ok(want.startsWith('  Adds: '), `${title}: ${want}`);
+    assert.equal(addsOf(plan.short_summary, title), want, title);
+  }
+  assert.equal(addsOf(plan.short_summary, 'Part orchestration'), '  Adds: 1 file');
+  assert.equal(addsOf(plan.short_summary, 'Part status-line'), '  Adds: 1 setting, 1 file');
+  assert.ok(plan.summary.some((l) => l.startsWith('- Part orchestration: ')));
+  assert.equal(plan.summary.some((l) => l.startsWith('▸')), false);
 });

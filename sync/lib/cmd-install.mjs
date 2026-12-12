@@ -1,7 +1,7 @@
 import { PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
-import { choicePreview, previewCard, unifiedDiff } from './display.mjs';
+import { cardBlock, cardList, choicePreview, previewCard, unifiedDiff } from './display.mjs';
 import { renderEntry } from './entry.mjs';
 import { findCollisions } from './install.mjs';
 import { ENTRY_POINT, GUEST } from './layout.mjs';
@@ -255,6 +255,40 @@ function writesOf(it) {
   return bits.join(', ') || 'nothing to write';
 }
 
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const commandCount = (v) => (Array.isArray(v) ? v.reduce((n, x) => n + commandCount(x), 0) : v && typeof v === 'object' ? (typeof v.command === 'string' ? 1 : Object.values(v).reduce((n, x) => n + commandCount(x), 0)) : 0);
+const leafCount = (v) => (Array.isArray(v) ? v.reduce((n, x) => n + leafCount(x), 0) : v && typeof v === 'object' ? (typeof v.command === 'string' ? 1 : Object.values(v).reduce((n, x) => n + leafCount(x), 0)) : 1);
+
+function addsOf(e, read) {
+  const dests = e.files.map((f) => f.dest);
+  const skills = uniq(dests.map((d) => /^skills\/([^/]+)/.exec(d)?.[1]).filter(Boolean));
+  const agents = dests.filter((d) => /^agents\/[^/]+$/.test(d)).map((d) => d.slice(7).replace(/\.md$/, ''));
+  const guest = dests.filter((d) => d.startsWith(`${GUEST}/`)).length;
+  let hooks = 0;
+  let settings = uniq(e.values.map((v) => v.target?.setting).filter((p) => typeof p === 'string')).length;
+  for (const src of e.settings) {
+    let frag = null;
+    try {
+      frag = JSON.parse(read(src));
+    } catch {
+      continue;
+    }
+    for (const [k, v] of Object.entries(frag ?? {})) {
+      if (k === 'hooks') hooks += commandCount(v);
+      else settings += leafCount(v);
+    }
+  }
+  const bits = [];
+  if (skills.length) bits.push(skills.length > 2 ? `${skills.length} skills` : skills.map((s) => `skill ${s}`).join(', '));
+  if (agents.length) bits.push(agents.length === 1 ? `agent ${agents[0]}` : `${agents.length} agents`);
+  if (hooks) bits.push(plural(hooks, 'hook'));
+  if (settings) bits.push(plural(settings, 'setting'));
+  if (guest) bits.push(plural(guest, 'file'));
+  const mcp = e.mcp.map((m) => m.name);
+  if (mcp.length) bits.push(`MCP server ${mcp.join(', ')}`);
+  return bits.join(', ') || 'rule text in the rule file';
+}
+
 const stepLine = (s) => (s.kind === 'machine' ? `- [${s.part}] ${s.ask} (needs your yes)` : s.kind === 'plugin' ? `- [${s.part}] ${s.text} (needs your yes)` : `- [${s.part}] You do this yourself: ${s.text}`);
 
 const freshLine = (b, items) => {
@@ -288,14 +322,17 @@ function installSummary({ b, items, set, skipped, settings, steps, cat, x }) {
   return lines;
 }
 
-function shortSummary({ b, items, set, skipped, steps, cat, pitches }) {
+function shortSummary({ b, head, items, set, skipped, steps, cat, pitches }) {
   const lines = [freshLine(b, items)];
+  const read = (p) => readAt(b, head, p);
+  const blocks = [];
   for (const it of items) {
     if (isIn(b, it.entry.id) && writesOf(it) === 'nothing to write') continue;
     const given = pitches[it.entry.id];
-    const pitch = typeof given === 'string' && given.trim() ? given : it.entry.card.what;
-    lines.push(`- ${it.entry.title}: ${pitch}`);
+    const pitch = typeof given === 'string' && given.trim() ? given : null;
+    blocks.push(cardBlock({ title: it.entry.title, pitch, card: it.entry.card, adds: addsOf(it.entry, read) }));
   }
+  if (blocks.length) lines.push('', ...blocks.join('\n\n').split('\n'), '');
   lines.push(...confirmLines(items), ...addedLines(set, cat), ...skippedLines(skipped, cat), ...stepsLines(steps));
   lines.push('Every file, hook and setting is listed under "Show every file and setting".', UNDO_LINE);
   return lines;
@@ -338,7 +375,7 @@ export function cmdInstall(b) {
     const settings = settingsOf(items, x);
     const steps = stepsFor(b, items, x);
     const summary = installSummary({ b, items, set, skipped, settings, steps, cat, x });
-    const short_summary = shortSummary({ b, items, set, skipped, steps, cat, pitches: pitchesAt(b.repo, head) });
+    const short_summary = shortSummary({ b, head, items, set, skipped, steps, cat, pitches: pitchesAt(b.repo, head) });
     return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
   }
   if (questions.length) return ask(questions);
@@ -349,6 +386,11 @@ export function cmdInstall(b) {
   res.steps = res.steps.filter((s) => !recorded(b, s));
   return ok({ ...base, mode: 'applied', run: run.id, parts: rows.map((e) => e.id), steps: res.steps, result: res, warnings: warns },
     [`Installed ${rows.length} part${rows.length === 1 ? '' : 's'}: ${rows.map((e) => e.id).join(', ')}.`, ...skippedLines(skipped, cat), ...resLines(res)]);
+}
+
+function cardOf(p, adds, recommended) {
+  if (!p.available) return cardBlock({ title: p.title, pitch: `Not available here: ${p.unmet_needs.join(', ')}`, card: p.card, adds: '', recommended });
+  return cardBlock({ title: p.title, pitch: p.pitch, card: p.card, adds, recommended });
 }
 
 function partRow(b, e, unmet, pitches) {
@@ -375,6 +417,11 @@ export function cmdCatalog(b) {
   const qs = [...questions.values()].map((q) => ({ id: q.id, title: q.title, order: q.order, kind: q.kind, intro: q.intro, parts: rows(PART_QUESTIONS[q.id] ?? []) }));
   const withoutAlways = (c) => rows(choices[c].filter((id) => !ALWAYS.includes(id)));
   const choice_previews = { 'core-recommended': choicePreview('Core + recommended', withoutAlways('core-recommended')), 'core-only': choicePreview('Core only', withoutAlways('core-only')) };
+  const read = (p) => readAt(b, head, p);
+  const addsFor = (p) => addsOf(cat.get(p.id), read);
+  const mainRows = withoutAlways('core-recommended');
+  const install_cards = cardList(`Core + recommended adds these ${mainRows.length} parts`, mainRows.map((p) => cardOf(p, addsFor(p), false)), 'Everything else is optional: pick it under "Let me pick".');
+  for (const q of qs) q.cards = cardList(q.title, q.parts.map((p) => cardOf(p, addsFor(p), p.level === 'recommended')), '');
   const pickText = `${qs.length} short questions. Recommended parts come ticked.`;
   const detailsText = 'The full card of every part: what, when, gain, cost and an example.';
   const install_options = [
@@ -389,7 +436,7 @@ export function cmdCatalog(b) {
   const outside = rows(PART_QUESTIONS.outside);
   if (outside.length) lines.push('Outside the questions:', ...outside.map((p) => `  [${mark(p)}] ${p.id} - ${p.title}`));
   return ok({
-    command: 'catalog', head, tag: tagAt(b, head), first_run: !installedIds(b.state).some((id) => id !== ENGINE), core: ALWAYS.filter((id) => cat.has(id)), outside, choices, choice_previews, install_options, questions: qs, unavailable, warnings: [...warnings, ...more],
+    command: 'catalog', head, tag: tagAt(b, head), first_run: !installedIds(b.state).some((id) => id !== ENGINE), core: ALWAYS.filter((id) => cat.has(id)), outside, choices, choice_previews, install_cards, install_options, questions: qs, unavailable, warnings: [...warnings, ...more],
   }, lines);
 }
 

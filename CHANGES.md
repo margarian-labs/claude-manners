@@ -2,7 +2,7 @@
 
 ## v2026.12.12.1 - 2026-12-12
 
-- Setup questions now show each part as a short card: one line on why you would want it, and, where Claude Code's question box supports it, a preview with when it helps and what it costs. The full card is still one click away under "Show details". Nothing heavy is printed above a question any more.
+- Setup now shows each part as a small card before you choose: its name, why you would want it, and what it adds (skills, agents, hooks, settings). The cards come before the install choice, before each "Let me pick" question, and before the final "Install". The full card is still one click away under "Show details".
 - The install question now has one short line per choice, and the summary before "Install" lists each part in one line. The full list of files, hooks and settings is one click away under "Show every file and setting".
 - The recommended set is now orchestration and the parts that keep long sessions on track: Orchestration, Clarify, Compaction recovery, Compaction summary template, Compaction window, Handoff, Systematic debugging and Status line. "Core + recommended" installs them, and "Let me pick" ticks them; you can untick any.
 - The first install no longer needs a restart after the sync tool is installed: Claude reads the new skill and goes on in the same session.
