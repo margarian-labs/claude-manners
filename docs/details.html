@@ -523,60 +523,81 @@ html:not(.js) .card__chev { display: none; }
   <div class="container">
     <div class="pack" aria-labelledby="pack-h">
 <h2 id="pack-h">What Core + recommended installs</h2>
-<p class="pack__lead">Pick &ldquo;Core + recommended&rdquo; and you get these 10 parts (11 on Windows). Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>
+<p class="pack__lead">Pick &ldquo;Core + recommended&rdquo; and you get these 15 parts (16 on Windows). Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>
 <h3 class="pack__group">Always installed</h3>
 <ul class="pack__list">
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#always-on">Core rules</a><span class="pack__pitch">Honest answers, small changes, proof before done.</span></div>
-<div class="pack__meta"><span>Adds: text in your rule file, skill verification-before-completion, 3 files</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, skill verification-before-completion, 3 files</span><span>~1,699 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><span class="pack__name">Sync engine</span><span class="pack__pitch">Install, update, roll back or remove it all by asking.</span></div>
-<div class="pack__meta"><span>Adds: skill claude-manners-sync, 21 files</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: skill claude-manners-sync, 22 files</span><span>~129 tokens per session (estimated)</span></div>
 </li>
 </ul>
 <h3 class="pack__group">Recommended</h3>
 <ul class="pack__list">
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-skill-clarify">Clarify</a><span class="pack__pitch">Every open choice settled before work starts.</span></div>
-<div class="pack__meta"><span>Adds: skill clarify</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: skill clarify</span><span>~157 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks cut into briefed parts, each on the right model, checked.</span></div>
-<div class="pack__meta"><span>Adds: skill orchestration, 7 agents, 1 setting, 2 files</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: skill orchestration, 7 agents, 1 setting, 2 files</span><span>~1,028 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-compact-recovery">Compaction recovery</a><span class="pack__pitch">Claude keeps your exact words after a compaction.</span></div>
-<div class="pack__meta"><span>Adds: 1 hook, 2 files</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: 1 hook, 2 files</span><span>~0 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-compact-summary">Compaction summary template</a><span class="pack__pitch">Compactions keep your instructions and next steps.</span></div>
-<div class="pack__meta"><span>Adds: 1 hook, 1 file</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: 1 hook, 1 file</span><span>~0 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
-<div class="pack__main"><a class="pack__name" href="#part-compact-window">Compaction window</a><span class="pack__pitch">Compact sooner on 1M-token models to save usage.</span></div>
-<div class="pack__meta"><span>Adds: a check only, nothing written unless you agree</span><span>token cost not measured yet</span></div>
+<div class="pack__main"><a class="pack__name" href="#part-compact-window">Compaction window</a><span class="pack__pitch">Long sessions compact near 400K, not 1M, to save usage.</span></div>
+<div class="pack__meta"><span>Adds: a check only, nothing written unless you agree</span><span>~0 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-handoff">Handoff</a><span class="pack__pitch">Move a big session into a fresh one, nothing lost.</span></div>
-<div class="pack__meta"><span>Adds: skill handoff</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: skill handoff</span><span>~243 tokens per session (estimated)</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-away-mode">Away mode</a><span class="pack__pitch">Add <code>-away</code>, leave, and come back to finished work.</span></div>
+<div class="pack__meta"><span>Adds: skill away-mode, 3 hooks, 1 setting, 8 files</span><span>~71 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-skill-systematic-debugging">Systematic debugging</a><span class="pack__pitch">Finds a bug’s cause before trying any fix.</span></div>
-<div class="pack__meta"><span>Adds: skill systematic-debugging</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: skill systematic-debugging</span><span>~45 tokens per session (estimated)</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-tidy">Tidy</a><span class="pack__pitch">No stray files, worktrees or containers left behind.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, skill tidy, 1 file</span><span>~156 tokens per session (estimated)</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-habit-plan-mode">Plan mode for big tasks</a><span class="pack__pitch">Big changes get a plan you approve first.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file</span><span>~85 tokens per session (estimated)</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-style-short">Short and direct answers</a><span class="pack__pitch">Short answers, the answer first.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file</span><span>~246 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-status-line">Status line</a><span class="pack__pitch">Context size and usage limits under every prompt.</span></div>
-<div class="pack__meta"><span>Adds: 1 setting, 1 file</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: 1 setting, 1 file</span><span>~0 tokens per session (estimated)</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-inbound-sessions">Notify sessions on this PC</a><span class="pack__pitch">Sessions on this PC can message each other.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, 1 setting</span><span>~53 tokens per session (estimated)</span></div>
 </li>
 </ul>
 <h3 class="pack__group">On by default</h3>
 <ul class="pack__list">
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-setting-utf8">Readable text in any language</a><span class="pack__os"> (Windows only)</span><span class="pack__pitch">No garbled text from Python on Windows.</span></div>
-<div class="pack__meta"><span>Adds: 1 setting</span><span>token cost not measured yet</span></div>
+<div class="pack__meta"><span>Adds: 1 setting</span><span>~0 tokens per session (estimated)</span></div>
 </li>
 </ul>
+<p class="pack__total">Together: about 3,912 tokens in every session (estimated).</p>
 <p class="pack__more">Everything else is optional: see the <a href="#choices">13 choices</a> below.</p>
 </div>
   </div>
@@ -760,12 +781,12 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-compact-window" aria-labelledby="pt-compact-window">
 <div class="pb__head"><h4 class="pb__t" id="pt-compact-window">Compaction window</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Compact sooner on 1M-token models to save usage.</p>
+<p class="pb__pitch">Long sessions compact near 400K, not 1M, to save usage.</p>
 <dl class="facts">
-<div><dt>What it is</dt><dd>Sets how many tokens a conversation can reach before Claude Code compacts it by itself. Only useful with a model that has a 1M-token window.</dd></div>
-<div><dt>When you need it</dt><dd>You use a 1M-token model and want compaction to start before the window is full.</dd></div>
-<div><dt>What you gain</dt><dd>A smaller window saves usage. The cost: it compacts sooner, so less of the conversation is kept in one go.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB (one setting in <code>settings.json</code>).</dd></div>
+<div><dt>What it is</dt><dd>Claude Code compacts near 400K tokens by default. This part checks that no saved setting raised that to 1M, and offers to switch back if one did.</dd></div>
+<div><dt>When you need it</dt><dd>You use a 1M-token model and want long sessions to stay cheaper.</dd></div>
+<div><dt>What you gain</dt><dd>Long sessions use less of your limit: each message re-sends the whole chat, so a session near 400K costs far less per message than one near 900K.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: None. It changes a setting only if you say yes.</dd></div>
 </dl>
 </section>
 <section class="pb" id="part-handoff" aria-labelledby="pt-handoff">
@@ -783,13 +804,13 @@ html:not(.js) .card__chev { display: none; }
 </article>
 <article class="card" id="card-away-mode" data-card>
 <div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-away-mode"><span class="card__title">Away mode</span></button></h3></div>
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-away-mode"><span class="card__title">Away mode</span></button></h3><span class="rec">Recommended</span></div>
 <p class="card__intro">Say <code>-away</code> and leave. Claude asks everything first, then finishes the task without you.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
 <div class="card__panel" id="panel-away-mode">
 <section class="pb" id="part-away-mode" aria-labelledby="pt-away-mode">
-<div class="pb__head"><h4 class="pb__t" id="pt-away-mode">Away mode</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-away-mode">Away mode</h4><span class="rec">Recommended</span></div>
 <p class="pb__pitch">Add <code>-away</code>, leave, and come back to finished work.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Add <code>-away</code> to a message: Claude asks its questions once, then finishes the task alone. <code>-back</code> ends it. Optional links: Status line, Tidy.</dd></div>
@@ -849,7 +870,7 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 <section class="pb" id="part-tidy" aria-labelledby="pt-tidy">
-<div class="pb__head"><h4 class="pb__t" id="pt-tidy">Tidy</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-tidy">Tidy</h4><span class="rec">Recommended</span></div>
 <p class="pb__pitch">No stray files, worktrees or containers left behind.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>After a task Claude lists what the session left behind and removes only its own throwaway files, worktrees and containers.</dd></div>
@@ -862,13 +883,13 @@ html:not(.js) .card__chev { display: none; }
 </article>
 <article class="card" id="card-work-habits" data-card>
 <div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-work-habits"><span class="card__title">Work habits</span></button></h3></div>
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-work-habits"><span class="card__title">Work habits</span></button></h3><span class="rec">Recommended</span></div>
 <p class="card__intro">Habits Claude follows in every project. Each one is your choice.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
 <div class="card__panel" id="panel-work-habits">
 <section class="pb" id="part-habit-plan-mode" aria-labelledby="pt-habit-plan-mode">
-<div class="pb__head"><h4 class="pb__t" id="pt-habit-plan-mode">Plan mode for big tasks</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-habit-plan-mode">Plan mode for big tasks</h4><span class="rec">Recommended</span></div>
 <p class="pb__pitch">Big changes get a plan you approve first.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>One short rule in the always-on file: Claude switches to plan mode by itself when a task touches 3 or more files.</dd></div>
@@ -891,13 +912,13 @@ html:not(.js) .card__chev { display: none; }
 </article>
 <article class="card" id="card-answer-style" data-card>
 <div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-answer-style"><span class="card__title">Answer style</span></button></h3></div>
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-answer-style"><span class="card__title">Answer style</span></button></h3><span class="rec">Recommended</span></div>
 <p class="card__intro">How Claude words its answers.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
 <div class="card__panel" id="panel-answer-style">
 <section class="pb" id="part-style-short" aria-labelledby="pt-style-short">
-<div class="pb__head"><h4 class="pb__t" id="pt-style-short">Short and direct answers</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-style-short">Short and direct answers</h4><span class="rec">Recommended</span></div>
 <p class="pb__pitch">Short answers, the answer first.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>One short rule in the always-on file: Claude answers in as few words as possible, answer first, with no preamble, summary or padding.</dd></div>
@@ -1077,13 +1098,13 @@ html:not(.js) .card__chev { display: none; }
 </article>
 <article class="card" id="card-sessions" data-card>
 <div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-sessions"><span class="card__title">Sessions and remote access</span></button></h3></div>
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-sessions"><span class="card__title">Sessions and remote access</span></button></h3><span class="rec">Recommended</span></div>
 <p class="card__intro">Whether other Claude sessions can send messages to this one: none, this PC only, or all your sessions.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
 <div class="card__panel" id="panel-sessions">
 <section class="pb" id="part-inbound-sessions" aria-labelledby="pt-inbound-sessions">
-<div class="pb__head"><h4 class="pb__t" id="pt-inbound-sessions">Notify sessions on this PC</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-inbound-sessions">Notify sessions on this PC</h4><span class="rec">Recommended</span></div>
 <p class="pb__pitch">Sessions on this PC can message each other.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Lets your other Claude sessions on this PC send messages into this one (one setting, crossSessionInbound).</dd></div>
