@@ -148,36 +148,43 @@ a:hover { text-decoration-thickness: 3px; }
 .film__ctl { display: flex; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-sm); }
 .film__link { display: inline-block; margin-top: var(--space-md); }
 
-.frame { position: relative; counter-increment: f; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-xs); padding: var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
+.frame { position: relative; counter-increment: f; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-xs); padding: var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
 .frame::before { content: counter(f); display: flex; align-items: center; justify-content: center; flex: none; width: var(--space-md); height: var(--space-md); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); font-size: var(--text-sm); font-weight: 700; line-height: 1; }
 .frame > .fr { grid-column: 1 / -1; }
 .frame__say { margin: 0; font-size: var(--text-sm); font-weight: 700; line-height: 1.4; }
 .fr { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); min-width: 0; font-size: var(--text-sm); line-height: 1.4; }
-.fr > .fs__bub, .fr > .fs__term, .fr > .fs__meter, .fr > .fr__report { align-self: stretch; }
-.fr__split, .fr__review { flex-direction: row; align-items: center; gap: 0; }
-.fr__review { gap: var(--space-md); }
-.fr__plan { flex-direction: row; align-items: center; gap: 0; }
-.fr__planbox { flex: 1; display: grid; gap: var(--space-xs); justify-items: start; min-width: 0; }
-.fr__planbox .fs__plancard { justify-self: stretch; }
+.fr > .fs__bub, .fr > .fr__report { align-self: stretch; }
+.fr__plan { display: grid; grid-template-columns: auto minmax(var(--space-lg), 1fr) auto; align-items: start; gap: var(--space-sm) 0; }
+.fr__planbox { display: contents; }
+.fr__plan .fs__plancard { grid-column: 1 / -1; }
 .fr .fs__node.fs__node--sm { width: 56px; height: 56px; }
-.fr__sm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.fr__sm { display: flex; flex-direction: column; align-items: center; }
 .fr .fs__nodesub { position: static; margin: 0; transform: none; white-space: normal; }
-.fr .fs__pstamp { right: var(--space-xs); bottom: var(--space-xs); }
-.fr .fs__plancard--s { padding-bottom: calc(var(--space-lg) + var(--space-xs)); }
 .fr .fs__node { flex: none; width: 72px; height: 72px; }
-.fr__wires { flex: 1; align-self: stretch; min-width: 32px; height: auto; fill: none; stroke: var(--color-line); stroke-width: 1.5; stroke-linecap: round; }
+.fr__plan > .fs__node { width: 56px; height: 56px; margin: 0 var(--space-xs); }
+.fr .fs__plancard { width: 100%; max-width: 280px; }
+.fr__wires { align-self: start; width: 100%; height: 56px; fill: none; stroke: var(--color-line); stroke-width: 1.5; stroke-linecap: round; }
 .fr__wires path { vector-effect: non-scaling-stroke; }
-.fr__stack { display: flex; flex-direction: column; gap: var(--space-md); }
-.fr__review .fr__stack { gap: var(--space-sm); padding-right: var(--space-md); }
-.fr__f1 { transform: scaleX(0.8); }
-.fr__f2 { transform: scaleX(0.55); }
-.fr__f3 { transform: scaleX(0.95); }
-.fr__m1 { transform: scaleX(0.08); }
-.fr__m2 { transform: scaleX(0.85); }
-.fr .fs__meter, .fr__meter { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); padding: 0; border: 0; background: none; }
-.fr__report { padding: var(--space-sm) var(--space-md); }
+.fr__report { padding: var(--space-sm) var(--space-md); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); box-shadow: 4px 4px 0 var(--color-line); }
 .fr .fs__or { text-align: left; }
 .fr .fs__caret { position: static; display: inline-block; margin-left: 2px; vertical-align: text-bottom; }
+.fr__tree { align-items: stretch; gap: var(--space-sm); }
+.fr__tree > .fs__node { align-self: center; }
+.fr__sos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: var(--space-sm); }
+.fr__sos--stack { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+.fr__sog { display: grid; justify-items: center; min-width: 0; }
+.fr__so { display: grid; justify-items: center; padding: var(--space-xs) var(--space-sm); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); line-height: 1.3; }
+.fr__so b { font-weight: 700; }
+.fr__so i { font-style: normal; font-size: 0.75rem; color: var(--color-muted); }
+.fr__stem { width: 0; height: var(--space-sm); border-left: var(--border-w) solid var(--color-line); }
+.fr__ws { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
+.fr__w { position: relative; display: grid; align-content: start; gap: var(--space-xs); padding: var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); font-size: 0.75rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.fr__rf { transform: scaleX(0.7); }
+.fr__w--st .fs__stamp { position: absolute; z-index: 1; left: 50%; top: 72%; translate: -50% -50%; rotate: -6deg; }
+.fr__sync { display: grid; justify-items: center; gap: var(--space-xs); }
+.fr__dash { width: 0; height: var(--space-sm); border-left: var(--border-w) dashed var(--color-line); }
+.fr__msg { padding: var(--space-2xs) var(--space-xs); border: var(--border-w) solid var(--color-accent); border-radius: var(--radius); background: var(--color-paper); font-size: 0.75rem; line-height: 1.3; }
+.fr__msg--re { background: var(--color-code); }
 
 /* part 1 sections */
 
@@ -311,6 +318,7 @@ html:not(.js) .card__chev { display: none; }
 
 @media (min-width: 40rem) {
   .film__still { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .frame--wide { grid-column: span 2; }
   .small { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
 }
 @media (min-width: 60rem) {
@@ -340,11 +348,12 @@ html:not(.js) .card__chev { display: none; }
 .film__stage { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); }
 .fs__narr { position: relative; z-index: 9; display: grid; padding: var(--space-xs) var(--space-sm); border-bottom: var(--border-w) solid var(--color-line); background: var(--color-paper); }
 .fs__n { grid-area: 1 / 1; display: flex; align-items: baseline; gap: var(--space-sm); margin: 0; font-size: var(--text-md); line-height: 1.4; color: var(--color-ink); will-change: transform, opacity; }
-.fs__nc { flex: none; min-width: 3.25em; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.fs__nc { flex: none; min-width: 3.75em; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-muted); }
 .film--live:not(.film--ready) .film__stage { visibility: hidden; }
-.fs__cam { position: relative; flex: 1; display: grid; grid-template-columns: 24% 20% 46%; justify-content: space-between; align-items: stretch; padding: var(--space-sm); transform-origin: 0 0; will-change: transform; }
+.fs__cam { position: relative; display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-sm); }
 .fs__zone { font-size: var(--text-sm); font-weight: 700; line-height: 1.4; color: var(--color-muted); }
 .fs__you { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); min-width: 0; padding: var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
+.fs__chat { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; gap: var(--space-xs); }
 .fs__bub { max-width: 100%; padding: var(--space-xs) var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); font-size: var(--text-sm); line-height: 1.4; }
 .fs__bub--you { align-self: stretch; }
 .fs__bub--claude { background: var(--color-code); }
@@ -354,97 +363,88 @@ html:not(.js) .card__chev { display: none; }
 .fs__chip--on { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .fs__fill { position: absolute; inset: calc(-1 * var(--border-w)); display: flex; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--color-accent); color: var(--color-accent-ink); }
 .fs__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
-.fs__composer { display: block; align-self: stretch; height: 32px; margin-top: auto; border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-code); }
+.fs__yslot { align-self: stretch; height: 144px; margin-top: auto; }
+.fs__yfoot { display: grid; align-self: stretch; min-height: var(--space-xl); }
+.fs__yfoot > * { grid-area: 1 / 1; align-self: start; justify-self: start; }
+.fs__or { margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
+.fs__or code { font-size: var(--text-sm); }
 
-.fs__lead { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3xl); min-width: 0; }
+.fs__tree { position: relative; z-index: 2; display: flex; flex-direction: column; min-width: 0; }
+.fs__lrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; height: 96px; margin-bottom: var(--space-md); }
+.fs__cell { display: grid; place-items: center; }
 .fs__node { position: relative; display: grid; place-items: center; flex: none; width: 88px; height: 88px; border: var(--border-w) solid var(--color-ink); border-radius: 50%; background: var(--color-paper); }
 .fs__node::after { content: ""; position: absolute; inset: -7px; border: 1px solid var(--color-line); border-radius: 50%; }
-.fs__inl { position: absolute; top: 10px; left: var(--space-xs); font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
 .fs__ring { position: absolute; inset: -7px; border: 2px solid var(--color-accent); border-radius: 50%; }
 .fs__nodelbl { font-size: var(--text-sm); font-weight: 700; line-height: 1; }
-.fs__inbox { position: relative; align-self: stretch; height: 160px; border: var(--border-w) dashed var(--color-line); border-radius: var(--radius); }
-
-.fs__workers { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: var(--space-xs); min-width: 0; }
-.fs__term { position: relative; display: grid; gap: var(--space-2xs); padding: var(--space-xs); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
-.fs__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
-.fs__slot { display: flex; flex: none; align-items: center; width: 136px; height: 26px; padding: 0 var(--space-xs); border-radius: var(--radius); background: var(--color-code); color: var(--color-muted); font-size: var(--text-sm); font-weight: 700; line-height: 1; }
-.fs__who { font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
-.fs__code { display: grid; padding: var(--space-2xs) var(--space-xs); overflow: hidden; border-radius: var(--radius); background: var(--color-code); font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.3; }
-.fs__ln { position: relative; display: block; width: fit-content; max-width: 100%; white-space: pre; }
-.fs__lt { display: block; }
-.fs__lt--del { color: var(--color-muted); }
-.fs__cover { position: absolute; inset: 0 -2px 0 0; background: var(--color-code); }
-.fs__rail { display: block; height: 4px; overflow: hidden; border-radius: var(--radius); background: var(--color-wash); }
-.fs__railfill { display: block; height: 100%; background: var(--color-accent); transform-origin: 0 50%; }
-.fs__caption { margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
-
-.fs__wires { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--color-line); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 2; }
-.fs__node--sm { width: 62px; height: 62px; }
+.fs__node--sm { width: 64px; height: 64px; }
 .fs__node--sm::after { display: none; }
 .fs__node--sm .fs__nodelbl { max-width: 100%; padding: 0 var(--space-2xs); font-size: 0.75rem; line-height: 1.1; text-align: center; }
-.fs__cam .fs__node--sm { position: absolute; left: 0; top: 0; z-index: 5; will-change: transform; }
 .fs__nodesub { position: absolute; top: 100%; left: 50%; margin-top: var(--space-2xs); transform: translateX(-50%); font-size: 0.75rem; font-weight: 400; line-height: 1.3; color: var(--color-muted); white-space: nowrap; }
-.fs__plancard { position: relative; display: grid; align-content: start; padding: var(--space-2xs) var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-sm); line-height: 1.3; }
-.fs__plancard--s { padding-bottom: var(--space-lg); }
-.fs__inbox .fs__plancard { position: absolute; inset: 14px 12px 6px; z-index: 3; will-change: transform; }
+
+.fs__planarea { position: relative; z-index: 3; flex: 1; min-height: 152px; }
+.fs__plancard { position: relative; display: grid; align-content: start; width: min(240px, 100%); padding: var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); color: var(--color-ink); font-size: 0.8125rem; line-height: 1.3; }
+.fs__planarea .fs__plancard { will-change: transform; }
 .fs__pl { position: relative; display: block; width: fit-content; max-width: 100%; }
 .fs__pl--h { font-weight: 700; }
 .fs__pl--note { margin: var(--space-2xs) 0 var(--space-2xs) var(--space-2xs); color: var(--color-accent); }
 .fs__pl--note .fs__plt { display: block; padding-left: var(--space-2xs); border-left: 2px solid var(--color-accent); }
+.fs__strike { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--color-accent); transform-origin: 0 50%; }
+.fs__ptick { position: absolute; top: var(--space-xs); right: var(--space-xs); width: 16px; height: 14px; fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fs__planarea .fs__ptick path { stroke-dasharray: 1 2; }
+.fs__cover { position: absolute; inset: 0 -2px 0 0; background: var(--color-code); }
 .fs__plancard .fs__cover { background: var(--color-paper); color: var(--color-ink); }
-.fs__pstamp { position: absolute; right: var(--space-xs); bottom: var(--space-xs); padding: 0 var(--space-xs); border: 2px solid var(--color-accent); border-radius: var(--radius); background: var(--color-paper); color: var(--color-accent); font-size: var(--text-sm); font-weight: 700; line-height: 1.4; white-space: nowrap; }
-.fs__plancard:not([data-k]) .fs__pstamp { transform: rotate(-6deg); }
 .fs__mag { position: absolute; left: 0; top: 0; z-index: 2; width: 30px; height: 30px; fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; pointer-events: none; will-change: transform; }
+
+.fs__sos { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-3xl); margin-top: var(--space-md); }
+.fs__sog { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.fs__so { position: relative; display: grid; justify-items: center; width: 220px; max-width: 100%; padding: var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); }
+.fs__sot { font-size: var(--text-sm); font-weight: 700; line-height: 1.3; }
+.fs__sol { font-size: 0.75rem; line-height: 1.3; color: var(--color-muted); }
+.fs__ws { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-xl); }
+.fs__w { position: relative; display: grid; align-content: start; gap: var(--space-2xs); min-width: 0; padding: var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); }
+.fs__wn { font-size: 0.75rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.fs__wl { font-size: 0.6875rem; line-height: 1.2; color: var(--color-muted); }
+.fs__code { display: grid; padding: var(--space-2xs); overflow: hidden; border-radius: var(--radius); background: var(--color-code); font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.4; }
+.fs__ln { position: relative; display: block; width: fit-content; max-width: 100%; white-space: pre; }
+.fs__lt { display: block; }
+.fs__lt--del { color: var(--color-muted); }
+.fs__rail { display: block; height: 4px; overflow: hidden; border-radius: var(--radius); background: var(--color-wash); }
+.fs__railfill { display: block; height: 100%; background: var(--color-accent); transform-origin: 0 50%; }
+.fs__bd { position: absolute; top: calc(-1 * var(--space-xs)); right: calc(-1 * var(--space-xs)); z-index: 3; display: grid; place-items: center; width: 20px; height: 20px; border: var(--border-w) solid var(--color-accent); border-radius: 50%; background: var(--color-paper); }
+.fs__bd svg { width: 12px; height: 11px; fill: none; stroke: var(--color-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.fs__bd path { stroke-dasharray: 1 2; }
+.fs__stw { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; }
+.fs__stamp { padding: 0 var(--space-xs); border: 2px solid var(--color-accent); border-radius: var(--radius); background: var(--color-paper); color: var(--color-accent); font-size: 0.75rem; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+
+.fs__wires { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--color-line); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 2; }
+.fs__wires .fs__dash { stroke: var(--color-accent); stroke-dasharray: 6 6; }
 .fs__packet { position: absolute; left: 0; top: 0; z-index: 4; width: 10px; height: 10px; border-radius: 50%; background: var(--color-accent); }
-.fs__task { position: absolute; left: 0; top: 0; z-index: 6; width: 176px; padding: var(--space-xs) var(--space-sm); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); font-size: var(--text-sm); font-weight: 700; line-height: 1.35; will-change: transform; }
-.fs__card, .fr__pc { display: flex; align-items: center; width: 136px; max-width: 100%; height: 26px; padding: 0 28px 0 var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-sm); font-weight: 700; line-height: 1; }
-.fs__card { position: absolute; left: 0; top: 0; z-index: 5; will-change: transform; }
-.fr__pc { position: relative; flex: none; }
-.fs__head .fr__pc { padding-right: var(--space-xs); }
-.fs__ul { position: absolute; left: 0; right: 0; top: 100%; height: 2px; margin-top: 2px; border-radius: var(--radius); background: var(--color-accent); }
-.fs__mk { position: absolute; right: 6px; top: 50%; width: 16px; height: 14px; transform: translateY(-50%); fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.fs__cam .fs__mk path { stroke-dasharray: 1 2; }
-.fs__stamp { position: absolute; top: 17px; right: -20px; z-index: 1; padding: 0 var(--space-xs); border: 2px solid var(--color-accent); border-radius: var(--radius); background: var(--color-paper); color: var(--color-accent); font-size: var(--text-sm); font-weight: 700; line-height: 1.4; white-space: nowrap; transform: rotate(-6deg); }
+.fs__task { position: absolute; left: 0; top: 0; z-index: 6; width: 112px; padding: var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); font-size: 0.75rem; font-weight: 700; line-height: 1.3; will-change: transform; }
+.fs__stream { position: absolute; left: 0; top: 0; z-index: 6; padding: var(--space-2xs) var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); font-size: 0.75rem; font-weight: 700; line-height: 1.3; white-space: nowrap; will-change: transform; }
+.fs__msgb { position: absolute; left: 0; top: 0; z-index: 6; width: max-content; max-width: 120px; padding: var(--space-2xs) var(--space-xs); border: var(--border-w) solid var(--color-accent); border-radius: var(--radius); background: var(--color-paper); font-size: 0.75rem; line-height: 1.3; will-change: transform; }
+.fs__msgb--re { background: var(--color-code); }
+.fs__report { position: absolute; left: 0; top: 0; z-index: 7; width: 240px; padding: var(--space-sm); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); box-shadow: 4px 4px 0 var(--color-line); will-change: transform; }
+.fs__done { margin: 0; font-size: var(--text-md); font-weight: 700; line-height: 1.4; }
 
-.fs__report { position: absolute; left: 0; top: 0; z-index: 7; width: min(360px, calc(100% - 2 * var(--space-sm))); perspective: 900px; }
-.fs__flip { position: relative; transform-style: preserve-3d; will-change: transform; }
-.fs__face { border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.fs__face--back { position: absolute; inset: 0; box-shadow: 5px 5px 0 var(--color-line); }
-.fs__face--front { position: relative; padding: var(--space-sm) var(--space-md); transform: rotateY(180deg); }
-.fs__done { font-size: var(--text-md); font-weight: 700; line-height: 1.4; }
-.fs__or { margin: 0; font-size: var(--text-sm); line-height: 1.4; text-align: center; }
-.fs__cam .fs__or { position: absolute; left: 0; top: 0; z-index: 7; width: min(360px, calc(100% - 2 * var(--space-sm))); }
-.fs__or code { font-size: var(--text-sm); }
-
-.fs__meter { position: relative; z-index: 8; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); padding: var(--space-xs) var(--space-md); border-top: var(--border-w) solid var(--color-line); background: var(--color-paper); }
-.fs__m { display: grid; align-content: center; gap: var(--space-2xs); }
-.fs__ml { font-size: var(--text-sm); line-height: 1.4; }
-.fs__mt { display: block; height: 6px; overflow: hidden; border-radius: var(--radius); background: var(--color-wash); }
-.fs__mf { display: block; height: 100%; transform-origin: 0 50%; }
-.fs__mf--lead { background: var(--color-ink); }
-.fs__mf--work { background: var(--color-accent); }
-
-@media (max-width: 56rem) {
-  .fs__cam { grid-template-columns: 23% 22% 43%; }
-  .fs__code { font-size: 0.8125rem; }
+@media (min-width: 67.5rem) {
+  .fs__cam { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+  .fs__sos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); row-gap: var(--space-md); }
+  .fs__so { width: 168px; }
+  .fs__ws { margin-top: var(--space-xl); }
 }
-@media (max-width: 720px) {
-  .fs__cam { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-xs); }
-  .fs__you { padding: var(--space-xs) var(--space-sm) var(--space-sm); }
-  .fs__composer { display: none; }
-  .fs__lead { display: grid; grid-template-columns: 112px 72px minmax(0, 1fr); justify-items: stretch; align-items: center; gap: 0; }
-  .fs__node { grid-column: 2; width: 72px; height: 72px; }
-  .fs__inbox { grid-column: 3; grid-row: 1; height: 176px; margin-left: var(--space-2xs); }
-  .fs__plancard { font-size: 0.8125rem; padding: var(--space-2xs) var(--space-xs); }
-  .fs__plancard--s { padding-bottom: var(--space-lg); }
-  .fs__inbox .fs__plancard { inset: 14px 6px 6px; }
+@media (max-width: 40rem) {
+  .fs__cam { gap: var(--space-sm); }
+  .fs__n { gap: var(--space-xs); }
+  .fs__nc { min-width: 3.5em; }
+  .fs__lrow { height: 84px; margin-bottom: var(--space-sm); }
+  .fs__node { width: 72px; height: 72px; }
   .fs__node--sm { width: 56px; height: 56px; }
   .fs__node--sm .fs__nodelbl, .fs__nodesub { font-size: 0.6875rem; }
-  .fs__n { gap: var(--space-xs); }
-  .fs__report, .fs__cam .fs__or { width: min(400px, calc(100% - 2 * var(--space-sm))); }
-  .fs__workers { margin-left: var(--space-xl); }
-  .fs__ln:nth-child(n+3) { display: none; }
-  .fs__meter { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); }
+  .fs__code, .fs__wl { display: none; }
+  .fs__ws { margin-top: var(--space-lg); }
+  .fs__w { min-height: 56px; align-content: space-between; }
+  .fs__stw { padding-top: var(--space-sm); }
+  .fs__stamp { font-size: 0.6875rem; line-height: 1.3; }
 }
 
 .pack { margin-top: var(--space-lg); }
@@ -497,109 +497,81 @@ html:not(.js) .card__chev { display: none; }
     </header>
     <ol class="film__still" aria-hidden="true">
       <li class="frame">
-        <p class="frame__say">You ask for a change.</p>
+        <p class="frame__say">You ask for a change. Claude offers to orchestrate it. One question first.</p>
         <div class="fr">
-          <span class="fs__zone">You</span>
-          <div class="fs__bub fs__bub--you"><span class="fs__typed">Add dark mode to all settings screens<span class="fs__caret"></span></span></div>
-        </div>
-      </li>
-      <li class="frame">
-        <p class="frame__say">Claude offers to orchestrate it. One question first.</p>
-        <div class="fr">
-          <div class="fs__bub fs__bub--claude">This touches about 9 files on 3 screens. Orchestrate it?</div>
+          <div class="fs__bub fs__bub--you"><span class="fs__typed">Add dark mode to all settings screens</span></div>
+          <div class="fs__bub fs__bub--claude">This touches about 12 files in 2 areas. Orchestrate it?</div>
           <span class="fs__chip fs__chip--on">Yes</span>
-          <div class="fs__row">
-            <span class="fs__chip">Follow the system theme?</span>
-            <span class="fs__chip fs__chip--on">Yes</span>
-          </div>
+          <div class="fs__row"><span class="fs__chip">Follow the system theme?</span><span class="fs__chip fs__chip--on">Yes</span></div>
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">A planner writes the plan.</p>
+        <p class="frame__say">The lead asks a planner for a plan. The planner writes the plan.</p>
         <div class="fr fr__plan">
           <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
           <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 L60 50"/></svg>
           <div class="fr__planbox">
             <div class="fr__sm"><span class="fs__node fs__node--sm"><span class="fs__nodelbl">Planner</span></span><span class="fs__nodesub">writes the plan</span></div>
             <div class="fs__plancard">
-                <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
-                <span class="fs__pl"><span class="fs__plt">1 Profile</span></span>
-                <span class="fs__pl"><span class="fs__plt">2 Billing</span></span>
-                <span class="fs__pl"><span class="fs__plt">3 Notifications</span></span>
-            </div>
+        <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
+        <span class="fs__pl"><span class="fs__plt">1 Settings screens: Profile, Billing, Notifications</span></span>
+        <span class="fs__pl"><span class="fs__plt">2 Theme: tokens, toggle, tests</span></span>
+
+          </div>
           </div>
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">A second opinion checks the plan.</p>
+        <p class="frame__say">A second opinion checks it. The lead makes the changes.</p>
         <div class="fr fr__plan">
           <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
           <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 L60 50"/></svg>
           <div class="fr__planbox">
             <div class="fr__sm"><span class="fs__node fs__node--sm"><span class="fs__nodelbl">Second opinion</span></span><span class="fs__nodesub">checks the plan</span></div>
-            <div class="fs__plancard fs__plancard--s">
-                <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
-                <span class="fs__pl"><span class="fs__plt">1 Profile</span></span>
-                <span class="fs__pl"><span class="fs__plt">2 Billing</span></span>
-                <span class="fs__pl fs__pl--note"><span class="fs__plt">test Billing on its own</span></span>
-                <span class="fs__pl"><span class="fs__plt">3 Notifications</span></span>
-                <span class="fs__pstamp">Plan checked</span>
-            </div>
+            <div class="fs__plancard">
+        <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
+        <span class="fs__pl"><span class="fs__plt">1 Settings screens: Profile, Billing, Notifications</span></span>
+        <span class="fs__pl"><span class="fs__plt">2 Theme: tokens, toggle, tests</span></span>
+<span class="fs__pl fs__pl--note"><span class="fs__plt">Test Billing on its own</span><span class="fs__strike"></span></span>
+            <span class="fs__pl"><span class="fs__plt">3 Billing tests, separate</span></span>
+            <svg class="fs__ptick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg>
+          </div>
           </div>
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">Each part goes to its own worker.</p>
-        <div class="fr fr__split">
-          <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
-          <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 C30 50 30 10 60 10"/><path d="M0 50 L60 50"/><path d="M0 50 C30 50 30 90 60 90"/></svg>
-          <div class="fr__stack">
-            <span class="fr__pc">Profile</span>
-            <span class="fr__pc">Billing</span>
-            <span class="fr__pc">Notifications</span>
-          </div>
-        </div>
-      </li>
-      <li class="frame">
-        <p class="frame__say">The workers run at the same time.</p>
+        <p class="frame__say">You approve the plan.</p>
         <div class="fr">
-          <div class="fs__term">
-            <div class="fs__head"><span class="fr__pc">Profile</span><span class="fs__who">Worker</span></div>
-            <div class="fs__code"><span class="fs__ln">+ &lt;ThemeToggle /&gt;</span><span class="fs__ln">+ .profile { color: var(--fg) }</span></div>
-            <span class="fs__rail"><span class="fs__railfill fr__f1"></span></span>
+          <div class="fs__plancard">
+        <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
+        <span class="fs__pl"><span class="fs__plt">1 Settings screens: Profile, Billing, Notifications</span></span>
+        <span class="fs__pl"><span class="fs__plt">2 Theme: tokens, toggle, tests</span></span>
+<span class="fs__pl fs__pl--note"><span class="fs__plt">Test Billing on its own</span><span class="fs__strike"></span></span>
+            <span class="fs__pl"><span class="fs__plt">3 Billing tests, separate</span></span>
+            <svg class="fs__ptick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg>
           </div>
-          <div class="fs__term">
-            <div class="fs__head"><span class="fr__pc">Billing</span><span class="fs__who">Worker</span></div>
-            <div class="fs__code"><span class="fs__ln">+ dark: invoice table</span><span class="fs__ln">+ --row-bg: var(--surface)</span></div>
-            <span class="fs__rail"><span class="fs__railfill fr__f2"></span></span>
-          </div>
-          <div class="fs__term">
-            <div class="fs__head"><span class="fr__pc">Notifications</span><span class="fs__who">Worker</span></div>
-            <div class="fs__code"><span class="fs__ln">+ dark: toggles</span><span class="fs__ln">+ icon: currentColor</span></div>
-            <span class="fs__rail"><span class="fs__railfill fr__f3"></span></span>
-          </div>
-          <p class="fs__caption">3 parts at the same time</p>
-          <div class="fs__meter fr__meter">
-            <div class="fs__m"><span class="fs__ml">Lead: plans and checks</span><span class="fs__mt"><span class="fs__mf fs__mf--lead fr__m1"></span></span></div>
-            <div class="fs__m"><span class="fs__ml">Workers: do the steps</span><span class="fs__mt"><span class="fs__mf fs__mf--work fr__m2"></span></span></div>
-          </div>
+          <span class="fs__chip fs__chip--on">Approve plan</span>
+        </div>
+      </li>
+      <li class="frame frame--wide">
+        <p class="frame__say">The lead opens two sub-orchestrators. Each one opens three workers.</p>
+        <div class="fr fr__tree">
+          <div class="fs__node fs__node--sm"><span class="fs__nodelbl">Lead</span></div>
+          <div class="fr__sos"><div class="fr__sog"><span class="fr__so"><b>Sub-orchestrator 1</b><i>Settings screens</i></span><span class="fr__stem"></span><div class="fr__ws"><span class="fr__w">Profile</span><span class="fr__w">Billing</span><span class="fr__w">Notifications</span></div></div><div class="fr__sog"><span class="fr__so"><b>Sub-orchestrator 2</b><i>Theme</i></span><span class="fr__stem"></span><div class="fr__ws"><span class="fr__w">Tokens</span><span class="fr__w">Toggle</span><span class="fr__w">Tests</span></div></div></div>
+        </div>
+      </li>
+      <li class="frame frame--wide">
+        <p class="frame__say">The workers run at the same time. The sub-orchestrators keep each other in sync. One part goes back with a better brief.</p>
+        <div class="fr fr__tree">
+          <div class="fr__sos fr__sos--stack"><div class="fr__sog"><span class="fr__so"><b>Sub-orchestrator 1</b><i>Settings screens</i></span><span class="fr__stem"></span><div class="fr__ws"><span class="fr__w">Profile<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span><span class="fr__w fr__w--st">Billing<span class="fs__stamp">Better brief</span><span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span><span class="fr__w">Notifications<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span></div></div>
+            <div class="fr__sync"><span class="fr__dash"></span><span class="fr__msg">Billing uses the new theme token</span><span class="fr__msg fr__msg--re">OK, token is ready</span></div>
+            <div class="fr__sog"><span class="fr__so"><b>Sub-orchestrator 2</b><i>Theme</i></span><span class="fr__stem"></span><div class="fr__ws"><span class="fr__w">Tokens<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span><span class="fr__w">Toggle<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span><span class="fr__w">Tests<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span></div></div></div>
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">The lead checks every result. One part goes back with a better brief.</p>
-        <div class="fr fr__review">
-          <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
-          <div class="fr__stack">
-            <span class="fr__pc">Profile<svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
-            <span class="fr__pc">Billing<svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg><span class="fs__stamp">Better brief</span></span>
-            <span class="fr__pc">Notifications<svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
-          </div>
-        </div>
-      </li>
-      <li class="frame">
-        <p class="frame__say">Done, and one part went back once.</p>
+        <p class="frame__say">Reports go up, and you hear done.</p>
         <div class="fr">
-          <div class="fs__face fr__report"><p class="fs__done">Done: 9 files changed, tests pass. One part went back once.</p></div>
+          <div class="fr__report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p></div>
           <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
         </div>
       </li>
@@ -607,95 +579,131 @@ html:not(.js) .card__chev { display: none; }
     <div class="film__live" hidden>
       <div class="film__stage" id="film-stage" aria-hidden="true">
         <div class="fs__narr" data-k="narr">
-          <p class="fs__n"><span class="fs__nc">1 / 9</span><span class="fs__nt">You ask for a change.</span></p>
-          <p class="fs__n"><span class="fs__nc">2 / 9</span><span class="fs__nt">Claude offers to orchestrate it.</span></p>
-          <p class="fs__n"><span class="fs__nc">3 / 9</span><span class="fs__nt">One question first.</span></p>
-          <p class="fs__n"><span class="fs__nc">4 / 9</span><span class="fs__nt">A planner writes the plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">5 / 9</span><span class="fs__nt">A second opinion checks the plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">6 / 9</span><span class="fs__nt">Each part goes to its own worker.</span></p>
-          <p class="fs__n"><span class="fs__nc">7 / 9</span><span class="fs__nt">The workers run at the same time.</span></p>
-          <p class="fs__n"><span class="fs__nc">8 / 9</span><span class="fs__nt">The lead checks every result.</span></p>
-          <p class="fs__n"><span class="fs__nc">9 / 9</span><span class="fs__nt">Done, and one part went back once.</span></p>
-          <p class="fs__n"><span class="fs__nc">8 / 9</span><span class="fs__nt">One part goes back with a better brief.</span></p>
+          <p class="fs__n"><span class="fs__nc">1 / 14</span><span class="fs__nt">You ask for a change.</span></p>
+          <p class="fs__n"><span class="fs__nc">2 / 14</span><span class="fs__nt">Claude offers to orchestrate it.</span></p>
+          <p class="fs__n"><span class="fs__nc">3 / 14</span><span class="fs__nt">One question first.</span></p>
+          <p class="fs__n"><span class="fs__nc">4 / 14</span><span class="fs__nt">The lead asks a planner for a plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">5 / 14</span><span class="fs__nt">The planner writes the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">6 / 14</span><span class="fs__nt">A second opinion checks it.</span></p>
+          <p class="fs__n"><span class="fs__nc">7 / 14</span><span class="fs__nt">The lead makes the changes.</span></p>
+          <p class="fs__n"><span class="fs__nc">8 / 14</span><span class="fs__nt">You approve the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">9 / 14</span><span class="fs__nt">The lead opens two sub-orchestrators.</span></p>
+          <p class="fs__n"><span class="fs__nc">10 / 14</span><span class="fs__nt">Each one opens three workers.</span></p>
+          <p class="fs__n"><span class="fs__nc">11 / 14</span><span class="fs__nt">The workers run at the same time.</span></p>
+          <p class="fs__n"><span class="fs__nc">12 / 14</span><span class="fs__nt">The sub-orchestrators keep each other in sync.</span></p>
+          <p class="fs__n"><span class="fs__nc">13 / 14</span><span class="fs__nt">One part goes back with a better brief.</span></p>
+          <p class="fs__n"><span class="fs__nc">14 / 14</span><span class="fs__nt">Reports go up, and you hear done.</span></p>
         </div>
-        <div class="fs__cam">
-          <div class="fs__you">
-            <span class="fs__zone">You</span>
-            <div class="fs__bub fs__bub--you" data-k="msg"><span class="fs__typed" data-k="typed">Add dark mode to all settings screens<span class="fs__caret" data-k="caret"></span></span></div>
-            <div class="fs__bub fs__bub--claude" data-k="reply">This touches about 9 files on 3 screens. Orchestrate it?</div>
-            <span class="fs__chip" data-k="yes1"><span>Yes</span><span class="fs__fill">Yes</span></span>
-            <div class="fs__row">
-              <span class="fs__chip" data-k="ask">Follow the system theme?</span>
-              <span class="fs__chip" data-k="yes2"><span>Yes</span><span class="fs__fill">Yes</span></span>
+        <div class="fs__cam" data-k="cam">
+          <div class="fs__you" data-k="you">
+            <div class="fs__chat" data-k="chat">
+              <span class="fs__zone">You</span>
+              <div class="fs__bub fs__bub--you" data-k="msg"><span class="fs__typed" data-k="typed">Add dark mode to all settings screens<span class="fs__caret" data-k="caret"></span></span></div>
+              <div class="fs__bub fs__bub--claude" data-k="reply">This touches about 12 files in 2 areas. Orchestrate it?</div>
+              <span class="fs__chip" data-k="yes1"><span>Yes</span><span class="fs__fill">Yes</span></span>
+              <div class="fs__row">
+                <span class="fs__chip" data-k="ask">Follow the system theme?</span>
+                <span class="fs__chip" data-k="yes2"><span>Yes</span><span class="fs__fill">Yes</span></span>
+              </div>
             </div>
-            <span class="fs__composer"></span>
+            <div class="fs__yslot" data-k="slot"></div>
+            <div class="fs__yfoot">
+              <span class="fs__chip" data-k="approve"><span>Approve plan</span><span class="fs__fill">Approve plan</span></span>
+              <p class="fs__or" data-k="or">Or start it yourself with <code>-o</code>.</p>
+            </div>
           </div>
-          <div class="fs__lead">
-            <div class="fs__node" data-k="node"><span class="fs__ring" data-k="ring"></span><span class="fs__nodelbl">Lead</span></div>
-            <div class="fs__inbox" data-k="inbox"><span class="fs__inl">Review</span>
-              <div class="fs__plancard fs__plancard--s" data-k="plan">
-                <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span><span class="fs__cover"></span></span>
-                <span class="fs__pl"><span class="fs__plt">1 Profile</span><span class="fs__cover"></span></span>
-                <span class="fs__pl"><span class="fs__plt">2 Billing</span><span class="fs__cover"></span></span>
-                <span class="fs__pl fs__pl--note"><span class="fs__plt">test Billing on its own</span><span class="fs__cover"></span></span>
-                <span class="fs__pl"><span class="fs__plt">3 Notifications</span><span class="fs__cover"></span></span>
+          <div class="fs__tree">
+            <div class="fs__lrow">
+              <div class="fs__cell"><div class="fs__node fs__node--sm" data-k="planner"><span class="fs__nodelbl">Planner</span><span class="fs__nodesub">writes the plan</span></div></div>
+              <div class="fs__cell"><div class="fs__node" data-k="lead"><span class="fs__ring" data-k="ring"></span><span class="fs__nodelbl">Lead</span></div></div>
+              <div class="fs__cell"><div class="fs__node fs__node--sm" data-k="second"><span class="fs__nodelbl">Second opinion</span><span class="fs__nodesub">checks the plan</span></div></div>
+            </div>
+            <div class="fs__planarea" data-k="parea">
+              <div class="fs__plancard" data-k="plan">
+        <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span><span class="fs__cover"></span></span>
+        <span class="fs__pl"><span class="fs__plt">1 Settings screens: Profile, Billing, Notifications</span><span class="fs__cover"></span></span>
+        <span class="fs__pl"><span class="fs__plt">2 Theme: tokens, toggle, tests</span><span class="fs__cover"></span></span>
+                <span class="fs__pl fs__pl--note"><span class="fs__plt">Test Billing on its own</span><span class="fs__cover"></span><span class="fs__strike"></span></span>
+                <span class="fs__pl"><span class="fs__plt">3 Billing tests, separate</span><span class="fs__cover"></span></span>
+                <svg class="fs__ptick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg>
                 <svg class="fs__mag" data-k="mag" viewBox="0 0 30 30" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M19 19 L27 27"/></svg>
-                <span class="fs__pstamp" data-k="pstamp">Plan checked</span>
               </div>
             </div>
-          </div>
-          <div class="fs__workers">
-            <div class="fs__term">
-              <div class="fs__head"><span class="fs__slot">Profile</span><span class="fs__who">Worker</span></div>
+            <div class="fs__sos">
+        <div class="fs__sog">
+          <div class="fs__so" data-k="so1"><span class="fs__sot">Sub-orchestrator 1</span><span class="fs__sol">Settings screens</span><span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span></div>
+          <div class="fs__ws">
+            <div class="fs__w" data-k="w0">
+              <span class="fs__wn">Profile</span><span class="fs__wl">Worker</span>
               <div class="fs__code">
-                <span class="fs__ln"><span class="fs__lt">+ &lt;ThemeToggle /&gt;</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ .profile { color: var(--fg) }</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt fs__lt--del">- color: &#35;222</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ prefers-color-scheme</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ dark card</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt fs__lt--del">- #fff</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
             </div>
-            <div class="fs__term">
-              <div class="fs__head"><span class="fs__slot">Billing</span><span class="fs__who">Worker</span></div>
+            <div class="fs__w" data-k="w1">
+              <span class="fs__wn">Billing</span><span class="fs__wl">Worker</span>
               <div class="fs__code">
-                <span class="fs__ln"><span class="fs__lt">+ dark: invoice table</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ --row-bg: var(--surface)</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt fs__lt--del">- background: white</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ test: billing dark</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ dark rows</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt fs__lt--del">- bg:white</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__bd fs__bd--x"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg></span><span class="fs__stw"><span class="fs__stamp">Better brief</span></span>
             </div>
-            <div class="fs__term">
-              <div class="fs__head"><span class="fs__slot">Notifications</span><span class="fs__who">Worker</span></div>
+            <div class="fs__w" data-k="w2">
+              <span class="fs__wn">Notifications</span><span class="fs__wl">Worker</span>
               <div class="fs__code">
-                <span class="fs__ln"><span class="fs__lt">+ dark: toggles</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ icon: currentColor</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt fs__lt--del">- fill: &#35;333</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ test: notify dark</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ dark chip</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt fs__lt--del">- #333</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
-            </div>
-            <p class="fs__caption" data-k="caption">3 parts at the same time</p>
-          </div>
-          <svg class="fs__wires" aria-hidden="true" focusable="false"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path class="fs__aux" pathLength="1"/><path class="fs__aux" pathLength="1"/></svg>
-          <span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet fs__packet--aux"></span><span class="fs__packet fs__packet--aux"></span>
-          <div class="fs__node fs__node--sm" data-k="planner"><span class="fs__nodelbl">Planner</span><span class="fs__nodesub">writes the plan</span></div>
-          <div class="fs__node fs__node--sm" data-k="second"><span class="fs__nodelbl">Second opinion</span><span class="fs__nodesub">checks the plan</span></div>
-          <div class="fs__task" data-k="task">Add dark mode to all settings screens</div>
-          <div class="fs__card"><span class="fs__cn">Profile</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></div>
-          <div class="fs__card"><span class="fs__cn">Billing</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--x" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg><span class="fs__stamp">Better brief</span></div>
-          <div class="fs__card"><span class="fs__cn">Notifications</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></div>
-          <div class="fs__report" data-k="report">
-            <div class="fs__flip">
-              <div class="fs__face fs__face--back"></div>
-              <div class="fs__face fs__face--front"><p class="fs__done">Done: 9 files changed, tests pass. One part went back once.</p></div>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
             </div>
           </div>
-          <p class="fs__or" data-k="or">Or start it yourself with <code>-o</code>.</p>
         </div>
-        <div class="fs__meter">
-          <div class="fs__m"><span class="fs__ml">Lead: plans and checks</span><span class="fs__mt"><span class="fs__mf fs__mf--lead" data-k="mlead"></span></span></div>
-          <div class="fs__m"><span class="fs__ml">Workers: do the steps</span><span class="fs__mt"><span class="fs__mf fs__mf--work" data-k="mwork"></span></span></div>
+        <div class="fs__sog">
+          <div class="fs__so" data-k="so2"><span class="fs__sot">Sub-orchestrator 2</span><span class="fs__sol">Theme</span><span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span></div>
+          <div class="fs__ws">
+            <div class="fs__w" data-k="w3">
+              <span class="fs__wn">Tokens</span><span class="fs__wl">Worker</span>
+              <div class="fs__code">
+                <span class="fs__ln"><span class="fs__lt">+ --bg-dark</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ --fg-dark</span><span class="fs__cover"></span></span>
+              </div>
+              <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+            </div>
+            <div class="fs__w" data-k="w4">
+              <span class="fs__wn">Toggle</span><span class="fs__wl">Worker</span>
+              <div class="fs__code">
+                <span class="fs__ln"><span class="fs__lt">+ &lt;Toggle/&gt;</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ on:change</span><span class="fs__cover"></span></span>
+              </div>
+              <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+            </div>
+            <div class="fs__w" data-k="w5">
+              <span class="fs__wn">Tests</span><span class="fs__wl">Worker</span>
+              <div class="fs__code">
+                <span class="fs__ln"><span class="fs__lt">+ dark test</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ expect ok</span><span class="fs__cover"></span></span>
+              </div>
+              <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+          <svg class="fs__wires" aria-hidden="true" focusable="false"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path class="fs__dash"/></svg>
+          <span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span>
+          <div class="fs__task" data-k="task">Add dark mode to all settings screens</div>
+          <div class="fs__stream" data-k="st1">1 Settings screens</div>
+          <div class="fs__stream" data-k="st2">2 Theme</div>
+          <div class="fs__msgb" data-k="bubA">Billing uses the new theme token</div>
+          <div class="fs__msgb fs__msgb--re" data-k="bubB">OK, token is ready</div>
+          <div class="fs__report" data-k="report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p></div>
         </div>
       </div>
       <div class="film__ctl">
@@ -704,14 +712,20 @@ html:not(.js) .card__chev { display: none; }
       </div>
     </div>
     <ol class="visually-hidden">
-      <li>You ask for dark mode on all settings screens, without a flag.</li>
-      <li>Claude says the task touches about 9 files on 3 screens and offers to orchestrate it. You say yes. It asks one question first: follow the system theme? You say yes again.</li>
-      <li>A planner writes the plan. The lead asks a planner for a plan with three parts: Profile, Billing and Notifications. The plan card is written line by line.</li>
-      <li>A second opinion checks the plan. The second opinion adds one note: test Billing on its own, and marks the plan as checked.</li>
-      <li>The lead splits the task into three parts, Profile, Billing and Notifications, and sends each to its own worker.</li>
-      <li>The three workers write their changes at the same time, each from its own detailed brief, while the lead stays small.</li>
-      <li>The lead checks each result. Profile and Notifications pass. Billing goes back with a better brief, runs again and passes.</li>
-      <li>The lead reports: 9 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
+      <li>You ask for a change. You type a request: add dark mode to all settings screens.</li>
+      <li>Claude offers to orchestrate it. Claude says the task touches about 12 files in 2 areas and offers to orchestrate it. You say yes.</li>
+      <li>One question first. Claude asks one question first: follow the system theme? You say yes.</li>
+      <li>The lead asks a planner for a plan. Your request goes to the lead, the main orchestrator, which passes it on to a planner.</li>
+      <li>The planner writes the plan. The planner writes the plan: one step for the settings screens (Profile, Billing, Notifications) and one for the theme (tokens, toggle, tests). It goes back to the lead.</li>
+      <li>A second opinion checks it. The lead sends the plan to a second opinion, which reads it line by line and adds a note: test Billing on its own. The plan goes back to the lead.</li>
+      <li>The lead makes the changes. The lead strikes the note and adds a third step, Billing tests, kept separate. The plan gets a tick.</li>
+      <li>You approve the plan. The plan goes to you. You press Approve plan and it goes back to the lead.</li>
+      <li>The lead opens two sub-orchestrators. The lead opens two sub-orchestrators, one for the settings screens and one for the theme, and splits the plan between them.</li>
+      <li>Each one opens three workers. Each sub-orchestrator opens three workers. The first has Profile, Billing and Notifications. The second has Tokens, Toggle and Tests.</li>
+      <li>The workers run at the same time. The six workers write their changes at the same time, each at its own speed.</li>
+      <li>The sub-orchestrators keep each other in sync. The two sub-orchestrators message each other. One says Billing uses the new theme token, and the other answers that the token is ready. The workers keep running.</li>
+      <li>One part goes back with a better brief. The first sub-orchestrator sends the Billing part back with a better brief. Billing rewrites its lines faster and passes.</li>
+      <li>Reports go up, and you hear done. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
     </ol>
     <a class="film__link" href="details.html#part-orchestration">How orchestration works</a>
   </div>
@@ -869,64 +883,56 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   const q = (s) => stage.querySelector(s);
   const qa = (s) => Array.from(stage.querySelectorAll(s));
   const key = (n) => q(`[data-k="${n}"]`);
-  const cam = q('.fs__cam');
-  const meter = q('.fs__meter');
-  const el = {
-    msg: key('msg'), typed: key('typed'), caret: key('caret'), reply: key('reply'),
-    yes1: key('yes1'), ask: key('ask'), yes2: key('yes2'),
-    you: q('.fs__you'), node: key('node'), ring: key('ring'), inbox: key('inbox'),
-    caption: key('caption'), task: key('task'), report: key('report'), or: key('or'),
-    mlead: key('mlead'), mwork: key('mwork'), flip: q('.fs__flip'),
-    plan: key('plan'), planner: key('planner'), second: key('second'), inl: q('.fs__inl'),
-    mag: key('mag'), pstamp: key('pstamp'), narr: key('narr'),
-  };
-  const terms = qa('.fs__term').map((term) => ({
-    term,
-    slot: term.querySelector('.fs__slot'),
-    lines: Array.from(term.querySelectorAll('.fs__lt')),
-    covers: Array.from(term.querySelectorAll('.fs__cover')),
-    rail: term.querySelector('.fs__railfill'),
-  }));
-  const cards = qa('.fs__card');
-  const marks = cards.map((c) => ({
-    ul: c.querySelector('.fs__ul'),
-    ok: c.querySelector('.fs__mk--ok path'),
-    x: c.querySelector('.fs__mk--x path'),
-    stamp: c.querySelector('.fs__stamp'),
-  }));
-  const wires = qa('.fs__wires path:not(.fs__aux)');
-  const auxWires = qa('.fs__wires path.fs__aux');
-  const planLines = qa('.fs__inbox .fs__pl').map((n) => n.querySelector('.fs__cover'));
+  const cam = key('cam');
+  const el = Object.fromEntries(['narr', 'chat', 'msg', 'typed', 'caret', 'reply', 'yes1', 'ask', 'yes2', 'slot', 'approve', 'or',
+    'planner', 'lead', 'ring', 'second', 'parea', 'plan', 'mag', 'task', 'st1', 'st2', 'bubA', 'bubB', 'report', 'so1', 'so2']
+    .map((n) => [n, key(n)]));
+  const part = (w) => ({
+    el: w,
+    covers: Array.from(w.querySelectorAll('.fs__cover')),
+    rail: w.querySelector('.fs__railfill'),
+    ok: w.querySelector('.fs__bd--ok'),
+    okPath: w.querySelector('.fs__bd--ok path'),
+    x: w.querySelector('.fs__bd--x'),
+    xPath: w.querySelector('.fs__bd--x path'),
+    stamp: w.querySelector('.fs__stamp'),
+  });
+  const wk = qa('.fs__w').map(part);
+  const sos = [el.so1, el.so2].map(part);
+  const planLines = qa('.fs__planarea .fs__pl');
+  const planCovers = planLines.map((l) => l.querySelector('.fs__cover'));
+  const strike = q('.fs__strike');
+  const tick = q('.fs__planarea .fs__ptick path');
+  const wires = qa('.fs__wires path:not(.fs__dash)');
+  const dash = q('.fs__dash');
+  const packets = qa('.fs__packet');
   const narr = qa('.fs__n');
   const wireSvg = q('.fs__wires');
-  const packets = qa('.fs__packet:not(.fs__packet--aux)');
-  const auxPackets = qa('.fs__packet--aux');
   const pauseBtn = film.querySelector('[data-film-pause]');
   const replayBtn = film.querySelector('[data-film-replay]');
   const plain = el.typed ? Array.from(el.typed.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('') : '';
-  const complete = cam && meter && wireSvg && pauseBtn && replayBtn && plain
-    && Object.values(el).every(Boolean) && terms.length === 3 && cards.length === 3 && wires.length === 3 && packets.length === 3
-    && terms.every((x) => x.slot && x.rail && x.lines.length === 4 && x.covers.length === 4)
-    && marks.every((m) => m.ul && m.ok) && marks[1].x && marks[1].stamp
-    && auxWires.length === 2 && auxPackets.length === 2 && planLines.length === 5 && planLines.every(Boolean) && narr.length === 10;
+  const complete = cam && wireSvg && dash && pauseBtn && replayBtn && plain && tick && strike
+    && Object.values(el).every(Boolean)
+    && wk.length === 6 && wk.every((w) => w.rail && w.ok && w.okPath && w.covers.length === 2)
+    && wk[1].x && wk[1].xPath && wk[1].stamp
+    && sos.length === 2 && sos.every((s) => s.ok && s.okPath)
+    && planLines.length === 5 && planCovers.every(Boolean)
+    && wires.length === 10 && packets.length === 9 && narr.length === 14;
 
-  const WORK = [3.0, 3.6, 2.4];
-  const SECOND = 1.6;
+  const B = [0, 2.5, 5, 7.5, 10.5, 14.5, 19, 21.5, 25, 28, 30.5, 34, 37.5, 41, 45.5];
+  const HOLD = 3;
+  const DIM = 0.35;
+  const RUN = [6.4, 5.6, 4.6, 6.8, 5, 6.2];
   const EIO = 'power2.inOut';
-  const FAN_DESK = [{ x: -6, y: -24, r: -4 }, { x: 0, y: 0, r: 0 }, { x: 6, y: 24, r: 4 }];
-  const FAN_PHONE = [{ x: -34, y: -4, r: -4 }, { x: 0, y: 0, r: 0 }, { x: 34, y: 4, r: 4 }];
-  const JITTER = [{ x: -4, r: -1.5 }, { x: 5, r: 1.2 }, { x: -2, r: -0.6 }];
+  const at = (n) => B[n - 1];
 
-  const where = (n) => {
-    let x = 0;
-    let y = 0;
-    let p = n;
-    while (p && p !== cam) { x += p.offsetLeft; y += p.offsetTop; p = p.offsetParent; }
-    return { x: x + n.offsetWidth / 2, y: y + n.offsetHeight / 2, w: n.offsetWidth, h: n.offsetHeight };
+  const P = (x, y) => ({ x, y });
+  const lerp = (a, b, f) => P(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
+  const straight = (a, b) => [a, lerp(a, b, 1 / 3), lerp(a, b, 2 / 3), b];
+  const join = (a, pts, b) => {
+    const last = pts[pts.length - 1];
+    return [a, lerp(a, pts[0], 1 / 3), lerp(a, pts[0], 2 / 3), ...pts, lerp(last, b, 1 / 3), lerp(last, b, 2 / 3), b];
   };
-  const topLeft = (c, w, h) => ({ x: c.x - w / 2, y: c.y - h / 2 });
-  const flight = (pts, w, h) => ({ path: pts.map((p) => topLeft(p, w, h)), type: 'cubic', autoRotate: false });
-  const lerp = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
   const roundedBus = (v, r) => {
     const pts = [v[0]];
     let cur = v[0];
@@ -953,8 +959,9 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     for (let i = 1; i < p.length; i += 3) d += `C${f(p[i].x)} ${f(p[i].y)} ${f(p[i + 1].x)} ${f(p[i + 1].y)} ${f(p[i + 2].x)} ${f(p[i + 2].y)}`;
     return d;
   };
+  const reverse = (p) => [...p].reverse();
 
-  const run = (phone) => {
+  const run = () => {
     let tl = null;
     let dead = false;
     let userPaused = false;
@@ -982,12 +989,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       gsap.set(stage.querySelectorAll('*'), { clearProps: 'all' });
     };
 
-    const build = (at, wasUserPaused) => {
+    const build = (from, wasUserPaused) => {
       teardown();
-      const nLines = phone ? 2 : 4;
-      const PITCH = phone ? 30 : 34;
-      const flightScale = phone ? 0.42 : 0.92;
-      const fan = phone ? FAN_PHONE : FAN_DESK;
 
       const chars = Array.from(plain).map((c) => {
         const s = document.createElement('span');
@@ -999,78 +1002,86 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const caretAt = chars.map((s) => ({ x: s.offsetLeft + s.offsetWidth, y: s.offsetTop }));
 
       stageWidth = stage.getBoundingClientRect().width;
-      const W = cam.clientWidth;
-      const H = cam.clientHeight;
-      wireSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const node = where(el.node);
-      const msgBox = where(el.msg);
-      const termBoxes = terms.map((x) => where(x.term));
-      const ib = where(el.inbox);
-      const REST = Math.min(phone ? 0.8 : 0.9, (ib.w - 12) / cards[0].offsetWidth);
-      const slots = terms.map((x) => where(x.slot));
-      const cw = cards[0].offsetWidth;
-      const ch = cards[0].offsetHeight;
-      const tw = el.task.offsetWidth;
-      const th = el.task.offsetHeight;
-      const rw = el.report.offsetWidth;
-      const rh = el.report.offsetHeight;
-      const R = { x: W / 2, y: H / 2 - 16 };
-      const reportTL = topLeft(R, rw, rh);
-      const orY = R.y + rh / 2 + 12;
-
-      const rest = [0, 1, 2].map((i) => topLeft({ x: ib.x + JITTER[i].x * (phone ? 0.4 : 1), y: ib.y - ib.h / 2 + 34 + (ch * REST) / 2 + i * PITCH }, cw, ch));
-      const trunkX = 30;
-      const turnY = termBoxes[0].y - termBoxes[0].h / 2 - 8;
-      const wirePts = slots.map((b) => {
-        if (!phone) {
-          const m = (b.x - node.x) / 2;
-          return [{ x: node.x, y: node.y }, { x: node.x + m, y: node.y }, { x: b.x - m, y: b.y }, { x: b.x, y: b.y }];
-        }
-        return roundedBus([{ x: node.x, y: node.y }, { x: node.x, y: turnY }, { x: trunkX, y: turnY }, { x: trunkX, y: b.y }, { x: b.x, y: b.y }], 8);
-      });
-      wirePts.forEach((p, i) => wires[i].setAttribute('d', pathData(p)));
-      const out = (i, from) => (phone ? [from, lerp(from, wirePts[i][0], 1 / 3), lerp(from, wirePts[i][0], 2 / 3), ...wirePts[i]] : [from, wirePts[i][1], wirePts[i][2], wirePts[i][3]]);
-      const back = (i) => [...wirePts[i]].reverse();
-      const restCentre = (i) => ({ x: rest[i].x + cw / 2, y: rest[i].y + ch / 2 });
-      const returnPath = (i) => {
-        const from = restCentre(i);
-        const to = slots[i];
-        if (phone) return roundedBus([from, { x: from.x, y: turnY }, { x: trunkX, y: turnY }, { x: trunkX, y: to.y }, { x: to.x, y: to.y }], 8);
-        const m = (to.x - from.x) / 2;
-        return [from, { x: from.x + m, y: from.y }, { x: to.x - m, y: to.y }, to];
+      const cr = cam.getBoundingClientRect();
+      const box = (n) => {
+        const r = n.getBoundingClientRect();
+        const l = r.left - cr.left;
+        const t0 = r.top - cr.top;
+        return { l, t: t0, r: l + r.width, b: t0 + r.height, x: l + r.width / 2, y: t0 + r.height / 2, w: r.width, h: r.height };
       };
+      const homes = new Map();
+      const H = (n) => { if (!homes.has(n)) homes.set(n, box(n)); return homes.get(n); };
+      const off = (n, c) => ({ x: c.x - H(n).x, y: c.y - H(n).y });
+      const flight = (n, pts) => ({ path: pts.map((p) => off(n, p)), type: 'cubic', autoRotate: false });
 
-      const sm = where(el.planner);
-      const smR = sm.w / 2;
-      const subs = phone ? [{ x: node.x - 100, y: node.y - 49 }, { x: node.x - 100, y: node.y + 31 }]
-        : [{ x: node.x - 64, y: node.y + node.h / 2 + 10 + smR }, { x: node.x + 64, y: node.y + node.h / 2 + 10 + smR }];
-      const auxPts = subs.map((p) => (phone
-        ? [{ x: node.x, y: node.y }, { x: node.x - 24, y: node.y }, { x: p.x + 24, y: p.y }, p]
-        : [{ x: node.x, y: node.y }, { x: node.x, y: (node.y + p.y) / 2 }, { x: p.x, y: (node.y + p.y) / 2 }, p]));
-      auxPts.forEach((p, i) => auxWires[i].setAttribute('d', pathData(p)));
-      const pc = where(el.plan);
-      const planOut = { x: subs[0].x - pc.x, y: subs[0].y - pc.y };
-      const planIn = { x: node.x - pc.x, y: node.y - pc.y };
-      const slide = 0;
-      const magAt = [0, 1, 2].map((k) => {
-        const pl = planLines[k].parentNode;
+      const lead = box(el.lead);
+      const plr = box(el.planner);
+      const sec = box(el.second);
+      const sb = sos.map((s) => box(s.el));
+      const gb = sos.map((s) => box(s.el.parentNode));
+      const wb = wk.map((w) => box(w.el));
+      const stacked = sb[1].t > sb[0].b;
+      const area = box(el.parea);
+      const card = H(el.plan);
+      const slot = box(el.slot);
+      const msg = box(el.msg);
+      [el.task, el.st1, el.st2, el.bubA, el.bubB, el.report, ...packets].forEach(H);
+
+      const wp = [];
+      wp[0] = straight(P(lead.l - 8, lead.y), P(plr.r + 2, plr.y));
+      wp[1] = straight(P(lead.r + 8, lead.y), P(sec.l - 2, sec.y));
+      const top = P(lead.x, lead.b + 8);
+      if (!stacked) {
+        [0, 1].forEach((i) => {
+          const busY = sb[i].t - 24;
+          wp[2 + i] = roundedBus([top, P(lead.x, busY), P(sb[i].x, busY), P(sb[i].x, sb[i].t)], 12);
+        });
+      } else {
+        const busY = sb[0].t - 16;
+        wp[2] = Math.abs(sb[0].x - lead.x) < 1
+          ? straight(top, P(lead.x, sb[0].t))
+          : roundedBus([top, P(lead.x, busY), P(sb[0].x, busY), P(sb[0].x, sb[0].t)], 12);
+        wp[3] = roundedBus([top, P(lead.x, busY), P(6, busY), P(6, sb[1].y), P(sb[1].l, sb[1].y)], 12);
+      }
+      sos.forEach((_, i) => [0, 1, 2].forEach((j) => {
+        const w = wb[i * 3 + j];
+        const busY = w.t - 24;
+        wp[4 + i * 3 + j] = roundedBus([P(sb[i].x, sb[i].b), P(sb[i].x, busY), P(w.x, busY), P(w.x, w.t)], 12);
+      }));
+      wireSvg.setAttribute('viewBox', `0 0 ${cr.width} ${cr.height}`);
+      wires.forEach((w, i) => w.setAttribute('d', pathData(wp[i])));
+      const dashA = stacked ? P(sb[0].x, gb[0].b) : P(sb[0].r, sb[0].y);
+      const dashB = stacked ? P(sb[1].x, sb[1].t) : P(sb[1].l, sb[1].y);
+      dash.setAttribute('d', `M${dashA.x.toFixed(1)} ${dashA.y.toFixed(1)}L${dashB.x.toFixed(1)} ${dashB.y.toFixed(1)}`);
+
+      const endA = (n) => (stacked ? P(dashA.x, dashA.y + 4 + H(n).h / 2) : P(dashA.x + 6 + H(n).w / 2, dashA.y));
+      const endB = (n) => (stacked ? P(dashB.x, dashB.y - 4 - H(n).h / 2) : P(dashB.x - 6 - H(n).w / 2, dashB.y));
+
+      const clampX = (n) => Math.min(Math.max(n.x, area.l + card.w / 2), area.r - card.w / 2);
+      const planAt = { planner: P(clampX(plr), card.y), lead: P(clampX(lead), card.y), second: P(clampX(sec), card.y) };
+      const slotC = P(slot.x, slot.y);
+      const streamAt = [P(planAt.lead.x - 56, card.y), P(planAt.lead.x + 56, card.y)];
+      const bulge = (a, b, f = 1) => {
+        const m = lerp(a, b, 0.5);
+        return stacked ? P(m.x + 48 * f, m.y) : P(m.x, m.y - 44 * f);
+      };
+      const arc = (n, a, b, f) => ({ path: [off(n, a), off(n, bulge(a, b, f)), off(n, b)], curviness: 1.2, autoRotate: false });
+
+      const magAt = [1, 2, 3].map((k) => {
+        const pl = planLines[k];
         return { x: pl.offsetLeft + Math.max(20, Math.min(pl.offsetWidth * 0.55, 80)) - 12, y: pl.offsetTop + pl.offsetHeight / 2 - 12 };
       });
-
-      const camFull = { scale: 1 };
-      const camPush = { scale: 1.02 };
+      const leadC = P(lead.x, lead.y);
 
       const t = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: 'power2.out' } });
-      const chrome = [cam, meter, el.narr];
-      const allMarks = marks.flatMap((m) => [m.ok, m.x].filter(Boolean));
-      const covers = terms.flatMap((x) => x.covers);
-      const rails = terms.map((x) => x.rail);
-      const lines = terms.flatMap((x) => x.lines);
+      const chrome = [cam, el.narr];
+      const allMarks = [...wk, ...sos].flatMap((m) => [m.okPath, m.xPath].filter(Boolean));
+      const allBadges = [...wk, ...sos].flatMap((m) => [m.ok, m.x].filter(Boolean));
 
-      const draw = (path, start, dur, ease = 'power1.out') => t.set(path, { opacity: 1 }, start).to(path, { strokeDashoffset: 0, duration: dur, ease }, start);
-      const say = (k, from, to) => {
-        t.fromTo(narr[k], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power1.out', immediateRender: false }, from);
-        if (to !== undefined) t.to(narr[k], { opacity: 0, y: -6, duration: 0.3, ease: 'power1.in' }, to);
+      const say = (n) => {
+        const k = n - 1;
+        t.fromTo(narr[k], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power1.out', immediateRender: false }, n === 1 ? 0.3 : at(n) + 0.05);
+        if (n < 14) t.to(narr[k], { opacity: 0, y: -6, duration: 0.3, ease: 'power1.in' }, at(n + 1));
       };
       const press = (chip, start) => {
         const fill = chip.querySelector('.fs__fill');
@@ -1078,9 +1089,30 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
           .to(fill, { opacity: 1, duration: 0.12, ease: 'none' }, start)
           .to(chip, { scale: 1, duration: 0.18, ease: 'back.out(2)' }, start + 0.08);
       };
+      const pop = (n, start) => t.fromTo(n, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, start);
+      const pulse = (n, start) => t.to(n, { scale: 1.08, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, start);
+      const draw = (path, start, dur, ease = 'power1.inOut') => t.set(path, { opacity: 1 }, start).to(path, { strokeDashoffset: 0, duration: dur, ease }, start);
+      const tickOn = (m, start) => {
+        t.to(m.ok, { opacity: 1, scale: 1, duration: 0.15, ease: 'none' }, start)
+          .to(m.okPath, { strokeDashoffset: 0, duration: 0.3, ease: 'power1.inOut' }, start);
+      };
+      const flash = (start) => t.fromTo(el.ring, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: 'power1.out', immediateRender: false }, start);
+
+      const items = [
+        { n: [el.chat], from: 1, on: [1, 2, 3] },
+        { n: [el.lead], from: 1, on: [4, 7, 9, 14] },
+        { n: [el.planner, wires[0]], from: 4, on: [4, 5] },
+        { n: [el.second, wires[1]], from: 6, on: [6] },
+        { n: [el.plan], from: 5, last: 9, on: [5, 6, 7, 8, 9] },
+        { n: [el.so1], from: 9, on: [9, 10, 12, 13, 14] },
+        { n: [el.so2], from: 9, on: [9, 10, 12, 14] },
+        { n: [wires[2], wires[3]], from: 9, on: [9, 14] },
+        { n: [dash], from: 12, on: [12] },
+        ...wk.map((w, i) => ({ n: [w.el], from: 10, on: i === 1 ? [10, 11, 13, 14] : [10, 11, 14] })),
+        ...wk.map((_, i) => ({ n: [wires[4 + i]], from: 10, on: i === 1 ? [10, 13, 14] : [10, 14] })),
+      ];
 
       t.set(chrome, { opacity: 0 }, 0)
-        .set(cam, { transformOrigin: '50% 50%', ...(phone ? camFull : camPush) }, 0)
         .set(el.msg, { opacity: 0, scale: 0.96 }, 0)
         .set(chars, { opacity: 0 }, 0)
         .set(el.caret, { opacity: 0, x: 0, y: 0 }, 0)
@@ -1088,42 +1120,46 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set([el.yes1, el.yes2], { opacity: 0, scale: 0.6 }, 0)
         .set(el.ask, { opacity: 0, x: -24 }, 0)
         .set(stage.querySelectorAll('.fs__fill'), { opacity: 0 }, 0)
-        .set(el.node, { opacity: 0.45 }, 0)
-        .set(el.plan, { opacity: 0, scale: 0.6, x: planOut.x, y: planOut.y }, 0)
-        .set(planLines, { scaleX: 1, transformOrigin: '100% 50%' }, 0)
-        .set(el.mag, { opacity: 0, ...magAt[0] }, 0)
-        .set(el.pstamp, { opacity: 0, scale: 1, rotation: -6 }, 0)
-        .set([el.planner, el.second], { opacity: 0, scale: 0.6 }, 0)
-        .set(el.planner, topLeft(subs[0], sm.w, sm.h), 0)
-        .set(el.second, topLeft(subs[1], sm.w, sm.h), 0)
+        .set(el.approve, { opacity: 0, scale: 0.6 }, 0)
+        .set(el.or, { opacity: 0, y: 8 }, 0)
         .set(narr, { opacity: 0, y: 6 }, 0)
-        .set(auxWires, { opacity: 0, strokeDashoffset: 1 }, 0)
-        .set(auxPackets, { opacity: 0, ...topLeft(node, 10, 10) }, 0)
-        .set(el.inl, { opacity: 1 }, 0)
-        .set(el.inbox, { opacity: 1 }, 0)
         .set(el.ring, { opacity: 0, scale: 1 }, 0)
-        .set(terms.map((x) => x.term), { opacity: 0.45 }, 0)
-        .set(el.caption, { opacity: 0 }, 0)
+        .set(el.task, { opacity: 0, scale: 1, ...off(el.task, P(msg.x, msg.y)) }, 0)
+        .set(el.plan, { opacity: 0, scale: 1, ...off(el.plan, planAt.planner) }, 0)
+        .set(planCovers, { scaleX: 1, transformOrigin: '100% 50%' }, 0)
+        .set(strike, { scaleX: 0 }, 0)
+        .set(planLines[3], { opacity: 1 }, 0)
+        .set(tick, { opacity: 0, strokeDashoffset: 1 }, 0)
+        .set(el.mag, { opacity: 0, ...magAt[0] }, 0)
         .set(wires, { opacity: 0, strokeDashoffset: 1 }, 0)
-        .set(packets, { opacity: 0, ...topLeft(node, 10, 10), scale: 1 }, 0)
-        .set(el.task, { opacity: 0, scale: 1, rotation: 0, ...topLeft(msgBox, tw, th) }, 0)
-        .set(cards, { opacity: 0, scale: 1, rotation: 0, ...topLeft(node, cw, ch) }, 0)
-        .set(marks.map((m) => m.ul), { opacity: 1, scaleX: 0, transformOrigin: '0% 50%' }, 0)
-        .set(allMarks, { opacity: 0, strokeDashoffset: 1 }, 0)
-        .set(marks[1].stamp, { opacity: 0, scale: 1 }, 0)
-        .set(covers, { scaleX: 1, transformOrigin: '100% 50%' }, 0)
-        .set(lines, { opacity: 1 }, 0)
-        .set(rails, { scaleX: 0, transformOrigin: '0% 50%' }, 0)
-        .set(el.mwork, { scaleX: 0, transformOrigin: '0% 50%' }, 0)
-        .set(el.mlead, { scaleX: 0.08, transformOrigin: '0% 50%' }, 0)
-        .set(el.report, { opacity: 0, x: reportTL.x, y: reportTL.y }, 0)
-        .set(el.flip, { scale: (cw * REST) / rw, rotationY: 0, transformOrigin: '50% 50%' }, 0)
-        .set(el.or, { opacity: 0, x: reportTL.x, y: orY + 8 }, 0);
-
+        .set(dash, { opacity: 0 }, 0)
+        .set(packets, { opacity: 0, scale: 1, ...off(packets[0], leadC) }, 0)
+        .set(el.st1, { opacity: 0, scale: 1, ...off(el.st1, streamAt[0]) }, 0)
+        .set(el.st2, { opacity: 0, scale: 1, ...off(el.st2, streamAt[1]) }, 0)
+        .set(el.bubA, { opacity: 0, scale: 1, ...off(el.bubA, endA(el.bubA)) }, 0)
+        .set(el.bubB, { opacity: 0, scale: 1, ...off(el.bubB, endB(el.bubB)) }, 0)
+        .set(el.report, { opacity: 0, scale: 0.6, ...off(el.report, planAt.lead) }, 0)
+        .set([el.planner, el.second, el.so1, el.so2, ...wk.map((w) => w.el)], { opacity: 0, scale: 1 }, 0)
+        .set(wk.flatMap((w) => w.covers), { scaleX: 1, transformOrigin: '100% 50%' }, 0)
+        .set(wk.map((w) => w.rail), { scaleX: 0, transformOrigin: '0% 50%' }, 0)
+        .set(allBadges, { opacity: 0, scale: 0.6 }, 0)
+        .set(allMarks, { strokeDashoffset: 1 }, 0)
+        .set(wk[1].stamp, { opacity: 0 }, 0);
+      items.forEach((it) => {
+        if (it.from === 1) t.set(it.n, { opacity: it.on.includes(1) ? 1 : DIM }, 0);
+        else t.set(it.n, { opacity: 0 }, 0);
+      });
       t.to(chrome, { opacity: 1, duration: 0.3, ease: 'none' }, 0);
-      say(0, 0.3, 2.2);
-      say(1, 2.2, 3.65);
-      say(2, 3.65, 4.9);
+      for (let b = 2; b <= 14; b++) {
+        const state = (it, n) => (it.on.includes(n) ? 1 : DIM);
+        const moving = items.filter((it) => it.from < b && b <= (it.last || 14) && state(it, b - 1) !== state(it, b));
+        const hit = moving.filter((it) => state(it, b) === 1).flatMap((it) => it.n);
+        const dim = moving.filter((it) => state(it, b) !== 1).flatMap((it) => it.n);
+        if (hit.length) t.to(hit, { opacity: 1, duration: 0.4 }, at(b));
+        if (dim.length) t.to(dim, { opacity: DIM, duration: 0.4 }, at(b));
+      }
+      for (let n = 1; n <= 14; n++) say(n);
+
       const typeAt = 0.5;
       const step = 1.4 / chars.length;
       t.to(el.msg, { opacity: 1, scale: 1, duration: 0.4 }, 0.25)
@@ -1132,165 +1168,149 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       chars.forEach((c, i) => {
         t.set(c, { opacity: 1 }, typeAt + i * step).set(el.caret, { x: caretAt[i].x, y: caretAt[i].y }, typeAt + i * step);
       });
-      t.to(el.node, { opacity: 1, duration: 0.3 }, 2.0)
-        .fromTo(el.ring, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: 'power1.out', immediateRender: false }, 2.0)
-        .to(el.reply, { opacity: 1, y: 0, duration: 0.5 }, 2.2)
-        .to(el.yes1, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, 2.9);
-      press(el.yes1, 3.35);
-      t.to(el.ask, { opacity: 1, x: 0, duration: 0.45 }, 3.65)
-        .to(el.yes2, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, 4.2);
-      press(el.yes2, 4.6);
-      t.set(el.caret, { opacity: 0 }, 4.7);
-      if (!phone) t.to(cam, { ...camFull, duration: 1.0, ease: EIO }, 4.9);
 
-      const P = 7.1;
-      say(3, 4.9, 8.3);
-      say(4, 8.3, 5.1 + P);
-      const pop = (n, at0) => t.to(n, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at0);
-      const link = (i, wireAt, packetAt) => {
-        draw(auxWires[i], wireAt, 0.4, 'power1.inOut');
-        t.set(auxPackets[i], { opacity: 1 }, packetAt)
-          .to(auxPackets[i], { motionPath: flight(auxPts[i], 10, 10), duration: 0.45, ease: 'power1.inOut' }, packetAt)
-          .set(auxPackets[i], { opacity: 0 }, packetAt + 0.45);
-      };
-      const dim = [el.you, ...terms.map((x) => x.term)];
-      t.fromTo(el.ring, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: 'power1.out', immediateRender: false }, 4.95)
-        .to(el.node, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 4.95)
-        .to(el.mlead, { scaleX: 0.12, duration: 7, ease: 'none' }, 4.9)
-        .to(dim, { opacity: 0.35, duration: 0.4 }, 4.9);
-      pop(el.planner, 5.15);
-      link(0, 5.35, 5.5);
-      t.to(el.inl, { opacity: 0, duration: 0.2 }, 6.0)
-        .to(el.plan, { opacity: 1, scale: 1, x: 0, y: 0, duration: 0.6, ease: EIO }, 6.1);
-      [0, 1, 2, 4].forEach((k, n) => t.to(planLines[k], { scaleX: 0, duration: 0.28, ease: 'none' }, 6.8 + n * 0.3));
-      t.to([el.planner, auxWires[0]], { opacity: 0.3, duration: 0.3 }, 8.1);
-      pop(el.second, 8.3);
-      link(1, 8.5, 8.65);
-      t.to(el.plan, { x: slide, duration: 0.4, ease: EIO }, 9.2)
-        .to(el.mag, { opacity: 1, duration: 0.15 }, 9.6)
-        .to(el.mag, { ...magAt[1], duration: 0.3, ease: EIO }, 9.9)
-        .to(el.mag, { ...magAt[2], duration: 0.3, ease: EIO }, 10.2)
-        .to(planLines[3], { scaleX: 0, duration: 0.45, ease: 'none' }, 10.5)
-        .to(el.mag, { opacity: 0, duration: 0.2 }, 11.0)
-        .fromTo(el.pstamp, { opacity: 0, scale: 1.4, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.25, ease: 'power3.in', immediateRender: false }, 11.05)
-        .to([el.second, auxWires[1]], { opacity: 0.3, duration: 0.3 }, 11.2)
-        .to(el.plan, { x: planIn.x, y: planIn.y, scale: 0.3, opacity: 0, duration: 0.5, ease: EIO }, 11.55)
-        .to(el.node, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 11.95)
-        .to([el.planner, el.second, ...auxWires], { opacity: 0, duration: 0.4 }, 11.6)
-        .to(dim.slice(0, 1), { opacity: 1, duration: 0.4 }, 11.65)
-        .to(dim.slice(1), { opacity: 0.45, duration: 0.4 }, 11.65)
-        .to(el.inl, { opacity: 1, duration: 0.25 }, 11.9);
-      const liftY = topLeft(msgBox, tw, th).y - 10;
-      const lifted = { x: topLeft(msgBox, tw, th).x, y: liftY };
-      const landTask = topLeft(node, tw, th);
-      const arc = { x: (lifted.x + landTask.x) / 2 + (phone ? 50 : 0), y: (lifted.y + landTask.y) / 2 + (phone ? 0 : -44) };
-      t.to(el.msg, { opacity: 0.55, duration: 0.3 }, 5.0 + P)
-        .to(el.task, { opacity: 1, scale: 1.04, y: liftY, duration: 0.3 }, 5.0 + P)
-        .to(el.task, { motionPath: { path: [lifted, arc, landTask], curviness: 1.2, autoRotate: false }, scale: 0.85, duration: 0.8, ease: EIO }, 5.7 + P)
-        .to(el.node, { scale: 1.08, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 6.35 + P)
-        .set(cards, { opacity: 1 }, 6.4 + P)
-        .to(el.task, { opacity: 0, scale: 0.5, duration: 0.25 }, 6.5 + P);
+      t.to(el.reply, { opacity: 1, y: 0, duration: 0.5 }, at(2))
+        .to(el.yes1, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at(2) + 1.1);
+      press(el.yes1, at(2) + 1.6);
 
-      const fanned = cards.map((_, i) => topLeft({ x: node.x + fan[i].x, y: node.y + fan[i].y }, cw, ch));
-      const arrive = [];
-      cards.forEach((card, i) => {
-        const dep = 7.05 + P + i * 0.12;
-        t.to(card, { x: fanned[i].x, y: fanned[i].y, rotation: fan[i].r, duration: 0.4, ease: 'back.out(1.4)' }, 6.55 + P)
-          .set(wires[i], { opacity: 1 }, 6.85 + P + i * 0.12)
-          .to(wires[i], { strokeDashoffset: 0, duration: 0.5, ease: 'power1.inOut' }, 6.85 + P + i * 0.12)
-          .set(packets[i], { opacity: 1 }, 6.95 + P + i * 0.12)
-          .to(packets[i], { motionPath: flight(wirePts[i], 10, 10), duration: 0.55, ease: 'power1.inOut' }, 6.95 + P + i * 0.12)
-          .set(packets[i], { opacity: 0 }, 7.5 + P + i * 0.12)
-          .to(card, { motionPath: flight(out(i, { x: node.x + fan[i].x, y: node.y + fan[i].y }), cw, ch), duration: 0.75, ease: EIO }, dep)
-          .to(card, { rotation: 0, scale: flightScale, duration: 0.3 }, dep)
-          .to(card, { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, dep + 0.65);
-        arrive[i] = dep + 0.75;
-        t.to(terms[i].term, { opacity: 1, duration: 0.3 }, arrive[i]);
+      t.to(el.ask, { opacity: 1, x: 0, duration: 0.45 }, at(3) + 0.1)
+        .to(el.yes2, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at(3) + 0.8)
+        .set(el.caret, { opacity: 0 }, at(3) + 0.05);
+      press(el.yes2, at(3) + 1.3);
+
+      const b4 = at(4);
+      t.to(el.task, { opacity: 1, scale: 1.04, y: off(el.task, P(msg.x, msg.y - 10)).y, duration: 0.3 }, b4)
+        .to(el.task, { motionPath: arc(el.task, P(msg.x, msg.y - 10), leadC), duration: 0.8, ease: EIO }, b4 + 0.3)
+        .to(el.task, { scale: 0.85, duration: 0.8, ease: EIO }, b4 + 0.3);
+      flash(b4 + 1.05);
+      pulse(el.lead, b4 + 1.05);
+      pop(el.planner, b4 + 1.1);
+      draw(wires[0], b4 + 1.2, 0.4);
+      t.to(el.task, { motionPath: flight(el.task, straight(leadC, P(plr.x, plr.y))), duration: 0.9, ease: EIO }, b4 + 1.6)
+        .to(el.task, { opacity: 0, scale: 0.4, duration: 0.25 }, b4 + 2.45);
+
+      const b5 = at(5);
+      t.fromTo(el.plan, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.6)', immediateRender: false }, b5 + 0.1);
+      [[0, 0.6, 0.3], [1, 0.95, 0.8], [2, 1.8, 0.6]].forEach(([k, s, d]) => t.to(planCovers[k], { scaleX: 0, duration: d, ease: 'none' }, b5 + s));
+      t.to(el.plan, { motionPath: arc(el.plan, planAt.planner, planAt.lead, 0.5), duration: 0.8, ease: EIO }, b5 + 2.7);
+
+      const b6 = at(6);
+      pop(el.second, b6);
+      draw(wires[1], b6 + 0.1, 0.4);
+      t.to(el.plan, { motionPath: arc(el.plan, planAt.lead, planAt.second, 0.5), duration: 0.8, ease: EIO }, b6 + 0.5)
+        .to(el.mag, { opacity: 1, duration: 0.15 }, b6 + 1.45)
+        .to(el.mag, { ...magAt[0], duration: 0.3, ease: EIO }, b6 + 1.6)
+        .to(el.mag, { ...magAt[1], duration: 0.3, ease: EIO }, b6 + 2.0)
+        .to(el.mag, { ...magAt[2], duration: 0.3, ease: EIO }, b6 + 2.4)
+        .to(planCovers[3], { scaleX: 0, duration: 0.5, ease: 'none' }, b6 + 2.7)
+        .to(el.mag, { opacity: 0, duration: 0.2 }, b6 + 3.3)
+        .to(el.plan, { motionPath: arc(el.plan, planAt.second, planAt.lead, 0.5), duration: 0.8, ease: EIO }, b6 + 3.5);
+
+      const b7 = at(7);
+      pulse(el.lead, b7);
+      t.to(strike, { scaleX: 1, duration: 0.4, ease: 'power1.inOut' }, b7 + 0.3)
+        .to(planLines[3], { opacity: 0.55, duration: 0.3 }, b7 + 0.7)
+        .to(planCovers[4], { scaleX: 0, duration: 0.6, ease: 'none' }, b7 + 0.9)
+        .set(tick, { opacity: 1 }, b7 + 1.7)
+        .to(tick, { strokeDashoffset: 0, duration: 0.35, ease: 'power1.inOut' }, b7 + 1.7);
+
+      const b8 = at(8);
+      t.to(el.plan, { motionPath: arc(el.plan, planAt.lead, slotC, 0.5), duration: 0.9, ease: EIO }, b8)
+        .to(el.approve, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, b8 + 1.0);
+      press(el.approve, b8 + 1.5);
+      t.to(el.approve, { opacity: 0, duration: 0.3 }, b8 + 2.1)
+        .to(el.plan, { motionPath: arc(el.plan, slotC, planAt.lead, 0.5), duration: 0.9, ease: EIO }, b8 + 2.1);
+
+      const b9 = at(9);
+      const dest = [wp[2], wp[3]];
+      [0, 1].forEach((i) => {
+        draw(wires[2 + i], b9 + i * 0.1, 0.7);
+        pop(sos[i].el, b9 + 0.35 + i * 0.12);
+        const st = [el.st1, el.st2][i];
+        const go = b9 + 1.0 + i * (stacked ? 0.6 : 0.25);
+        const side = stacked && i === 1;
+        const route = side
+          ? { path: [streamAt[i], P(8 + H(st).w * 0.35, (streamAt[i].y + sb[i].y) / 2), P(sb[i].x, sb[i].y)].map((p) => off(st, p)), curviness: 1.2, autoRotate: false }
+          : flight(st, join(streamAt[i], dest[i], P(sb[i].x, sb[i].y)));
+        t.set(st, { opacity: 1 }, b9 + 0.95)
+          .to(st, { motionPath: route, duration: 0.9, ease: EIO }, go)
+          .to(st, { scale: side ? 0.7 : 1, duration: 0.5 }, go)
+          .to(st, { opacity: 0, scale: 0.5, duration: 0.25 }, go + 0.75)
+          .to(sos[i].el, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, go + 0.85);
       });
-      const w0 = 8.05 + P;
-      terms.forEach((tm, i) => {
-        const per = WORK[i] / nLines;
-        tm.covers.slice(0, nLines).forEach((c, k) => t.to(c, { scaleX: 0, duration: per, ease: 'none' }, w0 + k * per));
-        t.to(tm.rail, { scaleX: 1, duration: WORK[i], ease: 'none' }, w0);
+      t.to(el.plan, { opacity: 0, duration: 0.2 }, b9 + 0.9);
+      flash(b9 + 0.05);
+
+      const b10 = at(10);
+      wk.forEach((w, i) => {
+        draw(wires[4 + i], b10 + 0.05 + i * 0.08, 0.5);
+        pop(w.el, b10 + 0.45 + i * 0.12);
       });
-      t.to(el.caption, { opacity: 1, duration: 0.4 }, 8.0 + P)
-        .to(el.mwork, { scaleX: 0.85, duration: 3.6, ease: 'none' }, w0);
-      const done = WORK.map((d) => w0 + d);
-      say(5, 5.1 + P, w0);
-      say(6, w0, done[2]);
-      const report = (i, d) => {
-        t.set(packets[i], { opacity: 1 }, d)
-          .to(packets[i], { motionPath: flight(back(i), 10, 10), duration: 0.45, ease: 'power1.inOut' }, d)
-          .set(packets[i], { opacity: 0 }, d + 0.45)
-          .to(cards[i], { motionPath: flight(back(i), cw, ch), scale: flightScale, rotation: 0, duration: 0.55, ease: EIO }, d + 0.3)
-          .to(cards[i], { x: rest[i].x, y: rest[i].y, scale: REST, rotation: JITTER[i].r, duration: 0.3, ease: 'power2.out' }, d + 0.85);
-        return d + 1.15;
-      };
-      const land = [];
-      [2, 0, 1].forEach((i) => { land[i] = report(i, done[i]); });
-      const sweep = (i, at0) => t.to(marks[i].ul, { scaleX: 1, duration: 0.35, ease: 'power1.inOut' }, at0);
 
-      if (!phone) t.to(cam, { ...camPush, duration: 1.0, ease: EIO }, 11.4 + P);
-      t.to(el.mlead, { scaleX: 0.16, duration: 7, ease: 'none' }, 11.5 + P);
-
-      sweep(0, land[0] + 0.05);
-      draw(marks[0].ok, land[0] + 0.4, 0.35);
-
-      const b = land[1] + 0.05;
-      say(7, done[2], b + 0.7);
-      sweep(1, b);
-      t.to(marks[1].ul, { opacity: 0, duration: 0.15 }, b + 0.35);
-      draw(marks[1].x, b + 0.35, 0.3);
-      const bx = rest[1].x;
-      t.to(cards[1], { x: bx - 6, duration: 0.075, ease: 'none' }, b + 0.75)
-        .to(cards[1], { x: bx + 6, duration: 0.075, ease: 'none' }, b + 0.825)
-        .to(cards[1], { x: bx - 4, duration: 0.075, ease: 'none' }, b + 0.9)
-        .to(cards[1], { x: bx, duration: 0.075, ease: 'none' }, b + 0.975)
-        .fromTo(marks[1].stamp, { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.in', immediateRender: false }, b + 1.0);
-
-      const fly = b + 1.3;
-      t.to(cards[1], { scale: flightScale, rotation: 0, duration: 0.3 }, fly)
-        .to(cards[1], { motionPath: flight(returnPath(1), cw, ch), duration: 0.9, ease: EIO }, fly)
-        .to(cards[1], { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, fly + 0.8);
-      const back1 = fly + 0.9;
-      say(9, b + 0.7, back1);
-
-      sweep(2, fly);
-      draw(marks[2].ok, fly + 0.35, 0.35);
-
-      t.to(marks[1].x, { opacity: 0, duration: 0.2 }, back1)
-        .set(marks[1].ul, { opacity: 0 }, back1)
-        .to(terms[1].lines, { opacity: 0, duration: 0.2 }, back1 + 0.05)
-        .set(terms[1].covers, { scaleX: 1 }, back1 + 0.25)
-        .set(terms[1].lines, { opacity: 1 }, back1 + 0.25)
-        .set(terms[1].rail, { scaleX: 0 }, back1 + 0.25)
-        .to(terms[1].rail, { scaleX: 1, duration: SECOND, ease: 'none' }, back1 + 0.3)
-        .to(el.mwork, { scaleX: 0.92, duration: SECOND, ease: 'none' }, back1 + 0.3);
-      terms[1].covers.slice(0, nLines).forEach((c, k) => t.to(c, { scaleX: 0, duration: SECOND / nLines, ease: 'none' }, back1 + 0.3 + (k * SECOND) / nLines));
-
-      const second = back1 + 0.3 + SECOND;
-      const land1 = report(1, second);
-      t.set(marks[1].ul, { opacity: 1, scaleX: 0 }, land1 - 0.01);
-      sweep(1, land1 + 0.05);
-      draw(marks[1].ok, land1 + 0.4, 0.35);
-      t.to(marks[1].stamp, { opacity: 0, duration: 0.25 }, land1 + 0.4);
-      const finale = land1 + 0.1;
-      say(7, back1, finale);
-      say(8, finale);
-      if (!phone) t.to(cam, { ...camFull, duration: 0.9, ease: EIO }, finale);
-      const fold = finale + (phone ? 0.2 : 0.9);
-      cards.forEach((c, i) => {
-        t.to(c, { x: R.x - cw / 2 + (i - 1) * 5, y: R.y - ch / 2 + (i - 1) * 5, rotation: 0, scale: REST, duration: 0.5, ease: EIO }, fold + i * 0.06);
+      const b11 = at(11) + 0.3;
+      wk.forEach((w, i) => {
+        const d = RUN[i];
+        t.to(w.covers[0], { scaleX: 0, duration: d * 0.38, ease: 'none' }, b11 + 0.05)
+          .to(w.covers[1], { scaleX: 0, duration: d * 0.42, ease: 'none' }, b11 + d * 0.5)
+          .to(w.rail, { scaleX: 1, duration: d, ease: 'none' }, b11);
       });
-      t.to([wires, el.you, el.node, el.inbox, el.caption, terms.map((x) => x.term)].flat(), { opacity: 0.25, duration: 0.4 }, fold)
-        .set(el.report, { opacity: 1 }, fold + 0.7)
-        .to(cards, { opacity: 0, duration: 0.15 }, fold + 0.75)
-        .to(el.flip, { scale: 1, rotationY: 180, duration: 0.9, ease: EIO }, fold + 0.75);
-      const tag = fold + 1.6;
-      t.to(el.or, { opacity: 1, y: orY, duration: 0.5 }, tag);
-      const hold = tag + 0.6 + 3;
-      t.to(chrome, { opacity: 0, duration: 0.4, ease: 'none' }, hold)
-        .to([el.report, el.or], { opacity: 0, duration: 0.4, ease: 'none' }, hold);
+
+      const b12 = at(12);
+      const bubFly = (bub, a, b, start, dur) => t.set(bub, { opacity: 1 }, start)
+        .fromTo(bub, { scale: 0.8 }, { scale: 1, duration: 0.25, ease: 'back.out(2)', immediateRender: false }, start)
+        .to(bub, { motionPath: flight(bub, straight(a, b)), duration: dur, ease: 'power1.inOut' }, start + 0.3)
+        .to(bub, { opacity: 0, duration: 0.2 }, start + 0.3 + dur + 0.3);
+      t.to(dash, { opacity: 1, duration: 0.3, ease: 'none' }, b12 + 0.1);
+      pulse(el.so1, b12 + 0.3);
+      bubFly(el.bubA, endA(el.bubA), endB(el.bubA), b12 + 0.4, 0.9);
+      pulse(el.so2, b12 + 1.85);
+      bubFly(el.bubB, endB(el.bubB), endA(el.bubB), b12 + 2.1, 0.8);
+      pulse(el.so1, b12 + 3.2);
+
+      const b13 = at(13);
+      const bill = wk[1];
+      pulse(el.so1, b13 + 0.1);
+      t.set(packets[8], { opacity: 1 }, b13 + 0.2)
+        .to(packets[8], { motionPath: flight(packets[8], wp[5]), duration: 0.55, ease: 'power1.inOut' }, b13 + 0.2)
+        .set(packets[8], { opacity: 0 }, b13 + 0.75)
+        .to(bill.x, { opacity: 1, scale: 1, duration: 0.15, ease: 'none' }, b13 + 0.75)
+        .to(bill.xPath, { strokeDashoffset: 0, duration: 0.25, ease: 'power1.inOut' }, b13 + 0.75)
+        .fromTo(bill.stamp, { opacity: 0, scale: 1.4, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.25, ease: 'power3.in', immediateRender: false }, b13 + 1.0)
+        .to(bill.el.querySelectorAll('.fs__lt'), { opacity: 0, duration: 0.2 }, b13 + 1.4)
+        .set(bill.covers, { scaleX: 1 }, b13 + 1.6)
+        .set(bill.el.querySelectorAll('.fs__lt'), { opacity: 1 }, b13 + 1.6)
+        .set(bill.rail, { scaleX: 0 }, b13 + 1.6)
+        .to(bill.covers[0], { scaleX: 0, duration: 0.35, ease: 'none' }, b13 + 1.65)
+        .to(bill.covers[1], { scaleX: 0, duration: 0.35, ease: 'none' }, b13 + 2.0)
+        .to(bill.rail, { scaleX: 1, duration: 0.75, ease: 'none' }, b13 + 1.65)
+        .to([bill.x, bill.stamp], { opacity: 0, duration: 0.25 }, b13 + 2.45);
+      tickOn(bill, b13 + 2.55);
+
+      const b14 = at(14);
+      wk.forEach((w, i) => {
+        const go = b14 + 0.15 + i * 0.12;
+        if (i !== 1) tickOn(w, go - 0.05);
+        t.set(packets[i], { opacity: 1 }, go)
+          .to(packets[i], { motionPath: flight(packets[i], reverse(wp[4 + i])), duration: 0.55, ease: 'power1.inOut' }, go)
+          .set(packets[i], { opacity: 0 }, go + 0.55);
+      });
+      [0, 1].forEach((i) => {
+        const arrive = b14 + 0.15 + (i * 3 + 2) * 0.12 + 0.55;
+        tickOn(sos[i], arrive);
+        const go = arrive + 0.15;
+        t.set(packets[6 + i], { opacity: 1 }, go)
+          .to(packets[6 + i], { motionPath: flight(packets[6 + i], reverse(wp[2 + i])), duration: 0.6, ease: 'power1.inOut' }, go)
+          .set(packets[6 + i], { opacity: 0 }, go + 0.6);
+      });
+      const reportAt = b14 + 2.15;
+      pulse(el.lead, reportAt - 0.05);
+      t.to(el.report, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, reportAt)
+        .to(el.report, { motionPath: arc(el.report, planAt.lead, slotC, 0.5), duration: 1.0, ease: EIO }, reportAt + 0.4)
+        .to(el.or, { opacity: 1, y: 0, duration: 0.4 }, reportAt + 1.5);
+
+      const end = at(14) + (B[14] - B[13]) + HOLD;
+      t.to(chrome, { opacity: 0, duration: 0.5, ease: 'none' }, end)
+        .to([el.report, el.or], { opacity: 0, duration: 0.5, ease: 'none' }, end);
 
       tl = t;
       window.__film = t;
@@ -1302,7 +1322,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       };
       userPaused = !!wasUserPaused;
       setButton();
-      t.seek(at || 0.001, false);
+      t.seek(from || 0.001, false);
       sync();
       film.classList.add('film--ready');
     };
@@ -1347,18 +1367,20 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
 
     document.fonts.ready.then(() => requestAnimationFrame(() => {
       if (dead) return;
-      build(0, false);
+      build(carry.time, carry.paused);
       if (typeof IntersectionObserver !== 'undefined') {
         io = new IntersectionObserver((entries) => {
           onScreen = entries[entries.length - 1].isIntersecting;
           sync();
-        }, { threshold: 0.25 });
+        }, { threshold: 0.1 });
         io.observe(stage);
       }
     }));
 
     return () => {
       dead = true;
+      carry.time = tl ? tl.time() : 0;
+      carry.paused = userPaused;
       clearTimeout(resizeTimer);
       if (io) io.disconnect();
       pauseBtn.removeEventListener('click', onPauseClick);
@@ -1374,15 +1396,16 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     };
   };
 
+  const carry = { time: 0, paused: false };
   if (complete) {
     const mm = gsap.matchMedia();
-    const start = (phone) => () => {
+    const start = () => {
       live.hidden = false;
       film.classList.add('film--live');
-      return run(phone);
+      return run();
     };
-    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 721px)', start(false));
-    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 720px)', start(true));
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 721px)', start);
+    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 720px)', start);
   }
 }
 })();

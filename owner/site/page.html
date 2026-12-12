@@ -59,109 +59,81 @@
     </header>
     <ol class="film__still" aria-hidden="true">
       <li class="frame">
-        <p class="frame__say">You ask for a change.</p>
+        <p class="frame__say">You ask for a change. Claude offers to orchestrate it. One question first.</p>
         <div class="fr">
-          <span class="fs__zone">You</span>
-          <div class="fs__bub fs__bub--you"><span class="fs__typed">Add dark mode to all settings screens<span class="fs__caret"></span></span></div>
-        </div>
-      </li>
-      <li class="frame">
-        <p class="frame__say">Claude offers to orchestrate it. One question first.</p>
-        <div class="fr">
-          <div class="fs__bub fs__bub--claude">This touches about 9 files on 3 screens. Orchestrate it?</div>
+          <div class="fs__bub fs__bub--you"><span class="fs__typed">Add dark mode to all settings screens</span></div>
+          <div class="fs__bub fs__bub--claude">This touches about 12 files in 2 areas. Orchestrate it?</div>
           <span class="fs__chip fs__chip--on">Yes</span>
-          <div class="fs__row">
-            <span class="fs__chip">Follow the system theme?</span>
-            <span class="fs__chip fs__chip--on">Yes</span>
-          </div>
+          <div class="fs__row"><span class="fs__chip">Follow the system theme?</span><span class="fs__chip fs__chip--on">Yes</span></div>
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">A planner writes the plan.</p>
+        <p class="frame__say">The lead asks a planner for a plan. The planner writes the plan.</p>
         <div class="fr fr__plan">
           <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
           <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 L60 50"/></svg>
           <div class="fr__planbox">
             <div class="fr__sm"><span class="fs__node fs__node--sm"><span class="fs__nodelbl">Planner</span></span><span class="fs__nodesub">writes the plan</span></div>
             <div class="fs__plancard">
-                <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
-                <span class="fs__pl"><span class="fs__plt">1 Profile</span></span>
-                <span class="fs__pl"><span class="fs__plt">2 Billing</span></span>
-                <span class="fs__pl"><span class="fs__plt">3 Notifications</span></span>
-            </div>
+        <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
+        <span class="fs__pl"><span class="fs__plt">1 Settings screens: Profile, Billing, Notifications</span></span>
+        <span class="fs__pl"><span class="fs__plt">2 Theme: tokens, toggle, tests</span></span>
+
+          </div>
           </div>
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">A second opinion checks the plan.</p>
+        <p class="frame__say">A second opinion checks it. The lead makes the changes.</p>
         <div class="fr fr__plan">
           <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
           <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 L60 50"/></svg>
           <div class="fr__planbox">
             <div class="fr__sm"><span class="fs__node fs__node--sm"><span class="fs__nodelbl">Second opinion</span></span><span class="fs__nodesub">checks the plan</span></div>
-            <div class="fs__plancard fs__plancard--s">
-                <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
-                <span class="fs__pl"><span class="fs__plt">1 Profile</span></span>
-                <span class="fs__pl"><span class="fs__plt">2 Billing</span></span>
-                <span class="fs__pl fs__pl--note"><span class="fs__plt">test Billing on its own</span></span>
-                <span class="fs__pl"><span class="fs__plt">3 Notifications</span></span>
-                <span class="fs__pstamp">Plan checked</span>
-            </div>
+            <div class="fs__plancard">
+        <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
+        <span class="fs__pl"><span class="fs__plt">1 Settings screens: Profile, Billing, Notifications</span></span>
+        <span class="fs__pl"><span class="fs__plt">2 Theme: tokens, toggle, tests</span></span>
+<span class="fs__pl fs__pl--note"><span class="fs__plt">Test Billing on its own</span><span class="fs__strike"></span></span>
+            <span class="fs__pl"><span class="fs__plt">3 Billing tests, separate</span></span>
+            <svg class="fs__ptick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg>
+          </div>
           </div>
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">Each part goes to its own worker.</p>
-        <div class="fr fr__split">
-          <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
-          <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 C30 50 30 10 60 10"/><path d="M0 50 L60 50"/><path d="M0 50 C30 50 30 90 60 90"/></svg>
-          <div class="fr__stack">
-            <span class="fr__pc">Profile</span>
-            <span class="fr__pc">Billing</span>
-            <span class="fr__pc">Notifications</span>
-          </div>
-        </div>
-      </li>
-      <li class="frame">
-        <p class="frame__say">The workers run at the same time.</p>
+        <p class="frame__say">You approve the plan.</p>
         <div class="fr">
-          <div class="fs__term">
-            <div class="fs__head"><span class="fr__pc">Profile</span><span class="fs__who">Worker</span></div>
-            <div class="fs__code"><span class="fs__ln">+ &lt;ThemeToggle /&gt;</span><span class="fs__ln">+ .profile { color: var(--fg) }</span></div>
-            <span class="fs__rail"><span class="fs__railfill fr__f1"></span></span>
+          <div class="fs__plancard">
+        <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
+        <span class="fs__pl"><span class="fs__plt">1 Settings screens: Profile, Billing, Notifications</span></span>
+        <span class="fs__pl"><span class="fs__plt">2 Theme: tokens, toggle, tests</span></span>
+<span class="fs__pl fs__pl--note"><span class="fs__plt">Test Billing on its own</span><span class="fs__strike"></span></span>
+            <span class="fs__pl"><span class="fs__plt">3 Billing tests, separate</span></span>
+            <svg class="fs__ptick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg>
           </div>
-          <div class="fs__term">
-            <div class="fs__head"><span class="fr__pc">Billing</span><span class="fs__who">Worker</span></div>
-            <div class="fs__code"><span class="fs__ln">+ dark: invoice table</span><span class="fs__ln">+ --row-bg: var(--surface)</span></div>
-            <span class="fs__rail"><span class="fs__railfill fr__f2"></span></span>
-          </div>
-          <div class="fs__term">
-            <div class="fs__head"><span class="fr__pc">Notifications</span><span class="fs__who">Worker</span></div>
-            <div class="fs__code"><span class="fs__ln">+ dark: toggles</span><span class="fs__ln">+ icon: currentColor</span></div>
-            <span class="fs__rail"><span class="fs__railfill fr__f3"></span></span>
-          </div>
-          <p class="fs__caption">3 parts at the same time</p>
-          <div class="fs__meter fr__meter">
-            <div class="fs__m"><span class="fs__ml">Lead: plans and checks</span><span class="fs__mt"><span class="fs__mf fs__mf--lead fr__m1"></span></span></div>
-            <div class="fs__m"><span class="fs__ml">Workers: do the steps</span><span class="fs__mt"><span class="fs__mf fs__mf--work fr__m2"></span></span></div>
-          </div>
+          <span class="fs__chip fs__chip--on">Approve plan</span>
+        </div>
+      </li>
+      <li class="frame frame--wide">
+        <p class="frame__say">The lead opens two sub-orchestrators. Each one opens three workers.</p>
+        <div class="fr fr__tree">
+          <div class="fs__node fs__node--sm"><span class="fs__nodelbl">Lead</span></div>
+          <div class="fr__sos"><div class="fr__sog"><span class="fr__so"><b>Sub-orchestrator 1</b><i>Settings screens</i></span><span class="fr__stem"></span><div class="fr__ws"><span class="fr__w">Profile</span><span class="fr__w">Billing</span><span class="fr__w">Notifications</span></div></div><div class="fr__sog"><span class="fr__so"><b>Sub-orchestrator 2</b><i>Theme</i></span><span class="fr__stem"></span><div class="fr__ws"><span class="fr__w">Tokens</span><span class="fr__w">Toggle</span><span class="fr__w">Tests</span></div></div></div>
+        </div>
+      </li>
+      <li class="frame frame--wide">
+        <p class="frame__say">The workers run at the same time. The sub-orchestrators keep each other in sync. One part goes back with a better brief.</p>
+        <div class="fr fr__tree">
+          <div class="fr__sos fr__sos--stack"><div class="fr__sog"><span class="fr__so"><b>Sub-orchestrator 1</b><i>Settings screens</i></span><span class="fr__stem"></span><div class="fr__ws"><span class="fr__w">Profile<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span><span class="fr__w fr__w--st">Billing<span class="fs__stamp">Better brief</span><span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span><span class="fr__w">Notifications<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span></div></div>
+            <div class="fr__sync"><span class="fr__dash"></span><span class="fr__msg">Billing uses the new theme token</span><span class="fr__msg fr__msg--re">OK, token is ready</span></div>
+            <div class="fr__sog"><span class="fr__so"><b>Sub-orchestrator 2</b><i>Theme</i></span><span class="fr__stem"></span><div class="fr__ws"><span class="fr__w">Tokens<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span><span class="fr__w">Toggle<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span><span class="fr__w">Tests<span class="fs__rail"><span class="fs__railfill fr__rf"></span></span></span></div></div></div>
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">The lead checks every result. One part goes back with a better brief.</p>
-        <div class="fr fr__review">
-          <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
-          <div class="fr__stack">
-            <span class="fr__pc">Profile<svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
-            <span class="fr__pc">Billing<svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg><span class="fs__stamp">Better brief</span></span>
-            <span class="fr__pc">Notifications<svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
-          </div>
-        </div>
-      </li>
-      <li class="frame">
-        <p class="frame__say">Done, and one part went back once.</p>
+        <p class="frame__say">Reports go up, and you hear done.</p>
         <div class="fr">
-          <div class="fs__face fr__report"><p class="fs__done">Done: 9 files changed, tests pass. One part went back once.</p></div>
+          <div class="fr__report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p></div>
           <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
         </div>
       </li>
@@ -169,95 +141,131 @@
     <div class="film__live" hidden>
       <div class="film__stage" id="film-stage" aria-hidden="true">
         <div class="fs__narr" data-k="narr">
-          <p class="fs__n"><span class="fs__nc">1 / 9</span><span class="fs__nt">You ask for a change.</span></p>
-          <p class="fs__n"><span class="fs__nc">2 / 9</span><span class="fs__nt">Claude offers to orchestrate it.</span></p>
-          <p class="fs__n"><span class="fs__nc">3 / 9</span><span class="fs__nt">One question first.</span></p>
-          <p class="fs__n"><span class="fs__nc">4 / 9</span><span class="fs__nt">A planner writes the plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">5 / 9</span><span class="fs__nt">A second opinion checks the plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">6 / 9</span><span class="fs__nt">Each part goes to its own worker.</span></p>
-          <p class="fs__n"><span class="fs__nc">7 / 9</span><span class="fs__nt">The workers run at the same time.</span></p>
-          <p class="fs__n"><span class="fs__nc">8 / 9</span><span class="fs__nt">The lead checks every result.</span></p>
-          <p class="fs__n"><span class="fs__nc">9 / 9</span><span class="fs__nt">Done, and one part went back once.</span></p>
-          <p class="fs__n"><span class="fs__nc">8 / 9</span><span class="fs__nt">One part goes back with a better brief.</span></p>
+          <p class="fs__n"><span class="fs__nc">1 / 14</span><span class="fs__nt">You ask for a change.</span></p>
+          <p class="fs__n"><span class="fs__nc">2 / 14</span><span class="fs__nt">Claude offers to orchestrate it.</span></p>
+          <p class="fs__n"><span class="fs__nc">3 / 14</span><span class="fs__nt">One question first.</span></p>
+          <p class="fs__n"><span class="fs__nc">4 / 14</span><span class="fs__nt">The lead asks a planner for a plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">5 / 14</span><span class="fs__nt">The planner writes the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">6 / 14</span><span class="fs__nt">A second opinion checks it.</span></p>
+          <p class="fs__n"><span class="fs__nc">7 / 14</span><span class="fs__nt">The lead makes the changes.</span></p>
+          <p class="fs__n"><span class="fs__nc">8 / 14</span><span class="fs__nt">You approve the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">9 / 14</span><span class="fs__nt">The lead opens two sub-orchestrators.</span></p>
+          <p class="fs__n"><span class="fs__nc">10 / 14</span><span class="fs__nt">Each one opens three workers.</span></p>
+          <p class="fs__n"><span class="fs__nc">11 / 14</span><span class="fs__nt">The workers run at the same time.</span></p>
+          <p class="fs__n"><span class="fs__nc">12 / 14</span><span class="fs__nt">The sub-orchestrators keep each other in sync.</span></p>
+          <p class="fs__n"><span class="fs__nc">13 / 14</span><span class="fs__nt">One part goes back with a better brief.</span></p>
+          <p class="fs__n"><span class="fs__nc">14 / 14</span><span class="fs__nt">Reports go up, and you hear done.</span></p>
         </div>
-        <div class="fs__cam">
-          <div class="fs__you">
-            <span class="fs__zone">You</span>
-            <div class="fs__bub fs__bub--you" data-k="msg"><span class="fs__typed" data-k="typed">Add dark mode to all settings screens<span class="fs__caret" data-k="caret"></span></span></div>
-            <div class="fs__bub fs__bub--claude" data-k="reply">This touches about 9 files on 3 screens. Orchestrate it?</div>
-            <span class="fs__chip" data-k="yes1"><span>Yes</span><span class="fs__fill">Yes</span></span>
-            <div class="fs__row">
-              <span class="fs__chip" data-k="ask">Follow the system theme?</span>
-              <span class="fs__chip" data-k="yes2"><span>Yes</span><span class="fs__fill">Yes</span></span>
+        <div class="fs__cam" data-k="cam">
+          <div class="fs__you" data-k="you">
+            <div class="fs__chat" data-k="chat">
+              <span class="fs__zone">You</span>
+              <div class="fs__bub fs__bub--you" data-k="msg"><span class="fs__typed" data-k="typed">Add dark mode to all settings screens<span class="fs__caret" data-k="caret"></span></span></div>
+              <div class="fs__bub fs__bub--claude" data-k="reply">This touches about 12 files in 2 areas. Orchestrate it?</div>
+              <span class="fs__chip" data-k="yes1"><span>Yes</span><span class="fs__fill">Yes</span></span>
+              <div class="fs__row">
+                <span class="fs__chip" data-k="ask">Follow the system theme?</span>
+                <span class="fs__chip" data-k="yes2"><span>Yes</span><span class="fs__fill">Yes</span></span>
+              </div>
             </div>
-            <span class="fs__composer"></span>
+            <div class="fs__yslot" data-k="slot"></div>
+            <div class="fs__yfoot">
+              <span class="fs__chip" data-k="approve"><span>Approve plan</span><span class="fs__fill">Approve plan</span></span>
+              <p class="fs__or" data-k="or">Or start it yourself with <code>-o</code>.</p>
+            </div>
           </div>
-          <div class="fs__lead">
-            <div class="fs__node" data-k="node"><span class="fs__ring" data-k="ring"></span><span class="fs__nodelbl">Lead</span></div>
-            <div class="fs__inbox" data-k="inbox"><span class="fs__inl">Review</span>
-              <div class="fs__plancard fs__plancard--s" data-k="plan">
-                <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span><span class="fs__cover"></span></span>
-                <span class="fs__pl"><span class="fs__plt">1 Profile</span><span class="fs__cover"></span></span>
-                <span class="fs__pl"><span class="fs__plt">2 Billing</span><span class="fs__cover"></span></span>
-                <span class="fs__pl fs__pl--note"><span class="fs__plt">test Billing on its own</span><span class="fs__cover"></span></span>
-                <span class="fs__pl"><span class="fs__plt">3 Notifications</span><span class="fs__cover"></span></span>
+          <div class="fs__tree">
+            <div class="fs__lrow">
+              <div class="fs__cell"><div class="fs__node fs__node--sm" data-k="planner"><span class="fs__nodelbl">Planner</span><span class="fs__nodesub">writes the plan</span></div></div>
+              <div class="fs__cell"><div class="fs__node" data-k="lead"><span class="fs__ring" data-k="ring"></span><span class="fs__nodelbl">Lead</span></div></div>
+              <div class="fs__cell"><div class="fs__node fs__node--sm" data-k="second"><span class="fs__nodelbl">Second opinion</span><span class="fs__nodesub">checks the plan</span></div></div>
+            </div>
+            <div class="fs__planarea" data-k="parea">
+              <div class="fs__plancard" data-k="plan">
+        <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span><span class="fs__cover"></span></span>
+        <span class="fs__pl"><span class="fs__plt">1 Settings screens: Profile, Billing, Notifications</span><span class="fs__cover"></span></span>
+        <span class="fs__pl"><span class="fs__plt">2 Theme: tokens, toggle, tests</span><span class="fs__cover"></span></span>
+                <span class="fs__pl fs__pl--note"><span class="fs__plt">Test Billing on its own</span><span class="fs__cover"></span><span class="fs__strike"></span></span>
+                <span class="fs__pl"><span class="fs__plt">3 Billing tests, separate</span><span class="fs__cover"></span></span>
+                <svg class="fs__ptick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg>
                 <svg class="fs__mag" data-k="mag" viewBox="0 0 30 30" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M19 19 L27 27"/></svg>
-                <span class="fs__pstamp" data-k="pstamp">Plan checked</span>
               </div>
             </div>
-          </div>
-          <div class="fs__workers">
-            <div class="fs__term">
-              <div class="fs__head"><span class="fs__slot">Profile</span><span class="fs__who">Worker</span></div>
+            <div class="fs__sos">
+        <div class="fs__sog">
+          <div class="fs__so" data-k="so1"><span class="fs__sot">Sub-orchestrator 1</span><span class="fs__sol">Settings screens</span><span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span></div>
+          <div class="fs__ws">
+            <div class="fs__w" data-k="w0">
+              <span class="fs__wn">Profile</span><span class="fs__wl">Worker</span>
               <div class="fs__code">
-                <span class="fs__ln"><span class="fs__lt">+ &lt;ThemeToggle /&gt;</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ .profile { color: var(--fg) }</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt fs__lt--del">- color: &#35;222</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ prefers-color-scheme</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ dark card</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt fs__lt--del">- #fff</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
             </div>
-            <div class="fs__term">
-              <div class="fs__head"><span class="fs__slot">Billing</span><span class="fs__who">Worker</span></div>
+            <div class="fs__w" data-k="w1">
+              <span class="fs__wn">Billing</span><span class="fs__wl">Worker</span>
               <div class="fs__code">
-                <span class="fs__ln"><span class="fs__lt">+ dark: invoice table</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ --row-bg: var(--surface)</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt fs__lt--del">- background: white</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ test: billing dark</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ dark rows</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt fs__lt--del">- bg:white</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__bd fs__bd--x"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg></span><span class="fs__stw"><span class="fs__stamp">Better brief</span></span>
             </div>
-            <div class="fs__term">
-              <div class="fs__head"><span class="fs__slot">Notifications</span><span class="fs__who">Worker</span></div>
+            <div class="fs__w" data-k="w2">
+              <span class="fs__wn">Notifications</span><span class="fs__wl">Worker</span>
               <div class="fs__code">
-                <span class="fs__ln"><span class="fs__lt">+ dark: toggles</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ icon: currentColor</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt fs__lt--del">- fill: &#35;333</span><span class="fs__cover"></span></span>
-                <span class="fs__ln"><span class="fs__lt">+ test: notify dark</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ dark chip</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt fs__lt--del">- #333</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
-            </div>
-            <p class="fs__caption" data-k="caption">3 parts at the same time</p>
-          </div>
-          <svg class="fs__wires" aria-hidden="true" focusable="false"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path class="fs__aux" pathLength="1"/><path class="fs__aux" pathLength="1"/></svg>
-          <span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet fs__packet--aux"></span><span class="fs__packet fs__packet--aux"></span>
-          <div class="fs__node fs__node--sm" data-k="planner"><span class="fs__nodelbl">Planner</span><span class="fs__nodesub">writes the plan</span></div>
-          <div class="fs__node fs__node--sm" data-k="second"><span class="fs__nodelbl">Second opinion</span><span class="fs__nodesub">checks the plan</span></div>
-          <div class="fs__task" data-k="task">Add dark mode to all settings screens</div>
-          <div class="fs__card"><span class="fs__cn">Profile</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></div>
-          <div class="fs__card"><span class="fs__cn">Billing</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--x" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg><span class="fs__stamp">Better brief</span></div>
-          <div class="fs__card"><span class="fs__cn">Notifications</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></div>
-          <div class="fs__report" data-k="report">
-            <div class="fs__flip">
-              <div class="fs__face fs__face--back"></div>
-              <div class="fs__face fs__face--front"><p class="fs__done">Done: 9 files changed, tests pass. One part went back once.</p></div>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
             </div>
           </div>
-          <p class="fs__or" data-k="or">Or start it yourself with <code>-o</code>.</p>
         </div>
-        <div class="fs__meter">
-          <div class="fs__m"><span class="fs__ml">Lead: plans and checks</span><span class="fs__mt"><span class="fs__mf fs__mf--lead" data-k="mlead"></span></span></div>
-          <div class="fs__m"><span class="fs__ml">Workers: do the steps</span><span class="fs__mt"><span class="fs__mf fs__mf--work" data-k="mwork"></span></span></div>
+        <div class="fs__sog">
+          <div class="fs__so" data-k="so2"><span class="fs__sot">Sub-orchestrator 2</span><span class="fs__sol">Theme</span><span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span></div>
+          <div class="fs__ws">
+            <div class="fs__w" data-k="w3">
+              <span class="fs__wn">Tokens</span><span class="fs__wl">Worker</span>
+              <div class="fs__code">
+                <span class="fs__ln"><span class="fs__lt">+ --bg-dark</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ --fg-dark</span><span class="fs__cover"></span></span>
+              </div>
+              <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+            </div>
+            <div class="fs__w" data-k="w4">
+              <span class="fs__wn">Toggle</span><span class="fs__wl">Worker</span>
+              <div class="fs__code">
+                <span class="fs__ln"><span class="fs__lt">+ &lt;Toggle/&gt;</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ on:change</span><span class="fs__cover"></span></span>
+              </div>
+              <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+            </div>
+            <div class="fs__w" data-k="w5">
+              <span class="fs__wn">Tests</span><span class="fs__wl">Worker</span>
+              <div class="fs__code">
+                <span class="fs__ln"><span class="fs__lt">+ dark test</span><span class="fs__cover"></span></span>
+                <span class="fs__ln"><span class="fs__lt">+ expect ok</span><span class="fs__cover"></span></span>
+              </div>
+              <span class="fs__rail"><span class="fs__railfill"></span></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+          <svg class="fs__wires" aria-hidden="true" focusable="false"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path class="fs__dash"/></svg>
+          <span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span>
+          <div class="fs__task" data-k="task">Add dark mode to all settings screens</div>
+          <div class="fs__stream" data-k="st1">1 Settings screens</div>
+          <div class="fs__stream" data-k="st2">2 Theme</div>
+          <div class="fs__msgb" data-k="bubA">Billing uses the new theme token</div>
+          <div class="fs__msgb fs__msgb--re" data-k="bubB">OK, token is ready</div>
+          <div class="fs__report" data-k="report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p></div>
         </div>
       </div>
       <div class="film__ctl">
@@ -266,14 +274,20 @@
       </div>
     </div>
     <ol class="visually-hidden">
-      <li>You ask for dark mode on all settings screens, without a flag.</li>
-      <li>Claude says the task touches about 9 files on 3 screens and offers to orchestrate it. You say yes. It asks one question first: follow the system theme? You say yes again.</li>
-      <li>A planner writes the plan. The lead asks a planner for a plan with three parts: Profile, Billing and Notifications. The plan card is written line by line.</li>
-      <li>A second opinion checks the plan. The second opinion adds one note: test Billing on its own, and marks the plan as checked.</li>
-      <li>The lead splits the task into three parts, Profile, Billing and Notifications, and sends each to its own worker.</li>
-      <li>The three workers write their changes at the same time, each from its own detailed brief, while the lead stays small.</li>
-      <li>The lead checks each result. Profile and Notifications pass. Billing goes back with a better brief, runs again and passes.</li>
-      <li>The lead reports: 9 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
+      <li>You ask for a change. You type a request: add dark mode to all settings screens.</li>
+      <li>Claude offers to orchestrate it. Claude says the task touches about 12 files in 2 areas and offers to orchestrate it. You say yes.</li>
+      <li>One question first. Claude asks one question first: follow the system theme? You say yes.</li>
+      <li>The lead asks a planner for a plan. Your request goes to the lead, the main orchestrator, which passes it on to a planner.</li>
+      <li>The planner writes the plan. The planner writes the plan: one step for the settings screens (Profile, Billing, Notifications) and one for the theme (tokens, toggle, tests). It goes back to the lead.</li>
+      <li>A second opinion checks it. The lead sends the plan to a second opinion, which reads it line by line and adds a note: test Billing on its own. The plan goes back to the lead.</li>
+      <li>The lead makes the changes. The lead strikes the note and adds a third step, Billing tests, kept separate. The plan gets a tick.</li>
+      <li>You approve the plan. The plan goes to you. You press Approve plan and it goes back to the lead.</li>
+      <li>The lead opens two sub-orchestrators. The lead opens two sub-orchestrators, one for the settings screens and one for the theme, and splits the plan between them.</li>
+      <li>Each one opens three workers. Each sub-orchestrator opens three workers. The first has Profile, Billing and Notifications. The second has Tokens, Toggle and Tests.</li>
+      <li>The workers run at the same time. The six workers write their changes at the same time, each at its own speed.</li>
+      <li>The sub-orchestrators keep each other in sync. The two sub-orchestrators message each other. One says Billing uses the new theme token, and the other answers that the token is ready. The workers keep running.</li>
+      <li>One part goes back with a better brief. The first sub-orchestrator sends the Billing part back with a better brief. Billing rewrites its lines faster and passes.</li>
+      <li>Reports go up, and you hear done. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
     </ol>
     <a class="film__link" href="details.html#part-orchestration">How orchestration works</a>
   </div>
