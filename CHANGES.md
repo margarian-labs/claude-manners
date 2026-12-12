@@ -5,6 +5,8 @@
 - Setup now shows each part as a small card before you choose: its name, why you would want it, and what it adds (skills, agents, hooks, settings). The cards come before the install choice, before each "Let me pick" question, and before the final "Install". The full card is still one click away under "Show details".
 - The install question now has one short line per choice, and the summary before "Install" shows the chosen parts as cards. The full list of files, hooks and settings is one click away under "Show every file and setting".
 - The recommended set is now orchestration and the parts that keep long sessions on track: Orchestration, Clarify, Compaction recovery, Compaction summary template, Compaction window, Handoff, Systematic debugging and Status line. "Core + recommended" installs them, and "Let me pick" ticks them; you can untick any.
+- "Core + recommended" and "Core only" install after one short yes, because you already saw their cards. "Let me pick" shows the cards of your picks before that yes.
+- The README points to the guide page as the best way to see what claude-manners includes, and the guide page shows the recommended pack.
 - The first install no longer needs a restart after the sync tool is installed: Claude reads the new skill and goes on in the same session.
 - If you installed earlier, the next "sync my setup" offers the parts that became recommended once, ticked, and installs nothing without your yes.
 - The README and the guide page now lead with what claude-manners is for: one lead and many cheap Haiku workers, cheaper tokens, checked results, and only the parts you pick. The guide page has a new orchestration film.
