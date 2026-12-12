@@ -10,7 +10,7 @@
     "when": "Long sessions, when the conversation is compacted by itself or when you run /compact.",
     "gain": "Claude keeps your exact wording and instructions after a compaction, not only a short summary of them.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 0, "how": "estimated chars/2.6" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
       "disk": "About 2 KB",
       "installs": [],

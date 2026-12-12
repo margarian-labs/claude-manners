@@ -11,12 +11,12 @@
     "gain": "Tasks leave no stray helper files, worktrees or containers. The final reply says what was removed and what was kept.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 156,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 1090,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 14 KB",
       "installs": [],

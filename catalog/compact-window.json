@@ -10,7 +10,7 @@
     "when": "You use a 1M-token model and want long sessions to stay cheaper.",
     "gain": "Long sessions use less of your limit: each message re-sends the whole chat, so a session near 400K costs far less per message than one near 900K.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 0, "how": "estimated chars/2.6" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
       "disk": "None. It changes a setting only if you say yes.",
       "installs": [],

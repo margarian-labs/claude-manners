@@ -11,12 +11,12 @@
     "gain": "A page with a distinct, finished look. It never invents a number, quote or logo you did not give.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 134,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 7344,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 7 MB",
       "installs": [

@@ -10,8 +10,8 @@
     "when": "Only when you ask. Claude never offers it on its own and never sends anything without your yes.",
     "gain": "An idea or a bug report reaches the claude-manners repo with one yes, from inside Claude.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
-      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 77, "how": "estimated chars/2.6" },
+      "tokens_on_use": { "value": 1626, "how": "estimated chars/2.6" },
       "disk": "About 10 KB",
       "installs": ["Node.js", "Git"],
       "network": "GitHub (the claude-manners repo), only after your yes.",

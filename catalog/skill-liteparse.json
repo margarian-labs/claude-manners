@@ -11,12 +11,12 @@
     "gain": "Much less to read than page images, and your files stay on this PC.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 242,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 1844,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 11 KB (the lit program itself is extra, not measured)",
       "installs": [

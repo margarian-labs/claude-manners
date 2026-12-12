@@ -24,8 +24,8 @@ Always add `--json` and read the JSON. Exit codes: 0 done, 2 the tool needs an a
 
 Commands (START.md runs `bootstrap`, you do not):
 - `status`, `catalog`, `versions`, `verify`
-- `install --choice core-recommended|core-only|pick [--parts a,b] [--without a,b]`
-- `update [--parts new-ids] [--only ids] [--diff <dest>|all]`
+- `install --choice core-recommended|core-only|pick [--parts a,b] [--without a,b] [--compact auto|keep]`
+- `update [--parts new-ids] [--only ids] [--diff <dest>|all] [--compact auto|keep]`
 - `uninstall [--parts ids] [--delete-backups]`
 - `rollback --last | --redo | --runs N | --to <tag> | --crashed`
 - `values` and `values set key=value`; `steps --done part:index,part:index`
@@ -38,7 +38,7 @@ Answer flags (run the same command again with them): `--keep <dest>`, `--overwri
 
 Ask every question with AskUserQuestion (at most 4 questions per call, at most 4 options each; the person can always type under Other). Use plain, short English. Never write em or en dashes. Never use the words "risk" or "risky" in a question. Show parts as cards (below), and the full card only after "Show details" or when the person asks; do not reword numbers.
 
-Cards: the sync tool writes the part cards (`install_cards`, a question's `cards`, the plan's `short_summary`). Paste such a block unchanged in one code block right before its question, never reworded, shortened or skipped. Apart from that, write at most one short plain sentence above a question.
+Cards: the sync tool writes the part cards (`install_cards`, a question's `cards`). Paste such a block unchanged in one code block right before its question, never reworded, shortened or skipped. Apart from that, write at most one short plain sentence above a question.
 - An option that is a part: `label` is its `title`; `description` is its `pitch` (its `card.what` when `pitch` is null), plus " Recommended." when `level` is `recommended`.
 - Only when your AskUserQuestion tool's options have a `preview` field (not every Claude Code version has it; without it, descriptions only): a single-choice question also passes `preview` on its options: a part's `preview`; for the install choice, the `preview` of each `install_options` entry. A yes or no question about a group passes on its Yes option the previews of the group's parts joined by a blank line (at most 4; split a larger group), and on its No option "Nothing from this group is added."
 - A multi-select question uses descriptions only; previews do not work there.
@@ -64,6 +64,10 @@ Steps: the tool never runs a step. For each entry in `steps` (from `install` or 
 - `user`: tell the person; they do it themselves.
 Never do any of this when `CLAUDE_SETUP_TEST=1` is set.
 
+## Compaction window question
+
+Ask it when `compact_check` is set in an `install` or `update` plan. Text: "Your Claude Code is set to compact at <the largest value in `compact_check.large`, with thousands separators> tokens instead of Anthropic's default of about 400,000. Every message re-sends the whole conversation, so at 900K tokens each message carries about 2.5 times what it does at 367K, and long sessions use your limit much faster. Anthropic's default compacts near 400K for this reason. Switch back to it?" For each `compact_check.reported` entry add one sentence to the text: "<source> also sets it to <value>; the sync cannot change that." Options: "Use Anthropic's default (Recommended)" (description "Sets your saved size back to auto. Removing claude-manners puts your old size back.") and "Keep my size" (description "Nothing changes, and this is not asked again for these settings."). The first option means `--compact auto`, the second `--compact keep`.
+
 ## Start of every run
 
 1. `status --json`. If `repo.path` is null, the person has not run START.md: tell them to follow START.md and stop. If a problem is `clone-missing`, ask where the clone is and pass `--repo`.
@@ -79,8 +83,8 @@ Never do any of this when `CLAUDE_SETUP_TEST=1` is set.
 4. "Let me pick": walk `questions` in `order`. For each: paste its `cards` unchanged in one code block, then ask with its `title` as the header, its `intro` as the one sentence, and its `parts` as options. By `kind`: `yes-no` is asked as one yes or no; a yes opens a multi-select of that question's parts and the person picks which, `multi` lets the person pick any parts at once, `one-of` lets them pick at most one (none is fine). A part whose `parent` is not null is shown only after its parent part is picked or already installed. Pre-tick parts with `level: recommended`, `default_ticked: true` or `installed: true`; never pre-tick `bypass-mode`, `skill-real-design` or `skill-design-md`, whatever their flags say. "setting-utf8" is pre-ticked here. Parts with `available: false` are shown as not available, with `unmet_needs`. A question with more than 4 parts is split over several AskUserQuestion questions. Also offer the parts in `outside`.
 5. Ask the `condition` sentences (see above) for parts that are in the chosen set or picked.
 6. `install --choice <choice> [--parts <picked>] [--without <ids>] --plan --json`. Exit 2 with `value` questions: ask them, run again with `--values`. For `choice` pick, `--parts` is every picked part.
-7. The person cannot see command output. Handle existing settings first. After "Core + recommended" or "Core only" the person already saw the cards in step 2: do not paste `short_summary` again. After "Let me pick", paste the `short_summary` lines unchanged in one code block first (never skip it: the person must see the parts before saying yes). Then ask one short question, "Install these N parts?" (N from the first line of `short_summary`), with options "Install" (description "Write everything in the plan. All of it comes off with "remove claude-manners"."), "Show every file and setting" (description "The full list: every file, hook and setting, as `pointer = value`.") and "Cancel" (description "Write nothing."). On "Show every file and setting", paste the `summary` lines unchanged in one code block (never shorten or retell them), then ask "Install" or "Cancel".
-8. On yes, run the same command without `--plan` and with the answer flags. Answer exit-2 questions one at a time.
+7. The person cannot see command output. Handle existing settings first. If `compact_check` is set, ask the Compaction window question (below) first and keep the answer for step 8. Then ask one question whose text is the `confirm` lines joined with newlines, unchanged (never shortened, reworded or moved above the question), with options "Install" (description "Write everything in the plan. All of it comes off with "remove claude-manners"."), "Show every file and setting" (description "The full list: every file, hook and setting, as `pointer = value`.") and "Back" (description "Go back to the choice. Nothing is written."). On "Show every file and setting", paste the `summary` lines unchanged in one code block, then ask the confirm question again. On "Back", go back to step 2.
+8. On yes, run the same command without `--plan` and with the answer flags. Pass `--compact auto` or `--compact keep` when the Compaction window question was asked. Answer exit-2 questions one at a time.
 9. Handle `steps`. If `result.settings_skipped` is not empty, say which settings kept the person's value and offer the new one. End with the one-screen report.
 
 ## Add a part
@@ -89,7 +93,7 @@ Never do any of this when `CLAUDE_SETUP_TEST=1` is set.
 
 One-of questions (`kind: one-of`, for example sessions): at most one of the parts may be installed, never pass two. If a part of the same question is installed, tell the person the new one replaces it and ask yes. Then see Remove one part for the old one (`uninstall --parts <old> --plan`, then apply) and then continue with the add.
 
-Run `update --parts <id> --plan --json`, show it as in Update, one yes, then run it without `--plan`. This also brings the other installed parts up to date; the plan says what changes.
+Run `update --parts <id> --plan --json`, show it as in Update, one yes, then run it without `--plan`. This also brings the other installed parts up to date; the plan says what changes. Before the yes, offer "Show every file and setting" as in First run step 7 (paste the `summary` lines unchanged in one code block). If the plan has `compact_check`, ask the Compaction window question before the yes and pass `--compact auto` or `--compact keep` on the run.
 
 ## Update
 
@@ -99,7 +103,7 @@ Run `update --parts <id> --plan --json`, show it as in Update, one yes, then run
 4. Offer `new_parts` without installing, as one multi-select of option cards, split over several questions when there are more than 4. Pre-tick those with `now_recommended: true` and say once, in one sentence, that they are now recommended. Parts the person keeps ticked are added with `--parts <id>` (see Add a part for one-of parts and conditions); nothing is installed without a yes.
 5. Show diffs only when asked: `update --plan --diff <dest>` (or `all`), then show `diffs`.
 6. When `nothing_to_do` is true and there are no new parts, say it is all up to date and stop.
-7. Ask one question: "Update" or "Not now". On yes run `update --json` with the flags (`--parts`, answers). Answer exit-2 questions one at a time.
+7. If the plan has `compact_check`, ask the Compaction window question (below) first. Then ask one question with the options "Update", "Show every file and setting" (paste the `summary` lines unchanged in one code block, then ask again) and "Not now". On yes run `update --json` with the flags (`--parts`, answers, and `--compact auto` or `--compact keep` when the Compaction window question was asked). Answer exit-2 questions one at a time.
 8. Handle `steps`. If `repo_advanced` is false, say the recorded version stays until the parts in `pending` or the kept files are dealt with. One-screen report.
 
 ## Remove one part
@@ -134,3 +138,12 @@ For "remove claude-manners" and "uninstall my setup". Do only steps 1 to 3 of "S
 ## One-screen report
 
 Plain list, at most 10 lines: what was installed or changed, what was skipped, what was rolled back, files held because of the person's edits (`held`), steps still waiting for them, and the version now. No file-by-file retelling.
+
+## After a change: other sessions on this PC
+
+After any run that wrote something (install, update, add, remove, rollback, remove claude-manners), after its report:
+
+1. If you have the `ListAgents` tool, list your sessions. Keep only sessions on this machine, never other machines or cloud sessions, and leave out this session. If you do not have the tool, say "Could not list other sessions: this Claude Code has no cross-session messaging." and stop. If no session is left, stop without a word.
+2. Ask one question: "Tell your <N> other open sessions on this PC? Each one spends a turn." Options, in this order: "No, just tell me" (description "Nothing is sent.") and "Yes, tell them" (description "Each session gets one line and spends one turn on it.").
+3. On "Yes, tell them": send each session with `SendMessage` exactly: "claude-manners on this PC changed: <one line, for example: updated to v2026.12.13.1, or added Away mode>. Start a new session to be sure it is loaded. No reply needed." Then say which sessions were told.
+4. On "No, just tell me": say "Other open sessions keep the old setup until you start them again."

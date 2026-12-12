@@ -11,8 +11,8 @@
     "gain": "Big changes are planned and agreed before any file is edited.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 85,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

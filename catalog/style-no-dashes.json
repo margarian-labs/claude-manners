@@ -11,8 +11,8 @@
     "gain": "Text without the long dashes that mark AI-written prose. In code, Claude builds them from character codes when it must.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 83,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

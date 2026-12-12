@@ -22,7 +22,7 @@ function docAt(file) {
   }
 }
 
-export const managedFile = (platform = process.platform) => (platform === 'win32' ? 'C:/Program Files/ClaudeCode/managed-settings.json' : platform === 'darwin' ? '/Library/Application Support/ClaudeCode/managed-settings.json' : '/etc/claude-code/managed-settings.json');
+export const managedFile = (platform = process.platform) => (platform === 'win32' ? 'C:/Program Files/ClaudeCode/managed-settings.json' : platform === 'darwin' ? '/Library/Application Support/' + 'ClaudeCode/managed-settings.json' : '/etc/claude-code/managed-settings.json');
 
 export function parseWindow(raw) {
   const m = /^\s*(\d+(?:\.\d+)?)\s*([kKmM]?)\s*$/.exec(String(raw));

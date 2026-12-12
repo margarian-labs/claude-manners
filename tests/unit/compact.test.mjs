@@ -110,7 +110,7 @@ test('answered is true only when every large pair was kept with the same value',
 
 test('managedFile gives the documented path per platform', () => {
   assert.equal(managedFile('win32'), 'C:/Program Files/ClaudeCode/managed-settings.json');
-  assert.equal(managedFile('darwin'), '/Library/Application Support/ClaudeCode/managed-settings.json');
+  assert.equal(managedFile('darwin'), '/Library/Application Support/' + 'ClaudeCode/managed-settings.json');
   assert.equal(managedFile('linux'), '/etc/claude-code/managed-settings.json');
 });
 

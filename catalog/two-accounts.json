@@ -10,8 +10,8 @@
     "when": "You use more than one Claude account on this PC and want them signed in at the same time. Two accounts only. Windows, Linux, macOS (beta).",
     "gain": "No signing out and in. Settings, skills, hooks and sessions are shared; the second account's settings.json is copied from the main one at every start.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
-      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 546, "how": "estimated chars/2.6" },
+      "tokens_on_use": { "value": 1077, "how": "estimated chars/2.6" },
       "disk": "About 23 KB, plus links from the second folder back to ~/.claude",
       "installs": ["Node.js"],
       "network": "None",

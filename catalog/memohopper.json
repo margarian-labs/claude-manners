@@ -10,7 +10,7 @@
     "when": "You have, or want, a memohopper account and want your notes to carry from one session or project to the next.",
     "gain": "Decisions and facts can be recalled later. The author of this setup is connected to memohopper.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 461, "how": "estimated chars/2.6" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },
       "disk": "Under 1 KB",
       "installs": [],

@@ -11,12 +11,12 @@
     "gain": "Claude reports timestamped steps from frames it really looked at, instead of you describing the video by hand.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 197,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 2214,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 30 KB, plus the tools in the skill's own .venv (not measured)",
       "installs": [

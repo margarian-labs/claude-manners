@@ -11,12 +11,12 @@
     "gain": "Reports lead with the answer, keep detail behind collapsed sections and are checked with a screenshot.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 160,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 1225,
+        "how": "estimated chars/2.6"
       },
       "disk": "About 4 KB",
       "installs": [],

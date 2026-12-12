@@ -11,8 +11,8 @@
     "gain": "You see how close you are to a limit. It writes the usage files that the stop point of away mode reads.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 0,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

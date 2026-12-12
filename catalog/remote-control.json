@@ -11,8 +11,8 @@
     "gain": "Notices and handoffs reach your sessions on other machines too. It includes what the PC-only choice does.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 82,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

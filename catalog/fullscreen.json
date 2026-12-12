@@ -11,8 +11,8 @@
     "gain": "A cleaner screen. Nothing else changes.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 0,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
         "value": null,

@@ -11,12 +11,12 @@
     "gain": "One place to add parts, review updates, go back to an earlier version and remove everything cleanly.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 129,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 7510,
+        "how": "estimated chars/2.6"
       },
       "disk": "Not measured",
       "installs": [],

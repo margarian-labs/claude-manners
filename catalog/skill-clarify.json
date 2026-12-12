@@ -10,8 +10,8 @@
     "when": "Before a large or vague task, when you say clarify or ask me everything, use -p or -o, or when Claude enters plan mode.",
     "gain": "The open choices, even ones you never knew were open, are settled before any work is done.",
     "cost": {
-      "tokens_always_on": { "value": null, "how": "not measured yet" },
-      "tokens_on_use": { "value": null, "how": "not measured yet" },
+      "tokens_always_on": { "value": 157, "how": "estimated chars/2.6" },
+      "tokens_on_use": { "value": 3433, "how": "estimated chars/2.6" },
       "disk": "About 69 KB",
       "installs": ["Node.js, only for the optional browser mockups"],
       "network": "None. The optional mockup server listens on 127.0.0.1 only.",
