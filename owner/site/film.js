@@ -18,7 +18,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     you: q('.fs__you'), node: key('node'), ring: key('ring'), inbox: key('inbox'),
     caption: key('caption'), task: key('task'), report: key('report'), or: key('or'),
     mlead: key('mlead'), mwork: key('mwork'), flip: q('.fs__flip'),
-    plan: key('plan'), pillPlan: key('pill-plan'), pillSecond: key('pill-second'), inl: q('.fs__inl'),
+    plan: key('plan'), planner: key('planner'), second: key('second'), inl: q('.fs__inl'),
+    mag: key('mag'), pstamp: key('pstamp'), narr: key('narr'),
   };
   const terms = qa('.fs__term').map((term) => ({
     term,
@@ -37,7 +38,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   const wires = qa('.fs__wires path:not(.fs__aux)');
   const auxWires = qa('.fs__wires path.fs__aux');
   const planLines = qa('.fs__inbox .fs__pl').map((n) => n.querySelector('.fs__cover'));
-  const planTick = q('.fs__inbox .fs__mk path');
+  const narr = qa('.fs__n');
   const wireSvg = q('.fs__wires');
   const packets = qa('.fs__packet:not(.fs__packet--aux)');
   const auxPackets = qa('.fs__packet--aux');
@@ -48,7 +49,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     && Object.values(el).every(Boolean) && terms.length === 3 && cards.length === 3 && wires.length === 3 && packets.length === 3
     && terms.every((x) => x.slot && x.rail && x.lines.length === 4 && x.covers.length === 4)
     && marks.every((m) => m.ul && m.ok) && marks[1].x && marks[1].stamp
-    && auxWires.length === 2 && auxPackets.length === 2 && planLines.length === 5 && planLines.every(Boolean) && planTick;
+    && auxWires.length === 2 && auxPackets.length === 2 && planLines.length === 5 && planLines.every(Boolean) && narr.length === 10;
 
   const WORK = [3.0, 3.6, 2.4];
   const SECOND = 1.6;
@@ -146,8 +147,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const msgBox = where(el.msg);
       const termBoxes = terms.map((x) => where(x.term));
       const ib = where(el.inbox);
-      const pw = [el.pillPlan, el.pillSecond].map((p) => p.offsetWidth);
-      const ph = el.pillPlan.offsetHeight;
       const REST = Math.min(phone ? 0.8 : 0.9, (ib.w - 12) / cards[0].offsetWidth);
       const slots = terms.map((x) => where(x.slot));
       const cw = cards[0].offsetWidth;
@@ -182,28 +181,38 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         return [from, { x: from.x + m, y: from.y }, { x: to.x - m, y: to.y }, to];
       };
 
-      const nodeLeft = node.x - node.w / 2;
-      const ibTop = ib.y - ib.h / 2 - 4;
-      const stagger = pw[0] + pw[1] + 10 > ib.w + 16;
-      const pillAt = phone
-        ? [{ x: nodeLeft - 14 - pw[0] / 2, y: node.y - 24 }, { x: nodeLeft - 14 - pw[1] / 2, y: node.y + 24 }]
-        : [{ x: ib.x - ib.w / 2 - 8 + pw[0] / 2, y: ibTop }, { x: ib.x + ib.w / 2 + 8 - pw[1] / 2, y: ibTop - (stagger ? 28 : 0) }];
-      const auxPts = pillAt.map((p) => (phone
-        ? [{ x: node.x, y: node.y }, { x: node.x - 20, y: node.y }, { x: p.x + 20, y: p.y }, p]
+      const sm = where(el.planner);
+      const smR = sm.w / 2;
+      const subs = phone ? [{ x: node.x - 100, y: node.y - 49 }, { x: node.x - 100, y: node.y + 31 }]
+        : [{ x: node.x - 64, y: node.y + node.h / 2 + 10 + smR }, { x: node.x + 64, y: node.y + node.h / 2 + 10 + smR }];
+      const auxPts = subs.map((p) => (phone
+        ? [{ x: node.x, y: node.y }, { x: node.x - 24, y: node.y }, { x: p.x + 24, y: p.y }, p]
         : [{ x: node.x, y: node.y }, { x: node.x, y: (node.y + p.y) / 2 }, { x: p.x, y: (node.y + p.y) / 2 }, p]));
       auxPts.forEach((p, i) => auxWires[i].setAttribute('d', pathData(p)));
+      const pc = where(el.plan);
+      const planOut = { x: subs[0].x - pc.x, y: subs[0].y - pc.y };
+      const planIn = { x: node.x - pc.x, y: node.y - pc.y };
+      const slide = phone ? 0 : 24;
+      const magAt = [0, 1, 2].map((k) => {
+        const pl = planLines[k].parentNode;
+        return { x: pl.offsetLeft + Math.max(20, Math.min(pl.offsetWidth * 0.55, 80)) - 12, y: pl.offsetTop + pl.offsetHeight / 2 - 12 };
+      });
 
       const camFull = { scale: 1 };
       const camPush = { scale: 1.02 };
 
       const t = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: 'power2.out' } });
-      const chrome = [cam, meter];
+      const chrome = [cam, meter, el.narr];
       const allMarks = marks.flatMap((m) => [m.ok, m.x].filter(Boolean));
       const covers = terms.flatMap((x) => x.covers);
       const rails = terms.map((x) => x.rail);
       const lines = terms.flatMap((x) => x.lines);
 
       const draw = (path, start, dur, ease = 'power1.out') => t.set(path, { opacity: 1 }, start).to(path, { strokeDashoffset: 0, duration: dur, ease }, start);
+      const say = (k, from, to) => {
+        t.fromTo(narr[k], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power1.out', immediateRender: false }, from);
+        if (to !== undefined) t.to(narr[k], { opacity: 0, y: -6, duration: 0.3, ease: 'power1.in' }, to);
+      };
       const press = (chip, start) => {
         const fill = chip.querySelector('.fs__fill');
         t.to(chip, { scale: 0.92, duration: 0.08, ease: 'power1.in' }, start)
@@ -221,12 +230,14 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set(el.ask, { opacity: 0, x: -24 }, 0)
         .set(stage.querySelectorAll('.fs__fill'), { opacity: 0 }, 0)
         .set(el.node, { opacity: 0.45 }, 0)
-        .set(el.plan, { opacity: 0, scale: 0.96 }, 0)
+        .set(el.plan, { opacity: 0, scale: 0.6, x: planOut.x, y: planOut.y }, 0)
         .set(planLines, { scaleX: 1, transformOrigin: '100% 50%' }, 0)
-        .set(planTick, { opacity: 0, strokeDashoffset: 1 }, 0)
-        .set([el.pillPlan, el.pillSecond], { opacity: 0, scale: 0.6 }, 0)
-        .set(el.pillPlan, topLeft(pillAt[0], pw[0], ph), 0)
-        .set(el.pillSecond, topLeft(pillAt[1], pw[1], ph), 0)
+        .set(el.mag, { opacity: 0, ...magAt[0] }, 0)
+        .set(el.pstamp, { opacity: 0, scale: 1, rotation: -6 }, 0)
+        .set([el.planner, el.second], { opacity: 0, scale: 0.6 }, 0)
+        .set(el.planner, topLeft(subs[0], sm.w, sm.h), 0)
+        .set(el.second, topLeft(subs[1], sm.w, sm.h), 0)
+        .set(narr, { opacity: 0, y: 6 }, 0)
         .set(auxWires, { opacity: 0, strokeDashoffset: 1 }, 0)
         .set(auxPackets, { opacity: 0, ...topLeft(node, 10, 10) }, 0)
         .set(el.inl, { opacity: 1 }, 0)
@@ -251,6 +262,9 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set(el.or, { opacity: 0, x: reportTL.x, y: orY + 8 }, 0);
 
       t.to(chrome, { opacity: 1, duration: 0.3, ease: 'none' }, 0);
+      say(0, 0.3, 2.2);
+      say(1, 2.2, 3.65);
+      say(2, 3.65, 4.9);
       const typeAt = 0.5;
       const step = 1.4 / chars.length;
       t.to(el.msg, { opacity: 1, scale: 1, duration: 0.4 }, 0.25)
@@ -270,28 +284,43 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       t.set(el.caret, { opacity: 0 }, 4.7);
       if (!phone) t.to(cam, { ...camFull, duration: 1.0, ease: EIO }, 4.9);
 
-      const P = 4.1;
-      const pill = (p, at0) => t.to(p, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at0);
+      const P = 7.1;
+      say(3, 4.9, 8.3);
+      say(4, 8.3, 5.1 + P);
+      const pop = (n, at0) => t.to(n, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at0);
       const link = (i, wireAt, packetAt) => {
         draw(auxWires[i], wireAt, 0.4, 'power1.inOut');
         t.set(auxPackets[i], { opacity: 1 }, packetAt)
           .to(auxPackets[i], { motionPath: flight(auxPts[i], 10, 10), duration: 0.45, ease: 'power1.inOut' }, packetAt)
           .set(auxPackets[i], { opacity: 0 }, packetAt + 0.45);
       };
+      const dim = [el.you, ...terms.map((x) => x.term)];
       t.fromTo(el.ring, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: 'power1.out', immediateRender: false }, 4.95)
         .to(el.node, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 4.95)
-        .to(el.mlead, { scaleX: 0.12, duration: 4, ease: 'none' }, 4.9);
-      pill(el.pillPlan, 5.0);
-      link(0, 5.15, 5.3);
-      t.to(el.inl, { opacity: 0, duration: 0.2 }, 5.55)
-        .to(el.plan, { opacity: 1, scale: 1, duration: 0.3 }, 5.6);
-      [0, 1, 2, 4].forEach((k, n) => t.to(planLines[k], { scaleX: 0, duration: 0.22, ease: 'none' }, 5.85 + n * 0.25));
-      pill(el.pillSecond, 6.9);
-      link(1, 7.05, 7.2);
-      t.to(planLines[3], { scaleX: 0, duration: 0.5, ease: 'none' }, 7.7);
-      draw(planTick, 8.25, 0.3);
-      t.to([el.plan, el.pillPlan, el.pillSecond, ...auxWires], { opacity: 0, duration: 0.4 }, 8.7)
-        .to(el.inl, { opacity: 1, duration: 0.25 }, 9.0);
+        .to(el.mlead, { scaleX: 0.12, duration: 7, ease: 'none' }, 4.9)
+        .to(dim, { opacity: 0.35, duration: 0.4 }, 4.9);
+      pop(el.planner, 5.15);
+      link(0, 5.35, 5.5);
+      t.to(el.inl, { opacity: 0, duration: 0.2 }, 6.0)
+        .to(el.plan, { opacity: 1, scale: 1, x: 0, y: 0, duration: 0.6, ease: EIO }, 6.1);
+      [0, 1, 2, 4].forEach((k, n) => t.to(planLines[k], { scaleX: 0, duration: 0.28, ease: 'none' }, 6.8 + n * 0.3));
+      t.to([el.planner, auxWires[0]], { opacity: 0.3, duration: 0.3 }, 8.1);
+      pop(el.second, 8.3);
+      link(1, 8.5, 8.65);
+      t.to(el.plan, { x: slide, duration: 0.4, ease: EIO }, 9.2)
+        .to(el.mag, { opacity: 1, duration: 0.15 }, 9.6)
+        .to(el.mag, { ...magAt[1], duration: 0.3, ease: EIO }, 9.9)
+        .to(el.mag, { ...magAt[2], duration: 0.3, ease: EIO }, 10.2)
+        .to(planLines[3], { scaleX: 0, duration: 0.45, ease: 'none' }, 10.5)
+        .to(el.mag, { opacity: 0, duration: 0.2 }, 11.0)
+        .fromTo(el.pstamp, { opacity: 0, scale: 1.4, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.25, ease: 'power3.in', immediateRender: false }, 11.05)
+        .to([el.second, auxWires[1]], { opacity: 0.3, duration: 0.3 }, 11.2)
+        .to(el.plan, { x: planIn.x, y: planIn.y, scale: 0.3, opacity: 0, duration: 0.5, ease: EIO }, 11.55)
+        .to(el.node, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 11.95)
+        .to([el.planner, el.second, ...auxWires], { opacity: 0, duration: 0.4 }, 11.6)
+        .to(dim.slice(0, 1), { opacity: 1, duration: 0.4 }, 11.65)
+        .to(dim.slice(1), { opacity: 0.45, duration: 0.4 }, 11.65)
+        .to(el.inl, { opacity: 1, duration: 0.25 }, 11.9);
       const liftY = topLeft(msgBox, tw, th).y - 10;
       const lifted = { x: topLeft(msgBox, tw, th).x, y: liftY };
       const landTask = topLeft(node, tw, th);
@@ -328,6 +357,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       t.to(el.caption, { opacity: 1, duration: 0.4 }, 8.0 + P)
         .to(el.mwork, { scaleX: 0.85, duration: 3.6, ease: 'none' }, w0);
       const done = WORK.map((d) => w0 + d);
+      say(5, 5.1 + P, w0);
+      say(6, w0, done[2]);
       const report = (i, d) => {
         t.set(packets[i], { opacity: 1 }, d)
           .to(packets[i], { motionPath: flight(back(i), 10, 10), duration: 0.45, ease: 'power1.inOut' }, d)
@@ -347,6 +378,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       draw(marks[0].ok, land[0] + 0.4, 0.35);
 
       const b = land[1] + 0.05;
+      say(7, done[2], b + 0.7);
       sweep(1, b);
       t.to(marks[1].ul, { opacity: 0, duration: 0.15 }, b + 0.35);
       draw(marks[1].x, b + 0.35, 0.3);
@@ -362,6 +394,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .to(cards[1], { motionPath: flight(returnPath(1), cw, ch), duration: 0.9, ease: EIO }, fly)
         .to(cards[1], { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, fly + 0.8);
       const back1 = fly + 0.9;
+      say(9, b + 0.7, back1);
 
       sweep(2, fly);
       draw(marks[2].ok, fly + 0.35, 0.35);
@@ -383,6 +416,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       draw(marks[1].ok, land1 + 0.4, 0.35);
       t.to(marks[1].stamp, { opacity: 0, duration: 0.25 }, land1 + 0.4);
       const finale = land1 + 0.1;
+      say(7, back1, finale);
+      say(8, finale);
       if (!phone) t.to(cam, { ...camFull, duration: 0.9, ease: EIO }, finale);
       const fold = finale + (phone ? 0.2 : 0.9);
       cards.forEach((c, i) => {

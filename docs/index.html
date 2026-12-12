@@ -148,15 +148,22 @@ a:hover { text-decoration-thickness: 3px; }
 .film__ctl { display: flex; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-sm); }
 .film__link { display: inline-block; margin-top: var(--space-md); }
 
-.frame { position: relative; counter-increment: f; display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
+.frame { position: relative; counter-increment: f; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-xs); padding: var(--space-sm); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
 .frame::before { content: counter(f); display: flex; align-items: center; justify-content: center; flex: none; width: var(--space-md); height: var(--space-md); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); font-size: var(--text-sm); font-weight: 700; line-height: 1; }
+.frame > .fr { grid-column: 1 / -1; }
+.frame__say { margin: 0; font-size: var(--text-sm); font-weight: 700; line-height: 1.4; }
 .fr { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); min-width: 0; font-size: var(--text-sm); line-height: 1.4; }
 .fr > .fs__bub, .fr > .fs__term, .fr > .fs__meter, .fr > .fr__report { align-self: stretch; }
 .fr__split, .fr__review { flex-direction: row; align-items: center; gap: 0; }
 .fr__review { gap: var(--space-md); }
 .fr__plan { flex-direction: row; align-items: center; gap: 0; }
-.fr__planbox { flex: 1; display: grid; gap: var(--space-xs); min-width: 0; }
-.fr__pills { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.fr__planbox { flex: 1; display: grid; gap: var(--space-xs); justify-items: start; min-width: 0; }
+.fr__planbox .fs__plancard { justify-self: stretch; }
+.fr .fs__node.fs__node--sm { width: 56px; height: 56px; }
+.fr__sm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.fr .fs__nodesub { position: static; margin: 0; transform: none; white-space: normal; }
+.fr .fs__pstamp { right: var(--space-xs); bottom: var(--space-xs); }
+.fr .fs__plancard--s { padding-bottom: calc(var(--space-lg) + var(--space-xs)); }
 .fr .fs__node { flex: none; width: 72px; height: 72px; }
 .fr__wires { flex: 1; align-self: stretch; min-width: 32px; height: auto; fill: none; stroke: var(--color-line); stroke-width: 1.5; stroke-linecap: round; }
 .fr__wires path { vector-effect: non-scaling-stroke; }
@@ -179,7 +186,7 @@ a:hover { text-decoration-thickness: 3px; }
 .small { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); margin-top: var(--space-lg); }
 .small__card { display: flex; flex-direction: column; padding: var(--space-md); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); color: var(--color-ink); transition: border-color var(--dur-short) var(--ease-out); }
 .small__card:hover, .small__card:focus-within { border-color: var(--color-accent); }
-.small__art { display: flex; align-items: center; min-height: 72px; margin-bottom: var(--space-sm); color: var(--color-ink); }
+.small__art { display: flex; align-items: flex-start; margin: var(--space-sm) 0 var(--space-sm); color: var(--color-ink); }
 .sa { flex: none; max-width: 100%; height: 72px; fill: none; stroke: var(--color-line); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .sa .k { stroke: var(--color-ink); }
 .sa .a { stroke: var(--color-accent); }
@@ -200,7 +207,7 @@ a:hover { text-decoration-thickness: 3px; }
 .sa__mf { display: block; height: 100%; background: var(--color-ink); transform-origin: 0 50%; }
 .sa__mf--c { transform: scaleX(0.6); }
 .sa__mf--u { background: var(--color-accent); transform: scaleX(0.35); }
-.small__card p { margin-top: var(--space-xs); }
+.small__card p { margin-top: 0; }
 .small__card h3 a { color: inherit; text-decoration: none; }
 .small__card h3 a:hover { text-decoration: underline; }
 .pick__act { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-lg); }
@@ -327,6 +334,9 @@ html:not(.js) .card__chev { display: none; }
 
 /* film stage */
 .film__stage { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); }
+.fs__narr { position: relative; z-index: 9; display: grid; padding: var(--space-xs) var(--space-sm); border-bottom: var(--border-w) solid var(--color-line); background: var(--color-paper); }
+.fs__n { grid-area: 1 / 1; display: flex; align-items: baseline; gap: var(--space-sm); margin: 0; font-size: var(--text-md); line-height: 1.4; color: var(--color-ink); will-change: transform, opacity; }
+.fs__nc { flex: none; min-width: 3.25em; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-muted); }
 .film--live:not(.film--ready) .film__stage { visibility: hidden; }
 .fs__cam { position: relative; flex: 1; display: grid; grid-template-columns: 24% 20% 46%; justify-content: space-between; align-items: stretch; padding: var(--space-sm); transform-origin: 0 0; will-change: transform; }
 .fs__zone { font-size: var(--text-sm); font-weight: 700; line-height: 1.4; color: var(--color-muted); }
@@ -342,13 +352,13 @@ html:not(.js) .card__chev { display: none; }
 .fs__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
 .fs__composer { display: block; align-self: stretch; height: 32px; margin-top: auto; border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-code); }
 
-.fs__lead { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-lg); min-width: 0; }
+.fs__lead { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3xl); min-width: 0; }
 .fs__node { position: relative; display: grid; place-items: center; flex: none; width: 88px; height: 88px; border: var(--border-w) solid var(--color-ink); border-radius: 50%; background: var(--color-paper); }
 .fs__node::after { content: ""; position: absolute; inset: -7px; border: 1px solid var(--color-line); border-radius: 50%; }
 .fs__inl { position: absolute; top: 10px; left: var(--space-xs); font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
 .fs__ring { position: absolute; inset: -7px; border: 2px solid var(--color-accent); border-radius: 50%; }
 .fs__nodelbl { font-size: var(--text-sm); font-weight: 700; line-height: 1; }
-.fs__inbox { position: relative; align-self: stretch; height: 152px; border: var(--border-w) dashed var(--color-line); border-radius: var(--radius); }
+.fs__inbox { position: relative; align-self: stretch; height: 160px; border: var(--border-w) dashed var(--color-line); border-radius: var(--radius); }
 
 .fs__workers { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: var(--space-xs); min-width: 0; }
 .fs__term { position: relative; display: grid; gap: var(--space-2xs); padding: var(--space-xs); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
@@ -365,16 +375,22 @@ html:not(.js) .card__chev { display: none; }
 .fs__caption { margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
 
 .fs__wires { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--color-line); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 2; }
+.fs__node--sm { width: 62px; height: 62px; }
+.fs__node--sm::after { display: none; }
+.fs__node--sm .fs__nodelbl { max-width: 100%; padding: 0 var(--space-2xs); font-size: 0.75rem; line-height: 1.1; text-align: center; }
+.fs__cam .fs__node--sm { position: absolute; left: 0; top: 0; z-index: 5; will-change: transform; }
+.fs__nodesub { position: absolute; top: 100%; left: 50%; margin-top: var(--space-2xs); transform: translateX(-50%); font-size: 0.75rem; font-weight: 400; line-height: 1.3; color: var(--color-muted); white-space: nowrap; }
 .fs__plancard { position: relative; display: grid; align-content: start; padding: var(--space-2xs) var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-sm); line-height: 1.3; }
-.fs__inbox .fs__plancard { position: absolute; inset: 14px 6px 6px; }
+.fs__plancard--s { padding-bottom: var(--space-lg); }
+.fs__inbox .fs__plancard { position: absolute; inset: 14px 12px 6px; z-index: 3; will-change: transform; }
 .fs__pl { position: relative; display: block; width: fit-content; max-width: 100%; }
 .fs__pl--h { font-weight: 700; }
-.fs__pl--note { margin: var(--space-2xs) 0 var(--space-2xs) var(--space-xs); color: var(--color-accent); }
-.fs__pl--note .fs__plt { display: block; padding-left: var(--space-xs); border-left: 2px solid var(--color-accent); }
-.fs__plancard .fs__cover { background: var(--color-paper); }
-.fs__plancard .fs__mk { top: 6px; right: 6px; transform: none; }
-.fs__pill { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: 999px; background: var(--color-paper); color: var(--color-ink); font-size: var(--text-sm); font-weight: 700; line-height: 1; white-space: nowrap; }
-.fs__cam .fs__pill { position: absolute; left: 0; top: 0; z-index: 5; will-change: transform; }
+.fs__pl--note { margin: var(--space-2xs) 0 var(--space-2xs) var(--space-2xs); color: var(--color-accent); }
+.fs__pl--note .fs__plt { display: block; padding-left: var(--space-2xs); border-left: 2px solid var(--color-accent); }
+.fs__plancard .fs__cover { background: var(--color-paper); color: var(--color-ink); }
+.fs__pstamp { position: absolute; right: var(--space-xs); bottom: var(--space-xs); padding: 0 var(--space-xs); border: 2px solid var(--color-accent); border-radius: var(--radius); background: var(--color-paper); color: var(--color-accent); font-size: var(--text-sm); font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.fs__plancard:not([data-k]) .fs__pstamp { transform: rotate(-6deg); }
+.fs__mag { position: absolute; left: 0; top: 0; z-index: 2; width: 30px; height: 30px; fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; pointer-events: none; will-change: transform; }
 .fs__packet { position: absolute; left: 0; top: 0; z-index: 4; width: 10px; height: 10px; border-radius: 50%; background: var(--color-accent); }
 .fs__task { position: absolute; left: 0; top: 0; z-index: 6; width: 176px; padding: var(--space-xs) var(--space-sm); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); font-size: var(--text-sm); font-weight: 700; line-height: 1.35; will-change: transform; }
 .fs__card, .fr__pc { display: flex; align-items: center; width: 136px; max-width: 100%; height: 26px; padding: 0 28px 0 var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-sm); font-weight: 700; line-height: 1; }
@@ -412,11 +428,15 @@ html:not(.js) .card__chev { display: none; }
   .fs__cam { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-xs); }
   .fs__you { padding: var(--space-xs) var(--space-sm) var(--space-sm); }
   .fs__composer { display: none; }
-  .fs__lead { display: grid; grid-template-columns: 118px 72px minmax(0, 1fr); justify-items: stretch; align-items: center; gap: 0; }
+  .fs__lead { display: grid; grid-template-columns: 112px 72px minmax(0, 1fr); justify-items: stretch; align-items: center; gap: 0; }
   .fs__node { grid-column: 2; width: 72px; height: 72px; }
-  .fs__inbox { grid-column: 3; grid-row: 1; height: 142px; margin-left: var(--space-2xs); }
+  .fs__inbox { grid-column: 3; grid-row: 1; height: 176px; margin-left: var(--space-2xs); }
   .fs__plancard { font-size: 0.8125rem; padding: var(--space-2xs) var(--space-xs); }
-  .fs__cam .fs__pill { font-size: 0.8125rem; padding: 0 var(--space-xs); }
+  .fs__plancard--s { padding-bottom: var(--space-lg); }
+  .fs__inbox .fs__plancard { inset: 14px 6px 6px; }
+  .fs__node--sm { width: 56px; height: 56px; }
+  .fs__node--sm .fs__nodelbl, .fs__nodesub { font-size: 0.6875rem; }
+  .fs__n { gap: var(--space-xs); }
   .fs__report, .fs__cam .fs__or { width: min(400px, calc(100% - 2 * var(--space-sm))); }
   .fs__workers { margin-left: var(--space-xl); }
   .fs__ln:nth-child(n+3) { display: none; }
@@ -472,12 +492,14 @@ html:not(.js) .card__chev { display: none; }
     </header>
     <ol class="film__still" aria-hidden="true">
       <li class="frame">
+        <p class="frame__say">You ask for a change.</p>
         <div class="fr">
           <span class="fs__zone">You</span>
           <div class="fs__bub fs__bub--you"><span class="fs__typed">Add dark mode to all settings screens<span class="fs__caret"></span></span></div>
         </div>
       </li>
       <li class="frame">
+        <p class="frame__say">Claude offers to orchestrate it. One question first.</p>
         <div class="fr">
           <div class="fs__bub fs__bub--claude">This touches about 9 files on 3 screens. Orchestrate it?</div>
           <span class="fs__chip fs__chip--on">Yes</span>
@@ -488,23 +510,41 @@ html:not(.js) .card__chev { display: none; }
         </div>
       </li>
       <li class="frame">
+        <p class="frame__say">A planner writes the plan.</p>
         <div class="fr fr__plan">
           <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
           <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 L60 50"/></svg>
           <div class="fr__planbox">
-            <div class="fr__pills"><span class="fs__pill">Planner</span><span class="fs__pill">Second opinion</span></div>
+            <div class="fr__sm"><span class="fs__node fs__node--sm"><span class="fs__nodelbl">Planner</span></span><span class="fs__nodesub">writes the plan</span></div>
             <div class="fs__plancard">
-              <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
-              <span class="fs__pl"><span class="fs__plt">1 Profile</span></span>
-              <span class="fs__pl"><span class="fs__plt">2 Billing</span></span>
-              <span class="fs__pl fs__pl--note"><span class="fs__plt">test Billing on its own</span></span>
-              <span class="fs__pl"><span class="fs__plt">3 Notifications</span></span>
-              <svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path d="M1.5 7.5 L6 12 L14.5 2"/></svg>
+                <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
+                <span class="fs__pl"><span class="fs__plt">1 Profile</span></span>
+                <span class="fs__pl"><span class="fs__plt">2 Billing</span></span>
+                <span class="fs__pl"><span class="fs__plt">3 Notifications</span></span>
             </div>
           </div>
         </div>
       </li>
       <li class="frame">
+        <p class="frame__say">A second opinion checks the plan.</p>
+        <div class="fr fr__plan">
+          <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
+          <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 L60 50"/></svg>
+          <div class="fr__planbox">
+            <div class="fr__sm"><span class="fs__node fs__node--sm"><span class="fs__nodelbl">Second opinion</span></span><span class="fs__nodesub">checks the plan</span></div>
+            <div class="fs__plancard fs__plancard--s">
+                <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
+                <span class="fs__pl"><span class="fs__plt">1 Profile</span></span>
+                <span class="fs__pl"><span class="fs__plt">2 Billing</span></span>
+                <span class="fs__pl fs__pl--note"><span class="fs__plt">test Billing on its own</span></span>
+                <span class="fs__pl"><span class="fs__plt">3 Notifications</span></span>
+                <span class="fs__pstamp">Plan checked</span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="frame">
+        <p class="frame__say">Each part goes to its own worker.</p>
         <div class="fr fr__split">
           <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
           <svg class="fr__wires" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 C30 50 30 10 60 10"/><path d="M0 50 L60 50"/><path d="M0 50 C30 50 30 90 60 90"/></svg>
@@ -516,6 +556,7 @@ html:not(.js) .card__chev { display: none; }
         </div>
       </li>
       <li class="frame">
+        <p class="frame__say">The workers run at the same time.</p>
         <div class="fr">
           <div class="fs__term">
             <div class="fs__head"><span class="fr__pc">Profile</span><span class="fs__who">Worker</span></div>
@@ -540,6 +581,7 @@ html:not(.js) .card__chev { display: none; }
         </div>
       </li>
       <li class="frame">
+        <p class="frame__say">The lead checks every result. One part goes back with a better brief.</p>
         <div class="fr fr__review">
           <div class="fs__node"><span class="fs__nodelbl">Lead</span></div>
           <div class="fr__stack">
@@ -550,6 +592,7 @@ html:not(.js) .card__chev { display: none; }
         </div>
       </li>
       <li class="frame">
+        <p class="frame__say">Done, and one part went back once.</p>
         <div class="fr">
           <div class="fs__face fr__report"><p class="fs__done">Done: 9 files changed, tests pass. One part went back once.</p></div>
           <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
@@ -558,6 +601,18 @@ html:not(.js) .card__chev { display: none; }
     </ol>
     <div class="film__live" hidden>
       <div class="film__stage" id="film-stage" aria-hidden="true">
+        <div class="fs__narr" data-k="narr">
+          <p class="fs__n"><span class="fs__nc">1 / 9</span><span class="fs__nt">You ask for a change.</span></p>
+          <p class="fs__n"><span class="fs__nc">2 / 9</span><span class="fs__nt">Claude offers to orchestrate it.</span></p>
+          <p class="fs__n"><span class="fs__nc">3 / 9</span><span class="fs__nt">One question first.</span></p>
+          <p class="fs__n"><span class="fs__nc">4 / 9</span><span class="fs__nt">A planner writes the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">5 / 9</span><span class="fs__nt">A second opinion checks the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">6 / 9</span><span class="fs__nt">Each part goes to its own worker.</span></p>
+          <p class="fs__n"><span class="fs__nc">7 / 9</span><span class="fs__nt">The workers run at the same time.</span></p>
+          <p class="fs__n"><span class="fs__nc">8 / 9</span><span class="fs__nt">The lead checks every result.</span></p>
+          <p class="fs__n"><span class="fs__nc">9 / 9</span><span class="fs__nt">Done, and one part went back once.</span></p>
+          <p class="fs__n"><span class="fs__nc">8 / 9</span><span class="fs__nt">One part goes back with a better brief.</span></p>
+        </div>
         <div class="fs__cam">
           <div class="fs__you">
             <span class="fs__zone">You</span>
@@ -573,13 +628,14 @@ html:not(.js) .card__chev { display: none; }
           <div class="fs__lead">
             <div class="fs__node" data-k="node"><span class="fs__ring" data-k="ring"></span><span class="fs__nodelbl">Lead</span></div>
             <div class="fs__inbox" data-k="inbox"><span class="fs__inl">Review</span>
-              <div class="fs__plancard" data-k="plan">
+              <div class="fs__plancard fs__plancard--s" data-k="plan">
                 <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span><span class="fs__cover"></span></span>
                 <span class="fs__pl"><span class="fs__plt">1 Profile</span><span class="fs__cover"></span></span>
                 <span class="fs__pl"><span class="fs__plt">2 Billing</span><span class="fs__cover"></span></span>
                 <span class="fs__pl fs__pl--note"><span class="fs__plt">test Billing on its own</span><span class="fs__cover"></span></span>
                 <span class="fs__pl"><span class="fs__plt">3 Notifications</span><span class="fs__cover"></span></span>
-                <svg class="fs__mk" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg>
+                <svg class="fs__mag" data-k="mag" viewBox="0 0 30 30" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M19 19 L27 27"/></svg>
+                <span class="fs__pstamp" data-k="pstamp">Plan checked</span>
               </div>
             </div>
           </div>
@@ -618,7 +674,8 @@ html:not(.js) .card__chev { display: none; }
           </div>
           <svg class="fs__wires" aria-hidden="true" focusable="false"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/><path class="fs__aux" pathLength="1"/><path class="fs__aux" pathLength="1"/></svg>
           <span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet"></span><span class="fs__packet fs__packet--aux"></span><span class="fs__packet fs__packet--aux"></span>
-          <span class="fs__pill" data-k="pill-plan">Planner</span><span class="fs__pill" data-k="pill-second">Second opinion</span>
+          <div class="fs__node fs__node--sm" data-k="planner"><span class="fs__nodelbl">Planner</span><span class="fs__nodesub">writes the plan</span></div>
+          <div class="fs__node fs__node--sm" data-k="second"><span class="fs__nodelbl">Second opinion</span><span class="fs__nodesub">checks the plan</span></div>
           <div class="fs__task" data-k="task">Add dark mode to all settings screens</div>
           <div class="fs__card"><span class="fs__cn">Profile</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></div>
           <div class="fs__card"><span class="fs__cn">Billing</span><span class="fs__ul"></span><svg class="fs__mk fs__mk--x" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg><svg class="fs__mk fs__mk--ok" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg><span class="fs__stamp">Better brief</span></div>
@@ -644,7 +701,8 @@ html:not(.js) .card__chev { display: none; }
     <ol class="visually-hidden">
       <li>You ask for dark mode on all settings screens, without a flag.</li>
       <li>Claude says the task touches about 9 files on 3 screens and offers to orchestrate it. You say yes. It asks one question first: follow the system theme? You say yes again.</li>
-      <li>The lead asks a planner for a plan and a second opinion to check it. The second opinion adds one note: test Billing on its own.</li>
+      <li>A planner writes the plan. The lead asks a planner for a plan with three parts: Profile, Billing and Notifications. The plan card is written line by line.</li>
+      <li>A second opinion checks the plan. The second opinion adds one note: test Billing on its own, and marks the plan as checked.</li>
       <li>The lead splits the task into three parts, Profile, Billing and Notifications, and sends each to its own worker.</li>
       <li>The three workers write their changes at the same time, each from its own detailed brief, while the lead stays small.</li>
       <li>The lead checks each result. Profile and Notifications pass. Billing goes back with a better brief, runs again and passes.</li>
@@ -659,48 +717,48 @@ html:not(.js) .card__chev { display: none; }
     <h2 id="small-h">And much more</h2>
     <div class="small">
       <article class="small__card">
-        <div class="small__art" aria-hidden="true"><span class="sa__stack"><span class="sa__chip">Which theme?</span><span class="sa__row"><span class="sa__chip sa__chip--on">System</span><span class="sa__chip">Dark</span></span></span></div>
         <h3><a href="#part-skill-clarify">Clarify</a></h3>
+        <div class="small__art" aria-hidden="true"><span class="sa__stack"><span class="sa__chip">Which theme?</span><span class="sa__row"><span class="sa__chip sa__chip--on">System</span><span class="sa__chip">Dark</span></span></span></div>
         <p>Open questions settled first.</p>
       </article>
       <article class="small__card">
-        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><path class="k" d="M4 14 H12 M8 10 V18"/><path d="M20 14 H124"/><path class="k" d="M4 36 H12"/><path d="M20 36 H98"/><path class="k" d="M4 58 H12 M8 54 V62"/><path d="M20 58 H136"/><path class="a w" d="M150 38 L163 52 L190 18"/><path class="k" d="M198 50 L203 56 L213 42"/></svg></div>
         <h3><a href="#part-orchestration">Reviews and a second opinion</a></h3>
+        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><path class="k" d="M4 14 H12 M8 10 V18"/><path d="M20 14 H124"/><path class="k" d="M4 36 H12"/><path d="M20 36 H98"/><path class="k" d="M4 58 H12 M8 54 V62"/><path d="M20 58 H136"/><path class="a w" d="M150 38 L163 52 L190 18"/><path class="k" d="M198 50 L203 56 L213 42"/></svg></div>
         <p>Big diffs and hard calls checked.</p>
       </article>
       <article class="small__card">
-        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><path d="M6 14 H112"/><path class="k" d="M6 34 H170"/><path class="a w" d="M6 43 H170"/><path d="M6 62 H92"/><circle class="k" cx="140" cy="34" r="13"/><path class="k" d="M150 44 L164 58"/></svg></div>
         <h3><a href="#part-skill-systematic-debugging">Systematic debugging</a></h3>
+        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><path d="M6 14 H112"/><path class="k" d="M6 34 H170"/><path class="a w" d="M6 43 H170"/><path d="M6 62 H92"/><circle class="k" cx="140" cy="34" r="13"/><path class="k" d="M150 44 L164 58"/></svg></div>
         <p>The cause before any fix.</p>
       </article>
       <article class="small__card">
-        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><path class="k" d="M110 3 V15 M104 10 L110 16 L116 10"/><path class="k" d="M110 69 V57 M104 62 L110 56 L116 62"/><rect x="40" y="22" width="140" height="28" rx="4"/><path class="t" d="M48 28 H150 M48 32 H128 M48 36 H162"/><path class="a w" d="M48 43 H172"/></svg></div>
         <h3><a href="#part-compact-recovery">Compaction recovery</a></h3>
+        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><path class="k" d="M110 3 V15 M104 10 L110 16 L116 10"/><path class="k" d="M110 69 V57 M104 62 L110 56 L116 62"/><rect x="40" y="22" width="140" height="28" rx="4"/><path class="t" d="M48 28 H150 M48 32 H128 M48 36 H162"/><path class="a w" d="M48 43 H172"/></svg></div>
         <p>Your exact words survive.</p>
       </article>
       <article class="small__card">
-        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><rect x="2" y="6" width="84" height="60" rx="4"/><path class="t" d="M10 18 H70 M10 28 H78 M10 38 H62 M10 48 H74 M10 58 H56"/><path class="k" d="M96 36 H122 M115 29 L123 36 L115 43"/><rect x="134" y="6" width="84" height="60" rx="4"/><rect class="a" x="146" y="20" width="60" height="32" rx="3"/><path class="k t" d="M154 31 H196 M154 41 H184"/></svg></div>
         <h3><a href="#part-handoff">Handoff</a></h3>
+        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><rect x="2" y="6" width="84" height="60" rx="4"/><path class="t" d="M10 18 H70 M10 28 H78 M10 38 H62 M10 48 H74 M10 58 H56"/><path class="k" d="M96 36 H122 M115 29 L123 36 L115 43"/><rect x="134" y="6" width="84" height="60" rx="4"/><rect class="a" x="146" y="20" width="60" height="32" rx="3"/><path class="k t" d="M154 31 H196 M154 41 H184"/></svg></div>
         <p>A big session moves to a fresh one.</p>
       </article>
       <article class="small__card">
-        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><rect x="2" y="14" width="64" height="44" rx="4"/><path class="t" d="M10 26 H48 M10 36 H56 M10 46 H40"/><rect x="154" y="14" width="64" height="44" rx="4"/><path class="t" d="M162 26 H200 M162 36 H208 M162 46 H192"/><path d="M66 36 H154" stroke-dasharray="4 4"/><rect class="a p" x="88" y="22" width="44" height="26" rx="8"/><path class="k t" d="M98 32 H122 M98 39 H114"/></svg></div>
         <h3><a href="#part-inbound-sessions">Sessions that talk</a></h3>
+        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><rect x="2" y="14" width="64" height="44" rx="4"/><path class="t" d="M10 26 H48 M10 36 H56 M10 46 H40"/><rect x="154" y="14" width="64" height="44" rx="4"/><path class="t" d="M162 26 H200 M162 36 H208 M162 46 H192"/><path d="M66 36 H154" stroke-dasharray="4 4"/><rect class="a p" x="88" y="22" width="44" height="26" rx="8"/><path class="k t" d="M98 32 H122 M98 39 H114"/></svg></div>
         <p>Your sessions message each other.</p>
       </article>
       <article class="small__card">
-        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><circle class="k" cx="28" cy="36" r="20"/><path class="k" d="M28 36 V22 M28 36 L38 42"/><rect class="k" x="84" y="12" width="132" height="48" rx="6"/><path class="a w" d="M100 36 L109 46 L126 26"/><text x="142" y="41">Done</text></svg></div>
         <h3><a href="#part-away-mode">Away mode</a></h3>
+        <div class="small__art" aria-hidden="true"><svg class="sa" width="220" height="72" viewBox="0 0 220 72" focusable="false"><circle class="k" cx="28" cy="36" r="20"/><path class="k" d="M28 36 V22 M28 36 L38 42"/><rect class="k" x="84" y="12" width="132" height="48" rx="6"/><path class="a w" d="M100 36 L109 46 L126 26"/><text x="142" y="41">Done</text></svg></div>
         <p>Leave, come back to finished work.</p>
       </article>
       <article class="small__card">
-        <div class="small__art" aria-hidden="true"><span class="sa__bar"><span class="sa__flag"><code>-p</code></span><span>plan the redesign</span></span></div>
         <h3><a href="#flags">Flags</a></h3>
+        <div class="small__art" aria-hidden="true"><span class="sa__bar"><span class="sa__flag"><code>-p</code></span><span>plan the redesign</span></span></div>
         <p>One flag steers one message.</p>
       </article>
       <article class="small__card">
-        <div class="small__art" aria-hidden="true"><span class="sa__status"><span class="sa__m">context<span class="sa__mt"><span class="sa__mf sa__mf--c"></span></span></span><span class="sa__m">usage<span class="sa__mt"><span class="sa__mf sa__mf--u"></span></span></span></span></div>
         <h3><a href="#part-status-line">Status line</a></h3>
+        <div class="small__art" aria-hidden="true"><span class="sa__status"><span class="sa__m">context<span class="sa__mt"><span class="sa__mf sa__mf--c"></span></span></span><span class="sa__m">usage<span class="sa__mt"><span class="sa__mf sa__mf--u"></span></span></span></span></div>
         <p>Context and usage, always in view.</p>
       </article>
     </div>
@@ -1429,7 +1487,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     you: q('.fs__you'), node: key('node'), ring: key('ring'), inbox: key('inbox'),
     caption: key('caption'), task: key('task'), report: key('report'), or: key('or'),
     mlead: key('mlead'), mwork: key('mwork'), flip: q('.fs__flip'),
-    plan: key('plan'), pillPlan: key('pill-plan'), pillSecond: key('pill-second'), inl: q('.fs__inl'),
+    plan: key('plan'), planner: key('planner'), second: key('second'), inl: q('.fs__inl'),
+    mag: key('mag'), pstamp: key('pstamp'), narr: key('narr'),
   };
   const terms = qa('.fs__term').map((term) => ({
     term,
@@ -1448,7 +1507,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   const wires = qa('.fs__wires path:not(.fs__aux)');
   const auxWires = qa('.fs__wires path.fs__aux');
   const planLines = qa('.fs__inbox .fs__pl').map((n) => n.querySelector('.fs__cover'));
-  const planTick = q('.fs__inbox .fs__mk path');
+  const narr = qa('.fs__n');
   const wireSvg = q('.fs__wires');
   const packets = qa('.fs__packet:not(.fs__packet--aux)');
   const auxPackets = qa('.fs__packet--aux');
@@ -1459,7 +1518,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     && Object.values(el).every(Boolean) && terms.length === 3 && cards.length === 3 && wires.length === 3 && packets.length === 3
     && terms.every((x) => x.slot && x.rail && x.lines.length === 4 && x.covers.length === 4)
     && marks.every((m) => m.ul && m.ok) && marks[1].x && marks[1].stamp
-    && auxWires.length === 2 && auxPackets.length === 2 && planLines.length === 5 && planLines.every(Boolean) && planTick;
+    && auxWires.length === 2 && auxPackets.length === 2 && planLines.length === 5 && planLines.every(Boolean) && narr.length === 10;
 
   const WORK = [3.0, 3.6, 2.4];
   const SECOND = 1.6;
@@ -1557,8 +1616,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const msgBox = where(el.msg);
       const termBoxes = terms.map((x) => where(x.term));
       const ib = where(el.inbox);
-      const pw = [el.pillPlan, el.pillSecond].map((p) => p.offsetWidth);
-      const ph = el.pillPlan.offsetHeight;
       const REST = Math.min(phone ? 0.8 : 0.9, (ib.w - 12) / cards[0].offsetWidth);
       const slots = terms.map((x) => where(x.slot));
       const cw = cards[0].offsetWidth;
@@ -1593,28 +1650,38 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         return [from, { x: from.x + m, y: from.y }, { x: to.x - m, y: to.y }, to];
       };
 
-      const nodeLeft = node.x - node.w / 2;
-      const ibTop = ib.y - ib.h / 2 - 4;
-      const stagger = pw[0] + pw[1] + 10 > ib.w + 16;
-      const pillAt = phone
-        ? [{ x: nodeLeft - 14 - pw[0] / 2, y: node.y - 24 }, { x: nodeLeft - 14 - pw[1] / 2, y: node.y + 24 }]
-        : [{ x: ib.x - ib.w / 2 - 8 + pw[0] / 2, y: ibTop }, { x: ib.x + ib.w / 2 + 8 - pw[1] / 2, y: ibTop - (stagger ? 28 : 0) }];
-      const auxPts = pillAt.map((p) => (phone
-        ? [{ x: node.x, y: node.y }, { x: node.x - 20, y: node.y }, { x: p.x + 20, y: p.y }, p]
+      const sm = where(el.planner);
+      const smR = sm.w / 2;
+      const subs = phone ? [{ x: node.x - 100, y: node.y - 49 }, { x: node.x - 100, y: node.y + 31 }]
+        : [{ x: node.x - 64, y: node.y + node.h / 2 + 10 + smR }, { x: node.x + 64, y: node.y + node.h / 2 + 10 + smR }];
+      const auxPts = subs.map((p) => (phone
+        ? [{ x: node.x, y: node.y }, { x: node.x - 24, y: node.y }, { x: p.x + 24, y: p.y }, p]
         : [{ x: node.x, y: node.y }, { x: node.x, y: (node.y + p.y) / 2 }, { x: p.x, y: (node.y + p.y) / 2 }, p]));
       auxPts.forEach((p, i) => auxWires[i].setAttribute('d', pathData(p)));
+      const pc = where(el.plan);
+      const planOut = { x: subs[0].x - pc.x, y: subs[0].y - pc.y };
+      const planIn = { x: node.x - pc.x, y: node.y - pc.y };
+      const slide = phone ? 0 : 24;
+      const magAt = [0, 1, 2].map((k) => {
+        const pl = planLines[k].parentNode;
+        return { x: pl.offsetLeft + Math.max(20, Math.min(pl.offsetWidth * 0.55, 80)) - 12, y: pl.offsetTop + pl.offsetHeight / 2 - 12 };
+      });
 
       const camFull = { scale: 1 };
       const camPush = { scale: 1.02 };
 
       const t = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: 'power2.out' } });
-      const chrome = [cam, meter];
+      const chrome = [cam, meter, el.narr];
       const allMarks = marks.flatMap((m) => [m.ok, m.x].filter(Boolean));
       const covers = terms.flatMap((x) => x.covers);
       const rails = terms.map((x) => x.rail);
       const lines = terms.flatMap((x) => x.lines);
 
       const draw = (path, start, dur, ease = 'power1.out') => t.set(path, { opacity: 1 }, start).to(path, { strokeDashoffset: 0, duration: dur, ease }, start);
+      const say = (k, from, to) => {
+        t.fromTo(narr[k], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power1.out', immediateRender: false }, from);
+        if (to !== undefined) t.to(narr[k], { opacity: 0, y: -6, duration: 0.3, ease: 'power1.in' }, to);
+      };
       const press = (chip, start) => {
         const fill = chip.querySelector('.fs__fill');
         t.to(chip, { scale: 0.92, duration: 0.08, ease: 'power1.in' }, start)
@@ -1632,12 +1699,14 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set(el.ask, { opacity: 0, x: -24 }, 0)
         .set(stage.querySelectorAll('.fs__fill'), { opacity: 0 }, 0)
         .set(el.node, { opacity: 0.45 }, 0)
-        .set(el.plan, { opacity: 0, scale: 0.96 }, 0)
+        .set(el.plan, { opacity: 0, scale: 0.6, x: planOut.x, y: planOut.y }, 0)
         .set(planLines, { scaleX: 1, transformOrigin: '100% 50%' }, 0)
-        .set(planTick, { opacity: 0, strokeDashoffset: 1 }, 0)
-        .set([el.pillPlan, el.pillSecond], { opacity: 0, scale: 0.6 }, 0)
-        .set(el.pillPlan, topLeft(pillAt[0], pw[0], ph), 0)
-        .set(el.pillSecond, topLeft(pillAt[1], pw[1], ph), 0)
+        .set(el.mag, { opacity: 0, ...magAt[0] }, 0)
+        .set(el.pstamp, { opacity: 0, scale: 1, rotation: -6 }, 0)
+        .set([el.planner, el.second], { opacity: 0, scale: 0.6 }, 0)
+        .set(el.planner, topLeft(subs[0], sm.w, sm.h), 0)
+        .set(el.second, topLeft(subs[1], sm.w, sm.h), 0)
+        .set(narr, { opacity: 0, y: 6 }, 0)
         .set(auxWires, { opacity: 0, strokeDashoffset: 1 }, 0)
         .set(auxPackets, { opacity: 0, ...topLeft(node, 10, 10) }, 0)
         .set(el.inl, { opacity: 1 }, 0)
@@ -1662,6 +1731,9 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set(el.or, { opacity: 0, x: reportTL.x, y: orY + 8 }, 0);
 
       t.to(chrome, { opacity: 1, duration: 0.3, ease: 'none' }, 0);
+      say(0, 0.3, 2.2);
+      say(1, 2.2, 3.65);
+      say(2, 3.65, 4.9);
       const typeAt = 0.5;
       const step = 1.4 / chars.length;
       t.to(el.msg, { opacity: 1, scale: 1, duration: 0.4 }, 0.25)
@@ -1681,28 +1753,43 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       t.set(el.caret, { opacity: 0 }, 4.7);
       if (!phone) t.to(cam, { ...camFull, duration: 1.0, ease: EIO }, 4.9);
 
-      const P = 4.1;
-      const pill = (p, at0) => t.to(p, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at0);
+      const P = 7.1;
+      say(3, 4.9, 8.3);
+      say(4, 8.3, 5.1 + P);
+      const pop = (n, at0) => t.to(n, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at0);
       const link = (i, wireAt, packetAt) => {
         draw(auxWires[i], wireAt, 0.4, 'power1.inOut');
         t.set(auxPackets[i], { opacity: 1 }, packetAt)
           .to(auxPackets[i], { motionPath: flight(auxPts[i], 10, 10), duration: 0.45, ease: 'power1.inOut' }, packetAt)
           .set(auxPackets[i], { opacity: 0 }, packetAt + 0.45);
       };
+      const dim = [el.you, ...terms.map((x) => x.term)];
       t.fromTo(el.ring, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: 'power1.out', immediateRender: false }, 4.95)
         .to(el.node, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 4.95)
-        .to(el.mlead, { scaleX: 0.12, duration: 4, ease: 'none' }, 4.9);
-      pill(el.pillPlan, 5.0);
-      link(0, 5.15, 5.3);
-      t.to(el.inl, { opacity: 0, duration: 0.2 }, 5.55)
-        .to(el.plan, { opacity: 1, scale: 1, duration: 0.3 }, 5.6);
-      [0, 1, 2, 4].forEach((k, n) => t.to(planLines[k], { scaleX: 0, duration: 0.22, ease: 'none' }, 5.85 + n * 0.25));
-      pill(el.pillSecond, 6.9);
-      link(1, 7.05, 7.2);
-      t.to(planLines[3], { scaleX: 0, duration: 0.5, ease: 'none' }, 7.7);
-      draw(planTick, 8.25, 0.3);
-      t.to([el.plan, el.pillPlan, el.pillSecond, ...auxWires], { opacity: 0, duration: 0.4 }, 8.7)
-        .to(el.inl, { opacity: 1, duration: 0.25 }, 9.0);
+        .to(el.mlead, { scaleX: 0.12, duration: 7, ease: 'none' }, 4.9)
+        .to(dim, { opacity: 0.35, duration: 0.4 }, 4.9);
+      pop(el.planner, 5.15);
+      link(0, 5.35, 5.5);
+      t.to(el.inl, { opacity: 0, duration: 0.2 }, 6.0)
+        .to(el.plan, { opacity: 1, scale: 1, x: 0, y: 0, duration: 0.6, ease: EIO }, 6.1);
+      [0, 1, 2, 4].forEach((k, n) => t.to(planLines[k], { scaleX: 0, duration: 0.28, ease: 'none' }, 6.8 + n * 0.3));
+      t.to([el.planner, auxWires[0]], { opacity: 0.3, duration: 0.3 }, 8.1);
+      pop(el.second, 8.3);
+      link(1, 8.5, 8.65);
+      t.to(el.plan, { x: slide, duration: 0.4, ease: EIO }, 9.2)
+        .to(el.mag, { opacity: 1, duration: 0.15 }, 9.6)
+        .to(el.mag, { ...magAt[1], duration: 0.3, ease: EIO }, 9.9)
+        .to(el.mag, { ...magAt[2], duration: 0.3, ease: EIO }, 10.2)
+        .to(planLines[3], { scaleX: 0, duration: 0.45, ease: 'none' }, 10.5)
+        .to(el.mag, { opacity: 0, duration: 0.2 }, 11.0)
+        .fromTo(el.pstamp, { opacity: 0, scale: 1.4, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.25, ease: 'power3.in', immediateRender: false }, 11.05)
+        .to([el.second, auxWires[1]], { opacity: 0.3, duration: 0.3 }, 11.2)
+        .to(el.plan, { x: planIn.x, y: planIn.y, scale: 0.3, opacity: 0, duration: 0.5, ease: EIO }, 11.55)
+        .to(el.node, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 11.95)
+        .to([el.planner, el.second, ...auxWires], { opacity: 0, duration: 0.4 }, 11.6)
+        .to(dim.slice(0, 1), { opacity: 1, duration: 0.4 }, 11.65)
+        .to(dim.slice(1), { opacity: 0.45, duration: 0.4 }, 11.65)
+        .to(el.inl, { opacity: 1, duration: 0.25 }, 11.9);
       const liftY = topLeft(msgBox, tw, th).y - 10;
       const lifted = { x: topLeft(msgBox, tw, th).x, y: liftY };
       const landTask = topLeft(node, tw, th);
@@ -1739,6 +1826,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       t.to(el.caption, { opacity: 1, duration: 0.4 }, 8.0 + P)
         .to(el.mwork, { scaleX: 0.85, duration: 3.6, ease: 'none' }, w0);
       const done = WORK.map((d) => w0 + d);
+      say(5, 5.1 + P, w0);
+      say(6, w0, done[2]);
       const report = (i, d) => {
         t.set(packets[i], { opacity: 1 }, d)
           .to(packets[i], { motionPath: flight(back(i), 10, 10), duration: 0.45, ease: 'power1.inOut' }, d)
@@ -1758,6 +1847,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       draw(marks[0].ok, land[0] + 0.4, 0.35);
 
       const b = land[1] + 0.05;
+      say(7, done[2], b + 0.7);
       sweep(1, b);
       t.to(marks[1].ul, { opacity: 0, duration: 0.15 }, b + 0.35);
       draw(marks[1].x, b + 0.35, 0.3);
@@ -1773,6 +1863,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .to(cards[1], { motionPath: flight(returnPath(1), cw, ch), duration: 0.9, ease: EIO }, fly)
         .to(cards[1], { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, fly + 0.8);
       const back1 = fly + 0.9;
+      say(9, b + 0.7, back1);
 
       sweep(2, fly);
       draw(marks[2].ok, fly + 0.35, 0.35);
@@ -1794,6 +1885,8 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       draw(marks[1].ok, land1 + 0.4, 0.35);
       t.to(marks[1].stamp, { opacity: 0, duration: 0.25 }, land1 + 0.4);
       const finale = land1 + 0.1;
+      say(7, back1, finale);
+      say(8, finale);
       if (!phone) t.to(cam, { ...camFull, duration: 0.9, ease: EIO }, finale);
       const fold = finale + (phone ? 0.2 : 0.9);
       cards.forEach((c, i) => {
