@@ -310,6 +310,44 @@ test('the plan has a confirm list: a header, one line per part, a footer, no das
   assert.equal(j.confirm.some(dash), false);
 });
 
+test('the confirm list leaves out a part whose settings the person keeps, and the count matches', () => {
+  const dir = fresh();
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ env: { PYTHONUTF8: '0' } }, null, 2));
+  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  assert.ok(ids(j).includes('setting-utf8'));
+  assert.equal(j.confirm[0], 'Core + recommended installs these 4 parts:');
+  assert.equal(j.confirm.length, 6);
+  assert.equal(j.confirm.some((l) => l.includes('setting-utf8') || l.includes('Part setting-utf8')), false);
+  const lines = j.confirm.filter((l) => l.startsWith('- '));
+  assert.equal(lines.length, 4);
+  const applied = ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  assert.equal(applied.parts.length, 4);
+  const again = ok(cli(fresh(), ['install', '--choice', 'core-recommended', '--accept-settings', '/env', '--plan']));
+  assert.equal(again.confirm[0], 'Core + recommended installs these 5 parts:');
+});
+
+test('the confirm list of the real catalog names every part of core + recommended and has no dashes', () => {
+  const real = createEnv({ questions: true });
+  try {
+    fs.cpSync(path.join(PROJECT, 'catalog'), path.join(real.owner, 'catalog'), { recursive: true });
+    fs.cpSync(path.join(PROJECT, 'payload'), path.join(real.owner, 'payload'), { recursive: true });
+    real.write('CHANGES.md', fs.readFileSync(path.join(PROJECT, 'CHANGES.md'), 'utf8'));
+    real.fakeSet({ version: '2.1.400 (Claude Code)' });
+    const repo = real.cloneAt(real.release('real catalog', 'v2026.12.13.1'));
+    const dir = path.join(real.root, 'cfg-real');
+    fs.mkdirSync(dir, { recursive: true });
+    const r = runCli(real, ['install', '--choice', 'core-recommended', '--plan', '--repo', repo, '--no-fetch'], { dir });
+    assert.equal(r.status, 0, `${r.text}\n${r.stderr}`);
+    const want = process.platform === 'win32' ? 17 : 16;
+    const confirm = r.json.confirm;
+    assert.equal(confirm[0], `Core + recommended installs these ${want} parts:`);
+    assert.equal(confirm.filter((l) => l.startsWith('- ')).length, want);
+    assert.equal(confirm.some(dash), false);
+  } finally {
+    real.cleanup();
+  }
+});
+
 test('the confirm list names the choice and leaves out a skipped part', () => {
   const dir = fresh();
   const only = ok(cli(dir, ['install', '--choice', 'core-only', '--plan']));

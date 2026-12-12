@@ -110,8 +110,8 @@ test('removing the part puts both old values back and the plan names it', () => 
   seed(dir, BIG);
   ok(cli(F, dir, [...INSTALL, '--compact', 'auto']));
   const text = plain(F, dir, ['uninstall', '--parts', 'compact-window', '--plan']);
-  assert.ok(text.includes('Compaction window: back to your earlier 900000'), text);
-  assert.ok(text.includes('Compaction window: back to your earlier 1000000'), text);
+  assert.ok(text.includes('Compaction window: back to your earlier 900K'), text);
+  assert.ok(text.includes('Compaction window: back to your earlier 1M'), text);
   ok(cli(F, dir, ['uninstall', '--parts', 'compact-window']));
   assert.deepEqual(settings(dir), BIG);
 });
@@ -157,7 +157,17 @@ test('update --compact auto applies even when nothing else changed', () => {
   assert.equal(settings(dir).modelSettings[MODEL].autoCompactWindow, 'auto');
 });
 
-const legacy = (value) => {
+test('update --plan with a saved large window and nothing else to do is not nothing_to_do', () => {
+  const dir = fresh(F);
+  ok(cli(F, dir, INSTALL));
+  seed(dir, { modelSettings: { [MODEL]: { autoCompactWindow: 1000000 } } });
+  const plan = ok(cli(F, dir, ['update', '--plan']));
+  assert.deepEqual(plan.compact_check.large, [{ pointer: win(MODEL), value: 1000000 }]);
+  assert.notEqual(plan.nothing_to_do, true);
+  assert.equal(ok(cli(F, dir, ['update'])).nothing_to_do, true);
+});
+
+const legacy = (value, before) => {
   const e = createEnv({ questions: true });
   fleet.push(e);
   e.putPart(entryV2('core', { always_on: 'payload/core/core.md' }), CORE_FILES);
@@ -165,7 +175,8 @@ const legacy = (value) => {
   const old = e.cloneAt(e.release('old', 'v2026.12.13.1'));
   const f = { e, clone: old };
   const dir = fresh(f);
-  ok(cli(f, dir, [...INSTALL, '--values', `AUTO_COMPACT_WINDOW=${value}`]));
+  if (before !== undefined) seed(dir, { autoCompactWindow: before });
+  ok(cli(f, dir, [...INSTALL, '--values', `AUTO_COMPACT_WINDOW=${value}`, ...(before === undefined ? [] : ['--accept-settings', TOP])]));
   e.putPart(entryV2('compact-window', { level: 'recommended' }));
   e.cloneAt(e.release('new', 'v2026.12.13.2'));
   return { f, dir };
@@ -181,6 +192,40 @@ test('migration: an old fixed 400000 window goes back to Claude auto on update',
   assert.equal('autoCompactWindow' in settings(dir), false);
   assert.equal(stateOf(f, dir).settings[TOP], undefined);
   assert.ok(j.result.settings_reverted.includes(TOP));
+});
+
+test('migration: an old fixed 400000 over an earlier large window says the earlier size comes back', () => {
+  const { f, dir } = legacy(400000, 600000);
+  assert.equal(settings(dir).autoCompactWindow, 400000);
+  assert.equal(stateOf(f, dir).settings[TOP].prev, 600000);
+  const plan = ok(cli(f, dir, ['update', '--plan']));
+  assert.ok(plan.summary.includes('Compaction window: the old fixed 400K goes and your earlier 600K comes back; the next update asks about it.'), plan.summary.join('\n'));
+  assert.equal(plan.summary.some((l) => l.includes('back to Claude Code')), false);
+  ok(cli(f, dir, ['update']));
+  assert.equal(settings(dir).autoCompactWindow, 600000);
+});
+
+test('--only without compact-window leaves the legacy revert and the compact choice alone', () => {
+  const { f, dir } = legacy(400000);
+  const plan = ok(cli(f, dir, ['update', '--plan', '--only', 'core']));
+  assert.equal(plan.summary.some((l) => l.includes('Compaction window')), false);
+  ok(cli(f, dir, ['update', '--only', 'core']));
+  assert.equal(settings(dir).autoCompactWindow, 400000);
+  const big = legacy(600000);
+  const p2 = ok(cli(big.f, big.dir, ['update', '--plan', '--only', 'core']));
+  assert.equal('compact_check' in p2, false);
+  ok(cli(big.f, big.dir, ['update', '--only', 'core', '--compact', 'auto']));
+  assert.equal(settings(big.dir).autoCompactWindow, 600000);
+});
+
+test('--compact auto over an old record of the part restores the value the file held before the edit', () => {
+  const { f, dir } = legacy(600000);
+  assert.equal(stateOf(f, dir).settings[TOP].value, 600000);
+  ok(cli(f, dir, ['update', '--compact', 'auto']));
+  assert.equal('autoCompactWindow' in settings(dir), false);
+  assert.equal(stateOf(f, dir).settings[TOP].prev, 600000);
+  ok(cli(f, dir, ['uninstall', '--parts', 'compact-window']));
+  assert.equal(settings(dir).autoCompactWindow, 600000);
 });
 
 test('migration: a window the person chose below 400000 stays', () => {

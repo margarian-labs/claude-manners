@@ -8,7 +8,7 @@
   "card": {
     "what": "Lets your other Claude sessions on this PC send messages into this one (one setting, crossSessionInbound).",
     "when": "When you run several sessions at once and want them to hand work or notices to each other, as a handoff does.",
-    "gain": "A handoff can go straight into a running session on this PC. Only sessions on this PC can reach it.",
+    "gain": "A handoff can go straight into a running session on this PC. Sessions that skip permission prompts take these messages without asking you.",
     "cost": {
       "tokens_always_on": {
         "value": 53,

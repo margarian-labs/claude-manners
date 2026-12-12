@@ -95,8 +95,9 @@ const sentence = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
 function tokenText(t, label, when) {
   if (t?.value == null) return `${label} not measured`;
-  if (t.value === 0) return `no tokens ${when}`;
-  return `about ${num(t.value)} tokens ${when}`;
+  const est = String(t.how ?? '').startsWith('estimated');
+  if (t.value === 0) return `nothing ${when}`;
+  return `about ${num(t.value)} tokens ${when}${est ? ' (estimated)' : ''}`;
 }
 
 export function partCard(e) {

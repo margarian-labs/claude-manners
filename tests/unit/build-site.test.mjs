@@ -187,7 +187,7 @@ test('model carries measured tokens and the card cost into the page data', async
     assert.equal(m.parts[0].tokens_always_on, 1200);
     assert.equal(m.parts[0].tokens_on_use, 300);
     assert.deepEqual(m.parts[0].use_cases, ['You say: go.']);
-    assert.ok(m.parts[0].cost.startsWith('about 1,200 tokens in every session, about 300 tokens when it is used.'));
+    assert.ok(m.parts[0].cost.startsWith('about 1,200 tokens in every session, about 300 tokens when it is used (estimated).'));
     assert.equal(m.stats['tokens-recommended'], 1200);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
@@ -374,7 +374,35 @@ test('packHtml groups the parts: always installed, recommended, on by default', 
   assert.ok(at('part-a1') < at('part-c3'));
   assert.equal((html.match(/class="pack__item"/g) ?? []).length, 5);
   assert.ok(html.includes('you get these 5 parts.'));
-  assert.ok(html.includes('href="#choices">1 choices</a>'));
+  assert.ok(html.includes('href="#choices">1 choice</a>'));
+  assert.ok(!html.includes('1 choices'));
+});
+
+test('packHtml lists and counts a default-on part whose group is not a question, without a link', () => {
+  const html = packHtml(mdl([
+    ppart({ id: 'a1', title: 'Rec', level: 'recommended' }),
+    ppart({ id: 'o5', title: 'Outside <o>', level: 'optional', default_ticked: true, group: 'outside' }),
+    ppart({ id: 'o6', title: 'Outside off', level: 'optional', group: 'outside' }),
+  ]));
+  assert.ok(html.indexOf('>On by default<') < html.indexOf('Outside &lt;o&gt;'));
+  assert.ok(html.includes('<span class="pack__name">Outside &lt;o&gt;</span>') && !html.includes('href="#part-o5"'));
+  assert.ok(!html.includes('Outside off'));
+  assert.ok(html.includes('you get these 2 parts.'));
+});
+
+test('packHtml says nothing in every session for a zero-cost part and keeps null as not measured', () => {
+  const html = packHtml(mdl([
+    ppart({ id: 'z1', level: 'recommended', tokens_always_on: 0 }),
+    ppart({ id: 'n1', level: 'recommended', tokens_always_on: null }),
+  ]));
+  assert.ok(html.includes('nothing in every session'));
+  assert.ok(!html.includes('~0 tokens'));
+  assert.ok(html.includes('token cost not measured yet'));
+});
+
+test('the guide script still handles the tab roles and keys', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'owner/site/guide.js'), 'utf8');
+  for (const word of ['role', 'aria-selected', 'ArrowRight', 'ArrowLeft', 'Home', 'End']) assert.ok(src.includes(word), word);
 });
 
 test('packHtml marks Windows-only parts and counts them apart', () => {

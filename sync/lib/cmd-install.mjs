@@ -2,7 +2,7 @@ import { PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
 import { cardBlock, cardList, choicePreview, previewCard, unifiedDiff } from './display.mjs';
-import { COMPACT, applyCompactChoice, compactForPlan, legacyWindow } from './compact.mjs';
+import { AUTO_TOKENS, COMPACT, applyCompactChoice, compactForPlan, legacyWindow, sizeText } from './compact.mjs';
 import { renderEntry } from './entry.mjs';
 import { findCollisions, revertEntry } from './install.mjs';
 import { ENTRY_POINT, GUEST } from './layout.mjs';
@@ -400,8 +400,11 @@ export function cmdInstall(b) {
     const steps = stepsFor(b, items, x);
     const summary = installSummary({ b, items, set, skipped, settings, steps, cat, x });
     const pitches = pitchesAt(b.repo, head);
+    const shadowSet = { ...set, ids: new Map(set.ids) };
+    const shadowSkipped = [];
+    undeclined(b, head, cat, new Set(chosen), shadowSet, shadowSkipped, x, items);
     const short_summary = shortSummary({ b, head, items, set, skipped, steps, cat, pitches });
-    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, confirm: confirmList({ choice, set, skipped, cat, pitches }), ...(compact && { compact_check: compact }), files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
+    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, confirm: confirmList({ choice, set: shadowSet, skipped: [...skipped, ...shadowSkipped], cat, pitches }), ...(compact && { compact_check: compact }), files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
   }
   if (questions.length) return ask(questions);
   const { run, res } = execute(b, head, items, x, { answers });
@@ -507,8 +510,9 @@ export function cmdUpdate(b) {
   const chosen = new Set([...set.ids.keys()].filter((id) => isIn(b, id) || fresh.has(id)));
   oneOfGuard(qs, chosen);
   const compactAnswer = compactModeOf(a);
-  const compact = compactForPlan(b, set.ids.has(COMPACT));
-  const legacy = legacyWindow(b);
+  const inOnly = !only.length || only.includes(COMPACT);
+  const compact = inOnly ? compactForPlan(b, set.ids.has(COMPACT)) : null;
+  const legacy = inOnly ? legacyWindow(b) : null;
   const badOnly = only.filter((id) => !set.ids.has(id));
   if (badOnly.length) throw new Error(`--only names part(s) that are not in this update: ${badOnly.join(', ')}`);
   const asks = valueQuestions([...fresh].map((id) => cat.get(id)), x);
@@ -532,7 +536,7 @@ export function cmdUpdate(b) {
   const open = (id) => !isIn(b, id) && !set.unmet(id).length && !skipped.some((s) => s.part === id);
   const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && open(id));
   const newParts = sorted(cat).filter((id) => open(id) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
-  const idle = items.every((it) => it.noop) && b.state.repo.commit === head && !fresh.size && !legacy && !(compact && compactAnswer);
+  const idle = items.every((it) => it.noop) && b.state.repo.commit === head && !fresh.size && !legacy && !(compact && (compactAnswer || dry));
   const steps = stepsFor(b, items, x, new Set(fresh));
   const warns = [...warnings, ...set.warnings, ...items.flatMap((it) => it.plan.warnings)];
   const common = { command: 'update', head, tag, from_tag: b.state.repo.tag, engine_update: false, changes, new_parts: newParts, retired, skipped, unavailable: set.unavailable, added_needed: set.added };
@@ -540,7 +544,7 @@ export function cmdUpdate(b) {
   const lines = [];
   if (changes.length) lines.push('What is new in this release:', ...changesSummary(changes));
   else if (!tag) lines.push('This version has no release tag, so there is no change list.');
-  if (legacy) lines.push("Compaction window: back to Claude Code's auto (400K today).");
+  if (legacy) lines.push(typeof legacy.prev === 'number' && legacy.prev > AUTO_TOKENS ? `Compaction window: the old fixed ${sizeText(AUTO_TOKENS)} goes and your earlier ${sizeText(legacy.prev)} comes back; the next update asks about it.` : "Compaction window: back to Claude Code's auto (400K today).");
   lines.push(...settingLines(settings), ...declinedLines(b, items, x), ...confirmLines(items));
   if (rules.length) lines.push(`Rule and skill text that changes: ${rules.join(', ')}.`);
   if (files.length) lines.push(`${files.length} file change${files.length === 1 ? '' : 's'} in total.`);

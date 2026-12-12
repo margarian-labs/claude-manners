@@ -240,7 +240,7 @@ const forWindows = (p) => (p.needs_raw ?? []).includes('windows');
 function packItem(p, href) {
   const name = href ? `<a class="pack__name" href="${href}">${esc(p.title)}</a>` : `<span class="pack__name">${esc(p.title)}</span>`;
   const os = forWindows(p) ? '<span class="pack__os"> (Windows only)</span>' : '';
-  const tokens = p.tokens_always_on == null ? NOT_MEASURED : `~${num(p.tokens_always_on)} tokens per session (estimated)`;
+  const tokens = p.tokens_always_on == null ? NOT_MEASURED : p.tokens_always_on === 0 ? 'nothing in every session' : `~${num(p.tokens_always_on)} tokens per session (estimated)`;
   return [
     '<li class="pack__item">',
     `<div class="pack__main">${name}${os}<span class="pack__pitch">${rich(p.pitch || p.card?.what || '')}</span></div>`,
@@ -254,8 +254,9 @@ export function packHtml(m) {
   const shown = new Set(m.questions.map((q) => q.id));
   const inOrder = m.questions.flatMap((q) => m.parts.filter((p) => p.group === q.id));
   const core = [...m.parts.filter((p) => p.level === 'core'), ...hidden.filter((p) => p.level === 'core')];
-  const recommended = inOrder.filter((p) => p.level === 'recommended');
-  const onByDefault = inOrder.filter((p) => p.level === 'optional' && p.default_ticked);
+  const ordered = [...inOrder, ...m.parts.filter((p) => !shown.has(p.group)), ...hidden.filter((p) => !inOrder.includes(p))];
+  const recommended = ordered.filter((p) => p.level === 'recommended');
+  const onByDefault = ordered.filter((p) => p.level === 'optional' && p.default_ticked);
   const all = [...core, ...recommended, ...onByDefault];
   const href = (p) => (hidden.includes(p) ? null : p.level === 'core' ? '#always-on' : shown.has(p.group) ? `#part-${esc(p.id)}` : null);
   const group = (title, list) => (list.length ? [`<h3 class="pack__group">${title}</h3>`, '<ul class="pack__list">', ...list.map((p) => packItem(p, href(p))), '</ul>'] : []);
@@ -270,7 +271,7 @@ export function packHtml(m) {
     ...group('Recommended', recommended),
     ...group('On by default', onByDefault),
     measured.length ? `<p class="pack__total">Together: about ${num(measured.reduce((s, p) => s + p.tokens_always_on, 0))} tokens in every session (estimated).</p>` : '',
-    `<p class="pack__more">Everything else is optional: see the <a href="#choices">${m.questions.length} choices</a> below.</p>`,
+    `<p class="pack__more">Everything else is optional: see the <a href="#choices">${count(m.questions.length, 'choice', 'choices')}</a> below.</p>`,
     '</div>',
   ].filter(Boolean).join('\n');
 }

@@ -51,7 +51,10 @@ export function compactCheck(cfg, state, { env = process.env, cwd = process.cwd(
   };
   fromEnv(env.CLAUDE_CODE_AUTO_COMPACT_WINDOW, 'the CLAUDE_CODE_AUTO_COMPACT_WINDOW environment variable');
   fromEnv(isObj(user.env) ? user.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW : undefined, 'the env section of your settings.json');
+  const userFile = path.resolve(cfg, 'settings.json');
+  const sameFile = (p) => (process.platform === 'win32' ? path.resolve(p).toLowerCase() === userFile.toLowerCase() : path.resolve(p) === userFile);
   for (const [file, source] of [[path.join(cwd, '.claude', 'settings.json'), 'the .claude/settings.json of this project'], [managedPath, 'the managed settings file']]) {
+    if (sameFile(file)) continue;
     const doc = docAt(file);
     for (const w of windowsIn(doc)) reported.push({ source, value: w.value, tokens: w.value });
     fromEnv(isObj(doc.env) ? doc.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW : undefined, source);
@@ -73,6 +76,8 @@ export function legacyWindow(b) {
   return docAt(path.join(b.cfg, 'settings.json')).autoCompactWindow === AUTO_TOKENS ? rec : null;
 }
 
+export const sizeText = (n) => (n >= 1e6 && n % 1e6 === 0 ? `${n / 1e6}M` : `${Math.round(n / 1000)}K`);
+
 export const isCompactRestore = (entry) => entry.pointer.endsWith('/autoCompactWindow') && (entry.value === 'auto' || entry.value?.$absent === true);
 
 export function applyCompactChoice(b, run, mode, large, res) {
@@ -88,10 +93,13 @@ export function applyCompactChoice(b, run, mode, large, res) {
   const backupAbs = fs.existsSync(sp) ? backupFile(runDir, sp, cfg) : null;
   journal(runDir, { ev: 'settings-begin', part: COMPACT, src: 'compact-check', existed: !!backupAbs, backup: backupAbs ? relInside(cfg, backupAbs) : null, hashBefore: hashFile(sp) });
   const out = merge.applyEdits(sp, large.map((w) => ({ pointer: w.pointer, value: w.pointer === TOP ? undefined : 'auto' })));
-  for (const w of out.written) recordSetting(state, w, COMPACT, run.id);
+  for (const w of out.written) {
+    recordSetting(state, w, COMPACT, run.id);
+    state.settings[settingKey(w)].prev = w.prev;
+  }
   journal(runDir, { ev: 'settings-end', part: COMPACT, hashAfter: hashFile(sp), written: out.written.map(settingKey) });
   res.settings_written.push(...out.written.map((w) => w.pointer));
   save(state, cfg);
 }
 
-export const compactRestoreLine = (entry) => `Compaction window: back to ${entry.prev?.$absent === true ? "Claude Code's auto" : `your earlier ${JSON.stringify(entry.prev)}`} (setting ${entry.pointer})`;
+export const compactRestoreLine = (entry) => `Compaction window: back to ${entry.prev?.$absent === true ? "Claude Code's auto" : `your earlier ${typeof entry.prev === 'number' ? sizeText(entry.prev) : JSON.stringify(entry.prev)}`} (setting ${entry.pointer})`;

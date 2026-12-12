@@ -66,7 +66,7 @@ test('partCard: the full card with measured numbers, installs, network and proje
     'What it is: Asks the open questions first.',
     'When: Before a large task.',
     'Gain: Fewer wrong turns.',
-    'Cost: about 188 tokens in every session, about 1,225 tokens when it is used. Disk: About 40 KB. Needs installed: Python, ffmpeg. Network: Downloads a model. Writes to projects: DESIGN.md.',
+    'Cost: about 188 tokens in every session (estimated), about 1,225 tokens when it is used. Disk: About 40 KB. Needs installed: Python, ffmpeg. Network: Downloads a model. Writes to projects: DESIGN.md.',
     'Example: You say: build a login page.',
   ].join('\n'));
 });
@@ -80,9 +80,9 @@ test('partCard: not measured values are said so, none and empty lists are left o
 
 test('partCard: zero tokens read as no tokens, one measured side can sit next to an unmeasured one', () => {
   const zero = withCard({ cost: cost({ tokens_always_on: { value: 0, how: 'estimated chars/4' }, tokens_on_use: { value: 0, how: 'estimated chars/4' } }) });
-  assert.ok(lineOf(partCard(zero), 'Cost').startsWith('Cost: no tokens in every session, no tokens when it is used. '));
+  assert.ok(lineOf(partCard(zero), 'Cost').startsWith('Cost: nothing in every session, nothing when it is used. '));
   const mixed = withCard({ cost: cost({ tokens_always_on: { value: 882, how: 'estimated chars/2.6' } }) });
-  assert.ok(lineOf(partCard(mixed), 'Cost').startsWith('Cost: about 882 tokens in every session, cost when used not measured. '));
+  assert.ok(lineOf(partCard(mixed), 'Cost').startsWith('Cost: about 882 tokens in every session (estimated), cost when used not measured. '));
 });
 
 test('partCard never writes an em or en dash and has no trailing newline', () => {

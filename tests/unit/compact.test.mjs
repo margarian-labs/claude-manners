@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { AUTO_TOKENS, compactCheck, compactRestoreLine, legacyWindow, managedFile, parseWindow, windowsIn } from '../../sync/lib/compact.mjs';
+import { AUTO_TOKENS, compactCheck, compactRestoreLine, legacyWindow, managedFile, parseWindow, sizeText, windowsIn } from '../../sync/lib/compact.mjs';
 
 const roots = [];
 const tmp = () => {
@@ -94,6 +94,24 @@ test('project and managed settings are reported with their value and left alone'
   assert.equal(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'), before);
 });
 
+test('a project or managed file that is the user settings file is not reported twice', () => {
+  const dir = tmp();
+  const cfg = path.join(dir, '.claude');
+  put(cfg, 'settings.json', { autoCompactWindow: 900000, env: { [WINDOW_ENV]: '2M' } });
+  const c = compactCheck(cfg, { values: {} }, { env: {}, cwd: dir, managedPath: path.join(cfg, 'settings.json') });
+  assert.deepEqual(c.large, [{ pointer: TOP, value: 900000 }]);
+  assert.deepEqual(c.reported.map((r) => r.tokens), [2000000]);
+  assert.match(c.reported[0].source, /env section/);
+});
+
+test('sizeText prints whole millions as M and the rest as K', () => {
+  assert.equal(sizeText(1000000), '1M');
+  assert.equal(sizeText(2000000), '2M');
+  assert.equal(sizeText(600000), '600K');
+  assert.equal(sizeText(400000), '400K');
+  assert.equal(sizeText(1500000), '1500K');
+});
+
 test('answered is true only when every large pair was kept with the same value', () => {
   const cfg = tmp();
   const q = quiet(tmp());
@@ -129,6 +147,6 @@ test('legacyWindow matches only an exact 400000 owned by compact-window and stil
 });
 
 test('compactRestoreLine names the earlier value, or Claude auto when there was none', () => {
-  assert.equal(compactRestoreLine({ pointer: TOP, prev: 900000 }), 'Compaction window: back to your earlier 900000 (setting /autoCompactWindow)');
+  assert.equal(compactRestoreLine({ pointer: TOP, prev: 900000 }), 'Compaction window: back to your earlier 900K (setting /autoCompactWindow)');
   assert.equal(compactRestoreLine({ pointer: TOP, prev: { $absent: true } }), "Compaction window: back to Claude Code's auto (setting /autoCompactWindow)");
 });
