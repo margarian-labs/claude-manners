@@ -24,6 +24,7 @@ Run each check with Bash and tell the person what is missing. If anything is mis
 - On macOS, tell the person that macOS support is beta: it is tested by automatic checks but not yet on a real Mac, so they should report anything that breaks.
 - Optional: `jq --version`. The status line works without jq, but is more exact with it. Do not install it yourself; tell the person `winget install --exact jqlang.jq` (Windows), `brew install jq` (macOS) or `apt install jq` (Linux).
 - Hooks run with the `node` that is on the PATH Claude Code starts with. If `node --version` works in a terminal but not inside Claude Code, say so and stop: the PATH needs fixing first.
+- WSL: tell the person to start Claude Code from a Linux folder (for example after `cd ~`), not from `/mnt/c/Users/<name>`. There Claude Code also reads their Windows `.claude/settings.json` as project settings, and its hooks fail inside Linux.
 
 ## 2. Install the sync tool
 

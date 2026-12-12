@@ -54,7 +54,7 @@ export function defaultRun(cmd, args, opts = {}) {
 
 export function runVerify(cmd, { cfg, repo, env = process.env }) {
   return spawnSync('bash', ['-c', `CLAUDE_CONFIG_DIR=$CS_VERIFY_CFG; unset CS_VERIFY_CFG\n${cmd}`], {
-    cwd: cfg, encoding: 'utf8', timeout: 120000, windowsHide: true, env: { ...env, CS_VERIFY_CFG: cfg, CLAUDE_SETUP_REPO: repo },
+    cwd: cfg, encoding: 'utf8', timeout: 300000, windowsHide: true, env: { ...env, CS_VERIFY_CFG: cfg, CLAUDE_SETUP_REPO: repo },
   });
 }
 

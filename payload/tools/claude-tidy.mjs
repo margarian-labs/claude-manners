@@ -152,7 +152,7 @@ section('1. Created since start (top level)', () => {
       continue;
     }
     for (const n of names) {
-      if ((d.toLowerCase().endsWith(path.join('local', 'temp')) || d === os.tmpdir()) && n.toLowerCase() === 'claude') continue;
+      if ((d.toLowerCase().endsWith(path.join('local', 'temp')) || d === os.tmpdir()) && /^claude(-\d+)?$/.test(n.toLowerCase())) continue;
       const p = path.join(d, n);
       try {
         const st = fs.lstatSync(p);

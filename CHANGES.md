@@ -3,7 +3,8 @@
 ## Unreleased
 
 - claude-manners now runs on Linux and macOS as well as Windows. macOS is beta: it is tested by automatic checks, not yet on a real Mac.
-- Hook scripts are executable, and a sync fixes the executable bit on files that were installed without it (Linux and macOS).
+- Hook scripts are executable on Linux and macOS.
+- A part's checks now get up to 5 minutes, so the Away mode self-test no longer times out on slower PCs.
 - The status line works with the older bash and the date and wc tools that macOS ships.
 - Away mode and Two accounts no longer require Windows; Two accounts has steps for zsh and bash.
 
