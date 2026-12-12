@@ -289,7 +289,7 @@ export async function problems(repoDir) {
   const idsOf = (h) => new Set([...h.matchAll(/\sid="([^"]*)"/g)].map((x) => x[1]));
   const ids = { 'index.html': idsOf(pages['index.html']), 'details.html': idsOf(pages['details.html']) };
   for (const [file, h] of Object.entries(pages)) {
-    for (const link of uniq([...h.matchAll(/href="(index\.html|details\.html)?#([^"]+)"/g)].map((x) => `${x[1] ?? ''}#${x[2]}`))) {
+    for (const link of uniq([...h.matchAll(/href="(?:\.\/)?(index\.html|details\.html)?(?:\?[^"#]*)?#([^"]+)"/g)].map((x) => `${x[1] ?? ''}#${x[2]}`))) {
       const [page, id] = link.split('#');
       if (!ids[page || file].has(id)) out.push(`broken link ${link}`);
     }

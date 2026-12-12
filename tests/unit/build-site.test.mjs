@@ -307,6 +307,12 @@ test('problems names a broken anchor and a part missing from the page', async ()
   try {
     fs.writeFileSync(path.join(dir, 'owner/site/details.html'), TEMPLATE.replace('<!-- site:js -->', '<a href="#nowhere">x</a><!-- site:js -->'));
     assert.ok((await problems(dir)).includes('broken link #nowhere'));
+    fs.writeFileSync(path.join(dir, 'owner/site/details.html'), TEMPLATE);
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), PAGE_TEMPLATE.replace('<!-- site:js -->', '<a href="#gone">x</a><a href="./details.html?v=1#nope">y</a><!-- site:js -->'));
+    const p = await problems(dir);
+    assert.ok(p.includes('broken link #gone'));
+    assert.ok(p.includes('broken link details.html#nope'));
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), PAGE_TEMPLATE);
     fs.writeFileSync(path.join(dir, 'owner/site/details.html'), TEMPLATE.replace('<!-- site:choices -->', '<!-- site:choices --><i id="part-skill-clarify"></i>'));
     assert.ok((await problems(dir)).includes('part missing from the page: skill-clarify'));
     fs.writeFileSync(path.join(dir, 'owner/site/details.html'), TEMPLATE.replace('<!-- site:choices -->', ''));
