@@ -338,6 +338,21 @@ function shortSummary({ b, head, items, set, skipped, steps, cat, pitches }) {
   return lines;
 }
 
+const CHOICE_LABELS = { 'core-recommended': 'Core + recommended', 'core-only': 'Core only', pick: 'Your pick' };
+
+function confirmList({ choice, set, skipped, cat, pitches }) {
+  const gone = new Set(skipped.filter((s) => !s.kept).map((s) => s.part));
+  const ids = new Set([...set.ids.keys()].filter((id) => !gone.has(id)));
+  const order = [...ALWAYS.filter((id) => ids.has(id)), ...sorted(ids).filter((id) => !ALWAYS.includes(id))];
+  const line = (id) => {
+    const e = cat.get(id);
+    const given = pitches[id];
+    const pitch = typeof given === 'string' && given.trim() ? given : e.card?.what ?? e.title;
+    return `- ${e.title}: ${pitch}`;
+  };
+  return [`${CHOICE_LABELS[choice]} installs these ${order.length} parts:`, ...order.map(line), 'Nothing is written until you choose Install.'];
+}
+
 export function cmdInstall(b) {
   const a = b.a;
   crashGuard(b);
@@ -375,8 +390,9 @@ export function cmdInstall(b) {
     const settings = settingsOf(items, x);
     const steps = stepsFor(b, items, x);
     const summary = installSummary({ b, items, set, skipped, settings, steps, cat, x });
-    const short_summary = shortSummary({ b, head, items, set, skipped, steps, cat, pitches: pitchesAt(b.repo, head) });
-    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
+    const pitches = pitchesAt(b.repo, head);
+    const short_summary = shortSummary({ b, head, items, set, skipped, steps, cat, pitches });
+    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, confirm: confirmList({ choice, set, skipped, cat, pitches }), files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
   }
   if (questions.length) return ask(questions);
   const { run, res } = execute(b, head, items, x, { answers });

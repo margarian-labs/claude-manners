@@ -3,7 +3,7 @@
   "title": "Tidy",
   "question": "coding-skills",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "After a task Claude lists what the session left behind and removes only its own throwaway files, worktrees and containers.",

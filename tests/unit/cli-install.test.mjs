@@ -291,6 +291,39 @@ test('the plan summary has the undo line and the try-first line and writes nothi
   assert.equal(runCli(env, ['versions', '--repo', clone], { dir }).json.runs.length, 0);
 });
 
+test('the plan has a confirm list: a header, one line per part, a footer, no dashes', () => {
+  const dir = fresh();
+  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  const cat = ok(cli(dir, ['catalog']));
+  const rows = [...cat.questions.flatMap((q) => q.parts), ...cat.outside];
+  const order = ['core', 'sync-engine', ...j.parts.map((p) => p.id).filter((id) => id !== 'core' && id !== 'sync-engine')];
+  assert.equal(order.length, 5);
+  assert.equal(j.confirm.length, order.length + 2);
+  assert.equal(j.confirm[0], 'Core + recommended installs these 5 parts:');
+  assert.equal(j.confirm.at(-1), 'Nothing is written until you choose Install.');
+  order.forEach((id, i) => {
+    const line = j.confirm[i + 1];
+    const row = rows.find((p) => p.id === id);
+    if (row) assert.equal(line, `- ${row.title}: ${row.pitch ?? row.card.what}`);
+    else assert.match(line, /^- .+: .+$/);
+  });
+  assert.equal(j.confirm.some(dash), false);
+});
+
+test('the confirm list names the choice and leaves out a skipped part', () => {
+  const dir = fresh();
+  const only = ok(cli(dir, ['install', '--choice', 'core-only', '--plan']));
+  assert.equal(only.confirm[0], 'Core only installs these 3 parts:');
+  assert.equal(only.confirm.length, 5);
+  fs.mkdirSync(path.join(dir, 'skills', 'research'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'skills', 'research', 'SKILL.md'), '# mine\n');
+  const pick = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'skill-research', '--plan']));
+  assert.ok(pick.skipped.some((s) => s.part === 'skill-research'));
+  assert.equal(pick.confirm[0], 'Your pick installs these 2 parts:');
+  assert.equal(pick.confirm.length, 4);
+  assert.equal(pick.confirm.some((l) => l.includes('Research')), false);
+});
+
 test('the short summary has one card block per new part and none of the file, hook or setting lines', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));

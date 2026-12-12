@@ -22,9 +22,15 @@ test('the real pitch lines cover every part and validate', () => {
   assert.deepEqual(validatePitches(loadPitches(repo), [...PART_IDS]), []);
 });
 
-test('the recommended parts are exactly the eight mission parts', () => {
+test('the recommended parts are exactly the thirteen mission parts', () => {
   const rec = [...loadCatalog(repo).values()].filter((e) => e.level === 'recommended').map((e) => e.id).sort();
-  assert.deepEqual(rec, ['compact-recovery', 'compact-summary', 'compact-window', 'handoff', 'orchestration', 'skill-clarify', 'skill-systematic-debugging', 'status-line']);
+  assert.deepEqual(rec, ['away-mode', 'compact-recovery', 'compact-summary', 'compact-window', 'habit-plan-mode', 'handoff', 'inbound-sessions', 'orchestration', 'skill-clarify', 'skill-systematic-debugging', 'status-line', 'style-short', 'tidy']);
+});
+
+test('setting-utf8 is ticked by default and only for Windows', () => {
+  const e = loadCatalog(repo).get('setting-utf8');
+  assert.equal(e.default_ticked, true);
+  assert.ok(e.needs.includes('windows'));
 });
 
 test('every file, settings fragment and always-on file named in an entry exists', () => {

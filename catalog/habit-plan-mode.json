@@ -3,7 +3,7 @@
   "title": "Plan mode for big tasks",
   "question": "work-habits",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "One short rule in the always-on file: Claude switches to plan mode by itself when a task touches 3 or more files.",

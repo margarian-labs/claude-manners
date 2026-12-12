@@ -3,7 +3,7 @@
   "title": "Notify sessions on this PC",
   "question": "sessions",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "Lets your other Claude sessions on this PC send messages into this one (one setting, crossSessionInbound).",

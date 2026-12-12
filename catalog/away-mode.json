@@ -3,7 +3,7 @@
   "title": "Away mode",
   "question": "away-mode",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "Add -away to a message: Claude asks its questions once, then finishes the task alone. -back ends it. Optional links: Status line, Tidy.",
