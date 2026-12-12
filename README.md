@@ -16,4 +16,4 @@ Found a bug or have an idea? Open an [issue](https://github.com/margarian-labs/c
 
 MIT, see [LICENSE](LICENSE). Some files keep their own license: [THIRD-PARTY-NOTICES.md](payload/skills/THIRD-PARTY-NOTICES.md) and [docs/vendor/GSAP-LICENSE.md](docs/vendor/GSAP-LICENSE.md).
 
-By [Margarian Labs](https://github.com/margarian-labs).
+<a href="https://github.com/margarian-labs"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-on-dark.svg"><img src="docs/logo-on-light.svg" alt="By Margarian Labs" height="28"></picture></a>

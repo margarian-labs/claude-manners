@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.13.1 - 2026-12-13
+
+- The guide page shows the Margarian Labs mark as its browser tab icon and the Margarian Labs logo in its footer. The README ends with the logo too.
+
 ## v2026.12.12.2 - 2026-12-12
 
 - The guide page FAQ answers "What does orchestration cost?" in plain words.

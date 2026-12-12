@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>claude-manners: better habits for Claude Code</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="description" content="Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="claude-manners">
@@ -315,6 +316,9 @@ html:not(.js) .card__chev { display: none; }
 .foot__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); font-size: var(--text-md); }
 .foot p { max-width: var(--measure); }
 .foot p + p { margin-top: var(--space-xs); }
+.foot__by { display: flex; align-items: center; gap: var(--space-xs); }
+.foot__by a { display: inline-flex; }
+.foot__by img { height: var(--space-md); width: auto; }
 
 @media (min-width: 40rem) {
   .film__still { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -811,7 +815,7 @@ html:not(.js) .card__chev { display: none; }
       <a href="https://github.com/margarian-labs/claude-manners">GitHub</a>
     </div>
     <p>MIT license for this repo&rsquo;s own content. Some skills include work from other open-source projects, credited in <a href="https://github.com/margarian-labs/claude-manners/blob/main/payload/skills/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>. The film uses GSAP under its own <a href="https://gsap.com/standard-license/">standard license</a>. The Margarian Labs name and logo are not part of the MIT license.</p>
-    <p>By <a href="https://github.com/margarian-labs">Margarian Labs</a>.</p>
+    <p class="foot__by">By <a href="https://github.com/margarian-labs"><picture><source media="(prefers-color-scheme: dark)" srcset="logo-on-dark.svg"><img src="logo-on-light.svg" alt="Margarian Labs" width="164" height="24"></picture></a></p>
   </div>
 </footer>
 
