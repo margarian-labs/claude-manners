@@ -1,27 +1,21 @@
-<a href="https://margarian-labs.github.io/claude-manners/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png"><img src="docs/banner-light.png" alt="claude-manners by Margarian Labs. One lead, many cheap workers. Orchestration for Claude Code. Pick only the parts you want." width="100%"></picture></a>
+<a href="https://margarian-labs.github.io/claude-manners/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png"><img src="docs/banner-light.png" alt="claude-manners by Margarian Labs. Better habits for Claude Code. Cheaper, more efficient, checked. Pick only the parts you want." width="100%"></picture></a>
 
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/margarian-labs/claude-manners" alt="License: MIT"></a> <a href="#install"><img src="https://img.shields.io/badge/platform-Windows-0078D6" alt="Platform: Windows"></a> <a href="https://github.com/margarian-labs/claude-manners/tags"><img src="https://img.shields.io/github/v/tag/margarian-labs/claude-manners?sort=date&amp;label=version" alt="Version"></a></p>
 
 # claude-manners
 
-**One lead, many cheap workers.** Orchestration for Claude Code: parallel work on cheap Haiku workers, every result checked. Pick only the parts you want.
+**Better habits for Claude Code.** Cheaper and more efficient: it settles open questions first, hands each step to the model that fits it, and checks the result. Pick only the parts you want.
 
-- **Orchestration.** When a task fits, Claude offers to split it: the lead plans and checks, Haiku workers do the legwork in parallel. Or add `-o` yourself.
-- **Cheaper tokens.** Haiku 5.5 costs $0.10 per million input tokens against $4 for Opus 5.5 ([price list](https://platform.claude.com/docs/en/about-claude/pricing), prompts under 100k tokens). The lead's own context stays small. Orchestration uses more tokens in total; it moves most of them to the cheaper model.
-- **Checked quality.** The lead reads every diff and reruns the tests before it reports. A weak result goes back with a better brief.
+- **Cheaper.** Each step goes to the model that fits it, and simple, fully written-out steps can run on Haiku, which costs $0.10 per million input tokens against $4 for Opus 5.5 ([price list](https://platform.claude.com/docs/en/about-claude/pricing), prompts under 100k tokens). Habits such as reading files by line range keep every session's context small.
+- **More efficient.** Open questions get settled before work starts, so fewer turns are wasted. Big tasks are cut into small parts with detailed briefs, and independent parts run at the same time.
+- **Checked.** The lead reads every diff and reruns the tests before it reports. A weak result goes back with a better brief; big diffs get a separate reviewer, and hard calls a second opinion.
 - **Pick what you install.** The core rules are always on. Orchestration and the parts that keep long sessions on track come recommended; everything else is optional. You see every change first, and it all comes off cleanly.
 
-An example:
-
-> **You:** Add dark mode to all settings screens
->
-> **Claude:** This touches about 9 files on 3 screens. Orchestrate it? *(You say yes. One question later:)* I split it into 3 parts, one Haiku worker each, running at the same time. I checked each diff and sent one part back with a better brief. Done: 9 files changed, tests pass.
-
-Also included: away mode (`-away`: answer once, come back to finished work), short flags such as `-p` (plan first) and `-d` (discuss only), clarify, systematic debugging, handoff, a status line and more, 13 choices in all.
+What it adds, among 13 choices: orchestration (Claude offers it when a big task fits, or you add `-o`), clarify, detailed briefs for workers, reviews and a second opinion, systematic debugging, handoff and compaction recovery for long sessions, sessions on one PC that message each other, away mode (`-away`: answer once, come back to finished work), short flags such as `-p` (plan first) and `-d` (discuss only), and a status line.
 
 ### [Start with the guide page](https://margarian-labs.github.io/claude-manners/)
 
-The best way to see what claude-manners includes: the recommended pack, every part with what it adds and what it costs, and the orchestration film.
+The best way to see what claude-manners includes: the recommended pack, every part with what it adds and what it costs, and a short film of an orchestrated task.
 
 ## Install
 

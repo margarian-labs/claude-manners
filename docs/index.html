@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>claude-manners: one lead, many cheap workers</title>
-<meta name="description" content="Orchestration for Claude Code: parallel work on cheap Haiku workers, every result checked. Pick only the parts you want.">
+<title>claude-manners: better habits for Claude Code</title>
+<meta name="description" content="Cheaper and more efficient: it settles open questions first, hands each step to the model that fits it, and checks the result. Pick only the parts you want.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="claude-manners">
 <meta property="og:title" content="claude-manners">
-<meta property="og:description" content="Orchestration for Claude Code: parallel work on cheap Haiku workers, every result checked. Pick only the parts you want.">
+<meta property="og:description" content="Cheaper and more efficient: it settles open questions first, hands each step to the model that fits it, and checks the result. Pick only the parts you want.">
 <meta property="og:image" content="https://margarian-labs.github.io/claude-manners/share.png">
-<meta property="og:image:alt" content="claude-manners. One lead, many cheap workers. Orchestration for Claude Code.">
+<meta property="og:image:alt" content="claude-manners. Better habits for Claude Code. Cheaper, more efficient, checked.">
 <meta name="color-scheme" content="light dark">
 <script>document.documentElement.classList.replace('no-js','js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -449,11 +449,98 @@ html:not(.js) .card__chev { display: none; }
 
 <section class="hero" id="top" aria-labelledby="top-h">
   <div class="container">
-    <h1 id="top-h">One lead, many cheap workers.</h1>
-    <p class="hero__line">Orchestration for Claude Code: parallel work on cheap Haiku workers, every result checked. Pick only the parts you want.</p>
+    <h1 id="top-h">Better habits for Claude Code.</h1>
+    <p class="hero__line">Cheaper and more efficient: it settles open questions first, hands each step to the model that fits it, and checks the result. Pick only the parts you want.</p>
     <div class="hero__act">
       <a class="btn btn--primary" href="#install">Install</a>
       <a class="btn btn--secondary" href="#details">See every detail</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="why" aria-labelledby="why-h">
+  <div class="container">
+    <h2 id="why-h">What changes</h2>
+    <div class="pillars">
+      <article class="pillar">
+        <h3>Cheaper</h3>
+        <div class="price">
+          <div class="price__row"><span class="price__n">Haiku 5.5</span><span class="price__track" aria-hidden="true"><span class="price__bar price__bar--haiku"></span></span><span class="price__v">$0.10</span></div>
+          <div class="price__row"><span class="price__n">Opus 5.5</span><span class="price__track" aria-hidden="true"><span class="price__bar price__bar--opus"></span></span><span class="price__v">$4</span></div>
+        </div>
+        <p class="pillar__cap">Per million input tokens, prompts under 100k tokens. <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic&rsquo;s price list</a>, December 2026.</p>
+        <p>Each step goes to the model that fits it. The lead plans and checks; simple, fully written-out steps can run on Haiku, and Sonnet takes the critical ones. Delegating uses more tokens in total, but more of them are cheap ones, and the lead&rsquo;s own context stays small.</p>
+        <h4>Habits that save tokens, always on</h4>
+        <ul class="list-plain" role="list">
+          <li>Reads files by line range, not whole.</li>
+          <li>Keeps long command output in a log and reads only what it needs.</li>
+          <li>Suggests a fresh session for an unrelated task.</li>
+          <li>Answers short, answer first.</li>
+          <li>Skills load only when a task needs them.</li>
+        </ul>
+        <p class="pillar__cap">Based on <a href="https://code.claude.com/docs/en/costs">Anthropic&rsquo;s Claude Code cost guide</a>.</p>
+      </article>
+      <article class="pillar">
+        <h3>More efficient</h3>
+        <p>Fewer wasted turns. Open questions get settled before work starts, each worker gets a brief with every decision made, and parts that don&rsquo;t depend on each other run at the same time. Long sessions stay on track through compactions and handoffs.</p>
+      </article>
+      <article class="pillar">
+        <h3>Checked</h3>
+        <p>The lead reads every diff and reruns the tests before it reports. A weak result goes back with a better brief. A big diff gets a separate reviewer, a hard call gets a second opinion, and the report says what was checked and what was not.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="small" aria-labelledby="small-h">
+  <div class="container">
+    <h2 id="small-h">What it adds</h2>
+    <div class="small">
+      <article class="small__card">
+        <h3>Clarify</h3>
+        <p>Asks the questions you didn&rsquo;t know were open before a big task.</p>
+        <a class="small__more" href="#part-skill-clarify">More<span class="visually-hidden"> about Clarify</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Briefs and workers</h3>
+        <p>Each worker gets a brief with every decision made, so it executes instead of guessing.</p>
+        <a class="small__more" href="#part-orchestration">More<span class="visually-hidden"> about Briefs and workers</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Reviews and a second opinion</h3>
+        <p>A separate reviewer reads big diffs, and hard calls get a second opinion before the plan is final.</p>
+        <a class="small__more" href="#part-orchestration">More<span class="visually-hidden"> about Reviews and a second opinion</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Systematic debugging</h3>
+        <p>Finds the cause of a bug before any fix.</p>
+        <a class="small__more" href="#part-skill-systematic-debugging">More<span class="visually-hidden"> about Systematic debugging</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Compaction recovery</h3>
+        <p>After a compaction, Claude reads your exact words back.</p>
+        <a class="small__more" href="#part-compact-recovery">More<span class="visually-hidden"> about Compaction recovery</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Handoff</h3>
+        <p>Moves a big session into a fresh one, nothing lost.</p>
+        <a class="small__more" href="#part-handoff">More<span class="visually-hidden"> about Handoff</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Sessions that talk</h3>
+        <p>Claude sessions on one PC can message each other and pass work along.</p>
+        <a class="small__more" href="#part-inbound-sessions">More<span class="visually-hidden"> about Sessions that talk</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Away mode</h3>
+        <p>Add <code>-away</code>, answer its questions once, and come back to finished work.</p>
+        <a class="small__more" href="#part-away-mode">More<span class="visually-hidden"> about Away mode</span></a>
+      </article>
+      <article class="small__card">
+        <h3>Flags</h3>
+        <p>One short flag steers a single message: <code>-p</code> plans first, <code>-d</code> only discusses.</p>
+        <a class="small__more" href="#flags">More<span class="visually-hidden"> about Flags</span></a>
+      </article>
     </div>
   </div>
 </section>
@@ -462,7 +549,7 @@ html:not(.js) .card__chev { display: none; }
   <div class="container">
     <header class="film__head">
       <h2 class="film__t" id="film-t">Orchestration</h2>
-      <p class="film__cap">An example run. You don&rsquo;t need a flag: Claude offers it when a task fits.</p>
+      <p class="film__cap">One of the parts, shown as an example run. Claude offers it when a big task fits, and each step goes to the model that fits it: here, three small parts went to Haiku.</p>
     </header>
     <ol class="film__still" aria-hidden="true">
       <li class="frame">
@@ -612,45 +699,11 @@ html:not(.js) .card__chev { display: none; }
       <li>You ask for dark mode on all settings screens, without a flag.</li>
       <li>Claude says the task touches about 9 files on 3 screens and offers to orchestrate it. You say yes. It asks one question first: follow the system theme? You say yes again.</li>
       <li>The lead splits the task into three parts, Profile, Billing and Notifications, and sends each to its own Haiku worker.</li>
-      <li>The three workers write their changes at the same time. The lead stays small and the cheap workers do most of the work.</li>
+      <li>The three workers write their changes at the same time, each from its own detailed brief, while the lead stays small.</li>
       <li>The lead checks each result. Profile and Notifications pass. Billing goes back with a better brief, runs again and passes.</li>
       <li>The lead reports: 9 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
     </ol>
     <a class="film__link" href="#part-orchestration">How orchestration works</a>
-  </div>
-</section>
-
-<section class="band" id="why" aria-labelledby="why-h">
-  <div class="container">
-    <h2 id="why-h">Why it pays off</h2>
-    <div class="pillars">
-      <article class="pillar">
-        <h3>Cheaper tokens</h3>
-        <div class="price">
-          <div class="price__row"><span class="price__n">Haiku 5.5</span><span class="price__track" aria-hidden="true"><span class="price__bar price__bar--haiku"></span></span><span class="price__v">$0.10</span></div>
-          <div class="price__row"><span class="price__n">Opus 5.5</span><span class="price__track" aria-hidden="true"><span class="price__bar price__bar--opus"></span></span><span class="price__v">$4</span></div>
-        </div>
-        <p class="pillar__cap">Per million input tokens, prompts under 100k tokens. <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic&rsquo;s price list</a>, December 2026.</p>
-        <p>Most of the work is meant to run on Haiku. The lead stays small, so the expensive model re-reads less on every turn. Orchestration uses more tokens in total; it moves them to a cheaper model.</p>
-        <h4>Habits that save tokens, always on</h4>
-        <ul class="list-plain" role="list">
-          <li>Reads files by line range, not whole.</li>
-          <li>Keeps long command output in a log and reads only what it needs.</li>
-          <li>Suggests a fresh session for an unrelated task.</li>
-          <li>Answers short, answer first.</li>
-          <li>Skills load only when a task needs them.</li>
-        </ul>
-        <p class="pillar__cap">Based on <a href="https://code.claude.com/docs/en/costs">Anthropic&rsquo;s Claude Code cost guide</a>.</p>
-      </article>
-      <article class="pillar">
-        <h3>Faster</h3>
-        <p>Parts that don&rsquo;t depend on each other run at the same time, each in its own worker. You keep talking to one session, and it tells you how far along the job is.</p>
-      </article>
-      <article class="pillar">
-        <h3>Checked</h3>
-        <p>The lead reads every diff and reruns the tests before it reports. A weak result goes back with a better brief. A big diff gets a separate reviewer, and the report says what was checked and what was not.</p>
-      </article>
-    </div>
   </div>
 </section>
 
@@ -663,7 +716,7 @@ html:not(.js) .card__chev { display: none; }
 <p class="pack__lead">What Core + recommended installs today:</p>
 <ul class="pack__list">
 <li class="pack__item"><a class="pack__name" href="#part-skill-clarify">Clarify</a><span class="pack__pitch">Every open choice settled before work starts.</span></li>
-<li class="pack__item"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks split over cheap Haiku workers, each result checked.</span></li>
+<li class="pack__item"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks cut into briefed parts, each on the right model, checked.</span></li>
 <li class="pack__item"><a class="pack__name" href="#part-compact-recovery">Compaction recovery</a><span class="pack__pitch">Claude keeps your exact words after a compaction.</span></li>
 <li class="pack__item"><a class="pack__name" href="#part-compact-summary">Compaction summary template</a><span class="pack__pitch">Compactions keep your instructions and next steps.</span></li>
 <li class="pack__item"><a class="pack__name" href="#part-compact-window">Compaction window</a><span class="pack__pitch">Compact sooner on 1M-token models to save usage.</span></li>
@@ -688,44 +741,6 @@ html:not(.js) .card__chev { display: none; }
     </div>
     <p class="part__line">You can see every file and setting before anything changes, and it all comes off cleanly.</p>
     <a class="btn btn--secondary" href="#choices">See all the choices</a>
-  </div>
-</section>
-
-<section class="band" id="small" aria-labelledby="small-h">
-  <div class="container">
-    <h2 id="small-h">Also in the box</h2>
-    <div class="small">
-      <article class="small__card">
-        <h3>Away mode</h3>
-        <p>Add <code>-away</code>, answer its questions once, and come back to finished work.</p>
-        <a class="small__more" href="#part-away-mode">More<span class="visually-hidden"> about Away mode</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Flags</h3>
-        <p>One short flag steers a single message: <code>-p</code> plans first, <code>-d</code> only discusses.</p>
-        <a class="small__more" href="#flags">More<span class="visually-hidden"> about Flags</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Clarify</h3>
-        <p>Asks the questions you didn&rsquo;t know were open before a big task.</p>
-        <a class="small__more" href="#part-skill-clarify">More<span class="visually-hidden"> about Clarify</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Systematic debugging</h3>
-        <p>Finds the cause of a bug before any fix.</p>
-        <a class="small__more" href="#part-skill-systematic-debugging">More<span class="visually-hidden"> about Systematic debugging</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Compaction recovery</h3>
-        <p>After a compaction, Claude reads your exact words back.</p>
-        <a class="small__more" href="#part-compact-recovery">More<span class="visually-hidden"> about Compaction recovery</span></a>
-      </article>
-      <article class="small__card">
-        <h3>Status line</h3>
-        <p>Context size and usage limits under every prompt.</p>
-        <a class="small__more" href="#part-status-line">More<span class="visually-hidden"> about Status line</span></a>
-      </article>
-    </div>
   </div>
 </section>
 
@@ -835,11 +850,11 @@ html:not(.js) .card__chev { display: none; }
 </section>
 <section class="pb" id="part-orchestration" aria-labelledby="pt-orchestration">
 <div class="pb__head"><h4 class="pb__t" id="pt-orchestration">Orchestration</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Big tasks split over cheap Haiku workers, each result checked.</p>
+<p class="pb__pitch">Big tasks cut into briefed parts, each on the right model, checked.</p>
 <dl class="facts">
-<div><dt>What it is</dt><dd>A skill and seven agents: the main session decides and writes briefs, Haiku workers do most of the work, Sonnet takes only critical parts and diff reviews.</dd></div>
+<div><dt>What it is</dt><dd>A skill and seven agents: the main session writes detailed briefs, workers run them on the model that fits, and reviewers check the hard parts.</dd></div>
 <div><dt>When you need it</dt><dd>When you use <code>-o</code>, or say yes when Claude suggests it for a task that fits. It never starts on its own.</dd></div>
-<div><dt>What you gain</dt><dd>Big tasks run in parallel; you talk to one session. Haiku workers do most of the work, the lead checks each result. Uses more tokens in total.</dd></div>
+<div><dt>What you gain</dt><dd>Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.</dd></div>
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 50 KB. Installs: Node.js, for the reviewer’s read-only hook.</dd></div>
 </dl>
 </section>
@@ -1330,7 +1345,7 @@ html:not(.js) .card__chev { display: none; }
         <section class="sec" id="faq" aria-labelledby="faq-h">
           <h2 id="faq-h">FAQ</h2>
           <div class="faq">
-            <details><summary>Does orchestration use more tokens?</summary><p>Yes, in total: each worker reads its own context. Most of the work is meant to run on Haiku, which costs far less per token than Opus, and the lead&rsquo;s own context stays smaller. We have not measured the net effect on a plan&rsquo;s usage limit.</p></details>
+            <details><summary>Does orchestration use more tokens?</summary><p>Yes, in total: each worker reads its own context. Steps that fit a smaller model run on Haiku, which costs far less per token than Opus, and the lead&rsquo;s own context stays smaller. We have not measured the net effect on a plan&rsquo;s usage limit.</p></details>
             <details><summary>Do I have to type <code>-o</code>?</summary><p>No. When a task fits, Claude offers it once with the reason, and starts only after your yes. <code>-o</code> starts it straight away.</p></details>
             <details><summary>Will it change my CLAUDE.md or my project files?</summary><p>It never edits your CLAUDE.md. A few parts write into a project, and only when you ask, for example Clarify&rsquo;s written design. Each card says so.</p></details>
             <details><summary>What if my project has its own rules?</summary><p>Your project&rsquo;s rules win.</p></details>

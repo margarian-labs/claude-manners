@@ -6,9 +6,9 @@
   "level": "recommended",
   "default_ticked": true,
   "card": {
-    "what": "A skill and seven agents: the main session decides and writes briefs, Haiku workers do most of the work, Sonnet takes only critical parts and diff reviews.",
+    "what": "A skill and seven agents: the main session writes detailed briefs, workers run them on the model that fits, and reviewers check the hard parts.",
     "when": "When you use -o, or say yes when Claude suggests it for a task that fits. It never starts on its own.",
-    "gain": "Big tasks run in parallel; you talk to one session. Haiku workers do most of the work, the lead checks each result. Uses more tokens in total.",
+    "gain": "Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.",
     "cost": {
       "tokens_always_on": { "value": null, "how": "not measured yet" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },

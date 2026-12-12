@@ -12,7 +12,7 @@
   "handoff": "Move a big session into a fresh one, nothing lost.",
   "inbound-sessions": "Sessions on this PC can message each other.",
   "memohopper": "Memory of decisions and tasks across sessions.",
-  "orchestration": "Big tasks split over cheap Haiku workers, each result checked.",
+  "orchestration": "Big tasks cut into briefed parts, each on the right model, checked.",
   "plugin-playwright": "A real browser Claude can click through.",
   "remote-control": "Reach your sessions from your other machines.",
   "session-names": "Short readable names for every session.",
