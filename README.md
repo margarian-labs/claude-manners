@@ -6,15 +6,23 @@
 
 **Better habits for Claude Code.** Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.
 
-- **The best part: orchestration.** Claude plans big tasks, hands each step to the model that fits, and checks every result. It offers this when a task fits, or you add `-o`.
-- **And much more:** clarify, reviews and a second opinion, systematic debugging, compaction recovery, handoff, sessions that talk, away mode, flags and a status line.
-- **Pick only what you want.** You see every change first, and it all comes off cleanly.
-
 ### [Start with the guide page](https://margarian-labs.github.io/claude-manners/)
 
-The best way to see what claude-manners includes: [the recommended pack, every part with what it adds](https://margarian-labs.github.io/claude-manners/details.html), and a short film of orchestration.
+The quickest way to see what you get: a short film of orchestration, and [every part with what it adds](https://margarian-labs.github.io/claude-manners/details.html).
+
+## Big tasks, delegated right
+
+When a big task fits, Claude offers to orchestrate it. A planner writes the plan, a second opinion checks it, and you approve it. Then the lead hands each part to a worker on the model that fits, and checks every result before you hear "done". You can also ask for it with `-o`.
+
+[Watch the film](https://margarian-labs.github.io/claude-manners/#film)
+
+## And much more
+
+<a href="https://margarian-labs.github.io/claude-manners/details.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tiles-dark.png"><img src="docs/tiles-light.png" alt="Nine more parts: Clarify, open questions settled first. Reviews and a second opinion, big diffs and hard calls checked. Systematic debugging, the cause before any fix. Compaction recovery, your exact words survive. Handoff, a big session moves to a fresh one. Sessions that talk, your sessions message each other. Away mode, leave and come back to finished work. Flags, one flag steers one message. Status line, context and usage always in view." width="100%"></picture></a>
 
 ## Install
+
+Before you install, [see what's inside](https://margarian-labs.github.io/claude-manners/details.html): every part, what it adds, and what it changes on your machine.
 
 You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. You don't need a GitHub account.
 
@@ -23,12 +31,7 @@ You need Windows, Git for Windows (Git Bash), Node 18 or newer and Claude Code. 
    git clone https://github.com/margarian-labs/claude-manners.git
    ```
 2. Open Claude Code in the clone and say **Follow START.md**.
-3. Pick **Core + recommended** (the recommended pack: you see its cards, say yes once, and it installs), **Core only**, or **Let me pick** (one question per group, each part shown as a card). Not sure which parts you want? Look at the [guide page](https://margarian-labs.github.io/claude-manners/details.html) first.
-
-<img src="docs/install-summary.png" alt="The claude-manners install summary for Core + recommended: each part with the files, hooks and settings it adds, and how to remove it all." width="100%">
-<sub>The full list behind "Show every file and setting", from a test run.</sub>
-
-You see everything it will add before anything changes.
+3. Pick **Core + recommended**, or **Let me pick** to choose part by part. Each part shows as a short card, and nothing installs until you say yes.
 
 ## Update, roll back, remove
 
