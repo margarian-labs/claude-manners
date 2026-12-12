@@ -6,9 +6,9 @@
   "level": "optional",
   "default_ticked": false,
   "card": {
-    "what": "A skill that sends an idea or a bug report about claude-manners to its GitHub page as an issue. Someone with write access can send a change as a pull request.",
+    "what": "A skill that sends an idea or a bug about claude-manners as a GitHub issue, or your fix as a suggestion a bot turns into a pull request. No fork needed.",
     "when": "Only when you ask. Claude never offers it on its own and never sends anything without your yes.",
-    "gain": "An idea or a bug report reaches the claude-manners repo with one yes, from inside Claude.",
+    "gain": "An idea, a bug report or a fix reaches the claude-manners repo with one yes, from inside Claude.",
     "cost": {
       "tokens_always_on": { "value": null, "how": "not measured yet" },
       "tokens_on_use": { "value": null, "how": "not measured yet" },

@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.12.6 - 2026-12-12
+
+- You can send a fix to claude-manners, not only an idea or a bug. Say "suggest this to claude-manners" and choose to send a fix: your Claude makes the change, runs the checks and files a suggestion issue, and a bot turns it into a pull request with you as the author. No fork needed. Only the owner merges, after review.
+
 ## v2026.12.12.5 - 2026-12-12
 
 - claude-manners now runs on Linux and macOS as well as Windows. macOS is beta: it is tested by automatic checks, not yet on a real Mac.

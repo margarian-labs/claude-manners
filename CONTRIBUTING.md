@@ -1,6 +1,6 @@
 # Contributing
 
-You can send an idea or a bug report to claude-manners without forking this repo. You need a GitHub account. To change the repo itself, use a fork and a pull request.
+You can send an idea, a bug report or a fix to claude-manners without forking this repo. You need a GitHub account. Only the owner merges, after reading every line.
 
 ## Send an idea or a bug
 
@@ -10,11 +10,22 @@ Say **suggest this to claude-manners** to your Claude. This needs the Contribute
 2. It shows you the full text. Nothing is sent before you say yes.
 3. It files a normal GitHub issue.
 
+It asks every time whether you only want to report it or also send a fix.
+
 Or open an issue yourself with the [Idea](https://github.com/margarian-labs/claude-manners/issues/new?template=idea.yml) or [Bug](https://github.com/margarian-labs/claude-manners/issues/new?template=bug.yml) form. Plain words are enough.
 
-## Send a change
+## Send a fix
 
-Fork this repo and open a pull request. The owner reads every line before merging, and may edit, combine or decline it. A merged change ships in the next version and reaches everyone through "sync my setup".
+Say **suggest this to claude-manners** and choose to send a fix.
+
+1. Your Claude makes the change in a separate copy of the repo, runs the checks and removes your personal values.
+2. It shows you the full change. Nothing is sent before you say yes.
+3. It files a "Suggestion:" issue with the change. Within a minute a bot opens a pull request from it, with you as the author.
+4. The owner reviews it, and may edit, combine or decline it. A merged change ships in the next version and reaches everyone through "sync my setup".
+
+A suggestion may change only `payload/`, `catalog/*.json` and `owner/site/story.json`. For anything else, describe the change in an idea issue. You can have one open suggestion at a time. You can also fill in the [Suggestion](https://github.com/margarian-labs/claude-manners/issues/new?template=suggestion.yml) form yourself with a diff.
+
+Forks and normal pull requests work too.
 
 ## Rules for a change
 
@@ -22,7 +33,7 @@ Fork this repo and open a pull request. The owner reads every line before mergin
 - No personal data: names, paths with your user name, emails, keys or tokens.
 - Text files only. No images, archives or other binary files, and no symlinks.
 - The checks pass: `node owner/check.mjs` and `node --test tests/unit/*.test.mjs`.
-- Every pull request that changes anything under `payload/` or `catalog/` adds one entry to CHANGES.md.
+- Every pull request that changes anything under `payload/` or `catalog/` adds one entry to CHANGES.md. Suggestions skip this: the owner writes the entry at release.
 
 ## License
 

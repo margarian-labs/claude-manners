@@ -14,8 +14,9 @@ export const MAX_BODY = 65536;
 export const LABEL = 'suggestion';
 
 const BOT_NAME = 'claude-manners-bot';
-const ALLOWED = [/^payload\/.+$/, /^catalog\/[^/]+\.json$/, /^proposals\/[^/]+\.md$/, /^owner\/site\/story\.json$/];
+const ALLOWED = [/^payload\/.+$/, /^catalog\/[^/]+\.json$/, /^owner\/site\/story\.json$/];
 const PROTECTED = new Set(['catalog/sync-engine.json']);
+const SITE_PAGES = ['docs/index.html', 'docs/details.html'];
 const SAFE_PATH = /^[A-Za-z0-9._/-]+$/;
 const PAYLOAD_REF = /^payload\/[A-Za-z0-9._/-]+$/;
 const OK_MODES = new Set(['000000', '100644', '100755']);
@@ -75,9 +76,9 @@ export function pathProblem(p) {
   const parts = p.split('/');
   if (parts.some((s) => s === '' || s === '.' || s === '..')) return 'the path has an empty, "." or ".." part';
   if (parts.some((s) => /^\.git/i.test(s) || /\.$/.test(s))) return 'the path names a git file or ends with a dot';
-  if (p === 'docs/index.html') return 'the bot rebuilds the guide page itself, so it must not be in the diff';
+  if (SITE_PAGES.includes(p)) return 'the bot rebuilds the guide pages itself, so they must not be in the diff';
   if (PROTECTED.has(p)) return 'this file installs the sync tool on every PC; only the owner changes it';
-  if (!ALLOWED.some((re) => re.test(p))) return 'not an allowed path (allowed: payload/**, catalog/*.json, proposals/*.md, owner/site/story.json)';
+  if (!ALLOWED.some((re) => re.test(p))) return 'not an allowed path (allowed: payload/**, catalog/*.json, owner/site/story.json)';
   return null;
 }
 
@@ -188,7 +189,8 @@ export function regenerateSite(repoDir, script = BUILD_SITE) {
   if (bad.length) return refuse('A catalog or story file in the diff is not valid.', bad.slice(0, 15).join('\n'));
   const r = spawnSync(process.execPath, [script, '--repo', repoDir], { cwd: repoDir, env: cleanEnv(), encoding: 'utf8', maxBuffer: 1 << 26, timeout: 120000, windowsHide: true });
   if (r.status !== 0) return refuse('The guide page could not be rebuilt with this change.', firstLines(`${r.stderr}\n${r.stdout}`));
-  if (fs.existsSync(path.join(repoDir, 'docs', 'index.html'))) gitOut(repoDir, ['add', '--', 'docs/index.html']);
+  const pages = SITE_PAGES.filter((p) => fs.existsSync(path.join(repoDir, p)));
+  if (pages.length) gitOut(repoDir, ['add', '--', ...pages]);
   return { ok: true, files: stagedFiles(repoDir) };
 }
 
@@ -220,11 +222,10 @@ export function prBody({ whatChanges, why, number, login, files }) {
     `Closes #${number}`, '',
     `Suggested by @${login} in #${number}`, '',
     `- Files (${files.length}):`, ...shown,
-    '- A bot opened this pull request from the suggestion issue. It checked that only allowed paths changed, that every file is plain text, and that the diff applies to main, then rebuilt the guide page.',
+    '- A bot opened this pull request from the suggestion issue. It checked that only allowed paths changed, that every file is plain text, and that the diff applies to main, then rebuilt the guide pages.',
     '- Checks start only after you approve the run on the Checks tab, because a bot opened this pull request.',
     '', 'Checklist:',
     '- [ ] I read every line of the diff. Hooks, settings and tools run on every PC that syncs.',
-    '- [ ] A proposal card exists for each change under payload/.',
     '- [ ] Checks are green.',
     '- [ ] No personal data and no em or en dashes.',
     '',
