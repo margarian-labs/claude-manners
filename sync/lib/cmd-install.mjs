@@ -2,7 +2,7 @@ import { PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
 import { cardBlock, cardList, choicePreview, previewCard, unifiedDiff } from './display.mjs';
-import { AUTO_TOKENS, COMPACT, applyCompactChoice, compactForPlan, legacyWindow, sizeText } from './compact.mjs';
+import { AUTO_TOKENS, COMPACT, applyCompactChoice, compactForPlan, isLarge, legacyWindow, sizeText } from './compact.mjs';
 import { renderEntry } from './entry.mjs';
 import { findCollisions, revertEntry } from './install.mjs';
 import { ENTRY_POINT, GUEST } from './layout.mjs';
@@ -33,6 +33,7 @@ const compactModeOf = (a) => {
   if (mode !== undefined && mode !== 'auto' && mode !== 'keep') throw new Error('--compact needs auto or keep');
   return mode;
 };
+const compactQuestion = (c) => ({ kind: 'compact', flag: '--compact', options: ['auto', 'keep'], large: c.large, reported: c.reported, text: `Compaction window: a saved setting compacts later than ${sizeText(AUTO_TOKENS)} tokens (${c.large.map((w) => `${w.pointer} = ${w.value}`).join(', ')}). Answer with --compact auto or --compact keep.` });
 const reqs = (e) => [...(e.parent ? [e.parent] : []), ...e.needs.filter((n) => n.startsWith('part:')).map((n) => n.slice(5))];
 const sorted = (ids) => [...PART_IDS].filter((id) => ids.has(id));
 const readAt = (b, head, file) => {
@@ -406,6 +407,7 @@ export function cmdInstall(b) {
     const short_summary = shortSummary({ b, head, items, set, skipped, steps, cat, pitches });
     return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, confirm: confirmList({ choice, set: shadowSet, skipped: [...skipped, ...shadowSkipped], cat, pitches }), ...(compact && { compact_check: compact }), files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
   }
+  if (compact && !compactAnswer) questions.push(compactQuestion(compact));
   if (questions.length) return ask(questions);
   const { run, res } = execute(b, head, items, x, { answers });
   if (compact && compactAnswer) applyCompactChoice(b, run, compactAnswer, compact.large, res);
@@ -544,7 +546,7 @@ export function cmdUpdate(b) {
   const lines = [];
   if (changes.length) lines.push('What is new in this release:', ...changesSummary(changes));
   else if (!tag) lines.push('This version has no release tag, so there is no change list.');
-  if (legacy) lines.push(typeof legacy.prev === 'number' && legacy.prev > AUTO_TOKENS ? `Compaction window: the old fixed ${sizeText(AUTO_TOKENS)} goes and your earlier ${sizeText(legacy.prev)} comes back; the next update asks about it.` : "Compaction window: back to Claude Code's auto (400K today).");
+  if (legacy) lines.push(isLarge(legacy.prev) ? `Compaction window: back to Claude Code's auto (400K today); removing claude-manners puts your earlier ${sizeText(legacy.prev)} back.` : "Compaction window: back to Claude Code's auto (400K today).");
   lines.push(...settingLines(settings), ...declinedLines(b, items, x), ...confirmLines(items));
   if (rules.length) lines.push(`Rule and skill text that changes: ${rules.join(', ')}.`);
   if (files.length) lines.push(`${files.length} file change${files.length === 1 ? '' : 's'} in total.`);
@@ -560,11 +562,15 @@ export function cmdUpdate(b) {
     if (has(a, 'diff')) rest.diffs = diffsOf(items, list(a, 'diff'));
     return ok(rest, lines);
   }
+  if (compact && !compactAnswer) return ask([...openQuestions(targets, x, answers), compactQuestion(compact)], lines);
   if (idle) return ok({ ...common, mode: 'applied', nothing_to_do: true, run: null, applied: [], steps, warnings: warns }, lines);
   const questions = openQuestions(targets, x, answers);
   if (questions.length) return ask(questions, lines);
   const { run, res } = execute(b, head, targets, x, { answers });
-  if (legacy) revertSettings(b, [{ key: '/autoCompactWindow', entry: revertEntry(legacy) }], runDirOf(run, b.cfg), res);
+  if (legacy && isLarge(legacy.prev)) {
+    applyCompactChoice(b, run, 'auto', [{ pointer: '/autoCompactWindow', value: AUTO_TOKENS }], res);
+    b.state.settings['/autoCompactWindow'].prev = legacy.prev;
+  } else if (legacy) revertSettings(b, [{ key: '/autoCompactWindow', entry: revertEntry(legacy) }], runDirOf(run, b.cfg), res);
   if (compact && compactAnswer) applyCompactChoice(b, run, compactAnswer, compact.large, res);
   const pending = live.filter((id) => b.state.parts[id]?.at_commit !== head);
   const advance = !pending.length && !res.held.length;

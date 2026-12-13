@@ -1,5 +1,10 @@
 # Changes
 
+## v2026.12.13.5 - 2026-12-13
+
+- Compaction window fix: when you had a larger window before claude-manners set its old fixed 400K, an update brought that larger window back (for example 600K) instead of switching to Claude Code's default. It now switches to the default, about 400K, and removing claude-manners still brings your earlier size back.
+- An install or update no longer finishes silently while a saved window above 400K is unanswered. It stops and asks whether to switch to Claude Code's default or keep your size.
+
 ## v2026.12.13.4 - 2026-12-13
 
 - "check progress" no longer reports an agent as stalled when it was stopped long ago. An agent that never finished and has been quiet for over an hour (change it with `--gone`) now shows as "gone" and does not count as a stall. The watchdog still flags a real stall after 10 quiet minutes.

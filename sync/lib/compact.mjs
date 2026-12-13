@@ -11,7 +11,8 @@ const UNITS = { '': 1, k: 1e3, m: 1e6 };
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const esc = (s) => String(s).replace(/~/g, '~0').replace(/\//g, '~1');
-const big = (v) => typeof v === 'number' && Number.isFinite(v) && v > AUTO_TOKENS;
+export const isLarge = (v) => typeof v === 'number' && Number.isFinite(v) && v > AUTO_TOKENS;
+const big = isLarge;
 
 function docAt(file) {
   try {

@@ -69,13 +69,15 @@ test('the compaction part card says a check only', () => {
   assert.ok(j.short_summary.some((l) => l.includes('a check only, nothing written unless you agree')));
 });
 
-test('an install without the flag changes nothing about compaction and the next plan asks again', () => {
+test('an install without the flag stops with the compact question and writes nothing', () => {
   const dir = fresh(F);
   seed(dir, BIG);
-  ok(cli(F, dir, INSTALL));
+  const r = cli(F, dir, INSTALL);
+  assert.equal(r.status, 2, r.text);
+  const q = r.json.questions.find((x) => x.kind === 'compact');
+  assert.deepEqual(q.large, PAIRS);
+  assert.equal(q.flag, '--compact');
   assert.deepEqual(settings(dir), BIG);
-  assert.equal(stateOf(F, dir).values['compact-window'], undefined);
-  assert.deepEqual(ok(cli(F, dir, ['update', '--plan'])).compact_check.large, PAIRS);
 });
 
 test('--compact needs auto or keep', () => {
@@ -148,8 +150,8 @@ test('--compact keep stores the pairs, asks no more, and asks again for a new or
 
 test('update --compact auto applies even when nothing else changed', () => {
   const dir = fresh(F);
-  seed(dir, BIG);
   ok(cli(F, dir, INSTALL));
+  seed(dir, BIG);
   const plan = ok(cli(F, dir, ['update', '--plan', '--compact', 'auto']));
   assert.equal(plan.nothing_to_do, false);
   ok(cli(F, dir, ['update', '--compact', 'auto']));
@@ -164,7 +166,11 @@ test('update --plan with a saved large window and nothing else to do is not noth
   const plan = ok(cli(F, dir, ['update', '--plan']));
   assert.deepEqual(plan.compact_check.large, [{ pointer: win(MODEL), value: 1000000 }]);
   assert.notEqual(plan.nothing_to_do, true);
-  assert.equal(ok(cli(F, dir, ['update'])).nothing_to_do, true);
+  const r = cli(F, dir, ['update']);
+  assert.equal(r.status, 2, r.text);
+  assert.equal(r.json.questions.some((x) => x.kind === 'compact'), true);
+  ok(cli(F, dir, ['update', '--compact', 'keep']));
+  assert.equal(cli(F, dir, ['update']).status, 0);
 });
 
 const legacy = (value, before) => {
@@ -176,7 +182,7 @@ const legacy = (value, before) => {
   const f = { e, clone: old };
   const dir = fresh(f);
   if (before !== undefined) seed(dir, { autoCompactWindow: before });
-  ok(cli(f, dir, [...INSTALL, '--values', `AUTO_COMPACT_WINDOW=${value}`, ...(before === undefined ? [] : ['--accept-settings', TOP])]));
+  ok(cli(f, dir, [...INSTALL, '--values', `AUTO_COMPACT_WINDOW=${value}`, ...(before === undefined ? [] : ['--accept-settings', TOP, '--compact', 'keep'])]));
   e.putPart(entryV2('compact-window', { level: 'recommended' }));
   e.cloneAt(e.release('new', 'v2026.12.13.2'));
   return { f, dir };
@@ -194,14 +200,18 @@ test('migration: an old fixed 400000 window goes back to Claude auto on update',
   assert.ok(j.result.settings_reverted.includes(TOP));
 });
 
-test('migration: an old fixed 400000 over an earlier large window says the earlier size comes back', () => {
+test('migration: an old fixed 400000 over an earlier large window goes to Claude auto, and uninstall brings the earlier size back', () => {
   const { f, dir } = legacy(400000, 600000);
   assert.equal(settings(dir).autoCompactWindow, 400000);
   assert.equal(stateOf(f, dir).settings[TOP].prev, 600000);
   const plan = ok(cli(f, dir, ['update', '--plan']));
-  assert.ok(plan.summary.includes('Compaction window: the old fixed 400K goes and your earlier 600K comes back; the next update asks about it.'), plan.summary.join('\n'));
-  assert.equal(plan.summary.some((l) => l.includes('back to Claude Code')), false);
+  assert.ok(plan.summary.includes("Compaction window: back to Claude Code's auto (400K today); removing claude-manners puts your earlier 600K back."), plan.summary.join('\n'));
+  assert.equal('compact_check' in plan, false);
   ok(cli(f, dir, ['update']));
+  assert.equal('autoCompactWindow' in settings(dir), false);
+  assert.equal(stateOf(f, dir).settings[TOP].prev, 600000);
+  assert.equal('compact_check' in ok(cli(f, dir, ['update', '--plan'])), false);
+  ok(cli(f, dir, ['uninstall', '--parts', 'compact-window']));
   assert.equal(settings(dir).autoCompactWindow, 600000);
 });
 
@@ -243,7 +253,7 @@ test('migration: a window above 400000 stays and shows up as large', () => {
   const plan = ok(cli(f, dir, ['update', '--plan']));
   assert.equal(plan.summary.some((l) => l.includes('back to Claude Code')), false);
   assert.deepEqual(plan.compact_check.large, [{ pointer: TOP, value: 600000 }]);
-  ok(cli(f, dir, ['update']));
+  assert.equal(cli(f, dir, ['update']).status, 2);
   assert.equal(settings(dir).autoCompactWindow, 600000);
   ok(cli(f, dir, ['update', '--compact', 'auto']));
   assert.equal('autoCompactWindow' in settings(dir), false);
