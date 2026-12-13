@@ -10,6 +10,8 @@ const IMAGES = [
   { file: 'banner-dark.png', theme: 'dark', width: 1660, height: 600 },
   { file: 'banner-light.png', theme: 'light', width: 1660, height: 600 },
   { file: 'share.png', theme: 'dark', width: 1280, height: 640, share: true },
+  { file: 'button-dark.png', theme: 'dark', width: 1520, height: 272, button: true },
+  { file: 'button-light.png', theme: 'light', width: 1520, height: 272, button: true },
 ];
 const CSS = `* { box-sizing: border-box; margin: 0; }
 body { font-family: "IBM Plex Mono", monospace; font-weight: 500; letter-spacing: -0.045em; background: var(--bg); color: var(--ink); }
@@ -26,7 +28,13 @@ small { display: block; margin-top: 28px; font: 400 28px/1.4 "IBM Plex Sans", sa
 .course .key { background: var(--key); color: var(--key-ink); transform: translateY(-18px); }
 .share { width: 1280px; height: 640px; padding: 60px 68px 64px; }
 .share .name { font-size: 34px; } .share .logo { height: 42px; } .share h1 { font-size: 88px; }
-.share .course { font-size: 28px; } .share .course div { padding: 28px 32px; }`;
+.share .course { font-size: 28px; } .share .course div { padding: 28px 32px; }
+.button a { display: flex; align-items: center; justify-content: center; width: 1520px; height: 272px; background: var(--key); color: var(--key-ink); font-size: 96px; letter-spacing: -0.03em; word-spacing: -0.15em; text-decoration: none; }`;
+
+const button = ({ theme }) => `<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=block" rel="stylesheet">
+<style>${CSS}</style>
+<body class="${theme} button"><a>Open the guide page &rarr;</a>`;
 
 const page = ({ theme, share }) => `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400&display=block" rel="stylesheet">
@@ -42,7 +50,7 @@ let failed = false;
 for (const image of IMAGES) {
   const html = path.join(tmp, `${image.file}.html`);
   const png = path.join(tmp, image.file);
-  fs.writeFileSync(html, page(image));
+  fs.writeFileSync(html, image.button ? button(image) : page(image));
   spawnSync(CHROME, ['--headless=new', '--no-sandbox', '--hide-scrollbars', '--allow-file-access-from-files', `--user-data-dir=${path.join(tmp, 'profile')}`, `--window-size=${image.width},${image.height}`, '--virtual-time-budget=8000', `--screenshot=${png}`, pathToFileURL(html).href], { timeout: 60000 });
   for (let i = 0; i < 80 && !fs.existsSync(png); i++) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
   const bytes = fs.existsSync(png) ? fs.readFileSync(png) : null;
