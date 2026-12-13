@@ -46,7 +46,7 @@ const page = ({ theme, share }) => `<!doctype html><meta charset="utf-8">
 <style>${CSS}</style>
 <body class="${theme}"><div class="card${share ? ' share' : ''}">
 <div class="top"><span class="name">claude-manners</span><img class="logo" src="${pathToFileURL(path.join(DOCS, `logo-on-${theme}.svg`)).href}" alt=""></div>
-<h1>Better habits<br>for Claude Code.${share ? '<small>Orchestration and much more. On Windows.</small>' : ''}</h1>
+<h1>Better habits<br>for Claude Code.${share ? '<small>Habits that help Claude work better, cheaper and more carefully. On Windows.</small>' : ''}</h1>
 <div class="course"><div>Orchestration and much more.</div><div class="key">Pick only the parts you want.</div></div>
 </div>`;
 
