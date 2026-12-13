@@ -1,5 +1,10 @@
 # Changes
 
+## v2026.12.13.7 - 2026-12-13
+
+- Handoff finds the target session by its id even when it has no transcript yet, which is the usual case for a fresh session that has not been sent a message. It reads the session's live file, which holds the exact name other sessions use to reach it, and matches by start time only as a last resort.
+- A handoff now names both sessions, this one and the target, in its message and in its report to you.
+
 ## v2026.12.13.6 - 2026-12-13
 
 - Orchestration costs less and finishes sooner. An audit of a long overnight job found most of its extra tokens and hours in a few places, and each now has a rule.
