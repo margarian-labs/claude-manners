@@ -377,7 +377,7 @@ html:not(.js) .card__chev { display: none; }
 .fs__chip--on { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .fs__fill { position: absolute; inset: calc(-1 * var(--border-w)); display: flex; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--color-accent); color: var(--color-accent-ink); }
 .fs__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
-.fs__yslot { align-self: stretch; height: 144px; margin-top: auto; }
+.fs__yslot { align-self: stretch; height: 196px; margin-top: auto; }
 .fs__yfoot { display: grid; align-self: stretch; min-height: var(--space-xl); }
 .fs__yfoot > * { grid-area: 1 / 1; align-self: start; justify-self: start; }
 .fs__or { margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
@@ -439,6 +439,7 @@ html:not(.js) .card__chev { display: none; }
 .fs__msgb--re { background: var(--color-code); }
 .fs__report { position: absolute; left: 0; top: 0; z-index: 7; width: 240px; padding: var(--space-sm); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); box-shadow: 4px 4px 0 var(--color-line); will-change: transform; }
 .fs__done { margin: 0; font-size: var(--text-md); font-weight: 700; line-height: 1.4; }
+.fs__team { margin: var(--space-2xs) 0 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
 
 @media (min-width: 67.5rem) {
   .fs__cam { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
@@ -603,9 +604,9 @@ html:not(.js) .card__chev { display: none; }
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">Reports go up, and you hear done.</p>
+        <p class="frame__say">Reports go up. You hear done, and who worked on it.</p>
         <div class="fr">
-          <div class="fr__report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p></div>
+          <div class="fr__report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p><p class="fs__team">Who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 7 workers.</p></div>
           <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
         </div>
       </li>
@@ -626,7 +627,7 @@ html:not(.js) .card__chev { display: none; }
           <p class="fs__n"><span class="fs__nc">11 / 14</span><span class="fs__nt">The workers run at the same time.</span></p>
           <p class="fs__n"><span class="fs__nc">12 / 14</span><span class="fs__nt">The sub-orchestrators keep each other in sync.</span></p>
           <p class="fs__n"><span class="fs__nc">13 / 14</span><span class="fs__nt">One part goes back with a better brief.</span></p>
-          <p class="fs__n"><span class="fs__nc">14 / 14</span><span class="fs__nt">Reports go up, and you hear done.</span></p>
+          <p class="fs__n"><span class="fs__nc">14 / 14</span><span class="fs__nt">Reports go up. You hear done, and who worked on it.</span></p>
         </div>
         <div class="fs__cam" data-k="cam">
           <div class="fs__you" data-k="you">
@@ -737,7 +738,7 @@ html:not(.js) .card__chev { display: none; }
           <div class="fs__stream" data-k="st2">2 Theme</div>
           <div class="fs__msgb" data-k="bubA">Billing uses the new theme token</div>
           <div class="fs__msgb fs__msgb--re" data-k="bubB">OK, token is ready</div>
-          <div class="fs__report" data-k="report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p></div>
+          <div class="fs__report" data-k="report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p><p class="fs__team">Who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 7 workers.</p></div>
         </div>
       </div>
       <div class="film__ctl">
@@ -759,7 +760,7 @@ html:not(.js) .card__chev { display: none; }
       <li>The workers run at the same time. The six workers write their changes at the same time, each at its own speed.</li>
       <li>The sub-orchestrators keep each other in sync. The two sub-orchestrators message each other. One says Billing uses the new theme token, and the other answers that the token is ready. The workers keep running.</li>
       <li>One part goes back with a better brief. The first sub-orchestrator sends the Billing part back with a better brief. Billing rewrites its lines faster and passes.</li>
-      <li>Reports go up, and you hear done. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
+      <li>Reports go up. You hear done, and who worked on it. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, one part went back once. Then it lists who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators and 7 workers, as Billing ran twice. You can also start it yourself with -o.</li>
     </ol>
     <a class="film__link" href="details.html#part-orchestration">How orchestration works</a>
   </div>

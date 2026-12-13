@@ -132,9 +132,9 @@
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">Reports go up, and you hear done.</p>
+        <p class="frame__say">Reports go up. You hear done, and who worked on it.</p>
         <div class="fr">
-          <div class="fr__report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p></div>
+          <div class="fr__report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p><p class="fs__team">Who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 7 workers.</p></div>
           <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
         </div>
       </li>
@@ -155,7 +155,7 @@
           <p class="fs__n"><span class="fs__nc">11 / 14</span><span class="fs__nt">The workers run at the same time.</span></p>
           <p class="fs__n"><span class="fs__nc">12 / 14</span><span class="fs__nt">The sub-orchestrators keep each other in sync.</span></p>
           <p class="fs__n"><span class="fs__nc">13 / 14</span><span class="fs__nt">One part goes back with a better brief.</span></p>
-          <p class="fs__n"><span class="fs__nc">14 / 14</span><span class="fs__nt">Reports go up, and you hear done.</span></p>
+          <p class="fs__n"><span class="fs__nc">14 / 14</span><span class="fs__nt">Reports go up. You hear done, and who worked on it.</span></p>
         </div>
         <div class="fs__cam" data-k="cam">
           <div class="fs__you" data-k="you">
@@ -266,7 +266,7 @@
           <div class="fs__stream" data-k="st2">2 Theme</div>
           <div class="fs__msgb" data-k="bubA">Billing uses the new theme token</div>
           <div class="fs__msgb fs__msgb--re" data-k="bubB">OK, token is ready</div>
-          <div class="fs__report" data-k="report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p></div>
+          <div class="fs__report" data-k="report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p><p class="fs__team">Who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 7 workers.</p></div>
         </div>
       </div>
       <div class="film__ctl">
@@ -288,7 +288,7 @@
       <li>The workers run at the same time. The six workers write their changes at the same time, each at its own speed.</li>
       <li>The sub-orchestrators keep each other in sync. The two sub-orchestrators message each other. One says Billing uses the new theme token, and the other answers that the token is ready. The workers keep running.</li>
       <li>One part goes back with a better brief. The first sub-orchestrator sends the Billing part back with a better brief. Billing rewrites its lines faster and passes.</li>
-      <li>Reports go up, and you hear done. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, one part went back once. You can also start it yourself with -o.</li>
+      <li>Reports go up. You hear done, and who worked on it. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, one part went back once. Then it lists who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators and 7 workers, as Billing ran twice. You can also start it yourself with -o.</li>
     </ol>
     <a class="film__link" href="details.html#part-orchestration">How orchestration works</a>
   </div>

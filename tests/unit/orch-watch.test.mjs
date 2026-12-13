@@ -257,3 +257,13 @@ test('newest files skip node_modules, .git and folders deeper than 5 levels', ()
   assert.match(r.stdout, /run\.log/);
   assert.doesNotMatch(r.stdout, /x\.js|index|deep\.log/);
 });
+
+test('an unfinished agent quiet for over an hour is gone, not stalled', () => {
+  setAges(0, 0, 90);
+  const r = tool(['status', '--no-procs']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /W2 slow .*gone \(never finished, likely stopped\)/);
+  assert.equal(lastLine(r.stdout), 'all active');
+  const longer = tool(['status', '--no-procs', '--gone', '120']);
+  assert.match(lastLine(longer.stdout), /^STALLED: W2 slow, quiet (89|90) min$/);
+});

@@ -1,5 +1,10 @@
 # Changes
 
+## v2026.12.13.4 - 2026-12-13
+
+- "check progress" no longer reports an agent as stalled when it was stopped long ago. An agent that never finished and has been quiet for over an hour (change it with `--gone`) now shows as "gone" and does not count as a stall. The watchdog still flags a real stall after 10 quiet minutes.
+- The orchestration film on the guide page now ends with the lead's report of who worked on the task.
+
 ## v2026.12.13.3 - 2026-12-13
 
 - The orchestration watchdog no longer crashes with "Maximum call stack size exceeded" when a watched folder holds a very large tree, such as git worktrees. It now looks 5 levels deep, skips node_modules, .git and target, and is much faster on big folders.

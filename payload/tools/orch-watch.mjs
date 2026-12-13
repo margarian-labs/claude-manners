@@ -16,7 +16,7 @@ const AGENT_LIST_MAX = 30;
 const USAGE = `usage:
   orch-watch run --log <file> [--max 100] -- <command words...>
   orch-watch wait --log <file> [--max 100]
-  orch-watch status [--session <id>] [--job <dir>] [--logs <dir>]... [--minutes 10] [--no-procs]
+  orch-watch status [--session <id>] [--job <dir>] [--logs <dir>]... [--minutes 10] [--gone 60] [--no-procs]
   orch-watch team [--session <id>] [--job <dir>] [--since <time>]
   orch-watch watch [--session <id>] [--minutes 10] [--job <dir>] [--logs <dir>]... [--poll 30]`;
 
@@ -33,7 +33,7 @@ function fail(message) {
 
 function parse(argv) {
   const opts = { logs: [], words: [] };
-  const names = new Set(['log', 'max', 'session', 'job', 'logs', 'minutes', 'poll', 'since']);
+  const names = new Set(['log', 'max', 'session', 'job', 'logs', 'minutes', 'poll', 'since', 'gone']);
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--') {
@@ -341,17 +341,21 @@ function extraRoots(id, opts) {
   return [jobFolder(id, opts), ...opts.logs].filter(Boolean);
 }
 
+const goneMinutes = (opts, minutes) => Math.max(num(opts.gone, 'gone', 60), 2 * minutes);
+const isQuiet = (a, minutes, gone) => !a.finished && a.idleMin > minutes && a.idleMin <= gone;
+
 function status(opts) {
   const id = sessionId(opts);
   const found = findSession(id);
   if (!found) fail(`no session folder for ${id}`);
   const minutes = num(opts.minutes, 'minutes', 10);
+  const gone = goneMinutes(opts, minutes);
   const agents = readAgents(found.folder);
-  const quiet = agents.filter((a) => !a.finished && a.idleMin > minutes);
+  const quiet = agents.filter((a) => isQuiet(a, minutes, gone));
   console.log('agents:');
   if (!agents.length) console.log('  (none)');
   for (const a of agents.slice(0, AGENT_LIST_MAX)) {
-    const state = a.finished ? 'finished' : quiet.includes(a) ? 'QUIET' : 'active';
+    const state = a.finished ? 'finished' : quiet.includes(a) ? 'QUIET' : a.idleMin > gone ? 'gone (never finished, likely stopped)' : 'active';
     console.log(`  ${a.name}  ${a.type}  ${Math.floor(a.idleMin)} min ago  ${state}`);
   }
   if (agents.length > AGENT_LIST_MAX) console.log(`  ... ${agents.length - AGENT_LIST_MAX} more`);
@@ -489,7 +493,8 @@ async function watch(opts) {
     const newest = newestChange(id, opts, found);
     const last = newest ? newest.t : started;
     if ((Date.now() - last) / 60000 > minutes) {
-      const names = found && found.folder ? readAgents(found.folder).filter((a) => !a.finished && a.idleMin > minutes).map((a) => a.name) : [];
+      const gone = goneMinutes(opts, minutes);
+      const names = found && found.folder ? readAgents(found.folder).filter((a) => isQuiet(a, minutes, gone)).map((a) => a.name) : [];
       console.log(`STALL: nothing changed for ${Math.floor((Date.now() - last) / 60000)} min; quiet unfinished agents: ${names.length ? names.join(', ') : 'none'}; newest ${newest ? newest.file : '(none)'} at ${stamp(new Date(last))}`);
       return;
     }
