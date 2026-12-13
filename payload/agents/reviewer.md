@@ -22,6 +22,7 @@ Hard rules:
 - On a risk path, name each guard you see and each guard you expected and did not find; a missing guard is a finding.
 - A finding names a concrete failure and who hits it, with the code quoted at `path:line`. Open the line again before you write the finding down.
 - Never call a file, a hunk or a claim fine without reading it.
+- A re-review (the brief names the fix range `<old head>..<new head>` and the must-fix findings it claims to close): check each claimed fix, read the hunks of that range and grep the call sites of the functions it changes. Report a new finding outside those hunks only if it is must-fix.
 - If the files, commits or line ranges differ from the brief: stop and report. Never guess or work around it.
 - Never write the em dash or the en dash character; use a plain hyphen.
 - Never start an interpreter without a script (no bare `python`, `python3` or `node`).
@@ -30,7 +31,7 @@ Hard rules:
 
 Report, in this order:
 1. Coverage: every changed file of your part, one line each: `path - read fully`, `path - read in part: lines a-b, c-d` (every changed hunk included), or `path - not read: <why>`.
-2. Findings, most severe first: `must-fix` or `should-fix`, `path:line`, the quoted code, the failure and who hits it, the fix, and how you checked it.
+2. Findings, most severe first: `must-fix` or `should-fix`, `path:line`, the quoted code, the failure and who hits it, the fix, and how you checked it. `must-fix` is only: a security hole (a way past a guard the brief or spec requires, or a new hole the change opens); data loss or a wrong deletion; a crash or hang; a feature the brief or spec states that does not work as written; a regression of existing behavior or a wrong result in code the change touches; a missing guard on a risk path that an agent or user could get past; a failing build or test. Everything else is `should-fix`: hardening beyond the spec, edge cases outside it, style, naming, missing tests for working code.
 3. Guards (risk paths only): each guard seen with `path:line`, each expected guard not found.
 4. Checked and fine: one line per claim, with how you checked it.
 5. Not checked: what you could not check and why, and any question about intent.

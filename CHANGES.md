@@ -1,5 +1,15 @@
 # Changes
 
+## v2026.12.13.6 - 2026-12-13
+
+- Orchestration costs less and finishes sooner. An audit of a long overnight job found most of its extra tokens and hours in a few places, and each now has a rule.
+- Sub-orchestrators keep their prompt cache for an hour instead of five minutes. Before, every wait for a worker longer than five minutes made one rewrite its whole context: about a fifth of that job's cost.
+- Reviews use one scale: must-fix (a security hole, data loss or a wrong deletion, a crash, a stated feature that does not work, a failing build or test) or should-fix. Only must-fix findings start a fix round; should-fix ones go to a follow-up list and never block a merge.
+- A re-review reads only the fix. When two fix rounds still leave a must-fix, patching stops and the lead redesigns that piece once.
+- Haiku now writes code off the risk paths from a spec (functions, behavior and the tests to pass), and runs the full checks and the waits on slow builds. Sonnet is kept for risk-path code, conflict merges and parts Haiku failed, and each Sonnet brief says why.
+- Fix rounds run only the affected tests; the full checks run once per part before the merge.
+- The progress line counts expected effort, not steps, and names the biggest item left.
+
 ## v2026.12.13.5 - 2026-12-13
 
 - Compaction window fix: when you had a larger window before claude-manners set its old fixed 400K, an update brought that larger window back (for example 600K) instead of switching to Claude Code's default. It now switches to the default, about 400K, and removing claude-manners still brings your earlier size back.
