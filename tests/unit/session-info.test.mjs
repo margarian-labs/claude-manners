@@ -25,12 +25,12 @@ function withHome(fn) {
 }
 
 test('finds a live session with no transcript yet by its session file', () => withHome((home) => {
-  write(home, `.claude/sessions/4242.json`, JSON.stringify({ pid: 4242, sessionId: ID, name: 'arthu-f7', nameSource: 'derived', kind: 'interactive', status: 'idle', cwd: '/work', startedAt: 0 }));
+  write(home, `.claude/sessions/4242.json`, JSON.stringify({ pid: 4242, sessionId: ID, name: 'host-f7', nameSource: 'derived', kind: 'interactive', status: 'idle', cwd: '/work', startedAt: 0 }));
   write(home, `.claude/sessions/4242.secret.key`, 'not json');
   fs.mkdirSync(path.join(home, '.claude/projects'), { recursive: true });
   const r = run(home, ID);
   assert.equal(r.status, 0, r.out);
-  assert.match(r.out, /^name: arthu-f7 \(derived\) \| kind: interactive \| status: idle/m);
+  assert.match(r.out, /^name: host-f7 \(derived\) \| kind: interactive \| status: idle/m);
   assert.match(r.out, /^transcript: none yet/m);
 }));
 
