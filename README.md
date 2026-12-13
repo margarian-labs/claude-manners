@@ -4,7 +4,7 @@
 
 Claude plans big tasks, gets a second opinion, hands each step to the model that fits, and checks every result. Plus clarify, handoff, away mode, flags and more.
 
-<p align="center"><a href="https://margarian-labs.github.io/claude-manners/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/button-dark.png"><img src="docs/button-light.png" alt="Open the guide page" width="380"></picture></a></p>
+<p align="center"><a href="https://margarian-labs.github.io/claude-manners/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/button-dark.png"><img src="docs/button-light.png" alt="Open the guide page" width="240"></picture></a></p>
 
 The guide page has everything:
 
