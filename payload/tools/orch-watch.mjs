@@ -10,6 +10,7 @@ const MAX_WAIT_S = 100;
 const TAIL_LINES = 20;
 const TAIL_BYTES = 64 * 1024;
 const PROC_NAMES = /^(node|npm|pnpm|npx|bash|python|pytest)/i;
+const NOISE = /shell-snapshots|BASH_VERSINFO|mcp|http-server|orch-watch/i;
 
 const USAGE = `usage:
   orch-watch run --log <file> [--max 100] -- <command words...>
@@ -244,6 +245,7 @@ function listProcesses() {
     const m = /^\s*(\d+)\s+(\S.*)$/.exec(raw);
     if (!m || Number(m[1]) === process.pid) continue;
     if (!win && !PROC_NAMES.test(path.basename(m[2].split(/\s+/)[0]))) continue;
+    if (NOISE.test(m[2])) continue;
     out.push(`${m[1]} ${m[2].replace(/\s+/g, ' ').slice(0, 120)}`);
     if (out.length >= 15) break;
   }
