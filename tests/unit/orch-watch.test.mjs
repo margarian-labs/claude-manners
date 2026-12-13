@@ -52,7 +52,9 @@ before(() => {
 });
 
 after(() => {
-  fs.rmSync(root, { recursive: true, force: true });
+  try {
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
+  } catch {}
 });
 
 test('status lists agents and reports the quiet one', () => {
