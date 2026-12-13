@@ -8,14 +8,9 @@ const DOCS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const SITE = path.join(DOCS, '..', 'owner', 'site');
 const LOGO = (theme) => pathToFileURL(path.join(DOCS, `logo-on-${theme}.svg`)).href;
-const BANNER = (theme) => `<div style="width: 1280px; height: 448px; overflow: hidden"><header class="topbar"><div class="container topbar__row"><span class="wordmark">claude-manners</span><img src="${LOGO(theme)}" alt="" style="height: 28px; width: auto"></div></header>
-<section class="hero" style="padding-bottom: var(--space-2xl)"><div class="container"><h1>Better habits for Claude Code.</h1><p class="hero__line">Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.</p></div></section></div>`;
-const BUTTON = (kind, label, width) => () => `<a class="btn btn--${kind}" style="width: ${width}px; white-space: nowrap">${label}</a>`;
-const GUIDE_IMAGES = ['dark', 'light'].flatMap((theme) => [
-  { file: `banner-${theme}.png`, theme, zoom: 1.25, width: 1280, height: 448, body: BANNER },
-  { file: `button-install-${theme}.png`, theme, zoom: 6, width: 102, height: 48, body: BUTTON('primary', 'Install', 102), clear: true },
-  { file: `button-inside-${theme}.png`, theme, zoom: 6, width: 189, height: 48, body: BUTTON('secondary', 'See what&rsquo;s inside', 189), clear: true },
-]);
+const BANNER = (theme) => `<div style="width: 1280px; height: 528px; overflow: hidden"><header class="topbar"><div class="container topbar__row"><span class="wordmark">claude-manners</span><img src="${LOGO(theme)}" alt="" style="height: 28px; width: auto"></div></header>
+<section class="hero" style="padding-bottom: var(--space-2xl)"><div class="container"><h1>Better habits for Claude Code.</h1><p class="hero__line">Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.</p><div class="hero__act"><span class="btn btn--primary">Open the guide page</span></div></div></section></div>`;
+const GUIDE_IMAGES = ['dark', 'light'].map((theme) => ({ file: `banner-${theme}.png`, theme, zoom: 1.25, width: 1280, height: 528, body: BANNER }));
 const IMAGES = [
   { file: 'share.png', theme: 'dark', width: 1280, height: 640, share: true },
 ];
@@ -40,10 +35,10 @@ const siteCss = (theme) => ['tokens.css', 'base.css', 'page.css']
   .map((f) => fs.readFileSync(path.join(SITE, f), 'utf8')).join('\n')
   .replaceAll('(prefers-color-scheme: dark)', theme === 'dark' ? 'all' : 'not all');
 
-const guidePage = ({ theme, body, clear, zoom }) => `<!doctype html><meta charset="utf-8">
+const guidePage = ({ theme, body, zoom }) => `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=block" rel="stylesheet">
 <style>${siteCss(theme)}
-html { zoom: ${zoom}; } .topbar { position: static; }${clear ? ' body { background: none; }' : ''}</style>
+html { zoom: ${zoom}; } .topbar { position: static; }</style>
 <body>${body(theme)}`;
 
 const page = ({ theme, share }) => `<!doctype html><meta charset="utf-8">
@@ -69,7 +64,7 @@ for (const image of IMAGES) {
   const html = path.join(tmp, `${image.file}.html`);
   const png = path.join(tmp, image.file);
   if (!image.page) fs.writeFileSync(html, page(image));
-  spawnSync(CHROME, [...chromeArgs, ...(image.clear ? ['--default-background-color=00000000'] : []), `--window-size=${image.width},${image.height}`, `--screenshot=${png}`, pathToFileURL(html).href], { timeout: 60000 });
+  spawnSync(CHROME, [...chromeArgs, `--window-size=${image.width},${image.height}`, `--screenshot=${png}`, pathToFileURL(html).href], { timeout: 60000 });
   for (let i = 0; i < 80 && !fs.existsSync(png); i++) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
   const bytes = fs.existsSync(png) ? fs.readFileSync(png) : null;
   const ok = bytes && bytes.readUInt32BE(16) === image.width && bytes.readUInt32BE(20) === image.height && bytes.length < 1 << 20;
