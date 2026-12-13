@@ -110,22 +110,37 @@ function dirs(parent) {
   }
 }
 
-function walk(root, out = []) {
-  let entries = [];
-  try {
-    entries = fs.readdirSync(root, { withFileTypes: true });
-  } catch {
-    return out;
-  }
-  for (const e of entries) {
-    const full = path.join(root, e.name);
-    if (e.isDirectory()) walk(full, out);
-    else if (e.isFile()) {
-      const t = mtime(full);
-      if (t !== null) out.push({ file: full, t });
+const WALK_SKIP = new Set(['node_modules', '.git', 'target']);
+const WALK_MAX_DEPTH = 4;
+const WALK_MAX_FILES = 20000;
+
+function newestFiles(roots, keep) {
+  const top = [];
+  let seen = 0;
+  const stack = roots.map((r) => ({ dir: r, depth: 0 }));
+  for (let i = 0; i < stack.length && seen < WALK_MAX_FILES; i++) {
+    const { dir, depth } = stack[i];
+    let entries = [];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (depth < WALK_MAX_DEPTH && !WALK_SKIP.has(e.name)) stack.push({ dir: full, depth: depth + 1 });
+      } else if (e.isFile()) {
+        if (++seen > WALK_MAX_FILES) break;
+        const t = mtime(full);
+        if (t === null || (top.length >= keep && t <= top[top.length - 1].t)) continue;
+        top.push({ file: full, t });
+        top.sort((a, b) => b.t - a.t);
+        if (top.length > keep) top.pop();
+      }
     }
   }
-  return out;
+  return top;
 }
 
 function tailOf(file) {
@@ -348,7 +363,7 @@ function status(opts) {
   }
   const wd = watchdogState(watchPidFile(id));
   console.log(wd && wd.running ? `watchdog: running pid ${wd.pid}` : wd ? 'watchdog: none (stale pid file)' : 'watchdog: none');
-  const files = extraRoots(id, opts).flatMap((r) => walk(r)).sort((a, b) => b.t - a.t).slice(0, 5);
+  const files = newestFiles(extraRoots(id, opts), 5);
   if (files.length) {
     console.log('newest files:');
     for (const f of files) console.log(`  ${Math.floor((Date.now() - f.t) / 60000)} min ago  ${f.file}`);
@@ -441,7 +456,7 @@ function newestChange(id, opts, found) {
       for (const n of fs.readdirSync(tasks)) if (n.endsWith('.output')) add(path.join(tasks, n));
     } catch {}
   }
-  files.push(...extraRoots(id, opts).flatMap((r) => walk(r)));
+  for (const f of newestFiles(extraRoots(id, opts), 1)) files.push(f);
   return files.sort((a, b) => b.t - a.t)[0] || null;
 }
 

@@ -241,3 +241,19 @@ test('team counts the agents by role, model and effort', () => {
   assert.match(later.stdout, /^team: 4 agents since /);
   assert.doesNotMatch(later.stdout, /Explore/);
 });
+
+test('newest files skip node_modules, .git and folders deeper than 5 levels', () => {
+  const logs = path.join(root, 'biglogs');
+  const shallow = path.join(logs, 'a', 'run.log');
+  const hidden = [path.join(logs, 'node_modules', 'x.js'), path.join(logs, '.git', 'index'), path.join(logs, 'b', 'c', 'd', 'e', 'f', 'deep.log')];
+  for (const file of [shallow, ...hidden]) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, 'x');
+  }
+  const old = new Date(Date.now() - 5 * 60000);
+  fs.utimesSync(shallow, old, old);
+  const r = tool(['status', '--no-procs', '--logs', logs]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /run\.log/);
+  assert.doesNotMatch(r.stdout, /x\.js|index|deep\.log/);
+});

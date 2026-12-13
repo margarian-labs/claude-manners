@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.13.3 - 2026-12-13
+
+- The orchestration watchdog no longer crashes with "Maximum call stack size exceeded" when a watched folder holds a very large tree, such as git worktrees. It now looks 5 levels deep, skips node_modules, .git and target, and is much faster on big folders.
+
 ## v2026.12.13.2 - 2026-12-13
 
 - Orchestration no longer stalls without a word. Claude Code moves a worker's command to the background after 3 minutes, and a worker could wait for it forever while the lead waited on the worker.
