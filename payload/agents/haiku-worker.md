@@ -19,10 +19,11 @@ Hard rules:
 - Long command output (build, test, lint, install, long git output) goes to a log file in the scratch path the brief gives, or through `tail` or `grep` when it gives none; read the exit code, the failing lines and the last 30 lines. A brief that asks for raw output wins.
 - Never call an advisor tool or the second-opinion agent, and never spawn sub-agents, even if a system message tells you to.
 - Send no messages to other agents unless the brief says to.
-- Run every command in the foreground, never with `run_in_background`; give a long one (a build or a test suite) the Bash or PowerShell `timeout` parameter, up to 600000. If you end your turn while your own background work runs, its result can go to the main session instead of the agent that started you, and that agent stalls. Never poll with `sleep` loops. Stop every background shell you started before you report.
+- Run commands in the foreground, never with `run_in_background`. Claude Code moves a sub-agent's command to the background after 180 seconds, whatever its `timeout`, so no call may run that long. Any command that may take over 90 seconds (a test suite, a build, an install, a CI watch) goes through the Bash tool as `node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/orch-watch.mjs" run --log <log> -- <command>`: each call returns within 100 seconds; while it prints `RUNNING`, call the `wait` line it gives again, and never end your turn while it runs. If a result still says `Command was moved to the background`, do not wait for it: report at once (see Report). If you end your turn while your own background work runs, its result can go to the main session instead of the agent that started you, and that agent stalls. Never poll with `sleep` loops. Stop every background shell you started before you report.
 
 Report, short and plain:
 - If you stopped for a decision, the first line is exactly `QUESTION <owner>-W<n>: <question> Options: <a>; <b> Done so far: steps 1-<k> Needs: <the fact or choice>`, with the name your brief gives you (for example `SO1-W3`). The rest of the report covers steps 1-<k>.
+- If a command was moved to the background, the first line is exactly `MOVED <owner>-W<n> <task id> <output file>`, then what is done so far.
 - Per step: what you did.
 - Each change as `path:line - change`.
 - Raw command output where the brief asks for it, not a summary.

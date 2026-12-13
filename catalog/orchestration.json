@@ -6,7 +6,7 @@
   "level": "recommended",
   "default_ticked": true,
   "card": {
-    "what": "A skill and seven agents: the main session writes detailed briefs, workers run them on the model that fits, and reviewers check the hard parts.",
+    "what": "A skill, seven agents and a watchdog: the lead writes detailed briefs, workers run them on the model that fits, and a stalled job wakes the lead.",
     "when": "When you use -o, or say yes when Claude suggests it for a task that fits. It never starts on its own.",
     "gain": "Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.",
     "cost": {
@@ -19,7 +19,7 @@
     },
     "example": null
   },
-  "use_when": "A task fits orchestration (suggest it once), the user uses -o or says yes to it; Claude is cutting a task into worker parts, writing a brief, answering a worker's question or accepting a result.",
+  "use_when": "A task fits orchestration (suggest it once), the user uses -o or says yes to it; Claude is cutting a task into worker parts, writing a brief, answering a worker's question or accepting a result; the user says check progress during a job.",
   "always_on": null,
   "needs": ["claude>=2.1.339", "cmd:node"],
   "files": [
@@ -32,7 +32,8 @@
     { "src": "payload/agents/planner.md", "dest": "agents/planner.md", "mode": "rendered" },
     { "src": "payload/agents/second-opinion.md", "dest": "agents/second-opinion.md", "mode": "rendered" },
     { "src": "payload/hooks/reviewer-readonly.sh", "dest": "claude-manners/hooks/reviewer-readonly.sh", "mode": "managed" },
-    { "src": "payload/hooks/reviewer-readonly.js", "dest": "claude-manners/hooks/reviewer-readonly.js", "mode": "managed" }
+    { "src": "payload/hooks/reviewer-readonly.js", "dest": "claude-manners/hooks/reviewer-readonly.js", "mode": "managed" },
+    { "src": "payload/tools/orch-watch.mjs", "dest": "claude-manners/tools/orch-watch.mjs", "mode": "managed" }
   ],
   "settings": ["payload/settings/fragments/deny-general-purpose.json"],
   "mcp": [],
@@ -64,6 +65,7 @@
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/second-opinion.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/reviewer.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/mcp-worker.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/orch-watch.mjs\"",
     "printf '%s' '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git stash list\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/reviewer-readonly.sh\" | grep -q '\"permissionDecision\":\"deny\"'",
     "out=$(printf '%s' '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git log --oneline -1\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/reviewer-readonly.sh\") && test -z \"$out\""
   ],

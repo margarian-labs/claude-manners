@@ -1,5 +1,12 @@
 # Changes
 
+## v2026.12.13.2 - 2026-12-13
+
+- Orchestration no longer stalls without a word. Claude Code moves a worker's command to the background after 3 minutes, and a worker could wait for it forever while the lead waited on the worker.
+- Workers now run long commands (tests, builds, CI watches) through a new tool, orch-watch, which checks on them in calls under 100 seconds, so none is moved. If one still is, the worker reports it at once.
+- While the lead waits on agents, a watchdog wakes it after 10 quiet minutes, and it finds the cause and fixes it.
+- Say "check progress" during a job to see each agent's last activity, the running test processes and a one-line verdict.
+
 ## v2026.12.13.1 - 2026-12-13
 
 - Core + recommended now also installs Away mode, Tidy, Short and direct answers, Plan mode for big tasks and Notify sessions on this PC. Your next update offers them, ticked.
