@@ -94,14 +94,86 @@ test('watch refuses to start when a watchdog is alive', () => {
   setAges(0, 0, 0);
   const pidFile = path.join(config, 'claude-manners', 'state', `orch-watch-${SID}.pid`);
   fs.mkdirSync(path.dirname(pidFile), { recursive: true });
-  fs.writeFileSync(pidFile, String(process.pid));
+  fs.writeFileSync(pidFile, `${process.pid} 30`);
   try {
     const r = tool(['watch', '--minutes', '1', '--poll', '1']);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /watchdog already running/);
-    assert.equal(fs.readFileSync(pidFile, 'utf8'), String(process.pid));
+    assert.equal(fs.readFileSync(pidFile, 'utf8'), `${process.pid} 30`);
+    assert.match(tool(['status']).stdout, /watchdog: running pid/);
   } finally {
     fs.rmSync(pidFile, { force: true });
+  }
+});
+
+test('a stale watchdog pid file is ignored', () => {
+  setAges(0, 0, 0);
+  const pidFile = path.join(config, 'claude-manners', 'state', `orch-watch-${SID}.pid`);
+  fs.mkdirSync(path.dirname(pidFile), { recursive: true });
+  fs.writeFileSync(pidFile, `${process.pid} 30`);
+  touch(pidFile, 10);
+  try {
+    assert.match(tool(['status']).stdout, /watchdog: none \(stale pid file\)/);
+    const r = tool(['watch', '--minutes', '0.02', '--poll', '1']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.doesNotMatch(r.stdout, /already running/);
+    assert.match(r.stdout, /^STALL:/m);
+  } finally {
+    fs.rmSync(pidFile, { force: true });
+  }
+});
+
+test('status with only a transcript lists no agents', () => {
+  const sid2 = 'sess-ow-2';
+  const file = path.join(config, 'projects', 'p', `${sid2}.jsonl`);
+  fs.writeFileSync(file, '{}\n');
+  try {
+    const r = tool(['status', '--session', sid2]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /agents:\s+\(none\)/);
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+});
+
+test('a parent counts as active while its child is active', () => {
+  setAges(0, 0, 0);
+  const files = [agentFile('so1'), agentFile('c1'), path.join(subs, 'agent-so1.meta.json'), path.join(subs, 'agent-c1.meta.json')];
+  fs.writeFileSync(files[0], '{}\n');
+  fs.writeFileSync(files[1], '{}\n');
+  fs.writeFileSync(files[2], JSON.stringify({ description: 'SO1 x', finished: false }));
+  fs.writeFileSync(files[3], JSON.stringify({ parentAgentId: 'so1', description: 'SO1-W1 y', finished: false }));
+  touch(files[0], 20);
+  touch(files[1], 0);
+  try {
+    const r = tool(['status']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /SO1 x/);
+    assert.equal(lastLine(r.stdout), 'all active');
+  } finally {
+    for (const file of files) fs.rmSync(file, { force: true });
+  }
+});
+
+test('status picks the job folder that belongs to the session', () => {
+  setAges(0, 0, 0);
+  const orch = path.join(config, 'orchestration');
+  const mine = path.join(orch, 'job-mine');
+  const other = path.join(orch, 'job-other');
+  fs.mkdirSync(mine, { recursive: true });
+  fs.mkdirSync(other, { recursive: true });
+  fs.writeFileSync(path.join(mine, 'main-session'), `${SID}\n`);
+  fs.writeFileSync(path.join(mine, 'x.md'), 'x');
+  fs.writeFileSync(path.join(other, 'y.md'), 'y');
+  touch(mine, 5);
+  touch(other, 0);
+  try {
+    const r = tool(['status']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /newest files:[\s\S]*x\.md/);
+    assert.doesNotMatch(r.stdout, /y\.md/);
+  } finally {
+    fs.rmSync(orch, { recursive: true, force: true });
   }
 });
 
@@ -131,7 +203,7 @@ test('wait reports DIED when the runner is killed', { skip: SKIP }, () => {
   process.kill(Number(fs.readFileSync(`${log}.pid`, 'utf8')));
   const w = tool(['wait', '--log', log]);
   assert.equal(w.status, 1, w.stdout + w.stderr);
-  assert.match(w.stdout, /DIED/);
+  assert.match(w.stdout, /DIED|DONE exit 1/);
 });
 
 test('status with an unknown session fails', () => {

@@ -10,7 +10,8 @@ const MAX_WAIT_S = 100;
 const TAIL_LINES = 20;
 const TAIL_BYTES = 64 * 1024;
 const PROC_NAMES = /^(node|npm|pnpm|npx|bash|python|pytest)/i;
-const NOISE = /shell-snapshots|BASH_VERSINFO|mcp|http-server|orch-watch/i;
+const NOISE = /shell-snapshots|BASH_VERSINFO|http-server|orch-watch|npx-cli\.js|[\\/]_npx[\\/]|mcp-server|@modelcontextprotocol/i;
+const AGENT_LIST_MAX = 30;
 
 const USAGE = `usage:
   orch-watch run --log <file> [--max 100] -- <command words...>
@@ -81,6 +82,21 @@ function readPid(file) {
   }
 }
 
+function watchdogState(file) {
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch {
+    return null;
+  }
+  const m = /^\s*(\d+)(?:\s+(\d+(?:\.\d+)?))?/.exec(text);
+  const pid = m ? Number(m[1]) : NaN;
+  const poll = m && m[2] ? Number(m[2]) : 30;
+  const t = mtime(file);
+  const fresh = t !== null && (Date.now() - t) / 1000 < Math.max(3 * poll, 90);
+  return { pid, running: alive(pid) && fresh };
+}
+
 function dirs(parent) {
   try {
     return fs.readdirSync(parent, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(parent, e.name));
@@ -131,16 +147,34 @@ function tailOf(file) {
 function findBash() {
   if (process.platform !== 'win32') return 'bash';
   const dir = (process.env.PATH || '').split(path.delimiter).find((d) => d && !/system32/i.test(d) && fs.existsSync(path.join(d, 'bash.exe')));
-  if (!dir) fail('Git Bash not found on PATH');
-  return path.join(dir, 'bash.exe');
+  if (dir) return path.join(dir, 'bash.exe');
+  const env = process.env.CLAUDE_CODE_GIT_BASH_PATH;
+  if (env && fs.existsSync(env) && fs.statSync(env).isFile()) return env;
+  fail('Git Bash not found on PATH');
 }
 
 function runner(file, bash, command) {
   const fd = fs.openSync(file, 'w');
-  const done = (code) => fs.writeFileSync(`${file}.exit`, String(code ?? 1));
+  let written = false;
+  const done = (code) => {
+    if (written) return;
+    written = true;
+    fs.writeFileSync(`${file}.exit`, String(code ?? 1));
+  };
   const child = spawn(bash, ['-c', command], { stdio: ['ignore', fd, fd], windowsHide: true });
   child.on('error', () => done(1));
   child.on('close', done);
+  for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
+    try {
+      process.on(sig, () => {
+        try {
+          child.kill();
+        } catch {}
+        done(1);
+        process.exit(1);
+      });
+    } catch {}
+  }
 }
 
 function startRun(opts) {
@@ -153,6 +187,7 @@ function startRun(opts) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   // detached + unref + ignored stdio lets the runner outlive this call and the Bash tool's own shell
   const child = spawn(process.execPath, [SELF, '_runner', file, bash, command], { detached: true, stdio: 'ignore', windowsHide: true });
+  child.on('error', (err) => fail(err.message));
   child.unref();
   fs.writeFileSync(`${file}.pid`, String(child.pid));
 }
@@ -193,7 +228,7 @@ async function waitFor(opts) {
       console.log(tailOf(file));
       return;
     }
-    await sleep(1000);
+    await sleep(Math.max(50, Math.min(1000, max * 1000 - (Date.now() - began))));
   }
 }
 
@@ -215,21 +250,32 @@ function findSession(id) {
 }
 
 function readAgents(folder) {
+  if (!folder) return [];
   const sub = path.join(folder, 'subagents');
   let names = [];
   try {
     names = fs.readdirSync(sub).filter((n) => /^agent-.+\.jsonl$/.test(n));
   } catch {}
   const now = Date.now();
-  return names
-    .map((n) => {
-      const id = n.slice(6, -6);
-      let meta = {};
-      try {
-        meta = JSON.parse(fs.readFileSync(path.join(sub, `agent-${id}.meta.json`), 'utf8'));
-      } catch {}
-      const t = mtime(path.join(sub, n)) ?? now;
-      return { name: meta.description || id, type: meta.agentType || '?', finished: meta.finished === true, t, idleMin: (now - t) / 60000 };
+  const list = names.map((n) => {
+    const id = n.slice(6, -6);
+    let meta = {};
+    try {
+      meta = JSON.parse(fs.readFileSync(path.join(sub, `agent-${id}.meta.json`), 'utf8'));
+    } catch {}
+    return { id, parent: meta.parentAgentId || null, name: meta.description || id, type: meta.agentType || '?', finished: meta.finished === true, own: mtime(path.join(sub, n)) ?? now };
+  });
+  const kids = new Map();
+  for (const a of list) if (a.parent) kids.set(a.parent, [...(kids.get(a.parent) || []), a]);
+  const latest = (a, seen) => {
+    if (seen.has(a.id)) return 0;
+    seen.add(a.id);
+    return Math.max(a.own, ...(kids.get(a.id) || []).map((k) => latest(k, seen)));
+  };
+  return list
+    .map((a) => {
+      const t = latest(a, new Set());
+      return { name: a.name, type: a.type, finished: a.finished, t, idleMin: (now - t) / 60000 };
     })
     .sort((a, b) => b.t - a.t);
 }
@@ -254,38 +300,48 @@ function listProcesses() {
 
 const watchPidFile = (id) => path.join(configDir(), 'claude-manners', 'state', `orch-watch-${id}.pid`);
 
-function jobFolder(opts) {
+function firstLine(file) {
+  try {
+    return fs.readFileSync(file, 'utf8').split(/\r?\n/)[0].trim();
+  } catch {
+    return null;
+  }
+}
+
+function jobFolder(id, opts) {
   if (opts.job) return opts.job;
   const newest = dirs(path.join(configDir(), 'orchestration'))
+    .filter((d) => firstLine(path.join(d, 'main-session')) === id)
     .map((d) => ({ d, t: mtime(d) ?? 0 }))
     .sort((a, b) => b.t - a.t)[0];
   return newest ? newest.d : null;
 }
 
-function extraRoots(opts) {
-  return [jobFolder(opts), ...opts.logs].filter(Boolean);
+function extraRoots(id, opts) {
+  return [jobFolder(id, opts), ...opts.logs].filter(Boolean);
 }
 
 function status(opts) {
   const id = sessionId(opts);
   const found = findSession(id);
-  if (!found || !found.folder) fail(`no session folder for ${id}`);
+  if (!found) fail(`no session folder for ${id}`);
   const minutes = num(opts.minutes, 'minutes', 10);
   const agents = readAgents(found.folder);
   const quiet = agents.filter((a) => !a.finished && a.idleMin > minutes);
   console.log('agents:');
   if (!agents.length) console.log('  (none)');
-  for (const a of agents) {
+  for (const a of agents.slice(0, AGENT_LIST_MAX)) {
     const state = a.finished ? 'finished' : quiet.includes(a) ? 'QUIET' : 'active';
     console.log(`  ${a.name}  ${a.type}  ${Math.floor(a.idleMin)} min ago  ${state}`);
   }
+  if (agents.length > AGENT_LIST_MAX) console.log(`  ... ${agents.length - AGENT_LIST_MAX} more`);
   console.log('processes:');
   const procs = listProcesses();
   if (!procs) console.log('  (could not list)');
   else for (const p of procs) console.log(`  ${p}`);
-  const wd = readPid(watchPidFile(id));
-  console.log(alive(wd) ? `watchdog: running pid ${wd}` : 'watchdog: none');
-  const files = extraRoots(opts).flatMap((r) => walk(r)).sort((a, b) => b.t - a.t).slice(0, 5);
+  const wd = watchdogState(watchPidFile(id));
+  console.log(wd && wd.running ? `watchdog: running pid ${wd.pid}` : wd ? 'watchdog: none (stale pid file)' : 'watchdog: none');
+  const files = extraRoots(id, opts).flatMap((r) => walk(r)).sort((a, b) => b.t - a.t).slice(0, 5);
   if (files.length) {
     console.log('newest files:');
     for (const f of files) console.log(`  ${Math.floor((Date.now() - f.t) / 60000)} min ago  ${f.file}`);
@@ -316,12 +372,13 @@ function newestChange(id, opts, found) {
       for (const n of fs.readdirSync(tasks)) if (n.endsWith('.output')) add(path.join(tasks, n));
     } catch {}
   }
-  files.push(...extraRoots(opts).flatMap((r) => walk(r)));
+  files.push(...extraRoots(id, opts).flatMap((r) => walk(r)));
   return files.sort((a, b) => b.t - a.t)[0] || null;
 }
 
 function cleanupPid(file) {
-  if (readPid(file) === process.pid) fs.rmSync(file, { force: true });
+  const w = watchdogState(file);
+  if (w && w.pid === process.pid) fs.rmSync(file, { force: true });
 }
 
 async function watch(opts) {
@@ -329,17 +386,21 @@ async function watch(opts) {
   const minutes = num(opts.minutes, 'minutes', 10);
   const poll = num(opts.poll, 'poll', 30);
   const pidFile = watchPidFile(id);
-  const other = readPid(pidFile);
-  if (alive(other) && other !== process.pid) {
-    console.log(`watchdog already running (pid ${other})`);
+  const other = watchdogState(pidFile);
+  if (other && other.running && other.pid !== process.pid) {
+    console.log(`watchdog already running (pid ${other.pid})`);
     return;
   }
   fs.mkdirSync(path.dirname(pidFile), { recursive: true });
-  fs.writeFileSync(pidFile, String(process.pid));
+  fs.writeFileSync(pidFile, `${process.pid} ${poll}`);
   process.on('exit', () => cleanupPid(pidFile));
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(0));
   const started = Date.now();
   for (;;) {
+    try {
+      const now = new Date();
+      fs.utimesSync(pidFile, now, now);
+    } catch {}
     const found = findSession(id);
     const newest = newestChange(id, opts, found);
     const last = newest ? newest.t : started;
