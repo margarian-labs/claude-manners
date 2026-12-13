@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## v2026.12.13.1 - 2026-12-13
 
 - Core + recommended now also installs Away mode, Tidy, Short and direct answers, Plan mode for big tasks and Notify sessions on this PC. Your next update offers them, ticked.
 - Before anything is written, the install lists every part it will add, one line each, inside the question.
@@ -8,9 +8,6 @@
 - After a change, the sync can tell your other open sessions on this PC. It asks first.
 - Part cards and the guide page show an estimated token cost per session.
 - The guide page shows what Core + recommended installs and how to install on Windows, macOS and Linux.
-
-## v2026.12.12.7 - 2026-12-12
-
 - The Contribute part is now called "Send an idea, a bug or a fix to claude-manners".
 
 ## v2026.12.12.6 - 2026-12-12
