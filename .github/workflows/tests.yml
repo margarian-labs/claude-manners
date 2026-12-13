@@ -1,0 +1,56 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - README.md
+      - docs/**
+      - plans/**
+  pull_request:
+    paths-ignore:
+      - README.md
+      - docs/**
+      - plans/**
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Shell info
+        shell: bash
+        run: |
+          which -a bash
+          bash --version | head -1
+          if [ "$RUNNER_OS" != "Windows" ]; then ls -l /bin/sh; fi
+          if [ "$RUNNER_OS" != "Windows" ] && [ -x /bin/bash ]; then /bin/bash --version | head -1; fi
+      - name: Sync skill snippet and basic checks under zsh
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          sed -n '/^SYNC=/,/^command -v cygpath/p' sync/skill/SKILL.md > "$RUNNER_TEMP/skill-snippet.zsh"
+          echo 'echo "SYNC=$SYNC"' >> "$RUNNER_TEMP/skill-snippet.zsh"
+          cat "$RUNNER_TEMP/skill-snippet.zsh"
+          out=$(HOME="$RUNNER_TEMP/nohome" CLAUDE_CONFIG_DIR="$RUNNER_TEMP/noconfig" zsh "$RUNNER_TEMP/skill-snippet.zsh")
+          echo "$out"
+          test "$out" = "SYNC=$RUNNER_TEMP/nohome/.claude/claude-manners/sync/sync.mjs"
+          test "$(zsh -c 'uname -s')" = "Darwin"
+          zsh -c 'git --version'
+          zsh -c 'node --version'
+      - name: Unit tests
+        shell: bash
+        run: node --test tests/unit/*.test.mjs
