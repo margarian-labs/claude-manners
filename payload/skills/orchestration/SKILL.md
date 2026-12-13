@@ -30,6 +30,7 @@ Quality, detail and performance of the result come first. Speed comes from corre
 - Names: main session `<KEY> MO <job title>` (set by the session-names hook in a job with SOs). SO spawn description `SO<n> <stream>`. Every worker description `<owner>-W<n> <part>`: owner is `MO` or `SO<n>`, the number counts up per owner (`SO1-W2 Rename skill folders`, `MO-W1 Release and push`).
 - MO only: after a compaction during an orchestrated job, invoke this skill again before the next step: it comes back cut short and its end (Part 2) is lost. An SO needs only Part 1, which survives.
 - MO only, progress: on every task, tell the user the progress in at most 2 short sentences, always ending `<x>% done, <y>% left.`: at the start, after each worker or milestone result, and at the end.
+- MO only, final report: when an orchestrated job ends, say what is done and checked, then end with who worked on it. Run `node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/orch-watch.mjs" team` (in a job without a folder add `--since <time of the first spawn>`) and give its lines as they are: how many planners, second opinions, SOs, Haiku, Sonnet and MCP workers, and Sonnet and Opus reviewers ran, with model and effort.
 
 ### 2. You think, workers execute
 - You own the choice of agent, model and effort. A weak result means the brief or the choice was wrong: add the missing fact, clarify the step or pick a stronger model, and rerun.

@@ -66,7 +66,7 @@ test('status lists agents and reports the quiet one', () => {
 
 test('status says all active with fresh times', () => {
   setAges(0, 0, 0);
-  const r = tool(['status']);
+  const r = tool(['status', '--no-procs']);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(lastLine(r.stdout), 'all active');
 });
@@ -100,7 +100,7 @@ test('watch refuses to start when a watchdog is alive', () => {
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /watchdog already running/);
     assert.equal(fs.readFileSync(pidFile, 'utf8'), `${process.pid} 30`);
-    assert.match(tool(['status']).stdout, /watchdog: running pid/);
+    assert.match(tool(['status', '--no-procs']).stdout, /watchdog: running pid/);
   } finally {
     fs.rmSync(pidFile, { force: true });
   }
@@ -113,7 +113,7 @@ test('a stale watchdog pid file is ignored', () => {
   fs.writeFileSync(pidFile, `${process.pid} 30`);
   touch(pidFile, 10);
   try {
-    assert.match(tool(['status']).stdout, /watchdog: none \(stale pid file\)/);
+    assert.match(tool(['status', '--no-procs']).stdout, /watchdog: none \(stale pid file\)/);
     const r = tool(['watch', '--minutes', '0.02', '--poll', '1']);
     assert.equal(r.status, 0, r.stderr);
     assert.doesNotMatch(r.stdout, /already running/);
@@ -128,7 +128,7 @@ test('status with only a transcript lists no agents', () => {
   const file = path.join(config, 'projects', 'p', `${sid2}.jsonl`);
   fs.writeFileSync(file, '{}\n');
   try {
-    const r = tool(['status', '--session', sid2]);
+    const r = tool(['status', '--no-procs', '--session', sid2]);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /agents:\s+\(none\)/);
   } finally {
@@ -146,7 +146,7 @@ test('a parent counts as active while its child is active', () => {
   touch(files[0], 20);
   touch(files[1], 0);
   try {
-    const r = tool(['status']);
+    const r = tool(['status', '--no-procs']);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /SO1 x/);
     assert.equal(lastLine(r.stdout), 'all active');
@@ -168,7 +168,7 @@ test('status picks the job folder that belongs to the session', () => {
   touch(mine, 5);
   touch(other, 0);
   try {
-    const r = tool(['status']);
+    const r = tool(['status', '--no-procs']);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /newest files:[\s\S]*x\.md/);
     assert.doesNotMatch(r.stdout, /y\.md/);
@@ -207,7 +207,35 @@ test('wait reports DIED when the runner is killed', { skip: SKIP }, () => {
 });
 
 test('status with an unknown session fails', () => {
-  const r = tool(['status', '--session', 'nope']);
+  const r = tool(['status', '--no-procs', '--session', 'nope']);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /no session folder/);
+});
+
+test('team counts the agents by role, model and effort', () => {
+  const sid3 = 'teamsid';
+  const sub3 = path.join(config, 'projects', 'p', sid3, 'subagents');
+  fs.mkdirSync(sub3, { recursive: true });
+  const agents = {
+    t1: { agentType: 'haiku-worker', model: 'haiku', effort: 'medium' },
+    t2: { agentType: 'haiku-worker', model: 'haiku', effort: 'high' },
+    t3: { agentType: 'reviewer', model: 'claude-sonnet-5-5', effort: 'high' },
+    t4: { agentType: 'reviewer', model: 'claude-opus-5-5', effort: 'high' },
+    t5: { agentType: 'Explore', model: 'haiku' },
+  };
+  for (const [id, meta] of Object.entries(agents)) {
+    const ts = id === 't5' ? '2020-01-01T00:00:00Z' : '2030-01-01T00:00:00Z';
+    fs.writeFileSync(path.join(sub3, `agent-${id}.jsonl`), JSON.stringify({ timestamp: ts }) + '\n');
+    fs.writeFileSync(path.join(sub3, `agent-${id}.meta.json`), JSON.stringify(meta));
+  }
+  const all = tool(['team', '--session', sid3]);
+  assert.equal(all.status, 0, all.stderr);
+  assert.match(all.stdout, /^team: 5 agents in this session/);
+  assert.match(all.stdout, /  planner: 0\r?\n/);
+  assert.match(all.stdout, /  haiku-worker: 2 \(haiku (medium|high) 1, haiku (medium|high) 1\)/);
+  assert.match(all.stdout, /  reviewer: 2 \(sonnet high 1, opus high 1\)|  reviewer: 2 \(opus high 1, sonnet high 1\)/);
+  assert.match(all.stdout, /  Explore: 1 \(haiku 1\)/);
+  const later = tool(['team', '--session', sid3, '--since', '2025-01-01T00:00:00Z']);
+  assert.match(later.stdout, /^team: 4 agents since /);
+  assert.doesNotMatch(later.stdout, /Explore/);
 });

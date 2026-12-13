@@ -16,7 +16,8 @@ const AGENT_LIST_MAX = 30;
 const USAGE = `usage:
   orch-watch run --log <file> [--max 100] -- <command words...>
   orch-watch wait --log <file> [--max 100]
-  orch-watch status [--session <id>] [--job <dir>] [--logs <dir>]... [--minutes 10]
+  orch-watch status [--session <id>] [--job <dir>] [--logs <dir>]... [--minutes 10] [--no-procs]
+  orch-watch team [--session <id>] [--job <dir>] [--since <time>]
   orch-watch watch [--session <id>] [--minutes 10] [--job <dir>] [--logs <dir>]... [--poll 30]`;
 
 const fwd = (p) => p.replace(/\\/g, '/');
@@ -32,12 +33,16 @@ function fail(message) {
 
 function parse(argv) {
   const opts = { logs: [], words: [] };
-  const names = new Set(['log', 'max', 'session', 'job', 'logs', 'minutes', 'poll']);
+  const names = new Set(['log', 'max', 'session', 'job', 'logs', 'minutes', 'poll', 'since']);
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--') {
       opts.words = argv.slice(i + 1);
       break;
+    }
+    if (arg === '--no-procs') {
+      opts.noProcs = true;
+      continue;
     }
     const name = arg.startsWith('--') ? arg.slice(2) : '';
     if (!names.has(name)) fail(`unknown option ${arg}`);
@@ -335,10 +340,12 @@ function status(opts) {
     console.log(`  ${a.name}  ${a.type}  ${Math.floor(a.idleMin)} min ago  ${state}`);
   }
   if (agents.length > AGENT_LIST_MAX) console.log(`  ... ${agents.length - AGENT_LIST_MAX} more`);
-  console.log('processes:');
-  const procs = listProcesses();
-  if (!procs) console.log('  (could not list)');
-  else for (const p of procs) console.log(`  ${p}`);
+  if (!opts.noProcs) {
+    console.log('processes:');
+    const procs = listProcesses();
+    if (!procs) console.log('  (could not list)');
+    else for (const p of procs) console.log(`  ${p}`);
+  }
   const wd = watchdogState(watchPidFile(id));
   console.log(wd && wd.running ? `watchdog: running pid ${wd.pid}` : wd ? 'watchdog: none (stale pid file)' : 'watchdog: none');
   const files = extraRoots(id, opts).flatMap((r) => walk(r)).sort((a, b) => b.t - a.t).slice(0, 5);
@@ -348,6 +355,68 @@ function status(opts) {
   }
   if (!quiet.length) console.log('all active');
   else console.log(`STALLED: ${quiet.map((a) => a.name).join(', ')}, quiet ${Math.floor(Math.min(...quiet.map((a) => a.idleMin)))} min`);
+}
+
+const ROLES = ['planner', 'second-opinion', 'sub-orchestrator', 'haiku-worker', 'sonnet-worker', 'mcp-worker', 'reviewer'];
+const shortModel = (m) => (/opus/i.test(m) ? 'opus' : /sonnet/i.test(m) ? 'sonnet' : /haiku/i.test(m) ? 'haiku' : /fable/i.test(m) ? 'fable' : m || '?');
+
+function startedAt(file) {
+  try {
+    const fd = fs.openSync(file, 'r');
+    const buf = Buffer.alloc(8192);
+    const n = fs.readSync(fd, buf, 0, buf.length, 0);
+    fs.closeSync(fd);
+    const m = /"timestamp":"([^"]+)"/.exec(buf.toString('utf8', 0, n));
+    const ms = m ? Date.parse(m[1]) : NaN;
+    return Number.isFinite(ms) ? ms : mtime(file);
+  } catch {
+    return null;
+  }
+}
+
+function team(opts) {
+  const id = sessionId(opts);
+  const found = findSession(id);
+  if (!found) fail(`no session folder for ${id}`);
+  let since = null;
+  if (opts.since) {
+    since = Date.parse(opts.since);
+    if (!Number.isFinite(since)) fail(`--since needs a date and time, got ${opts.since}`);
+  } else {
+    const job = jobFolder(id, opts);
+    if (job) {
+      const st = fs.statSync(job);
+      since = st.birthtimeMs || st.ctimeMs;
+    }
+  }
+  const sub = found.folder ? path.join(found.folder, 'subagents') : null;
+  let names = [];
+  try {
+    names = fs.readdirSync(sub).filter((n) => /^agent-.+\.meta\.json$/.test(n));
+  } catch {}
+  const roles = new Map(ROLES.map((r) => [r, new Map()]));
+  let total = 0;
+  for (const n of names) {
+    let meta;
+    try {
+      meta = JSON.parse(fs.readFileSync(path.join(sub, n), 'utf8'));
+    } catch {
+      continue;
+    }
+    const start = startedAt(path.join(sub, n.replace(/\.meta\.json$/, '.jsonl')));
+    if (since !== null && start !== null && start < since) continue;
+    const role = meta.agentType || '?';
+    if (!roles.has(role)) roles.set(role, new Map());
+    const key = [shortModel(meta.model), meta.effort].filter(Boolean).join(' ');
+    roles.get(role).set(key, (roles.get(role).get(key) || 0) + 1);
+    total++;
+  }
+  console.log(`team: ${total} agents${since !== null ? ` since ${stamp(new Date(since))}` : ' in this session'}`);
+  for (const [role, kinds] of roles) {
+    const count = [...kinds.values()].reduce((a, b) => a + b, 0);
+    const detail = [...kinds].sort((a, b) => b[1] - a[1]).map(([k, c]) => `${k} ${c}`).join(', ');
+    console.log(`  ${role}: ${count}${detail ? ` (${detail})` : ''}`);
+  }
 }
 
 function newestChange(id, opts, found) {
@@ -424,6 +493,7 @@ async function main() {
   if (cmd === 'wait') return waitFor(parse(rest));
   if (cmd === 'status') return status(parse(rest));
   if (cmd === 'watch') return watch(parse(rest));
+  if (cmd === 'team') return team(parse(rest));
   console.error(USAGE);
   process.exit(1);
 }

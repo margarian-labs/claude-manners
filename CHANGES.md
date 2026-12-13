@@ -6,6 +6,7 @@
 - Workers now run long commands (tests, builds, CI watches) through a new tool, orch-watch, which checks on them in calls under 100 seconds, so none is moved. If one still is, the worker reports it at once.
 - While the lead waits on agents, a watchdog wakes it after 10 quiet minutes, and it finds the cause and fixes it.
 - Say "check progress" during a job to see each agent's last activity, the running test processes and a one-line verdict.
+- At the end of an orchestrated job, the report lists who worked on it: how many planners, second opinions, sub-orchestrators, Haiku, Sonnet and MCP workers, and Sonnet and Opus reviewers ran, with model and effort.
 
 ## v2026.12.13.1 - 2026-12-13
 
