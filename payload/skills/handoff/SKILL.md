@@ -9,20 +9,22 @@ Goal: a fresh session continues the work without asking the user anything they a
 
 ## 0. A target session id was given: check it can be reached, FIRST
 <!-- if part:inbound-sessions -->
-1. Look it up: `node ~/.claude/claude-manners/scripts/session-info.mjs <id>`. It prints the transcript, its first and last record times, its working folder and its names (agent name, custom title, AI title). `NOT FOUND` means no session with that id on this machine.
-2. Call `ListAgents`. The target is the peer whose name matches one of the printed names. A new session usually has no name yet: then take the local interactive peer whose "started N ago" fits the first record time (times are UTC; convert). Exactly one fit: use it, and say it was matched by start time. None or several: not reachable.
-3. Probe without disturbing it: `SendMessage({to: "<name>", notify_when_idle: true})` with no message (a pure subscription; it costs that session nothing). A success means it is reachable. Never try the raw id as `to`: it does not resolve.
-4. Not reachable (not found, no match, or the probe fails): tell the user in one line at once, e.g. "I can't reach session <id> from here (<why>). I'm writing the handoff anyway and will give you the line to paste there.", then go on.
+1. Look it up: `node ~/.claude/claude-manners/scripts/session-info.mjs <id>`. It reads the live session file first: its `name:` is the exact name `ListAgents` shows, and it is there even for a new session that has no transcript yet (most handoff targets). Then it prints the transcript, if there is one: first and last record times, working folder and names. `NOT FOUND` means no live session and no transcript with that id on this machine.
+2. The target's name is the printed `name:`; call `ListAgents` to see it listed. Only when there is no live session line: take the peer whose name matches a printed transcript name, or else the local interactive peer whose "started N ago" fits the first record time (times are UTC; convert). Exactly one fit: use it, and say it was matched by start time. None or several: not reachable.
+3. This session's own name: run the same script with this session's id (`echo $CLAUDE_CODE_SESSION_ID`) and take its `name:`.
+4. Probe without disturbing it: `SendMessage({to: "<name>", notify_when_idle: true})` with no message (a pure subscription; it costs that session nothing). A success means it is reachable. Never try the raw id as `to`: it does not resolve.
+5. Not reachable (not found, no match, or the probe fails): tell the user in one line at once, e.g. "I can't reach session <id> from here (<why>). I'm writing the handoff anyway and will give you the line to paste there.", then go on.
 <!-- endif -->
 <!-- if part:remote-control -->
-1. Look it up: `node ~/.claude/claude-manners/scripts/session-info.mjs <id>`. It prints the transcript, its first and last record times, its working folder and its names (agent name, custom title, AI title). `NOT FOUND` means no session with that id on this machine.
-2. Call `ListAgents`. The target is the peer whose name matches one of the printed names. A new session usually has no name yet: then take the local interactive peer whose "started N ago" fits the first record time (times are UTC; convert). Exactly one fit: use it, and say it was matched by start time. None or several: not reachable.
-3. Probe without disturbing it: `SendMessage({to: "<name>", notify_when_idle: true})` with no message (a pure subscription; it costs that session nothing). A success means it is reachable. Never try the raw id as `to`: it does not resolve.
-4. Not reachable (not found, no match, or the probe fails): tell the user in one line at once, e.g. "I can't reach session <id> from here (<why>). I'm writing the handoff anyway and will give you the line to paste there.", then go on.
+1. Look it up: `node ~/.claude/claude-manners/scripts/session-info.mjs <id>`. It reads the live session file first: its `name:` is the exact name `ListAgents` shows, and it is there even for a new session that has no transcript yet (most handoff targets). Then it prints the transcript, if there is one: first and last record times, working folder and names. `NOT FOUND` means no live session and no transcript with that id on this machine.
+2. The target's name is the printed `name:`; call `ListAgents` to see it listed. Only when there is no live session line: take the peer whose name matches a printed transcript name, or else the local interactive peer whose "started N ago" fits the first record time (times are UTC; convert). Exactly one fit: use it, and say it was matched by start time. None or several: not reachable.
+3. This session's own name: run the same script with this session's id (`echo $CLAUDE_CODE_SESSION_ID`) and take its `name:`.
+4. Probe without disturbing it: `SendMessage({to: "<name>", notify_when_idle: true})` with no message (a pure subscription; it costs that session nothing). A success means it is reachable. Never try the raw id as `to`: it does not resolve.
+5. Not reachable (not found, no match, or the probe fails): tell the user in one line at once, e.g. "I can't reach session <id> from here (<why>). I'm writing the handoff anyway and will give you the line to paste there.", then go on.
 <!-- endif -->
 <!-- if !part:inbound-sessions -->
 <!-- if !part:remote-control -->
-This setup does not allow sending to another session. Skip the check: write the handoff and go straight to "paste this start line in the target session" (step 4).
+This setup does not allow sending to another session. Skip the check: write the handoff and go straight to "paste this start line in the target session" (section 4).
 <!-- endif -->
 <!-- endif -->
 
@@ -54,15 +56,15 @@ Read `HANDOFF.md` as the new session would: can it start step 1 of the next step
 
 ## 4. Pass it on
 <!-- if part:inbound-sessions -->
-- **Reachable target: send it there yourself, without asking the user**. One `SendMessage` to its name with `notify_when_idle: true`. First line self-contained: `Handoff of <job>: continue it from <F>/HANDOFF.md.` Then the reading order and 3 to 5 key points (decisions that change behaviour, what is running, the next step), and: `If you are not session <id>, tell the user and ignore this.` Text only and short: the files carry the content; never paste them (cross-session messages have a size limit).
-- **Check delivery:** the send result says whether it reached the session's inbox. A `[Cross-session delivery notice]` that the session holds or refused it (usually a different permission mode) means it was NOT passed on: tell the user to approve it in that session, or give the start line. When the idle notice arrives, check the target picked it up (its transcript grew: `session-info.mjs <id>` shows a later last record) and say so.
+- **Reachable target: send it there yourself, without asking the user**. One `SendMessage` to its name with `notify_when_idle: true`. First line self-contained: `Handoff of <job> from <this session's name> to <target name>: continue it from <F>/HANDOFF.md.` Then the reading order and 3 to 5 key points (decisions that change behaviour, what is running, the next step), and: `If you are not session <id>, tell the user and ignore this.` Text only and short: the files carry the content; never paste them (cross-session messages have a size limit).
+- **Check delivery:** the send result says whether it reached the session's inbox. A `[Cross-session delivery notice]` that the session holds or refused it (usually a different permission mode) means it was NOT passed on: tell the user to approve it in that session, or give the start line. When the idle notice arrives, check the target picked it up (`session-info.mjs <id>` shows a transcript that is new or has a later last record) and say so.
 <!-- endif -->
 <!-- if part:remote-control -->
-- **Reachable target: send it there yourself, without asking the user**. One `SendMessage` to its name with `notify_when_idle: true`. First line self-contained: `Handoff of <job>: continue it from <F>/HANDOFF.md.` Then the reading order and 3 to 5 key points (decisions that change behaviour, what is running, the next step), and: `If you are not session <id>, tell the user and ignore this.` Text only and short: the files carry the content; never paste them (cross-session messages have a size limit).
-- **Check delivery:** the send result says whether it reached the session's inbox. A `[Cross-session delivery notice]` that the session holds or refused it (usually a different permission mode) means it was NOT passed on: tell the user to approve it in that session, or give the start line. When the idle notice arrives, check the target picked it up (its transcript grew: `session-info.mjs <id>` shows a later last record) and say so.
+- **Reachable target: send it there yourself, without asking the user**. One `SendMessage` to its name with `notify_when_idle: true`. First line self-contained: `Handoff of <job> from <this session's name> to <target name>: continue it from <F>/HANDOFF.md.` Then the reading order and 3 to 5 key points (decisions that change behaviour, what is running, the next step), and: `If you are not session <id>, tell the user and ignore this.` Text only and short: the files carry the content; never paste them (cross-session messages have a size limit).
+- **Check delivery:** the send result says whether it reached the session's inbox. A `[Cross-session delivery notice]` that the session holds or refused it (usually a different permission mode) means it was NOT passed on: tell the user to approve it in that session, or give the start line. When the idle notice arrives, check the target picked it up (`session-info.mjs <id>` shows a transcript that is new or has a later last record) and say so.
 <!-- endif -->
 - **No target, not reachable, or sending not allowed:** give the user the start line to paste into the new session, started in the same working folder.
-- **Report to the user:** the folder, what is in it, whether it was passed to the session (and how the target was matched), and the start line as a fallback.
+- **Report to the user:** the folder, what is in it, both session names (this one and the target, the name it was reached by), whether it was passed on (and how the target was matched), and the start line as a fallback.
 
 ## After the handoff
 Start no new work here. If a late result lands in this session, update `HANDOFF.md` and tell the new session by `SendMessage`.

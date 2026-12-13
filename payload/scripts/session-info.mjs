@@ -1,5 +1,6 @@
-// Finds a Claude Code session's transcript by its session id and prints what identifies it to ListAgents:
-// path, size, first and last timestamp, and its names (agent name, custom title, AI title). Read-only.
+// Finds a Claude Code session by its session id and prints what identifies it to ListAgents: the live
+// session file (its ListAgents name, kind, status, folder, start time; there even before a transcript exists),
+// then the transcript's path, size, first and last timestamp and names. Read-only; never opens the .key files.
 // node session-info.mjs <session-id>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,13 +14,31 @@ const configDirs = () => {
 
 const id = (process.argv[2] || '').trim();
 if (!/^[0-9a-f-]{8,}$/i.test(id)) { console.log('usage: node session-info.mjs <session-id>'); process.exit(1); }
+const live = [];
+for (const d of configDirs()) {
+  const dir = path.join(d, 'sessions');
+  let files = [];
+  try { files = fs.readdirSync(dir).filter((n) => n.endsWith('.json')); } catch {}
+  for (const n of files) {
+    let o; try { o = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch { continue; }
+    if (o.sessionId === id) live.push({ file: path.join(dir, n), ...o });
+  }
+}
+for (const o of live) {
+  console.log(`live session: ${o.file}`);
+  console.log(`name: ${o.name || 'none'}${o.nameSource ? ` (${o.nameSource})` : ''} | kind: ${o.kind || 'unknown'} | status: ${o.status || 'unknown'} | started: ${o.startedAt ? new Date(o.startedAt).toISOString() : 'unknown'}`);
+  console.log(`cwd: ${o.cwd || 'unknown'}`);
+}
 const roots = configDirs().map((d) => path.join(d, 'projects')).filter((r) => fs.existsSync(r));
 const hits = new Set();
 for (const root of roots) for (const dir of fs.readdirSync(root)) {
   const f = path.join(root, dir, id + '.jsonl');
   if (fs.existsSync(f)) hits.add(fs.realpathSync(f));
 }
-if (!hits.size) { console.log(`NOT FOUND: no transcript ${id}.jsonl under ${roots.join(' or ')}`); process.exit(2); }
+if (!hits.size) {
+  if (live.length) { console.log('transcript: none yet (a new session that has not been sent a message)'); process.exit(0); }
+  console.log(`NOT FOUND: no live session ${id} and no transcript ${id}.jsonl under ${roots.join(' or ')}`); process.exit(2);
+}
 for (const f of hits) {
   const st = fs.statSync(f);
   const lines = fs.readFileSync(f, 'utf8').split('\n').filter(Boolean);
