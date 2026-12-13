@@ -1,0 +1,368 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const SELF = fileURLToPath(import.meta.url);
+const MAX_WAIT_S = 100;
+const TAIL_LINES = 20;
+const TAIL_BYTES = 64 * 1024;
+const PROC_NAMES = /^(node|npm|pnpm|npx|bash|python|pytest)/i;
+
+const USAGE = `usage:
+  orch-watch run --log <file> [--max 100] -- <command words...>
+  orch-watch wait --log <file> [--max 100]
+  orch-watch status [--session <id>] [--job <dir>] [--logs <dir>]... [--minutes 10]
+  orch-watch watch [--session <id>] [--minutes 10] [--job <dir>] [--logs <dir>]... [--poll 30]`;
+
+const fwd = (p) => p.replace(/\\/g, '/');
+const pad = (n) => String(n).padStart(2, '0');
+const stamp = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const configDir = () => process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+
+function fail(message) {
+  console.error(`orch-watch: ${message}`);
+  process.exit(1);
+}
+
+function parse(argv) {
+  const opts = { logs: [], words: [] };
+  const names = new Set(['log', 'max', 'session', 'job', 'logs', 'minutes', 'poll']);
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--') {
+      opts.words = argv.slice(i + 1);
+      break;
+    }
+    const name = arg.startsWith('--') ? arg.slice(2) : '';
+    if (!names.has(name)) fail(`unknown option ${arg}`);
+    if (i + 1 >= argv.length) fail(`${arg} needs a value`);
+    const value = argv[++i];
+    if (name === 'logs') opts.logs.push(value);
+    else opts[name] = value;
+  }
+  return opts;
+}
+
+function num(value, name, fallback) {
+  if (value === undefined) return fallback;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) fail(`--${name} needs a number`);
+  return n;
+}
+
+function mtime(file) {
+  try {
+    return fs.statSync(file).mtimeMs;
+  } catch {
+    return null;
+  }
+}
+
+function alive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === 'EPERM';
+  }
+}
+
+function readPid(file) {
+  try {
+    return Number(fs.readFileSync(file, 'utf8').trim());
+  } catch {
+    return NaN;
+  }
+}
+
+function dirs(parent) {
+  try {
+    return fs.readdirSync(parent, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(parent, e.name));
+  } catch {
+    return [];
+  }
+}
+
+function walk(root, out = []) {
+  let entries = [];
+  try {
+    entries = fs.readdirSync(root, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const e of entries) {
+    const full = path.join(root, e.name);
+    if (e.isDirectory()) walk(full, out);
+    else if (e.isFile()) {
+      const t = mtime(full);
+      if (t !== null) out.push({ file: full, t });
+    }
+  }
+  return out;
+}
+
+function tailOf(file) {
+  let text = '';
+  try {
+    const fd = fs.openSync(file, 'r');
+    try {
+      const size = fs.fstatSync(fd).size;
+      const len = Math.min(size, TAIL_BYTES);
+      const buf = Buffer.alloc(len);
+      fs.readSync(fd, buf, 0, len, size - len);
+      text = buf.toString('utf8');
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return '';
+  }
+  const lines = text.split(/\r?\n/);
+  if (lines[lines.length - 1] === '') lines.pop();
+  return lines.slice(-TAIL_LINES).join('\n');
+}
+
+function findBash() {
+  if (process.platform !== 'win32') return 'bash';
+  const dir = (process.env.PATH || '').split(path.delimiter).find((d) => d && !/system32/i.test(d) && fs.existsSync(path.join(d, 'bash.exe')));
+  if (!dir) fail('Git Bash not found on PATH');
+  return path.join(dir, 'bash.exe');
+}
+
+function runner(file, bash, command) {
+  const fd = fs.openSync(file, 'w');
+  const done = (code) => fs.writeFileSync(`${file}.exit`, String(code ?? 1));
+  const child = spawn(bash, ['-c', command], { stdio: ['ignore', fd, fd], windowsHide: true });
+  child.on('error', () => done(1));
+  child.on('close', done);
+}
+
+function startRun(opts) {
+  if (!opts.log) fail('run needs --log <file>');
+  const command = opts.words.join(' ').trim();
+  if (!command) fail('run needs a command after --');
+  const file = path.resolve(opts.log);
+  const bash = findBash();
+  for (const ext of ['.exit', '.pid']) fs.rmSync(file + ext, { force: true });
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  // detached + unref + ignored stdio lets the runner outlive this call and the Bash tool's own shell
+  const child = spawn(process.execPath, [SELF, '_runner', file, bash, command], { detached: true, stdio: 'ignore', windowsHide: true });
+  child.unref();
+  fs.writeFileSync(`${file}.pid`, String(child.pid));
+}
+
+async function waitFor(opts) {
+  if (!opts.log) fail('wait needs --log <file>');
+  const file = path.resolve(opts.log);
+  const pidFile = `${file}.pid`;
+  if (!fs.existsSync(pidFile)) fail(`no run found for ${opts.log}`);
+  const max = Math.min(num(opts.max, 'max', MAX_WAIT_S), MAX_WAIT_S);
+  const pid = readPid(pidFile);
+  const began = Date.now();
+  const age = () => Math.round((Date.now() - (mtime(pidFile) ?? began)) / 1000);
+  let gone = false;
+  for (;;) {
+    let code = null;
+    try {
+      const text = fs.readFileSync(`${file}.exit`, 'utf8').trim();
+      if (/^\d+$/.test(text)) code = Number(text);
+    } catch {}
+    if (code !== null) {
+      console.log(`DONE exit ${code} after ${age()}s`);
+      console.log(tailOf(file));
+      process.exitCode = code;
+      return;
+    }
+    if (!alive(pid)) {
+      if (gone) {
+        console.log(`DIED: pid ${pid} ended without an exit code`);
+        console.log(tailOf(file));
+        process.exitCode = 1;
+        return;
+      }
+      gone = true;
+    }
+    if ((Date.now() - began) / 1000 >= max) {
+      console.log(`RUNNING ${age()}s; call again: node "${fwd(SELF)}" wait --log "${fwd(file)}"`);
+      console.log(tailOf(file));
+      return;
+    }
+    await sleep(1000);
+  }
+}
+
+function sessionId(opts) {
+  const id = opts.session || process.env.CLAUDE_CODE_SESSION_ID;
+  if (!id) fail('no session id (set CLAUDE_CODE_SESSION_ID or pass --session)');
+  return id;
+}
+
+function findSession(id) {
+  const base = path.join(configDir(), 'projects');
+  for (const proj of dirs(base)) {
+    const folder = path.join(proj, id);
+    const transcript = path.join(proj, `${id}.jsonl`);
+    const hasFolder = fs.existsSync(folder) && fs.statSync(folder).isDirectory();
+    if (hasFolder || fs.existsSync(transcript)) return { folder: hasFolder ? folder : null, transcript };
+  }
+  return null;
+}
+
+function readAgents(folder) {
+  const sub = path.join(folder, 'subagents');
+  let names = [];
+  try {
+    names = fs.readdirSync(sub).filter((n) => /^agent-.+\.jsonl$/.test(n));
+  } catch {}
+  const now = Date.now();
+  return names
+    .map((n) => {
+      const id = n.slice(6, -6);
+      let meta = {};
+      try {
+        meta = JSON.parse(fs.readFileSync(path.join(sub, `agent-${id}.meta.json`), 'utf8'));
+      } catch {}
+      const t = mtime(path.join(sub, n)) ?? now;
+      return { name: meta.description || id, type: meta.agentType || '?', finished: meta.finished === true, t, idleMin: (now - t) / 60000 };
+    })
+    .sort((a, b) => b.t - a.t);
+}
+
+function listProcesses() {
+  const win = process.platform === 'win32';
+  const res = win
+    ? spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | Where-Object { $_.Name -match \'^(node|npm|pnpm|npx|bash|python|pytest)\' } | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }'], { encoding: 'utf8', timeout: 20000, windowsHide: true })
+    : spawnSync('ps', ['-eo', 'pid,args'], { encoding: 'utf8', timeout: 20000 });
+  if (res.error || res.status !== 0 || typeof res.stdout !== 'string') return null;
+  const out = [];
+  for (const raw of res.stdout.split(/\r?\n/)) {
+    const m = /^\s*(\d+)\s+(\S.*)$/.exec(raw);
+    if (!m || Number(m[1]) === process.pid) continue;
+    if (!win && !PROC_NAMES.test(path.basename(m[2].split(/\s+/)[0]))) continue;
+    out.push(`${m[1]} ${m[2].replace(/\s+/g, ' ').slice(0, 120)}`);
+    if (out.length >= 15) break;
+  }
+  return out;
+}
+
+const watchPidFile = (id) => path.join(configDir(), 'claude-manners', 'state', `orch-watch-${id}.pid`);
+
+function jobFolder(opts) {
+  if (opts.job) return opts.job;
+  const newest = dirs(path.join(configDir(), 'orchestration'))
+    .map((d) => ({ d, t: mtime(d) ?? 0 }))
+    .sort((a, b) => b.t - a.t)[0];
+  return newest ? newest.d : null;
+}
+
+function extraRoots(opts) {
+  return [jobFolder(opts), ...opts.logs].filter(Boolean);
+}
+
+function status(opts) {
+  const id = sessionId(opts);
+  const found = findSession(id);
+  if (!found || !found.folder) fail(`no session folder for ${id}`);
+  const minutes = num(opts.minutes, 'minutes', 10);
+  const agents = readAgents(found.folder);
+  const quiet = agents.filter((a) => !a.finished && a.idleMin > minutes);
+  console.log('agents:');
+  if (!agents.length) console.log('  (none)');
+  for (const a of agents) {
+    const state = a.finished ? 'finished' : quiet.includes(a) ? 'QUIET' : 'active';
+    console.log(`  ${a.name}  ${a.type}  ${Math.floor(a.idleMin)} min ago  ${state}`);
+  }
+  console.log('processes:');
+  const procs = listProcesses();
+  if (!procs) console.log('  (could not list)');
+  else for (const p of procs) console.log(`  ${p}`);
+  const wd = readPid(watchPidFile(id));
+  console.log(alive(wd) ? `watchdog: running pid ${wd}` : 'watchdog: none');
+  const files = extraRoots(opts).flatMap((r) => walk(r)).sort((a, b) => b.t - a.t).slice(0, 5);
+  if (files.length) {
+    console.log('newest files:');
+    for (const f of files) console.log(`  ${Math.floor((Date.now() - f.t) / 60000)} min ago  ${f.file}`);
+  }
+  if (!quiet.length) console.log('all active');
+  else console.log(`STALLED: ${quiet.map((a) => a.name).join(', ')}, quiet ${Math.floor(Math.min(...quiet.map((a) => a.idleMin)))} min`);
+}
+
+function newestChange(id, opts, found) {
+  const files = [];
+  const add = (file) => {
+    const t = mtime(file);
+    if (t !== null) files.push({ file, t });
+  };
+  if (found) {
+    add(found.transcript);
+    if (found.folder) {
+      const sub = path.join(found.folder, 'subagents');
+      try {
+        for (const n of fs.readdirSync(sub)) if (n.endsWith('.jsonl')) add(path.join(sub, n));
+      } catch {}
+    }
+  }
+  const tasksRoot = path.join(os.tmpdir(), 'claude');
+  for (const hash of dirs(tasksRoot)) {
+    const tasks = path.join(hash, id, 'tasks');
+    try {
+      for (const n of fs.readdirSync(tasks)) if (n.endsWith('.output')) add(path.join(tasks, n));
+    } catch {}
+  }
+  files.push(...extraRoots(opts).flatMap((r) => walk(r)));
+  return files.sort((a, b) => b.t - a.t)[0] || null;
+}
+
+function cleanupPid(file) {
+  if (readPid(file) === process.pid) fs.rmSync(file, { force: true });
+}
+
+async function watch(opts) {
+  const id = sessionId(opts);
+  const minutes = num(opts.minutes, 'minutes', 10);
+  const poll = num(opts.poll, 'poll', 30);
+  const pidFile = watchPidFile(id);
+  const other = readPid(pidFile);
+  if (alive(other) && other !== process.pid) {
+    console.log(`watchdog already running (pid ${other})`);
+    return;
+  }
+  fs.mkdirSync(path.dirname(pidFile), { recursive: true });
+  fs.writeFileSync(pidFile, String(process.pid));
+  process.on('exit', () => cleanupPid(pidFile));
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(0));
+  const started = Date.now();
+  for (;;) {
+    const found = findSession(id);
+    const newest = newestChange(id, opts, found);
+    const last = newest ? newest.t : started;
+    if ((Date.now() - last) / 60000 > minutes) {
+      const names = found && found.folder ? readAgents(found.folder).filter((a) => !a.finished && a.idleMin > minutes).map((a) => a.name) : [];
+      console.log(`STALL: nothing changed for ${Math.floor((Date.now() - last) / 60000)} min; quiet unfinished agents: ${names.length ? names.join(', ') : 'none'}; newest ${newest ? newest.file : '(none)'} at ${stamp(new Date(last))}`);
+      return;
+    }
+    await sleep(Math.max(50, poll * 1000));
+  }
+}
+
+async function main() {
+  const [cmd, ...rest] = process.argv.slice(2);
+  if (cmd === '_runner') return runner(rest[0], rest[1], rest[2]);
+  if (cmd === 'run') {
+    const opts = parse(rest);
+    startRun(opts);
+    return waitFor(opts);
+  }
+  if (cmd === 'wait') return waitFor(parse(rest));
+  if (cmd === 'status') return status(parse(rest));
+  if (cmd === 'watch') return watch(parse(rest));
+  console.error(USAGE);
+  process.exit(1);
+}
+
+main().catch((err) => fail(err.message));
