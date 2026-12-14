@@ -1,5 +1,12 @@
 # Changes
 
+## v2026.12.14.1 - 2026-12-14
+
+- "sync my setup" now shows what it is about to add inside the question itself. Before, the list was written above the question and could be off screen when the question opened.
+- New parts in a release come with three choices: install all, go one by one, or skip. Parts that need their own question, such as Bypass mode or a part with a condition, are always asked one by one.
+- Parts you never added are now asked about at each sync, with skip, go one by one, or never ask again. Before, a part you did not pick was never offered again.
+- A part you mark "never" stays listed in your rule file but is marked so Claude does not suggest it. "sync my setup, add <part>" still adds it, and "sync my setup, ask me again about parts" clears every mark.
+
 ## v2026.12.13.7 - 2026-12-13
 
 - Handoff finds the target session by its id even when it has no transcript yet, which is the usual case for a fresh session that has not been sent a message. It reads the session's live file, which holds the exact name other sessions use to reach it, and matches by start time only as a last resort.

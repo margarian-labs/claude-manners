@@ -15,7 +15,7 @@ export { merge };
 export const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 export const ENGINE = 'sync-engine';
 export const CORE = 'core';
-export const ENGINE_VERSION = '3.1.0';
+export const ENGINE_VERSION = '3.2.0';
 export const ENGINE_DEST = `${GUEST}/sync`;
 export const ENGINE_SKILL = 'skills/claude-manners-sync';
 export const isEngineDest = (dest) => dest.startsWith(`${ENGINE_DEST}/`) || dest.startsWith(`${ENGINE_SKILL}/`);
@@ -36,13 +36,16 @@ export const fail = (message) => ({ code: 1, data: { ok: false, error: message }
 
 export function parseArgs(argv) {
   const BOOL = new Set(['json', 'plan', 'last', 'redo', 'crashed', 'no-fetch', 'update-engine', 'cards', 'all', 'delete-backups']);
+  const OPTIONAL = new Set(['ask-again']);
   const a = { cmd: null, pos: [], flags: new Map() };
   for (let i = 0; i < argv.length; i++) {
     const x = argv[i];
     if (x.startsWith('--')) {
       const k = x.slice(2);
       if (BOOL.has(k)) a.flags.set(k, [true]);
-      else {
+      else if (OPTIONAL.has(k) && (i + 1 >= argv.length || argv[i + 1].startsWith('--'))) {
+        if (!a.flags.has(k)) a.flags.set(k, []);
+      } else {
         if (i + 1 >= argv.length) throw new Error(`--${k} needs a value`);
         if (!a.flags.has(k)) a.flags.set(k, []);
         a.flags.get(k).push(argv[++i]);
@@ -402,10 +405,11 @@ export function applyDropped(b, item, runDir, answers, res) {
   removeFiles(b, item.drop.ops, runDir, answers, res);
 }
 
-export function execute(b, head, items, x, { kind = 'apply', answers = {} } = {}) {
+export function execute(b, head, items, x, { kind = 'apply', answers = {}, onRun } = {}) {
   const { state, cfg } = b;
   state.values = x.values;
   const run = newRun(state, kind, state.repo.commit, head, cfg);
+  onRun?.(state);
   save(state, cfg);
   const runDir = runDirOf(run, cfg);
   const res = newRes(run);

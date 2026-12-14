@@ -28,7 +28,7 @@ after(() => env.cleanup());
 test('no command prints the usage and exits 2', () => {
   const r = spawnSync(process.execPath, [SYNC], { encoding: 'utf8' });
   assert.equal(r.status, 2);
-  assert.match(r.stdout, /usage: sync\.mjs <bootstrap\|catalog\|install\|update\|uninstall\|status\|rollback\|versions\|values\|verify\|steps>/);
+  assert.match(r.stdout, /usage: sync\.mjs <bootstrap\|catalog\|install\|update\|uninstall\|status\|rollback\|versions\|values\|verify\|steps\|offers>/);
   const u = runCli(env, ['frobnicate']);
   assert.equal(u.status, 2);
   assert.equal(u.json.ok, false);

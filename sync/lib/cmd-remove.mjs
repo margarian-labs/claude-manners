@@ -261,7 +261,7 @@ function updateInfo(b) {
   return out;
 }
 
-function entryItem(b, x) {
+export function entryItem(b, x, never = b.state.never_ask) {
   const { state } = b;
   const head = state.parts[CORE]?.at_commit ?? state.repo.commit;
   if (state.parts[CORE]?.installed !== true || !head) throw new Error('claude-manners core is not installed, so there is no rule file to put back');
@@ -272,10 +272,10 @@ function entryItem(b, x) {
   const chosen = new Set(installedIds(state).filter((id) => cat.has(id)));
   const values = Object.assign({}, ...[...chosen].map((id) => mergedValues(cat.get(id), x.values)));
   const readText = (e) => { try { return showFileAt(b.repo, head, e.always_on).toString('utf8'); } catch { return null; } };
-  const bytes = Buffer.from(renderEntry({ cat, chosen, values, readText }), 'utf8');
+  const bytes = Buffer.from(renderEntry({ cat, chosen, values, readText, never }), 'utf8');
   const item = planPartItem(b, head, core, x, undefined, { chosen, synthetic: [{ dest: ENTRY_POINT, bytes }] });
   const plan = { ...item.plan, ops: item.plan.ops.filter((o) => o.dest === ENTRY_POINT), conflicts: item.plan.conflicts.filter((c) => c.dest === ENTRY_POINT), settings: [], settingsConflicts: [], mcp: [], plugins: [], user_steps: [], machine_steps: [] };
-  return { head, item: { ...item, plan, entry: { ...core, user_steps: [], machine_steps: [] }, questions: item.questions.filter((q) => q.dest === ENTRY_POINT), files: item.files.filter((f) => f.dest === ENTRY_POINT) } };
+  return { head, cat, item: { ...item, plan, entry: { ...core, user_steps: [], machine_steps: [] }, questions: item.questions.filter((q) => q.dest === ENTRY_POINT), files: item.files.filter((f) => f.dest === ENTRY_POINT) } };
 }
 
 function conditionItems(b, x, head) {

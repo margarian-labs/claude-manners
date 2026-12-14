@@ -1,6 +1,6 @@
 ---
 name: claude-manners-sync
-description: Use when the user says sync my setup, update my setup, add <part>, remove <part>, roll back my setup, go back to version, remove claude-manners, uninstall my setup, or follow START.md. Drives the claude-manners sync tool for the first run, updates, adding and removing parts, rollback and removing everything.
+description: Use when the user says sync my setup, update my setup, add <part>, remove <part>, ask me again about parts, roll back my setup, go back to version, remove claude-manners, uninstall my setup, or follow START.md. Drives the claude-manners sync tool for the first run, updates, adding and removing parts, rollback and removing everything.
 ---
 
 # claude-manners sync
@@ -29,8 +29,9 @@ Commands (START.md runs `bootstrap`, you do not):
 - `uninstall [--parts ids] [--delete-backups]`
 - `rollback --last | --redo | --runs N | --to <tag> | --crashed`
 - `values` and `values set key=value`; `steps --done part:index,part:index`
+- `offers --never a,b` or `offers --ask-again [a,b]`
 
-`--plan` on `install`, `update`, `uninstall` and `rollback` shows the plan and writes nothing. `--no-fetch` skips the git fetch. The tool knows the clone; add `--repo <clone>` only when status says the clone is missing.
+`--plan` on `install`, `update`, `uninstall`, `rollback` and `offers` shows the plan and writes nothing. `--no-fetch` skips the git fetch. The tool knows the clone; add `--repo <clone>` only when status says the clone is missing.
 
 Answer flags (run the same command again with them): `--keep <dest>`, `--overwrite <dest>`, `--accept-settings <pointer>`, `--answers dest=keep|revert,...`, `--confirm-risky <part>`, `--values key=value` (repeat the flag, one per key), `--crash finish`.
 
@@ -94,17 +95,24 @@ Ask it when `compact_check` is set in an `install` or `update` plan. Text: "Your
 
 One-of questions (`kind: one-of`, for example sessions): at most one of the parts may be installed, never pass two. If a part of the same question is installed, tell the person the new one replaces it and ask yes. Then see Remove one part for the old one (`uninstall --parts <old> --plan`, then apply) and then continue with the add.
 
-Run `update --parts <id> --plan --json`, show it as in Update, one yes, then run it without `--plan`. This also brings the other installed parts up to date; the plan says what changes. Before the yes, offer the same three options as First run step 7: "Install", "Show every file and setting" (list the plan's `files`, each `dest` and `action`, and `settings`, each `pointer` and value, in one code block, then ask again) and "Back" (Back cancels the add). If the plan has `compact_check`, ask the Compaction window question before the yes and pass `--compact auto` or `--compact keep` on the run.
+If the part is in the plan's `never_ask`, say that adding it removes its never mark. Run `update --parts <id> --plan --json`, show it as in Update (without its steps 4 and 4b: an add never runs the never-added review), with `confirm` as the question text, one yes, then run it without `--plan`. This also brings the other installed parts up to date; the plan says what changes. Before the yes, offer the same three options as First run step 7: "Install", "Show every file and setting" (list the plan's `files`, each `dest` and `action`, and `settings`, each `pointer` and value, in one code block, then ask again) and "Back" (Back cancels the add). If the plan has `compact_check`, ask the Compaction window question before the yes and pass `--compact auto` or `--compact keep` on the run.
 
 ## Update
 
 1. `update --plan --json`.
 2. If `engine_update` is true: say the sync tool itself has an update (`engine_files`), ask yes, run `update --json` (it updates only the tool), then start Update again.
 3. The person cannot see command output. Paste the plan unchanged in a code block, then show one short list in plain words: the move from `from_tag` to `tag`; for each entry of `changes` its tag, date, `lines` and Settings lines (`settings`); `rules_changed`; setting conflicts (ask once per setting); `retired` parts (left as they are); parts in `skipped` or `unavailable`. When `tag` is null there is no change list: say so.
-4. Offer `new_parts` without installing, as one multi-select of option cards, split over several questions when there are more than 4. Pre-tick those with `now_recommended: true` and say once, in one sentence, that they are now recommended. Parts the person keeps ticked are added with `--parts <id>` (see Add a part for one-of parts and conditions); nothing is installed without a yes.
+4. New parts, only when `new_parts` is not empty (under away mode take Skip without asking). Ask one question whose text is the sentence "New parts you can add:" and then the `new_list` lines joined with newlines, unchanged (never shortened, reworded or moved above the question). Options:
+   - "Install all N", N being the number of `install_all` ids (description "Adds these N parts. Parts that need their own question are asked next."). Leave it out when `install_all` is empty. The `install_all` ids go into `--parts`; then ask each `ask_separately` part as in "Go one by one".
+   - "Go one by one" (description "One question per part: add, not now, or never ask again."): one question per part, up to 4 in one AskUserQuestion call; header its title, text its `new_list` line, options "Add", "Not now" (description "Asked about again at the next sync.") and "Never ask about this one" (description "Never suggested again. 'sync my setup, add <part>' still adds it."). Before an Add counts, ask the part's `condition` if it has one, follow Add a part for a one-of part, and for `bypass-mode` the typed confirm (`risky`).
+   - "Skip" (description "Nothing is added now. They are asked about again at the next sync.").
+   - "Show details": each part's full card as in Cards, then ask again.
+   Added parts join `--parts`. A part not added stays out and is asked about again at the next sync (in the never-added review once this update is applied). Nothing is installed without a yes.
+4b. Never-added review, only when `not_added` is not empty. Skip it under away mode and when `CLAUDE_SETUP_TEST=1` is set. Ask one question whose text is the sentence "Parts you have not added yet:" and then the `not_added_list` lines joined with newlines, unchanged. Options: "Skip" (description "Asked again at the next sync."), "Go one by one" (as in step 4, the same three options per part), "Never ask again" (description "None of these is suggested again. A part in a later release is still offered once.") and "Show details". Parts answered Add join `--parts`.
+4c. Never marks: when step 4 or 4b got any Never answer ("Never ask again" in 4b means every listed id), run `offers --never <ids> --json` once, right away, before step 6. The answer is the person's yes: no extra question. Answer its exit-2 questions as usual and name the marked parts in the report. A later "Not now" on the update keeps the marks.
 5. Show diffs only when asked: `update --plan --diff <dest>` (or `all`), then show `diffs`.
-6. When `nothing_to_do` is true, there are no new parts and `compact_check` is absent, say it is all up to date and stop.
-7. If the plan has `compact_check`, ask the Compaction window question (below) first; it is reached even when `nothing_to_do` is true. Then ask one question with the options "Update", "Show every file and setting" (list the plan's `files`, each `dest` and `action`, and `settings`, each `pointer` and value, in one code block, then ask again) and "Not now". On yes run `update --json` with the flags (`--parts`, answers, and `--compact auto` or `--compact keep` when the Compaction window question was asked). Answer exit-2 questions one at a time.
+6. When `nothing_to_do` is true, no part was picked in steps 4 and 4b and `compact_check` is absent, say it is all up to date (plus any parts marked never) and stop.
+7. If the plan has `compact_check`, ask the Compaction window question (below) first; it is reached even when `nothing_to_do` is true. When parts were picked, run `update --plan --json` again with their `--parts` so `confirm` lists them. Then ask one question whose text is the plan's `confirm` lines joined with newlines, unchanged (never shortened, reworded or moved above the question), with the options "Update", "Show every file and setting" (list the plan's `files`, each `dest` and `action`, and `settings`, each `pointer` and value, in one code block, then ask again) and "Not now". On yes run `update --json` with the flags (`--parts`, answers, and `--compact auto` or `--compact keep` when the Compaction window question was asked). Answer exit-2 questions one at a time.
 8. Handle `steps`. If `repo_advanced` is false, say the recorded version stays until the parts in `pending` or the kept files are dealt with. One-screen report.
 
 ## Remove one part
@@ -132,6 +140,7 @@ For "remove claude-manners" and "uninstall my setup". Do only steps 1 to 3 of "S
 
 ## Other commands
 
+- "sync my setup, ask me again about parts": run `offers --ask-again --plan --json`, say which parts lose their never mark, ask yes, then run it without `--plan`. One-screen report. With a part named, pass its id: `offers --ask-again <id>`.
 - `values --json` lists fill-ins; `values set key=value` stores one. It takes effect on the next update of that part.
 - `verify --json` runs each installed part's checks; report passes and failures. `notes` names hooks that are not in settings.json: say it; it is fine when the person removed them.
 - `versions --json` shows tags and the person's runs.
