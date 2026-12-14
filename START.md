@@ -22,7 +22,7 @@ Run each check with Bash and tell the person what is missing. If anything is mis
 | Access to this repo | `git fetch --tags` inside this clone finishes without an error | Check your internet connection and that this clone came from https://github.com/margarian-labs/claude-manners.git |
 
 - On macOS, tell the person that macOS support is beta: it is tested by automatic checks but not yet on a real Mac, so they should report anything that breaks.
-- Optional: `jq --version`. The status line works without jq, but is more exact with it. Do not install it yourself; tell the person `winget install --exact jqlang.jq` (Windows), `brew install jq` (macOS) or `apt install jq` (Linux).
+- Optional: `jq --version`. The status line works without jq but cannot show the token count. Do not install it here: the jq part in Core Recommendations offers the install command after the person says yes.
 - Hooks run with the `node` that is on the PATH Claude Code starts with. If `node --version` works in a terminal but not inside Claude Code, say so and stop: the PATH needs fixing first.
 - WSL: tell the person to start Claude Code from a Linux folder (for example after `cd ~`), not from `/mnt/c/Users/<name>`. There Claude Code also reads their Windows `.claude/settings.json` as project settings, and its hooks fail inside Linux.
 
@@ -50,10 +50,10 @@ Then invoke the `claude-manners-sync` skill. If it is not listed yet (it was ins
 
 1. **Everyone, about 20 seconds.**
    - A short intro: what claude-manners is, that it is a guest in their Claude Code folder, that nothing is written without approval, and that it all comes off cleanly.
-   - One question with three options: "Core + recommended", "Core only" or "Let me pick". The core is installed for everyone and is not a question. "Recommended" adds Orchestration, Clarify, Away mode, Tidy, Short and direct answers, Plan mode for big tasks, Notify sessions on this PC, Compaction recovery, Compaction summary template, Compaction window (a check), Handoff, Systematic debugging and Status line. The Update notice is on in every choice, and on Windows Core + recommended also adds Readable text in any language; the confirm question lists them all.
+   - A list of everything Core Recommendations adds, then one question that asks you to read it first, with four options: "Core Recommendations", "Core Recommendations + optionals", "Let me pick everything" or "Show details". The core is installed for everyone and is not a question; it includes the Compaction window check, which asks only when a saved setting makes Claude Code compact later than about 400K. Core Recommendations adds Orchestration, Clarify, Away mode, Tidy, Short and direct answers, Plan mode for big tasks, Notify sessions on this PC, Compaction recovery, Compaction summary template, Handoff, Systematic debugging, Status line and jq (so the status line shows exact token counts). The Update notice is on in every choice, and on Windows Core Recommendations also adds Readable text in any language; the confirm question lists them all. "Core Recommendations + optionals" installs the same, then asks about the optional parts.
    - One confirm question that lists every part it will add, one line each, inside the question itself. Every file and setting it will touch is one click away. One yes applies everything.
    - A short "try first" note: `-d` for discussion only, `-p` for a plan with questions first, `-o` to orchestrate a big task (with Planning).
-2. **Optional details.** "Show details" opens the card of each part. "Let me pick" walks through the 13 questions, each part a short card with the recommended ones ticked.
+2. **Optional details.** "Show details" opens the card of each part. "Let me pick everything" walks through the 13 questions, each part a short card with the recommended ones ticked.
 3. **Later.** The index in the always-on core may suggest a part the person did not install, once, at the moment it would help.
 
 When the install is done, the skill gives a short report.

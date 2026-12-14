@@ -1,5 +1,14 @@
 # Changes
 
+## v2026.12.14.2 - 2026-12-14
+
+- The first install question now has four options: Core Recommendations, Core Recommendations + optionals, Let me pick everything, and Show details. It asks you to read the list above it first. "Core only" is gone.
+- "Core Recommendations + optionals" installs the same set, then asks only about the parts you do not have yet.
+- The Compaction window is now part of the core check, not a part in the list. It asks only when a saved setting makes Claude Code compact later than about 400K, and says why that uses your limit faster.
+- New recommended part jq: the status line shows exact token counts. The setup offers to install jq with winget, brew or apt, and skips this when jq is already there.
+- Session names asks which folders hold your projects and offers the ones it finds on your PC. No more typing a JSON list.
+- The Bypass mode question shows "confirm" in quotes, so it is clear what to type.
+
 ## v2026.12.14.1 - 2026-12-14
 
 - "sync my setup" now shows what it is about to add inside the question itself. Before, the list was written above the question and could be off screen when the question opened.

@@ -88,16 +88,16 @@ needs, files, settings, mcp, plugins, values, user_steps, machine_steps, verify,
 - `plugins`: list of `{ "name": "...", "marketplace": "owner/repo" }`. Installed from their marketplace, nothing is shipped.
 - `values`: typed fill-ins, see the next section.
 - `user_steps`: list of non-empty plain sentences: steps the person does alone (making a bot, creating a key).
-- `machine_steps`: list of `{ run, undo, ask }` in that key order, all non-empty strings. They cover anything outside the Claude config dir (a global install, a scheduled task, a user environment variable). `run` is the command. `undo` is the command, or a plain instruction, used when the part is removed. `ask` is the plain question shown before it runs, for example `"Install puppeteer-core with npm install -g?"`. Never run in test mode.
+- `machine_steps`: list of `{ run, undo, ask, [skip_if] }` in that key order, the first three non-empty strings. They cover anything outside the Claude config dir (a global install, a scheduled task, a user environment variable). `run` is the command. `undo` is the command, or a plain instruction, used when the part is removed. `ask` is the plain question shown before it runs, for example `"Install puppeteer-core with npm install -g?"`. `skip_if` is optional and has the form `cmd:<exe>` (as in `needs`): when that command is found on the PATH, the step is left out of the plan and is not run. Never run in test mode.
 - `verify`: list of non-empty commands that must exit 0 after install. They run in the config folder on the installed copies (`$CLAUDE_CONFIG_DIR` is a shell variable: programs a command starts see it only when it was already exported). A part with hooks needs at least one command that runs a hook, not only `node --check`. The clone is in `$CLAUDE_SETUP_REPO`, for test input only.
 - `license`: SPDX id for third-party content, else `null`.
 
 ## Typed values
 
-Each item of `values` has these keys in this order. `min`, `max`, `whole` and `silent` are optional.
+Each item of `values` has these keys in this order. `min`, `max`, `whole`, `silent` and `detect_dirs` are optional.
 
 ```
-key, type, default, ask, target, [min], [max], [whole], [silent]
+key, type, default, ask, target, [min], [max], [whole], [silent], [detect_dirs]
 ```
 
 - `key`: letters, digits and underscores, not starting with a digit, for example `PLANNER_MODEL`. It is also the name in `{{KEY}}` placeholders.
@@ -111,6 +111,7 @@ key, type, default, ask, target, [min], [max], [whole], [silent]
 - `min`, `max`: only when `type` is `number`. Finite numbers, `min` at most `max`. Input outside the range is rejected.
 - `whole`: only when `type` is `number`. `true` means the value must be a whole number.
 - `silent`: `true` keeps the default without asking during install or update; the value can still be set with `--values key=value`. Default `false`.
+- `detect_dirs`: only when `type` is `string`. A non-empty list of relative folder paths under the home folder, written with `/`. When the engine asks for the value, it offers the listed folders that exist as directories (in the listed order, at most 4), or `Desktop/Projects` if none exist, as `options` of the question.
 - A number `default` must satisfy `min`, `max` and `whole`.
 - Two definitions in one part may share a `key` (one value written to two files) only if `type` and `default` are equal. Two different parts that use the same `key` must use the same `type`.
 
@@ -128,10 +129,10 @@ The questions, in the order the person sees them, and the part ids in each. The 
 
 | question | parts |
 |---|---|
-| `core` (no file, always installed) | `core`, `sync-engine` |
+| `core` (no file, always installed) | `core`, `sync-engine`, `compact-window` |
 | `outside` (no file, asked outside the questions) | `update-check`, `contribute` |
 | 1 `planning` | `skill-clarify`, `orchestration` |
-| 2 `long-sessions` | `compact-recovery`, `compact-summary`, `compact-window`, `handoff` |
+| 2 `long-sessions` | `compact-recovery`, `compact-summary`, `handoff` |
 | 3 `away-mode` | `away-mode`, `bypass-mode` |
 | 4 `coding-skills` | `skill-systematic-debugging`, `skill-test-driven-development`, `skill-research`, `tidy` |
 | 5 `work-habits` | `habit-plan-mode`, `habit-use-skills` |
@@ -139,12 +140,12 @@ The questions, in the order the person sees them, and the part ids in each. The 
 | 7 `writing` | `skill-plain-writing`, `skill-pr-description` |
 | 8 `design` | `skill-ui-craft`, `skill-readable-pages`, `skill-real-design`, `skill-design-md` |
 | 9 `extra-abilities` | `plugin-playwright`, `skill-video-analysis`, `skill-liteparse` |
-| 10 `terminal-look` | `status-line`, `fullscreen`, `session-names` |
+| 10 `terminal-look` | `status-line`, `jq`, `fullscreen`, `session-names` |
 | 11 `sessions` | `inbound-sessions`, `remote-control` |
 | 12 `cc-settings` | `setting-utf8`, `setting-no-cron`, `setting-transcript-days`, `setting-worktree-fresh`, `skill-overrides` |
 | 13 `your-setup` | `two-accounts`, `memohopper` |
 
-The catalog is complete when it holds all 41 ids. A part with a `parent` must sit in the same question as its parent, and the parent must have `parent: null`. For example `bypass-mode` has `parent: "away-mode"`.
+The catalog is complete when it holds all 42 ids. A part with a `parent` must sit in the same question as its parent, and the parent must have `parent: null`. For example `bypass-mode` has `parent: "away-mode"` and `jq` has `parent: "status-line"`.
 
 ## Question files
 

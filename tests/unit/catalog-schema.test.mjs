@@ -220,6 +220,18 @@ test('typed values: silent', () => {
   assert.ok(has(checkVal(val({ type: 'number', default: 5, silent: true, whole: true })), 'in this order'));
 });
 
+test('typed values: detect_dirs', () => {
+  assert.deepEqual(checkVal(val({ detect_dirs: ['Desktop/code', 'repos'] })), []);
+  assert.ok(has(checkVal(val({ detect_dirs: [] })), 'detect_dirs: must be a non-empty list'));
+  assert.ok(has(checkVal(val({ detect_dirs: ['a', ''] })), 'detect_dirs: must be a non-empty list'));
+  assert.ok(has(checkVal(val({ detect_dirs: ['../x'] })), 'detect_dirs: must be a non-empty list'));
+  assert.ok(has(checkVal(val({ detect_dirs: ['/abs'] })), 'detect_dirs: must be a non-empty list'));
+  assert.ok(has(checkVal(val({ detect_dirs: 'a' })), 'detect_dirs: must be a non-empty list'));
+  assert.ok(has(checkVal(val({ type: 'list', default: [], detect_dirs: ['a'] })), 'detect_dirs: allowed only when type is string'));
+  assert.deepEqual(checkVal(val({ silent: true, detect_dirs: ['a'] })), []);
+  assert.ok(has(checkVal({ ...val(), detect_dirs: ['a'], silent: true }), 'in this order'));
+});
+
 test('typed values: targets', () => {
   assert.ok(has(checkVal(val({ type: 'string', target: { setting: '/a', map_to: 'off' } })), 'map_to: allowed only when type is list'));
   assert.ok(has(checkVal(val({ target: { always_on: true } })), 'has no always_on file'));
@@ -250,6 +262,10 @@ test('user_steps, machine_steps, verify, license', () => {
   assert.ok(has(check('skill-liteparse', { machine_steps: [{ run: 'a', ask: 'b', undo: 'c' }] }), 'machine_steps[0]: keys must be'));
   assert.ok(has(check('skill-liteparse', { machine_steps: [{ ...step, undo: '' }] }), 'machine_steps[0].undo'));
   assert.ok(has(check('skill-liteparse', { machine_steps: [{ ...step, ask: 5 }] }), 'machine_steps[0].ask'));
+  const skip = { ...step, skip_if: 'cmd:jq' };
+  assert.deepEqual(check('skill-liteparse', { machine_steps: [skip] }), []);
+  for (const bad of ['jq', 'cmd:', 'windows', 'part:core', 'cmd:JQ', '', 5]) assert.ok(has(check('skill-liteparse', { machine_steps: [{ ...step, skip_if: bad }] }), 'machine_steps[0].skip_if: must be cmd:<exe>'), String(bad));
+  assert.ok(has(check('skill-liteparse', { machine_steps: [{ run: step.run, undo: step.undo, skip_if: 'cmd:jq', ask: step.ask }] }), 'machine_steps[0]: keys must be'));
   assert.ok(has(check('skill-liteparse', { machine_steps: 'x' }), 'machine_steps: must be an array'));
   assert.ok(has(check('skill-liteparse', { user_steps: [''] }), 'user_steps[0]'));
   assert.ok(has(check('skill-liteparse', { verify: [1] }), 'verify[0]'));
@@ -294,22 +310,23 @@ test('validateCatalog needs, value types and question files', () => {
 });
 
 test('missingParts lists the ids that are not in the catalog', () => {
-  assert.equal(missingParts(new Map()).length, 41);
+  assert.equal(missingParts(new Map()).length, 42);
   const some = new Map(['core', 'sync-engine', 'tidy'].map((id) => [id, entryV2(id)]));
   const miss = missingParts(some);
-  assert.equal(miss.length, 38);
+  assert.equal(miss.length, 39);
   assert.ok(!miss.includes('tidy') && miss.includes('memohopper'));
   assert.deepEqual(miss, [...miss].sort());
   assert.deepEqual(missingParts(new Map([...PART_IDS].map((id) => [id, entryV2(id)]))), []);
 });
 
 test('part id tables', () => {
-  assert.equal(PART_IDS.size, 41);
+  assert.equal(PART_IDS.size, 42);
   assert.equal(QUESTION_IDS.length, 13);
   assert.equal(new Set(QUESTION_IDS).size, 13);
-  assert.equal(Object.values(PART_QUESTIONS).flat().length, 41);
+  assert.equal(Object.values(PART_QUESTIONS).flat().length, 42);
   assert.deepEqual(Object.keys(PART_QUESTIONS).sort(), [...QUESTION_IDS, 'core', 'outside'].sort());
-  assert.deepEqual(PART_QUESTIONS.core, ['core', 'sync-engine']);
+  assert.deepEqual(PART_QUESTIONS.core, ['core', 'sync-engine', 'compact-window']);
+  assert.deepEqual(PART_QUESTIONS['terminal-look'].slice(0, 2), ['status-line', 'jq']);
   assert.deepEqual(PART_QUESTIONS.outside, ['update-check', 'contribute']);
 });
 

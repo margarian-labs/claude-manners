@@ -523,13 +523,17 @@ html:not(.js) .card__chev { display: none; }
 <section class="band" id="pack">
   <div class="container">
     <div class="pack" aria-labelledby="pack-h">
-<h2 id="pack-h">What Core + recommended installs</h2>
-<p class="pack__lead">Pick &ldquo;Core + recommended&rdquo; and you get these 16 parts (17 on Windows). Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>
+<h2 id="pack-h">What Core Recommendations installs</h2>
+<p class="pack__lead">Pick &ldquo;Core Recommendations&rdquo; and you get these 17 parts (18 on Windows). Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>
 <h3 class="pack__group">Always installed</h3>
 <ul class="pack__list">
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#always-on">Core rules</a><span class="pack__pitch">Honest answers, small changes, proof before done.</span></div>
 <div class="pack__meta"><span>Adds: text in your rule file, skill verification-before-completion, 3 files</span><span>~1,699 tokens per session (estimated)</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#always-on">Compaction window</a><span class="pack__pitch">Asks once if a saved setting delays compaction past 400K.</span></div>
+<div class="pack__meta"><span>Adds: a check only, nothing written unless you agree</span><span>nothing in every session</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><span class="pack__name">Sync engine</span><span class="pack__pitch">Install, update, roll back or remove it all by asking.</span></div>
@@ -553,10 +557,6 @@ html:not(.js) .card__chev { display: none; }
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-compact-summary">Compaction summary template</a><span class="pack__pitch">Compactions keep your instructions and next steps.</span></div>
 <div class="pack__meta"><span>Adds: 1 hook, 1 file</span><span>nothing in every session</span></div>
-</li>
-<li class="pack__item">
-<div class="pack__main"><a class="pack__name" href="#part-compact-window">Compaction window</a><span class="pack__pitch">Long sessions compact near 400K, not 1M, to save usage.</span></div>
-<div class="pack__meta"><span>Adds: a check only, nothing written unless you agree</span><span>nothing in every session</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-handoff">Handoff</a><span class="pack__pitch">Move a big session into a fresh one, nothing lost.</span></div>
@@ -585,6 +585,10 @@ html:not(.js) .card__chev { display: none; }
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-status-line">Status line</a><span class="pack__pitch">Context size and usage limits under every prompt.</span></div>
 <div class="pack__meta"><span>Adds: 1 setting, 1 file</span><span>nothing in every session</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-jq">jq</a><span class="pack__pitch">The status line shows exact token counts.</span></div>
+<div class="pack__meta"><span>Adds: a check only, nothing written unless you agree</span><span>nothing in every session</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-inbound-sessions">Notify sessions on this PC</a><span class="pack__pitch">Sessions on this PC can message each other.</span></div>
@@ -688,7 +692,7 @@ html:not(.js) .card__chev { display: none; }
               <p>Then say:</p>
               <div class="copy"><pre class="code"><code>Follow START.md</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the prompt">Copy</button></div>
             </li>
-            <li>Pick &ldquo;Core + recommended&rdquo;, &ldquo;Core only&rdquo; or &ldquo;Let me pick&rdquo;. Before anything is written, the question lists every part it will add, one line each, and you say Install once.</li>
+            <li>Pick &ldquo;Core Recommendations&rdquo;, &ldquo;Core Recommendations + optionals&rdquo; or &ldquo;Let me pick everything&rdquo;. Before anything is written, the question lists every part it will add, one line each, and you say Install once.</li>
           </ol>
           <p>First it asks one small yes to add its sync tool.</p>
         </section>
@@ -760,7 +764,7 @@ html:not(.js) .card__chev { display: none; }
 <article class="card" id="card-long-sessions" data-card>
 <div class="card__head">
 <div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-long-sessions"><span class="card__title">Long sessions</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">Help for sessions that grow long: recovery after compaction, a better compaction summary, a smaller compaction window, and handoff to a new session.</p>
+<p class="card__intro">Help for sessions that grow long: recovery after compaction, a better compaction summary, and handoff to a new session.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
 <div class="card__panel" id="panel-long-sessions">
@@ -782,16 +786,6 @@ html:not(.js) .card__chev { display: none; }
 <div><dt>When you need it</dt><dd>Long sessions that get compacted, by itself or when you run <code>/compact</code>.</dd></div>
 <div><dt>What you gain</dt><dd>The summary keeps what you told Claude and the next steps, so work goes on without asking you again.</dd></div>
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 4 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-compact-window" aria-labelledby="pt-compact-window">
-<div class="pb__head"><h4 class="pb__t" id="pt-compact-window">Compaction window</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Long sessions compact near 400K, not 1M, to save usage.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>Claude Code compacts near 400K tokens by default. This part checks that no saved setting raised that to 1M, and offers to switch back if one did.</dd></div>
-<div><dt>When you need it</dt><dd>You use a 1M-token model and want long sessions to stay cheaper.</dd></div>
-<div><dt>What you gain</dt><dd>Long sessions use less of your limit: each message re-sends the whole chat, so a session near 400K costs far less per message than one near 900K.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: None. It changes a setting only if you say yes.</dd></div>
 </dl>
 </section>
 <section class="pb" id="part-handoff" aria-labelledby="pt-handoff">
@@ -1078,6 +1072,16 @@ html:not(.js) .card__chev { display: none; }
 <div><dt>What you gain</dt><dd>You see how close you are to a limit. It writes the usage files that the stop point of away mode reads.</dd></div>
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 11 KB. Installs: jq (optional, a weaker fallback works without it).</dd></div>
 </dl>
+<section class="pb pb--child" id="part-jq" aria-labelledby="pt-jq">
+<div class="pb__head"><h4 class="pb__t" id="pt-jq">jq</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">The status line shows exact token counts.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>jq, so the status line shows exact token counts.</dd></div>
+<div><dt>When you need it</dt><dd>You use the status line and want the exact token count, not the weaker fallback.</dd></div>
+<div><dt>What you gain</dt><dd>The status line shows exact token counts instead of leaving them out.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: A few MB for jq itself. Installs: jq (through winget, brew or apt). Network: Downloads jq from your package manager.</dd></div>
+</dl>
+</section>
 </section>
 <section class="pb" id="part-fullscreen" aria-labelledby="pt-fullscreen">
 <div class="pb__head"><h4 class="pb__t" id="pt-fullscreen">Fullscreen</h4></div>
