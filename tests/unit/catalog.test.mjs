@@ -49,7 +49,7 @@ test('the session-names root value lists the folders to detect', () => {
   const v = loadCatalog(repo).get('session-names').values.find((x) => x.key === 'PROJECTS_ROOT');
   assert.equal(v.type, 'string');
   assert.equal(v.default, '');
-  assert.equal(v.ask, 'Session names names each session after its project folder. Which folders hold your projects?');
+  assert.equal(v.ask, 'Sessions are named after their project folder. Which folders hold your projects?');
   assert.deepEqual(v.detect_dirs, ['Desktop/Projects', 'Desktop/code', 'OneDrive/Desktop/Projects', 'Projects', 'code', 'source/repos', 'repos', 'Documents/GitHub']);
 });
 
