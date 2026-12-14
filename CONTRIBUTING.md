@@ -34,6 +34,7 @@ Forks and normal pull requests work too.
 - Text files only. No images, archives or other binary files, and no symlinks.
 - The checks pass: `node owner/check.mjs` and `node --test tests/unit/*.test.mjs`.
 - Every pull request that changes anything under `payload/` or `catalog/` adds one entry to CHANGES.md. Suggestions skip this: the owner writes the entry at release.
+- A new part adds its line to `catalog/cards/before.json`: what Claude Code does without it. A change that alters what an installed part does adds a row for it in `catalog/cards/changes.json` under the next tag (a before and an after, or "no visible change"); the release refuses a tag without it.
 
 ## License
 

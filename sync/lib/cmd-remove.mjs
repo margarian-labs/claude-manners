@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { assertAllowed, hashFile, readJson, removeEmptyDirs } from './fsx.mjs';
 import { ENTRY_POINT, GUEST, STATE_DIR, backupsDir } from './layout.mjs';
-import { git, isAfter, listTags, showFileAt } from './repo.mjs';
+import { FULL, beforeAfter, snapshot } from './before-after.mjs';
+import { git, headCommit, isAfter, listTags, showFileAt } from './repo.mjs';
 import { entryStatus, renderEntry } from './entry.mjs';
 import { mergedValues, revertEntry } from './install.mjs';
 import { compactRestoreLine, isCompactRestore } from './compact.mjs';
@@ -161,6 +162,7 @@ const ACTION = { put: 'put back the file you had before', delete: 'remove', untr
 export function cmdUninstall(b) {
   const { a, cfg, state } = b;
   crashGuard(b);
+  const snap = snapshot(b.state);
   const sp = path.join(cfg, 'settings.json');
   try {
     if (!isObj(readJson(sp, {}))) throw new Error(`${sp} is not a JSON object`);
@@ -242,10 +244,13 @@ export function cmdUninstall(b) {
     dropParts(b, only);
   } else cleanup(cfg, delBackups, state.dirs ?? []);
   const left = stays(out.kept);
-  return ok({ command: 'uninstall', mode: 'applied', ...partial, run: res.run, parts, removed: out.removed, restored: out.restored, kept: out.kept, settings_reverted: out.settings_reverted, settings_conflicts: out.settings_conflicts, mcp: out.mcp, outside, stays: left, warnings: [...warnings, ...out.warnings] },
+  let cat = new Map();
+  try { if (only && b.repo) cat = loadCat(b, headCommit(b.repo)).cat; } catch {}
+  const before_after = only ? beforeAfter(b, snap, cat) : FULL;
+  return ok({ command: 'uninstall', mode: 'applied', ...partial, run: res.run, parts, removed: out.removed, restored: out.restored, kept: out.kept, settings_reverted: out.settings_reverted, settings_conflicts: out.settings_conflicts, mcp: out.mcp, outside, stays: left, warnings: [...warnings, ...out.warnings], before_after },
     [only ? `Removed ${partIds.join(', ')} (the rest of claude-manners stays).` : 'Removed everything claude-manners installed.', ...resLines(out),
       ...outside.map((o) => `Outside the Claude folder, not removed (offered one by one afterwards): [${o.part}] ${o.text}${o.undo ? ` To undo: ${o.undo}` : ''}`),
-      `Stays: the clone ${left.clone ?? '(unknown)'}${left.backups ? `, the backups ${left.backups}` : ''}${left.files.length ? `, kept files ${left.files.join(', ')}` : ''}.`]);
+      `Stays: the clone ${left.clone ?? '(unknown)'}${left.backups ? `, the backups ${left.backups}` : ''}${left.files.length ? `, kept files ${left.files.join(', ')}` : ''}.`, ...(before_after ? before_after.split('\n') : [])]);
 }
 
 function updateInfo(b) {

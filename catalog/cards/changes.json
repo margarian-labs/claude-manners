@@ -1,0 +1,8 @@
+{
+  "v2026.12.14.3": {
+    "sync-engine": {
+      "before": "A sync ends with a short list of what it did.",
+      "after": "A sync ends with a table of what changed, before and after."
+    }
+  }
+}

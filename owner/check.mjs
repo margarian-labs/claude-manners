@@ -32,6 +32,31 @@ export async function pitchProblems(repoDir, ids) {
   return validatePitches(loadPitches(repoDir), ids);
 }
 
+export async function beforeProblems(repoDir, ids) {
+  const { loadBefore, validateBefore } = await loadLib(repoDir, 'catalog.mjs');
+  const file = path.join(repoDir, 'catalog', 'cards', 'before.json');
+  if (!fs.existsSync(file)) return ['before: catalog/cards/before.json is missing'];
+  try {
+    JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return ['before: catalog/cards/before.json is not valid JSON'];
+  }
+  return validateBefore(loadBefore(repoDir), ids);
+}
+
+export async function changeRowProblems(repoDir) {
+  const { loadChanges, validateChanges } = await loadLib(repoDir, 'catalog.mjs');
+  const file = path.join(repoDir, 'catalog', 'cards', 'changes.json');
+  if (fs.existsSync(file)) {
+    try {
+      JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      return ['changes: catalog/cards/changes.json is not valid JSON'];
+    }
+  }
+  return validateChanges(loadChanges(repoDir));
+}
+
 export async function checkSite(repoDir, fix) {
   if (!fs.existsSync(path.join(repoDir, 'owner', 'site', 'page.html'))) return { ok: true, details: ['no guide page sources'] };
   const errs = await problems(repoDir);
@@ -107,6 +132,8 @@ async function steps(repoDir, fixSite) {
     return [...out, ...validateCatalog(catalog, loadQuestions(repoDir))];
   });
   await run('pitch lines valid', () => pitchProblems(repoDir, entries.map((e) => e.id)));
+  await run('before lines valid', () => beforeProblems(repoDir, entries.map((e) => e.id)));
+  await run('change rows valid', () => changeRowProblems(repoDir));
   await run('catalog src paths exist', () => missingSrc(entries, repoDir));
   await run('no file or settings fragment shipped by two parts', async () => {
     const { loadQuestions } = await loadLib(repoDir, 'catalog.mjs');

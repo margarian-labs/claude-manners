@@ -135,7 +135,7 @@ For "remove claude-manners" and "uninstall my setup". Do only steps 1 to 3 of "S
 2. The person cannot see command output. Paste the plan unchanged in a code block, then show in plain words with counts: `parts`; `files` by `action` (`delete`: removed, `put`: the file they had before comes back, `untrack`: already gone); `settings` (revert); `mcp`; `problems`. Then what stays: `stays.clone`, `stays.backups`, `stays.files`, and the folders `~/.claude/handoffs/`, `~/.claude/orchestration/` and `~/.claude/backups/` (they belong to the tidy and handoff tools, not to claude-manners). Name `warnings`. Say that the rule file `rules/claude-manners.md` goes too.
 3. Answer `questions` one at a time (edited files, changed settings). Then ask once: "Remove it all" or "Cancel". Do nothing without a yes. Backups stay unless the person asks to delete them too: then add `--delete-backups`.
 4. `uninstall --json` with the answer flags. The tool deletes its own files last, so it is gone afterwards. If it stops with an error and the tool is gone, run `MSYS_NO_PATHCONV=1 node "<stays.clone>/sync/sync.mjs" uninstall --json` with the same flags.
-5. Report in at most 10 lines: `removed`, `restored`, `kept`, `settings_reverted`, `settings_conflicts` (left as the person has them), every warning.
+5. First the `before_after` line, unchanged. Then report in at most 10 lines: `removed`, `restored`, `kept`, `settings_reverted`, `settings_conflicts` (left as the person has them), every warning.
 6. Then offer, one by one and only after a yes, each item of `outside`: show `text` and `undo`, run `undo` yourself only when it is a command. Never do this when `CLAUDE_SETUP_TEST=1` is set.
 7. Say what stays. Tell the person to start a new Claude Code session.
 
@@ -148,7 +148,7 @@ For "remove claude-manners" and "uninstall my setup". Do only steps 1 to 3 of "S
 
 ## One-screen report
 
-Plain list, at most 10 lines: what was installed or changed, what was skipped, what was rolled back, files held because of the person's edits (`held`), steps still waiting for them, and the version now. No file-by-file retelling.
+When the result has `before_after`, paste it unchanged as markdown (not in a code block) first: it is the table of what changed, Before and After, and does not count toward the 10 lines. Under away mode it goes into the final report. Then a plain list, at most 10 lines: what was installed or changed, what was skipped, what was rolled back, files held because of the person's edits (`held`), steps still waiting for them, and the version now. No file-by-file retelling.
 
 ## After a change: other sessions on this PC
 

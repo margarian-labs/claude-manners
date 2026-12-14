@@ -410,3 +410,64 @@ export function pitchesAt(repo, commit) {
 export function loadPitches(repoDir) {
   return parsePitches(() => fs.readFileSync(path.join(repoDir, PITCH_FILE), 'utf8'));
 }
+
+const BEFORE_FILE = 'catalog/cards/before.json';
+const CHANGES_FILE = 'catalog/cards/changes.json';
+const CHANGE_TAG_RE = /^v\d+(\.\d+)*$/;
+const NO_CHANGE = 'no visible change';
+
+export function validateBefore(before, ids) {
+  if (!isObj(before)) return ['before: must be an object'];
+  const known = [...ids];
+  const errs = [];
+  for (const id of known) if (typeof before[id] !== 'string') errs.push(`before: missing line for ${id}`);
+  for (const id of Object.keys(before)) if (!known.includes(id)) errs.push(`before: unknown part ${id}`);
+  for (const id of known) {
+    const b = before[id];
+    if (typeof b !== 'string') continue;
+    if (!b.trim()) errs.push(`before: ${id} is empty`);
+    else if (b.length > PITCH_MAX) errs.push(`before: ${id} is longer than ${PITCH_MAX} characters`);
+    if (DASH_RE.test(b)) errs.push(`before: ${id} has an em or en dash`);
+  }
+  return errs;
+}
+
+export function validateChanges(changes) {
+  if (!isObj(changes)) return ['changes: must be an object'];
+  const errs = [];
+  for (const [tag, rows] of Object.entries(changes)) {
+    if (!CHANGE_TAG_RE.test(tag)) { errs.push(`changes: bad tag ${tag}`); continue; }
+    if (!isObj(rows)) { errs.push(`changes: ${tag} must be an object`); continue; }
+    for (const [id, row] of Object.entries(rows)) {
+      const at = `changes: ${tag} ${id}: `;
+      if (row === NO_CHANGE) continue;
+      if (!isObj(row) || !sameKeys(row, ['before', 'after'])) { errs.push(`${at}must be "${NO_CHANGE}" or an object with before and after`); continue; }
+      for (const k of ['before', 'after']) {
+        const s = row[k];
+        if (typeof s !== 'string') { errs.push(`${at}${k} must be a string`); continue; }
+        if (!s.trim()) { errs.push(`${at}${k} is empty`); continue; }
+        if (s.length > PITCH_MAX) errs.push(`${at}${k} is longer than ${PITCH_MAX} characters`);
+        if (DASH_RE.test(s)) errs.push(`${at}${k} has an em or en dash`);
+      }
+    }
+  }
+  return errs;
+}
+
+export function beforeAt(repo, commit) {
+  if (!commit) return {};
+  return parsePitches(() => showFileAt(repo, commit, BEFORE_FILE).toString('utf8'));
+}
+
+export function loadBefore(repoDir) {
+  return parsePitches(() => fs.readFileSync(path.join(repoDir, BEFORE_FILE), 'utf8'));
+}
+
+export function changesDataAt(repo, commit) {
+  if (!commit) return {};
+  return parsePitches(() => showFileAt(repo, commit, CHANGES_FILE).toString('utf8'));
+}
+
+export function loadChanges(repoDir) {
+  return parsePitches(() => fs.readFileSync(path.join(repoDir, CHANGES_FILE), 'utf8'));
+}

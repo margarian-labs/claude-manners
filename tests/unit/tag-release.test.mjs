@@ -139,3 +139,71 @@ test('CHANGES.md check: missing, empty, no lines, older than the latest tag', ()
   assert.deepEqual(changesProblems(dir), ['newest entry v2026.12.03.1 is older than the latest tag v2026.12.09.1']);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+const part = (over = {}) => JSON.stringify({ id: 'x', card: 'a', files: [{ src: 'payload/x', dest: 'claude-manners/x' }], always_on: null, ...over });
+const rowsFile = (tag, rows) => JSON.stringify({ [tag]: rows });
+const missingRows = (tag) => new RegExp(`changes\\.json has no before/after for v${today}\\.${tag}: x \\(`);
+
+function releasedRepo() {
+  const dir = makeRepo();
+  commit(dir, { 'CHANGES.md': changes(`v${today}.1`), 'catalog/x.json': part(), 'payload/x/a.md': 'a' });
+  git(dir, 'tag', '-a', `v${today}.1`, '-m', 'one');
+  return dir;
+}
+
+test('a changed part file needs a changes.json row for the new tag', () => {
+  const dir = releasedRepo();
+  commit(dir, { 'CHANGES.md': changes(`v${today}.2`, `v${today}.1`), 'payload/x/a.md': 'b' });
+  assert.throws(() => release(dir, { dryRun: true }), missingRows(2));
+  commit(dir, { 'catalog/cards/changes.json': rowsFile(`v${today}.2`, { x: 'no visible change' }) });
+  assert.equal(release(dir, { dryRun: true }).tag, `v${today}.2`);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a changed part file with its changes.json row passes', () => {
+  const dir = releasedRepo();
+  commit(dir, { 'CHANGES.md': changes(`v${today}.2`, `v${today}.1`), 'payload/x/a.md': 'b', 'catalog/cards/changes.json': rowsFile(`v${today}.2`, { x: 'no visible change' }) });
+  assert.equal(release(dir, { dryRun: true }).tag, `v${today}.2`);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a change to the card text alone is not counted', () => {
+  const dir = releasedRepo();
+  commit(dir, { 'CHANGES.md': changes(`v${today}.2`, `v${today}.1`), 'catalog/x.json': part({ card: 'b' }) });
+  assert.equal(release(dir, { dryRun: true }).tag, `v${today}.2`);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a change to always_on is counted', () => {
+  const dir = releasedRepo();
+  commit(dir, { 'CHANGES.md': changes(`v${today}.2`, `v${today}.1`), 'catalog/x.json': part({ always_on: 'payload/x/a.md' }) });
+  assert.throws(() => release(dir, { dryRun: true }), missingRows(2));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a changed always_on file or settings fragment is counted, a look-alike path is not', () => {
+  const dir = makeRepo();
+  commit(dir, { 'CHANGES.md': changes(`v${today}.1`), 'catalog/x.json': part({ files: [], always_on: 'payload/always-on/x.md', settings: ['payload/settings/x.json'] }), 'payload/always-on/x.md': 'a', 'payload/settings/x.json': '{}', 'payload/always-on/x.md.bak': 'a' });
+  git(dir, 'tag', '-a', `v${today}.1`, '-m', 'one');
+  commit(dir, { 'CHANGES.md': changes(`v${today}.2`, `v${today}.1`), 'payload/always-on/x.md.bak': 'b' });
+  assert.equal(release(dir, { dryRun: true }).tag, `v${today}.2`);
+  commit(dir, { 'payload/always-on/x.md': 'b' });
+  assert.throws(() => release(dir, { dryRun: true }), missingRows(2));
+  commit(dir, { 'payload/always-on/x.md': 'a', 'payload/settings/x.json': '{"a":1}' });
+  assert.throws(() => release(dir, { dryRun: true }), missingRows(2));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a part added since the previous tag needs no row', () => {
+  const dir = releasedRepo();
+  commit(dir, { 'CHANGES.md': changes(`v${today}.2`, `v${today}.1`), 'catalog/y.json': part({ id: 'y', files: [{ src: 'payload/y', dest: 'claude-manners/y' }] }), 'payload/y/b.md': 'b' });
+  assert.equal(release(dir, { dryRun: true }).tag, `v${today}.2`);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('no previous tag needs no row', () => {
+  const dir = makeRepo();
+  commit(dir, { 'CHANGES.md': changes(`v${today}.1`), 'catalog/x.json': part(), 'payload/x/a.md': 'a' });
+  assert.equal(release(dir, { dryRun: true }).tag, `v${today}.1`);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

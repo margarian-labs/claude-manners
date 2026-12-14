@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readJson } from './fsx.mjs';
+import { beforeAfter, snapshot } from './before-after.mjs';
 import { headCommit, listTags, resolveVersion, showFileAt } from './repo.mjs';
 import { check, runVerify } from './conditions.mjs';
 import { absOf, mergedValues, retarget } from './install.mjs';
@@ -32,6 +33,7 @@ export function cmdBootstrap(b) {
 
 export function cmdRollback(b) {
   const a = b.a;
+  const snap = snapshot(b.state);
   const rctx = { repo: b.repo, configDir: b.cfg, state: b.state, home: b.home, merge };
   let plan;
   if (has(a, 'to')) {
@@ -77,8 +79,11 @@ export function cmdRollback(b) {
   };
   execMcpRollback(b, plan, out, cfgOf);
   for (const p of res.problems) out.warnings.push(`${p.dest}: ${p.reason}`);
-  return ok({ command: 'rollback', mode: 'applied', run: res.run, result: out, plan: sum, tag: b.state.repo.tag, commit: b.state.repo.commit },
-    ['Rolled back.', ...resLines(out)]);
+  let cat = new Map();
+  try { if (b.repo) cat = loadCat(b, headCommit(b.repo)).cat; } catch {}
+  const before_after = beforeAfter(b, snap, cat);
+  return ok({ command: 'rollback', mode: 'applied', run: res.run, result: out, plan: sum, tag: b.state.repo.tag, commit: b.state.repo.commit, before_after },
+    ['Rolled back.', ...resLines(out), ...(before_after ? before_after.split('\n') : [])]);
 }
 
 export function cmdVersions(b) {
