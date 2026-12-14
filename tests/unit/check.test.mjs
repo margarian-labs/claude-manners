@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { doubleShipped, pitchProblems } from '../../owner/check.mjs';
+import { beforeProblems, changeRowProblems, doubleShipped, pitchProblems } from '../../owner/check.mjs';
 
 const part = (id, question, dests, settings = []) => ({ id, question, files: dests.map((dest) => ({ dest })), settings });
 const qs = (kind) => new Map([['sessions', { id: 'sessions', kind }]]);
@@ -48,6 +48,34 @@ test('pitchProblems: a broken pitches file gives one clear message, a missing fi
     assert.deepEqual(await pitchProblems(dir, ['a', 'b']), ['pitches: catalog/cards/pitches.json is not valid JSON']);
     fs.writeFileSync(path.join(dir, 'catalog', 'cards', 'pitches.json'), JSON.stringify({ a: 'One.' }));
     assert.deepEqual(await pitchProblems(dir, ['a', 'b']), ['pitches: missing pitch for b']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('beforeProblems: a missing file and a broken before file each give one clear message', async () => {
+  const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-check-'));
+  try {
+    fs.cpSync(path.join(project, 'sync', 'lib'), path.join(dir, 'sync', 'lib'), { recursive: true });
+    assert.deepEqual(await beforeProblems(dir, ['a', 'b']), ['before: catalog/cards/before.json is missing']);
+    fs.mkdirSync(path.join(dir, 'catalog', 'cards'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'catalog', 'cards', 'before.json'), '{ nope');
+    assert.deepEqual(await beforeProblems(dir, ['a', 'b']), ['before: catalog/cards/before.json is not valid JSON']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('changeRowProblems: a missing file is accepted and a broken changes file gives one clear message', async () => {
+  const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-check-'));
+  try {
+    fs.cpSync(path.join(project, 'sync', 'lib'), path.join(dir, 'sync', 'lib'), { recursive: true });
+    assert.deepEqual(await changeRowProblems(dir), []);
+    fs.mkdirSync(path.join(dir, 'catalog', 'cards'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'catalog', 'cards', 'changes.json'), '{ nope');
+    assert.deepEqual(await changeRowProblems(dir), ['changes: catalog/cards/changes.json is not valid JSON']);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

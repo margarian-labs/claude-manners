@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { PART_IDS, PART_QUESTIONS, PITCH_MAX, QUESTION_IDS, loadCatalog, loadPitches, loadQuestions, missingParts, pitchesAt, questionsAt, validateCatalog, validateEntry, validatePitches, validateQuestion } from '../../sync/lib/catalog.mjs';
+import { PART_IDS, PART_QUESTIONS, PITCH_MAX, QUESTION_IDS, loadBefore, loadCatalog, loadChanges, loadPitches, loadQuestions, missingParts, pitchesAt, questionsAt, validateBefore, validateCatalog, validateChanges, validateEntry, validatePitches, validateQuestion } from '../../sync/lib/catalog.mjs';
 import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -490,6 +490,29 @@ test('validatePitches accepts a full set and reports each kind of error', () => 
   assert.deepEqual(validatePitches({ ...good, a: `One${String.fromCharCode(0x2014)}two` }, ids), ['pitches: a has an em or en dash']);
   assert.deepEqual(validatePitches({ ...good, b: `One${String.fromCharCode(0x2013)}two` }, ids), ['pitches: b has an em or en dash']);
   assert.deepEqual(validatePitches(good, new Set(ids)), []);
+});
+
+test('validateBefore accepts the real before.json and reports each kind of error', () => {
+  const ids = ['a', 'b'];
+  const good = { a: 'One.', b: 'Two.' };
+  assert.deepEqual(validateBefore(loadBefore(repo), PART_IDS), []);
+  assert.deepEqual(validateBefore(good, ids), []);
+  assert.deepEqual(validateBefore({ a: 'One.' }, ids), ['before: missing line for b']);
+  assert.deepEqual(validateBefore({ ...good, c: 'Three.' }, ids), ['before: unknown part c']);
+  assert.deepEqual(validateBefore({ ...good, a: '   ' }, ids), ['before: a is empty']);
+  assert.deepEqual(validateBefore({ ...good, a: 'x'.repeat(71) }, ids), ['before: a is longer than 70 characters']);
+  assert.deepEqual(validateBefore({ ...good, a: `One${String.fromCharCode(0x2014)}two` }, ids), ['before: a has an em or en dash']);
+});
+
+test('validateChanges accepts the real changes.json and reports each kind of error', () => {
+  const row = { before: 'Old.', after: 'New.' };
+  const shape = 'changes: v1.0 a: must be "no visible change" or an object with before and after';
+  assert.deepEqual(validateChanges(loadChanges(repo)), []);
+  assert.deepEqual(validateChanges({ 'v1.0': { a: row, b: 'no visible change' } }), []);
+  assert.deepEqual(validateChanges({ 'release-1': { a: row } }), ['changes: bad tag release-1']);
+  assert.deepEqual(validateChanges({ 'v1.0': { a: { before: 'Old.' } } }), [shape]);
+  assert.deepEqual(validateChanges({ 'v1.0': { a: { ...row, note: 'x' } } }), [shape]);
+  assert.deepEqual(validateChanges({ 'v1.0': { a: { ...row, before: 'x'.repeat(71) } } }), ['changes: v1.0 a: before is longer than 70 characters']);
 });
 
 test('pitchesAt and loadPitches read catalog/cards/pitches.json and never throw', () => {

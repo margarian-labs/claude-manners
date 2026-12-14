@@ -204,6 +204,14 @@ This works in `.md` files only. It is not applied in `.js`, `.sh`, `.json` or an
 
 The file lives in `catalog/cards/`, not inside the part files, because older sync tools read only `catalog/*.json` and reject any field they do not know: a new field in a part file would make them skip that part.
 
+## Before lines
+
+`catalog/cards/before.json` holds one line per part saying what Claude Code does without the part. Format: one JSON object, `{ "<part id>": "<one line>" }`, with a line for every part and no other keys. A line is not empty, is at most 70 characters, and has no em or en dash. The step "before lines valid" in `node owner/check.mjs` fails otherwise. After a sync the line is shown as Before in the table; After is the pitch.
+
+## Change rows
+
+`catalog/cards/changes.json` holds, per release tag (for example `v1.4`), a row for each installed part whose behavior changed in that release. Format: `{ "<tag>": { "<part id>": { "before": "...", "after": "..." } | "no visible change" } }`. A row is either the text `no visible change` or an object with exactly the keys `before` and `after`; each is not empty, is at most 70 characters, and has no em or en dash. Unknown part ids are allowed. The release refuses a tag when a part changed and has no row. The step "change rows valid" in `node owner/check.mjs` fails on a bad row.
+
 ## Removed version 1 keys
 
 These keys are rejected: `group`, `summary`, `benefit`, `solves`, `use_cases`, `details`, `use`, `trigger`, `rules`, `drop_settings`, `quality`, `risk`, `ask_alone`, `cost_note`, and `tokens_always_on` / `tokens_on_use` at the top level (they live in `card.cost`). The `{memory_dir}` form in `dest` is gone, and `dest` can no longer point into `rules/`, `state/` or `backups/` as before.

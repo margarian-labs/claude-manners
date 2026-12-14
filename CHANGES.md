@@ -1,5 +1,10 @@
 # Changes
 
+## v2026.12.14.3 - 2026-12-14
+
+- Every sync now ends with a table of what changed: for each part added, removed or changed, what Claude Code did before and what it does now. When a part replaced your own setting, Before shows your old value.
+- Two part lines are shorter: Send an idea, a bug or a fix, and Video analysis.
+
 ## v2026.12.14.2 - 2026-12-14
 
 - The first install question now has four options: Core Recommendations, Core Recommendations + optionals, Let me pick everything, and Show details. It asks you to read the list above it first. "Core only" is gone.

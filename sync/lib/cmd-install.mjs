@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
+import { beforeAfter, snapshot } from './before-after.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
 import { cardBlock, cardList, choicePreview, previewCard, tokenText, unifiedDiff } from './display.mjs';
@@ -387,6 +388,7 @@ function confirmList({ choice, set, skipped, cat, pitches }) {
 export function cmdInstall(b) {
   const a = b.a;
   crashGuard(b);
+  const snap = snapshot(b.state);
   const choice = one(a, 'choice');
   if (!CHOICES.includes(choice)) throw new Error(`install needs --choice ${CHOICES.join('|')}`);
   const { to: head } = fetchHead(b);
@@ -439,8 +441,9 @@ export function cmdInstall(b) {
   b.state.never_ask = b.state.never_ask.filter((id) => !isIn(b, id));
   finalize(b, head, run);
   res.steps = res.steps.filter((s) => !recorded(b, s));
-  return ok({ ...base, mode: 'applied', run: run.id, parts: rows.map((e) => e.id), steps: res.steps, result: res, warnings: warns },
-    [`Installed ${rows.length} part${rows.length === 1 ? '' : 's'}: ${rows.map((e) => e.id).join(', ')}.`, ...skippedLines(skipped, cat), ...resLines(res)]);
+  const before_after = beforeAfter(b, snap, cat);
+  return ok({ ...base, mode: 'applied', run: run.id, parts: rows.map((e) => e.id), steps: res.steps, result: res, warnings: warns, before_after },
+    [`Installed ${rows.length} part${rows.length === 1 ? '' : 's'}: ${rows.map((e) => e.id).join(', ')}.`, ...skippedLines(skipped, cat), ...resLines(res), ...(before_after ? before_after.split('\n') : [])]);
 }
 
 function cardOf(p, adds, recommended) {
@@ -513,6 +516,7 @@ function diffsOf(items, want) {
 export function cmdUpdate(b) {
   const a = b.a;
   crashGuard(b);
+  const snap = snapshot(b.state);
   const dry = has(a, 'plan');
   const head = fetchHead(b).to;
   const { cat, questions: qs, warnings } = loadCat(b, head);
@@ -626,6 +630,7 @@ export function cmdUpdate(b) {
   finalize(b, head, run, { setCommit: advance });
   res.steps = res.steps.filter((s) => !recorded(b, s) && !(s.kind === 'user' && !fresh.has(s.part)));
   const done = targets.map((it) => it.entry.id);
-  return ok({ ...common, never_ask: [...b.state.never_ask], mode: 'applied', nothing_to_do: false, run: run.id, repo_advanced: advance, applied: done, pending, steps: res.steps, result: res, warnings: warns },
-    [`Updated ${done.length} part${done.length === 1 ? '' : 's'}: ${done.join(', ')}.`, advance ? `claude-manners is now at ${tag ?? head.slice(0, 8)}.` : `${pending.length ? `Still to apply: ${pending.join(', ')}.` : 'A kept file of yours was left as it is.'} The recorded version stays the same until everything is applied.`, ...resLines(res)]);
+  const before_after = beforeAfter(b, snap, cat);
+  return ok({ ...common, never_ask: [...b.state.never_ask], mode: 'applied', nothing_to_do: false, run: run.id, repo_advanced: advance, applied: done, pending, steps: res.steps, result: res, warnings: warns, before_after },
+    [`Updated ${done.length} part${done.length === 1 ? '' : 's'}: ${done.join(', ')}.`, advance ? `claude-manners is now at ${tag ?? head.slice(0, 8)}.` : `${pending.length ? `Still to apply: ${pending.join(', ')}.` : 'A kept file of yours was left as it is.'} The recorded version stays the same until everything is applied.`, ...resLines(res), ...(before_after ? before_after.split('\n') : [])]);
 }

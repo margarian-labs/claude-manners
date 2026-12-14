@@ -148,7 +148,7 @@ For "remove claude-manners" and "uninstall my setup". Do only steps 1 to 3 of "S
 
 ## One-screen report
 
-Plain list, at most 10 lines: what was installed or changed, what was skipped, what was rolled back, files held because of the person's edits (`held`), steps still waiting for them, and the version now. No file-by-file retelling.
+When the result has `before_after`, paste it unchanged as markdown (not in a code block) first: it is the table of what changed, Before and After, and does not count toward the 10 lines. Under away mode it goes into the final report. Then a plain list, at most 10 lines: what was installed or changed, what was skipped, what was rolled back, files held because of the person's edits (`held`), steps still waiting for them, and the version now. No file-by-file retelling.
 
 ## After a change: other sessions on this PC
 
