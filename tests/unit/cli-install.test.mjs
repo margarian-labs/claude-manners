@@ -88,10 +88,10 @@ test('catalog lists the questions, choices, availability and first run', () => {
   assert.equal(j.head, head);
   assert.equal(j.tag, 'v2026.12.09.1');
   assert.equal(j.first_run, true);
-  assert.deepEqual(j.core, ['core', 'sync-engine']);
+  assert.deepEqual(j.core, ['core', 'sync-engine', 'compact-window']);
   assert.deepEqual(j.outside.map((p) => p.id), ['update-check']);
-  assert.deepEqual(j.choices['core-only'], ['core', 'sync-engine', 'update-check']);
-  assert.deepEqual(j.choices['core-recommended'], ['core', 'sync-engine', 'update-check', 'skill-clarify', 'setting-utf8']);
+  assert.deepEqual(j.choices['core-only'], ['core', 'sync-engine', 'compact-window', 'update-check']);
+  assert.deepEqual(j.choices['core-recommended'], ['core', 'sync-engine', 'compact-window', 'update-check', 'skill-clarify', 'setting-utf8']);
   assert.equal(j.questions.length, 13);
   assert.deepEqual(j.questions.map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
   const planning = j.questions.find((q) => q.id === 'planning');
@@ -123,10 +123,9 @@ test('catalog lists the questions, choices, availability and first run', () => {
 
 test('catalog gives a preview for each install choice, without core and the engine', () => {
   const j = ok(cli(fresh(), ['catalog']));
-  assert.deepEqual(Object.keys(j.choice_previews), ['core-recommended', 'core-only']);
-  assert.equal(j.choice_previews['core-only'], ['**Core only**', '- Part update-check: One line when a new version is out.'].join('\n'));
+  assert.deepEqual(Object.keys(j.choice_previews), ['core-recommended']);
   assert.equal(j.choice_previews['core-recommended'], [
-    '**Core + recommended**',
+    '**Core Recommendations**',
     '- Part update-check: One line when a new version is out.',
     '- Part skill-clarify: Every open choice settled before work starts.',
     '- Part setting-utf8: No garbled text from Python on Windows.',
@@ -135,7 +134,7 @@ test('catalog gives a preview for each install choice, without core and the engi
 
 test('catalog gives four install options with short descriptions and previews', () => {
   const j = ok(cli(fresh(), ['catalog']));
-  assert.deepEqual(j.install_options.map((o) => o.label), ['Core + recommended', 'Core only', 'Let me pick', 'Show details']);
+  assert.deepEqual(j.install_options.map((o) => o.label), ['Core Recommendations', 'Core Recommendations + optionals', 'Let me pick everything', 'Show details']);
   for (const o of j.install_options) {
     assert.deepEqual(Object.keys(o), ['label', 'description', 'preview']);
     assert.equal(o.description.includes('\n'), false);
@@ -143,10 +142,13 @@ test('catalog gives four install options with short descriptions and previews', 
     assert.equal(dash(o.preview) || dash(o.description), false);
   }
   assert.equal(j.install_options[0].preview, j.choice_previews['core-recommended']);
-  assert.equal(j.install_options[1].preview, j.choice_previews['core-only']);
-  const text = `${j.questions.length} short questions. Recommended parts come ticked.`;
+  assert.equal(j.install_options[0].description, 'Installs the parts listed above, after one confirm.');
+  const optText = 'Installs the parts listed above, then asks about the optional parts.';
+  assert.equal(j.install_options[1].description, optText);
+  assert.equal(j.install_options[1].preview, `**Core Recommendations + optionals**\n${optText}`);
+  const text = `${j.questions.length} short questions about every part. Recommended parts come ticked.`;
   assert.equal(j.install_options[2].description, text);
-  assert.equal(j.install_options[2].preview, `**Let me pick**\n${text}`);
+  assert.equal(j.install_options[2].preview, `**Let me pick everything**\n${text}`);
   assert.equal(j.install_options[3].preview, '**Show details**\nThe full card of every part: what, when, gain, cost and an example.');
 });
 
@@ -154,9 +156,9 @@ test('install core-only writes core, the engine and update-check only', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'core-only']));
   assert.equal(j.mode, 'applied');
-  assert.deepEqual(ids(j), ['core', 'sync-engine', 'update-check']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window', 'update-check']);
   const st = stateOf(dir);
-  assert.deepEqual(Object.keys(st.parts).sort(), ['core', 'sync-engine', 'update-check']);
+  assert.deepEqual(Object.keys(st.parts).sort(), ['compact-window', 'core', 'sync-engine', 'update-check']);
   assert.equal(JSON.parse(read(dir, 'settings.json')).env, undefined);
   assert.equal(st.repo.commit, head);
   assert.equal(st.repo.tag, 'v2026.12.09.1');
@@ -174,7 +176,7 @@ test('install core-only writes core, the engine and update-check only', () => {
 
 test('core-only plan lists core, the engine and update-check and not setting-utf8', () => {
   const j = ok(cli(fresh(), ['install', '--choice', 'core-only', '--plan']));
-  assert.deepEqual(ids(j), ['core', 'sync-engine', 'update-check']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window', 'update-check']);
 });
 
 test('the entry point is a regular file with the marker and the text of the chosen parts', () => {
@@ -203,13 +205,13 @@ test('the entry point is a regular file with the marker and the text of the chos
 test('parts.json lists the installed ids', () => {
   const dir = fresh();
   ok(cli(dir, ['install', '--choice', 'core-recommended']));
-  assert.deepEqual(JSON.parse(read(dir, 'claude-manners/state/parts.json')).parts, ['core', 'setting-utf8', 'skill-clarify', 'sync-engine', 'update-check']);
+  assert.deepEqual(JSON.parse(read(dir, 'claude-manners/state/parts.json')).parts, ['compact-window', 'core', 'setting-utf8', 'skill-clarify', 'sync-engine', 'update-check']);
 });
 
 test('core-recommended adds the recommended parts and the default parts', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'core-recommended']));
-  assert.deepEqual(ids(j), ['core', 'sync-engine', 'update-check', 'skill-clarify', 'setting-utf8']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window', 'update-check', 'skill-clarify', 'setting-utf8']);
   assert.equal(JSON.parse(read(dir, 'settings.json')).env.PYTHONUTF8, '1');
   assert.equal(has(dir, 'skills/clarify/SKILL.md'), true);
   assert.equal(has(dir, 'claude-manners/scripts/orch.sh'), false);
@@ -218,7 +220,7 @@ test('core-recommended adds the recommended parts and the default parts', () => 
 test('pick installs exactly --parts and pulls in the parent and the needed parts', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'bypass-mode,tidy', '--plan']));
-  assert.deepEqual(ids(j), ['core', 'sync-engine', 'orchestration', 'away-mode', 'bypass-mode', 'tidy']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window', 'orchestration', 'away-mode', 'bypass-mode', 'tidy']);
   assert.deepEqual(j.added_needed, [{ id: 'away-mode', needed_by: ['bypass-mode'] }, { id: 'orchestration', needed_by: ['tidy'] }]);
   const reason = Object.fromEntries(j.parts.map((p) => [p.id, p.reason]));
   assert.equal(reason.core, 'always');
@@ -229,13 +231,13 @@ test('pick installs exactly --parts and pulls in the parent and the needed parts
   const applied = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'bypass-mode', '--confirm-risky', 'bypass-mode']));
   assert.deepEqual(applied.added_needed.map((a) => a.id), ['away-mode']);
   assert.equal(stateOf(dir).parts['update-check'], undefined);
-  assert.deepEqual(Object.keys(stateOf(dir).parts).sort(), ['away-mode', 'bypass-mode', 'core', 'sync-engine']);
+  assert.deepEqual(Object.keys(stateOf(dir).parts).sort(), ['away-mode', 'bypass-mode', 'compact-window', 'core', 'sync-engine']);
 });
 
 test('--without drops a part from the choice', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--without', 'update-check,skill-clarify,setting-utf8']));
-  assert.deepEqual(ids(j), ['core', 'sync-engine']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window']);
   assert.equal(has(dir, 'claude-manners/hooks/update-check.sh'), false);
   assert.equal(read(dir, ENTRY).includes('Rule text of update-check.'), false);
 });
@@ -271,7 +273,7 @@ test('the plan summary has the undo line and the try-first line and writes nothi
   const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
   assert.equal(j.mode, 'plan');
   assert.equal(j.choice, 'core-recommended');
-  assert.equal(j.summary[0], 'claude-manners will install 5 new parts.');
+  assert.equal(j.summary[0], 'claude-manners will install 6 new parts.');
   assert.ok(j.summary.includes(UNDO));
   assert.ok(j.summary.includes(TRY));
   assert.ok(j.summary.some((l) => l.startsWith('- Part skill-clarify: rule text added to the entry point, skill clarify')));
@@ -296,10 +298,10 @@ test('the plan has a confirm list: a header, one line per part, a footer, no das
   const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
   const cat = ok(cli(dir, ['catalog']));
   const rows = [...cat.questions.flatMap((q) => q.parts), ...cat.outside];
-  const order = ['core', 'sync-engine', ...j.parts.map((p) => p.id).filter((id) => id !== 'core' && id !== 'sync-engine')];
-  assert.equal(order.length, 5);
+  const order = ['core', 'sync-engine', 'compact-window', ...j.parts.map((p) => p.id).filter((id) => !['core', 'sync-engine', 'compact-window'].includes(id))];
+  assert.equal(order.length, 6);
   assert.equal(j.confirm.length, order.length + 2);
-  assert.equal(j.confirm[0], 'Core + recommended installs these 5 parts:');
+  assert.equal(j.confirm[0], 'Core Recommendations installs these 6 parts:');
   assert.equal(j.confirm.at(-1), 'Nothing is written until you choose Install.');
   order.forEach((id, i) => {
     const line = j.confirm[i + 1];
@@ -315,18 +317,18 @@ test('the confirm list leaves out a part whose settings the person keeps, and th
   fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ env: { PYTHONUTF8: '0' } }, null, 2));
   const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
   assert.ok(ids(j).includes('setting-utf8'));
-  assert.equal(j.confirm[0], 'Core + recommended installs these 4 parts:');
-  assert.equal(j.confirm.length, 6);
+  assert.equal(j.confirm[0], 'Core Recommendations installs these 5 parts:');
+  assert.equal(j.confirm.length, 7);
   assert.equal(j.confirm.some((l) => l.includes('setting-utf8') || l.includes('Part setting-utf8')), false);
   const lines = j.confirm.filter((l) => l.startsWith('- '));
-  assert.equal(lines.length, 4);
+  assert.equal(lines.length, 5);
   const applied = ok(cli(dir, ['install', '--choice', 'core-recommended']));
-  assert.equal(applied.parts.length, 4);
+  assert.equal(applied.parts.length, 5);
   const again = ok(cli(fresh(), ['install', '--choice', 'core-recommended', '--accept-settings', '/env', '--plan']));
-  assert.equal(again.confirm[0], 'Core + recommended installs these 5 parts:');
+  assert.equal(again.confirm[0], 'Core Recommendations installs these 6 parts:');
 });
 
-test('the confirm list of the real catalog names every part of core + recommended and has no dashes', () => {
+test('the confirm list of the real catalog names every part of Core Recommendations and has no dashes', () => {
   const real = createEnv({ questions: true });
   try {
     fs.cpSync(path.join(PROJECT, 'catalog'), path.join(real.owner, 'catalog'), { recursive: true });
@@ -338,9 +340,9 @@ test('the confirm list of the real catalog names every part of core + recommende
     fs.mkdirSync(dir, { recursive: true });
     const r = runCli(real, ['install', '--choice', 'core-recommended', '--plan', '--repo', repo, '--no-fetch'], { dir });
     assert.equal(r.status, 0, `${r.text}\n${r.stderr}`);
-    const want = process.platform === 'win32' ? 17 : 16;
+    const want = process.platform === 'win32' ? 18 : 17;
     const confirm = r.json.confirm;
-    assert.equal(confirm[0], `Core + recommended installs these ${want} parts:`);
+    assert.equal(confirm[0], `Core Recommendations installs these ${want} parts:`);
     assert.equal(confirm.filter((l) => l.startsWith('- ')).length, want);
     assert.equal(confirm.some(dash), false);
   } finally {
@@ -351,14 +353,14 @@ test('the confirm list of the real catalog names every part of core + recommende
 test('the confirm list names the choice and leaves out a skipped part', () => {
   const dir = fresh();
   const only = ok(cli(dir, ['install', '--choice', 'core-only', '--plan']));
-  assert.equal(only.confirm[0], 'Core only installs these 3 parts:');
-  assert.equal(only.confirm.length, 5);
+  assert.equal(only.confirm[0], 'Core only installs these 4 parts:');
+  assert.equal(only.confirm.length, 6);
   fs.mkdirSync(path.join(dir, 'skills', 'research'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'skills', 'research', 'SKILL.md'), '# mine\n');
   const pick = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'skill-research', '--plan']));
   assert.ok(pick.skipped.some((s) => s.part === 'skill-research'));
-  assert.equal(pick.confirm[0], 'Your pick installs these 2 parts:');
-  assert.equal(pick.confirm.length, 4);
+  assert.equal(pick.confirm[0], 'Your pick installs these 3 parts:');
+  assert.equal(pick.confirm.length, 5);
   assert.equal(pick.confirm.some((l) => l.includes('Research')), false);
 });
 
@@ -393,7 +395,7 @@ test('the short summary has one card block per new part and none of the file, ho
   assert.equal(j.short_summary.includes('Steps for you:'), own.length > 0);
   assert.equal(j.short_summary.includes('Steps that need a separate yes:'), j.steps.length > own.length);
   assert.ok(j.summary.some((l) => l.startsWith('Setting:')));
-  assert.equal(j.summary[0], 'claude-manners will install 5 new parts.');
+  assert.equal(j.summary[0], 'claude-manners will install 6 new parts.');
 });
 
 test('the short summary keeps the confirm step and the skipped lines', () => {
@@ -425,7 +427,7 @@ test('a skill that already exists is skipped and reported while the rest install
   const j = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'skill-research,skill-clarify']));
   assert.deepEqual(j.skipped, plan.skipped);
   assert.match(plain(dir, ['install', '--choice', 'pick', '--parts', 'skill-research,skill-clarify']), /Skipped Part skill-research: skills\/research already exists/);
-  assert.deepEqual(ids(j), ['core', 'sync-engine', 'skill-clarify']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window', 'skill-clarify']);
   assert.equal(read(dir, 'skills/research/SKILL.md'), 'mine\n');
   assert.equal(stateOf(dir).parts['skill-research'], undefined);
   assert.equal(has(dir, 'skills/clarify/SKILL.md'), true);
@@ -527,10 +529,10 @@ test('a part whose only settings the user keeps is not installed; with the accep
   assert.ok(plan.summary.includes('If you keep your own env, Part setting-utf8 is not installed.'));
   const j = ok(cli(dir, args));
   assert.deepEqual(j.skipped, [{ part: 'setting-utf8', reason: 'settings-declined', dest: '/env' }]);
-  assert.deepEqual(ids(j), ['core', 'sync-engine']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window']);
   assert.ok(plain(dir, args).includes('Skipped Part setting-utf8: you already have /env and kept it, so this part is not installed.'));
   assert.equal(stateOf(dir).parts['setting-utf8'], undefined);
-  assert.deepEqual(JSON.parse(read(dir, 'claude-manners/state/parts.json')).parts, ['core', 'sync-engine']);
+  assert.deepEqual(JSON.parse(read(dir, 'claude-manners/state/parts.json')).parts, ['compact-window', 'core', 'sync-engine']);
   assert.equal(read(dir, 'settings.json'), mine);
   assert.match(read(dir, ENTRY), /Part setting-utf8: .*\(not installed/);
 
@@ -548,7 +550,7 @@ test('a declined parent is dropped alone; a part with some settings added stays'
   fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ permissions: { defaultMode: 'plan' } }));
   const j = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'bypass-mode,away-mode', '--confirm-risky', 'bypass-mode']));
   assert.deepEqual(j.skipped, [{ part: 'bypass-mode', reason: 'settings-declined', dest: '/permissions' }]);
-  assert.deepEqual(ids(j), ['core', 'sync-engine', 'away-mode']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window', 'away-mode']);
   assert.equal(stateOf(dir).parts['bypass-mode'], undefined);
   assert.equal(read(dir, ENTRY).includes('Rule text of bypass-mode.'), false);
 
@@ -732,15 +734,17 @@ test('catalog treats a blank pitch as no pitch', () => {
 
 const blocksOf = (text) => text.split('\n\n').filter((b) => b.startsWith('▸ '));
 
-test('catalog gives install_cards: one block per part of Core + recommended, a footer, no dashes', () => {
+test('catalog gives install_cards: one block per part of Core Recommendations, a footer, no dashes', () => {
   const j = ok(cli(fresh(), ['catalog']));
   const head = j.install_cards.split('\n')[0];
-  const n = Number(/^Core \+ recommended adds these (\d+) parts$/.exec(head)?.[1]);
+  const n = Number(/^Core Recommendations adds these (\d+) parts$/.exec(head)?.[1]);
   const blocks = blocksOf(j.install_cards);
   assert.equal(blocks.length, n);
   assert.deepEqual(blocks.map((b) => b.split('\n')[0].slice(2)), j.choices['core-recommended'].filter((id) => !j.core.includes(id)).map((id) => [...j.questions.flatMap((q) => q.parts), ...j.outside].find((p) => p.id === id).title));
   assert.equal(blocks.some((b) => b.includes('(recommended)')), false);
-  assert.ok(j.install_cards.endsWith('\n\nEverything else is optional: pick it under "Let me pick".'));
+  const rest = [...j.questions.flatMap((q) => q.parts), ...j.outside].filter((p) => p.level !== 'core' && !j.choices['core-recommended'].includes(p.id) && p.available).length;
+  assert.ok(rest > 0);
+  assert.ok(j.install_cards.endsWith(`\n\nEverything else (${rest} ${rest === 1 ? 'part' : 'parts'}) is optional. Choose "Core Recommendations + optionals" to add Core Recommendations and then pick from the rest, or "Let me pick everything" to choose each part yourself.`));
   assert.equal(dash(j.install_cards), false);
   assert.ok(blocks.find((b) => b.startsWith('▸ Part skill-clarify')).includes('\n  Adds: skill clarify'));
 });

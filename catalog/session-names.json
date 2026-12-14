@@ -63,10 +63,20 @@
       "key": "PROJECTS_ROOT",
       "type": "string",
       "default": "",
-      "ask": "Folder that holds your projects, as a full path or inside your home folder. Several folders as a JSON list, for example [\"Desktop/code\",\"Desktop/Projects\"]. Leave empty for Desktop/Projects.",
+      "ask": "Session names names each session after its project folder. Which folders hold your projects?",
       "target": {
         "file": "claude-manners/hooks/session-namer.js"
-      }
+      },
+      "detect_dirs": [
+        "Desktop/Projects",
+        "Desktop/code",
+        "OneDrive/Desktop/Projects",
+        "Projects",
+        "code",
+        "source/repos",
+        "repos",
+        "Documents/GitHub"
+      ]
     },
     {
       "key": "LABELS",

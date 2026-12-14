@@ -4,7 +4,7 @@ import path from 'node:path';
 import { assertAllowed, backupFile, configDir, hashFile, journal, readJson, relInside, removeFile, writeFileAtomic, writeJsonAtomic } from './fsx.mjs';
 import { fetchAndUpdate, git, headCommit, listTags } from './repo.mjs';
 import { questionsAt, validateEntry } from './catalog.mjs';
-import { defaultCtx, defaultRun } from './conditions.mjs';
+import { check, defaultCtx, defaultRun } from './conditions.mjs';
 import { GUEST } from './layout.mjs';
 import { absOf, applyPlan, defaultMerge as merge, findCollisions, installedSkills, mergedValues, planDropped, planPart } from './install.mjs';
 import { catalogAt } from './rollback.mjs';
@@ -15,7 +15,7 @@ export { merge };
 export const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 export const ENGINE = 'sync-engine';
 export const CORE = 'core';
-export const ENGINE_VERSION = '3.2.0';
+export const ENGINE_VERSION = '3.3.0';
 export const ENGINE_DEST = `${GUEST}/sync`;
 export const ENGINE_SKILL = 'skills/claude-manners-sync';
 export const isEngineDest = (dest) => dest.startsWith(`${ENGINE_DEST}/`) || dest.startsWith(`${ENGINE_SKILL}/`);
@@ -285,7 +285,8 @@ export function stepsOf(b, entry, plan, values) {
   const enabled = enabledPlugins(b.cfg);
   const out = [];
   entry.user_steps.forEach((t, index) => out.push({ part: entry.id, index, kind: 'user', text: fill(t, merged) }));
-  entry.machine_steps.forEach((s, index) => out.push({ part: entry.id, index, kind: 'machine', ask: fill(s.ask, merged), run: fill(s.run, merged) }));
+  const ctx = entry.machine_steps.some((s) => s.skip_if) ? condCtx(b) : null;
+  entry.machine_steps.forEach((s, index) => { if (!(s.skip_if && check(s.skip_if, ctx))) out.push({ part: entry.id, index, kind: 'machine', ask: fill(s.ask, merged), run: fill(s.run, merged) }); });
   for (const p of plan.plugins) if (!enabled.has(p.name)) out.push({ part: entry.id, kind: 'plugin', name: p.name, marketplace: p.marketplace, text: `Install the Claude Code plugin "${p.name}" from the marketplace ${p.marketplace}.` });
   return out;
 }

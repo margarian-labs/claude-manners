@@ -1,0 +1,49 @@
+{
+  "id": "jq",
+  "title": "jq",
+  "question": "terminal-look",
+  "parent": "status-line",
+  "level": "recommended",
+  "default_ticked": false,
+  "card": {
+    "what": "jq, so the status line shows exact token counts.",
+    "when": "You use the status line and want the exact token count, not the weaker fallback.",
+    "gain": "The status line shows exact token counts instead of leaving them out.",
+    "cost": {
+      "tokens_always_on": {
+        "value": 0,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "A few MB for jq itself",
+      "installs": [
+        "jq (through winget, brew or apt)"
+      ],
+      "network": "Downloads jq from your package manager",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The status line shows no token count, or the user asks why the setup wants jq.",
+  "always_on": null,
+  "needs": [],
+  "files": [],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [
+    {
+      "run": "command -v jq >/dev/null 2>&1 || { if command -v winget >/dev/null 2>&1; then winget install -e --id jqlang.jq --accept-source-agreements --accept-package-agreements; elif command -v brew >/dev/null 2>&1; then brew install jq; elif command -v apt-get >/dev/null 2>&1; then sudo -n apt-get install -y jq; else echo \"Install jq from https://jqlang.org/download\"; exit 1; fi; }",
+      "undo": "jq can stay. To remove it: winget uninstall jqlang.jq, brew uninstall jq, or sudo apt-get remove jq.",
+      "ask": "Install jq so the status line shows exact token counts? Restart Claude Code afterwards.",
+      "skip_if": "cmd:jq"
+    }
+  ],
+  "verify": [],
+  "license": null
+}

@@ -8,10 +8,10 @@ export const NEEDS_RE = /^(windows|macos|linux|second-profile|memohopper-connect
 export const QUESTION_IDS = ['planning', 'long-sessions', 'away-mode', 'coding-skills', 'work-habits', 'answer-style', 'writing', 'design', 'extra-abilities', 'terminal-look', 'sessions', 'cc-settings', 'your-setup'];
 
 export const PART_QUESTIONS = {
-  core: ['core', 'sync-engine'],
+  core: ['core', 'sync-engine', 'compact-window'],
   outside: ['update-check', 'contribute'],
   planning: ['skill-clarify', 'orchestration'],
-  'long-sessions': ['compact-recovery', 'compact-summary', 'compact-window', 'handoff'],
+  'long-sessions': ['compact-recovery', 'compact-summary', 'handoff'],
   'away-mode': ['away-mode', 'bypass-mode'],
   'coding-skills': ['skill-systematic-debugging', 'skill-test-driven-development', 'skill-research', 'tidy'],
   'work-habits': ['habit-plan-mode', 'habit-use-skills'],
@@ -19,7 +19,7 @@ export const PART_QUESTIONS = {
   writing: ['skill-plain-writing', 'skill-pr-description'],
   design: ['skill-ui-craft', 'skill-readable-pages', 'skill-real-design', 'skill-design-md'],
   'extra-abilities': ['plugin-playwright', 'skill-video-analysis', 'skill-liteparse'],
-  'terminal-look': ['status-line', 'fullscreen', 'session-names'],
+  'terminal-look': ['status-line', 'jq', 'fullscreen', 'session-names'],
   sessions: ['inbound-sessions', 'remote-control'],
   'cc-settings': ['setting-utf8', 'setting-no-cron', 'setting-transcript-days', 'setting-worktree-fresh', 'skill-overrides'],
   'your-setup': ['two-accounts', 'memohopper'],
@@ -35,8 +35,8 @@ const MODES = ['managed', 'rendered', 'seed'];
 const HOWS = ['measured /context', 'estimated chars/2.6', 'estimated chars/4', 'not measured yet'];
 const CARD_KEYS = ['what', 'when', 'gain', 'cost', 'example'];
 const COST_KEYS = ['tokens_always_on', 'tokens_on_use', 'disk', 'installs', 'network', 'writes_to_projects'];
-const VALUE_KEYS = ['key', 'type', 'default', 'ask', 'target', 'min', 'max', 'whole', 'silent'];
-const VALUE_OPTIONAL = ['min', 'max', 'whole', 'silent'];
+const VALUE_KEYS = ['key', 'type', 'default', 'ask', 'target', 'min', 'max', 'whole', 'silent', 'detect_dirs'];
+const VALUE_OPTIONAL = ['min', 'max', 'whole', 'silent', 'detect_dirs'];
 const VALUE_TYPES = ['string', 'number', 'list'];
 const QUESTION_KEYS = ['id', 'title', 'order', 'kind', 'intro', 'condition'];
 const KINDS = ['yes-no', 'multi', 'one-of'];
@@ -141,7 +141,7 @@ function values(entry, errs) {
   entry.values.forEach((v, i) => {
     const at = `values[${i}]`;
     if (!isObj(v)) { errs.push(`${at}: must be an object`); return; }
-    if (!sameKeys(v, VALUE_KEYS.filter((k) => !VALUE_OPTIONAL.includes(k) || k in v))) { errs.push(`${at}: keys must be key, type, default, ask, target, [min], [max], [whole], [silent] in this order`); return; }
+    if (!sameKeys(v, VALUE_KEYS.filter((k) => !VALUE_OPTIONAL.includes(k) || k in v))) { errs.push(`${at}: keys must be key, type, default, ask, target, [min], [max], [whole], [silent], [detect_dirs] in this order`); return; }
     if (!isStr(v.key) || !VALUE_KEY_RE.test(v.key)) errs.push(`${at}.key: must be letters, digits and underscores, not starting with a digit`);
     if (!VALUE_TYPES.includes(v.type)) { errs.push(`${at}.type: must be one of ${VALUE_TYPES.join(', ')}`); return; }
     if (!isStr(v.ask)) errs.push(`${at}.ask: must be a non-empty string`);
@@ -155,6 +155,10 @@ function values(entry, errs) {
       else if (typeof v.whole !== 'boolean') errs.push(`${at}.whole: must be true or false`);
     }
     if ('silent' in v && typeof v.silent !== 'boolean') errs.push(`${at}.silent: must be true or false`);
+    if ('detect_dirs' in v) {
+      if (v.type !== 'string') errs.push(`${at}.detect_dirs: allowed only when type is string`);
+      else if (!Array.isArray(v.detect_dirs) || !v.detect_dirs.length || v.detect_dirs.some((d) => !isStr(d) || !relSrc(d))) errs.push(`${at}.detect_dirs: must be a non-empty list of relative folder paths`);
+    }
     if (isNum(v.min) && isNum(v.max) && v.min > v.max) errs.push(`${at}: min is greater than max`);
     valueDefault(v, at, errs);
     valueTarget(entry, v, at, errs);
@@ -167,8 +171,9 @@ function values(entry, errs) {
 function machineSteps(entry, errs) {
   if (!Array.isArray(entry.machine_steps)) { errs.push('machine_steps: must be an array'); return; }
   entry.machine_steps.forEach((s, i) => {
-    if (!isObj(s) || !sameKeys(s, ['run', 'undo', 'ask'])) { errs.push(`machine_steps[${i}]: keys must be run, undo, ask`); return; }
+    if (!isObj(s) || !sameKeys(s, ['run', 'undo', 'ask', ...('skip_if' in s ? ['skip_if'] : [])])) { errs.push(`machine_steps[${i}]: keys must be run, undo, ask, [skip_if]`); return; }
     for (const k of ['run', 'undo', 'ask']) if (!isStr(s[k])) errs.push(`machine_steps[${i}].${k}: must be a non-empty string`);
+    if ('skip_if' in s && !(isStr(s.skip_if) && /^cmd:[a-z0-9.-]+$/.test(s.skip_if))) errs.push(`machine_steps[${i}].skip_if: must be cmd:<exe>`);
   });
 }
 

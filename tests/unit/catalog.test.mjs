@@ -5,14 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadCatalog, loadPitches, loadQuestions, validateCatalog, validatePitches, missingParts, PART_IDS } from '../../sync/lib/catalog.mjs';
+import { loadCatalog, loadPitches, loadQuestions, validateCatalog, validateEntry, validatePitches, missingParts, PART_IDS, PART_QUESTIONS } from '../../sync/lib/catalog.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const fragment = (s) => JSON.parse(fs.readFileSync(path.join(repo, s), 'utf8'));
 
-test('the real catalog holds exactly the 41 part ids and validates', () => {
+test('the real catalog holds exactly the 42 part ids and validates', () => {
   const cat = loadCatalog(repo);
-  assert.equal(PART_IDS.size, 41);
+  assert.equal(PART_IDS.size, 42);
   assert.deepEqual([...cat.keys()].sort(), [...PART_IDS].sort());
   assert.deepEqual(missingParts(cat), []);
   assert.deepEqual(validateCatalog(cat, loadQuestions(repo)), []);
@@ -24,7 +24,33 @@ test('the real pitch lines cover every part and validate', () => {
 
 test('the recommended parts are exactly the thirteen mission parts', () => {
   const rec = [...loadCatalog(repo).values()].filter((e) => e.level === 'recommended').map((e) => e.id).sort();
-  assert.deepEqual(rec, ['away-mode', 'compact-recovery', 'compact-summary', 'compact-window', 'habit-plan-mode', 'handoff', 'inbound-sessions', 'orchestration', 'skill-clarify', 'skill-systematic-debugging', 'status-line', 'style-short', 'tidy']);
+  assert.deepEqual(rec, ['away-mode', 'compact-recovery', 'compact-summary', 'habit-plan-mode', 'handoff', 'inbound-sessions', 'jq', 'orchestration', 'skill-clarify', 'skill-systematic-debugging', 'status-line', 'style-short', 'tidy']);
+});
+
+test('compact-window is core and jq is a recommended child of the status line', () => {
+  const cat = loadCatalog(repo);
+  const cw = cat.get('compact-window');
+  assert.equal(cw.question, 'core');
+  assert.equal(cw.level, 'core');
+  assert.deepEqual(validateEntry(cw, PART_IDS), []);
+  const jq = cat.get('jq');
+  assert.deepEqual(validateEntry(jq, PART_IDS), []);
+  assert.equal(jq.parent, 'status-line');
+  assert.equal(jq.level, 'recommended');
+  assert.equal(jq.question, 'terminal-look');
+  assert.equal(jq.default_ticked, false);
+  assert.equal(jq.machine_steps.length, 1);
+  assert.equal(jq.machine_steps[0].skip_if, 'cmd:jq');
+  assert.deepEqual(Object.keys(jq.machine_steps[0]), ['run', 'undo', 'ask', 'skip_if']);
+  assert.equal(PART_QUESTIONS['terminal-look'].indexOf('jq'), PART_QUESTIONS['terminal-look'].indexOf('status-line') + 1);
+});
+
+test('the session-names root value lists the folders to detect', () => {
+  const v = loadCatalog(repo).get('session-names').values.find((x) => x.key === 'PROJECTS_ROOT');
+  assert.equal(v.type, 'string');
+  assert.equal(v.default, '');
+  assert.equal(v.ask, 'Session names names each session after its project folder. Which folders hold your projects?');
+  assert.deepEqual(v.detect_dirs, ['Desktop/Projects', 'Desktop/code', 'OneDrive/Desktop/Projects', 'Projects', 'code', 'source/repos', 'repos', 'Documents/GitHub']);
 });
 
 test('setting-utf8 is ticked by default and only for Windows', () => {

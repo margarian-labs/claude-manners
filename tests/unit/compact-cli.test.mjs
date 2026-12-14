@@ -28,7 +28,7 @@ const build = (compactExtra) => {
   const e = createEnv({ questions: true });
   fleet.push(e);
   e.putPart(entryV2('core', { always_on: 'payload/core/core.md' }), CORE_FILES);
-  e.putPart(entryV2('compact-window', { level: 'recommended', ...compactExtra }));
+  e.putPart(entryV2('compact-window', compactExtra));
   const head = e.release('fixture', 'v2026.12.13.1');
   return { e, clone: e.cloneAt(head) };
 };
@@ -60,7 +60,43 @@ test('the plan shows compact_check only when a saved window is above 400000, and
   assert.equal('compact_check' in ok(cli(F, none, [...INSTALL, '--plan'])), false);
   const only = fresh(F);
   seed(only, BIG);
-  assert.equal('compact_check' in ok(cli(F, only, ['install', '--choice', 'core-only', '--plan'])), false);
+  assert.deepEqual(ok(cli(F, only, ['install', '--choice', 'core-only', '--plan'])).compact_check.large, PAIRS);
+});
+
+test('the check runs on a core-only install and needs no part: core-only asks, then writes', () => {
+  const dir = fresh(F);
+  seed(dir, BIG);
+  const r = cli(F, dir, ['install', '--choice', 'core-only']);
+  assert.equal(r.status, 2, r.text);
+  assert.deepEqual(r.json.questions.find((x) => x.kind === 'compact').large, PAIRS);
+  const j = ok(cli(F, dir, ['install', '--choice', 'core-only', '--compact', 'auto']));
+  assert.deepEqual(j.parts, ['core', 'sync-engine', 'compact-window']);
+  assert.equal('autoCompactWindow' in settings(dir), false);
+});
+
+test('compact-window is core: it is always part of an install and sits in the core list of the catalog', () => {
+  const dir = fresh(F);
+  const cat = ok(cli(F, dir, ['catalog']));
+  assert.deepEqual(cat.core, ['core', 'sync-engine', 'compact-window']);
+  assert.equal(cat.questions.some((q) => q.parts.some((p) => p.id === 'compact-window')), false);
+  assert.ok(cat.choices['core-only'].includes('compact-window'));
+  const r = cli(F, dir, ['install', '--choice', 'core-recommended', '--without', 'compact-window']);
+  assert.match(r.json.error, /compact-window cannot be left out/);
+});
+
+test('an old install without the part still gets the check on update, and the part is not added', () => {
+  const dir = fresh(F);
+  ok(cli(F, dir, INSTALL));
+  ok(cli(F, dir, ['uninstall', '--parts', 'compact-window']));
+  assert.equal(stateOf(F, dir).parts['compact-window']?.installed === true, false);
+  seed(dir, BIG);
+  const plan = ok(cli(F, dir, ['update', '--plan']));
+  assert.deepEqual(plan.compact_check.large, PAIRS);
+  assert.equal(plan.new_parts.some((p) => p.id === 'compact-window'), false);
+  assert.equal(plan.not_added.some((p) => p.id === 'compact-window'), false);
+  ok(cli(F, dir, ['update', '--compact', 'auto']));
+  assert.equal('autoCompactWindow' in settings(dir), false);
+  assert.equal(stateOf(F, dir).parts['compact-window']?.installed === true, false);
 });
 
 test('the compaction part card says a check only', () => {
@@ -177,13 +213,13 @@ const legacy = (value, before) => {
   const e = createEnv({ questions: true });
   fleet.push(e);
   e.putPart(entryV2('core', { always_on: 'payload/core/core.md' }), CORE_FILES);
-  e.putPart(entryV2('compact-window', { level: 'recommended', values: OLD_VALUES }));
+  e.putPart(entryV2('compact-window', { values: OLD_VALUES }));
   const old = e.cloneAt(e.release('old', 'v2026.12.13.1'));
   const f = { e, clone: old };
   const dir = fresh(f);
   if (before !== undefined) seed(dir, { autoCompactWindow: before });
   ok(cli(f, dir, [...INSTALL, '--values', `AUTO_COMPACT_WINDOW=${value}`, ...(before === undefined ? [] : ['--accept-settings', TOP, '--compact', 'keep'])]));
-  e.putPart(entryV2('compact-window', { level: 'recommended' }));
+  e.putPart(entryV2('compact-window'));
   e.cloneAt(e.release('new', 'v2026.12.13.2'));
   return { f, dir };
 };
@@ -264,12 +300,12 @@ test('the five newly recommended parts come back as now_recommended for a state 
   const e = createEnv({ questions: true });
   fleet.push(e);
   e.putPart(entryV2('core', { always_on: 'payload/core/core.md' }), CORE_FILES);
-  e.putPart(entryV2('compact-window', { level: 'recommended' }));
+  e.putPart(entryV2('compact-window'));
   for (const id of ids) e.putPart(entryV2(id));
   const f = { e, clone: e.cloneAt(e.release('old', 'v2026.12.13.1')) };
   const dir = fresh(f);
   ok(cli(f, dir, INSTALL));
-  assert.deepEqual(stateOf(f, dir).seen_recommended, ['compact-window']);
+  assert.deepEqual(stateOf(f, dir).seen_recommended, []);
   for (const id of ids) e.putPart(entryV2(id, { level: 'recommended' }));
   e.cloneAt(e.release('new', 'v2026.12.13.2'));
   const plan = ok(cli(f, dir, ['update', '--plan']));

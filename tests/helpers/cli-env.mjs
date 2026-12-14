@@ -35,6 +35,7 @@ export function createEnv({ engine = true, questions = false } = {}) {
   if (engine) {
     fs.cpSync(path.join(PROJECT, 'sync'), path.join(owner, 'sync'), { recursive: true });
     write('catalog/sync-engine.json', fs.readFileSync(path.join(PROJECT, 'catalog', 'sync-engine.json'), 'utf8'));
+    write('catalog/compact-window.json', fs.readFileSync(path.join(PROJECT, 'catalog', 'compact-window.json'), 'utf8'));
   }
   if (questions) fs.cpSync(path.join(PROJECT, 'catalog', 'questions'), path.join(owner, 'catalog', 'questions'), { recursive: true });
 

@@ -363,7 +363,7 @@ test('packHtml groups the parts: always installed, recommended, on by default', 
     ]),
     hidden: [ppart({ id: 'eng', title: 'Engine', level: 'core' })],
   });
-  assert.ok(html.includes('<h2 id="pack-h">What Core + recommended installs</h2>'));
+  assert.ok(html.includes('<h2 id="pack-h">What Core Recommendations installs</h2>'));
   const at = (s) => html.indexOf(s);
   assert.ok(at('>Always installed<') < at('>Recommended<') && at('>Recommended<') < at('>On by default<'));
   assert.ok(html.includes('href="#always-on">Core &lt;b&gt;</a>'));
@@ -461,7 +461,7 @@ test('render fills the pack marker with the install set of the catalog', async (
   const dir = siteRepo();
   try {
     const html = await render(dir, 'details.html');
-    assert.ok(html.includes('class="pack"') && html.includes('What Core + recommended installs'));
+    assert.ok(html.includes('class="pack"') && html.includes('What Core Recommendations installs'));
     assert.ok(html.includes('href="#part-orchestration">Title of orchestration</a>'));
     assert.ok(html.includes('href="#part-skill-clarify">Title of skill-clarify</a>'));
     assert.ok(html.includes('href="#always-on">Title of core</a>'));

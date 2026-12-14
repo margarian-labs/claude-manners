@@ -104,7 +104,7 @@ test('uninstall --parts removes one part: file, setting and rule text go, the ot
   assert.match(read(dir, ENTRY), /Rule text of orchestration\./);
   assert.match(read(dir, ENTRY), /Core rule line\./);
   const st = stateOf(dir);
-  assert.deepEqual(Object.keys(st.parts).sort(), ['core', 'orchestration', 'sync-engine']);
+  assert.deepEqual(Object.keys(st.parts).sort(), ['compact-window', 'core', 'orchestration', 'sync-engine']);
   assert.equal(st.files[A_FILE], undefined);
   assert.deepEqual(st.files[B_FILE], bFile);
   assert.deepEqual(st.settings, {});
@@ -207,7 +207,7 @@ test('errors: core, engine, not installed, needed by a staying part, --delete-ba
   failed(cli(dir, ['uninstall', '--parts', 'skill-clarify', '--delete-backups']), /--delete-backups cannot be used with --parts/);
   assert.deepEqual(listing(dir), before);
   ok(cli(dir, ['uninstall', '--parts', 'orchestration,tidy']));
-  assert.deepEqual(Object.keys(stateOf(dir).parts).sort(), ['core', 'skill-clarify', 'sync-engine']);
+  assert.deepEqual(Object.keys(stateOf(dir).parts).sort(), ['compact-window', 'core', 'skill-clarify', 'sync-engine']);
 
   const st = stateOf(dir);
   st.repo.path = null;
@@ -230,7 +230,7 @@ test('switch flow: a one-of question blocks the second part until the first is r
   assert.equal(j.mode, 'applied');
   assert.ok(j.applied.includes('remote-control'));
   assert.match(read(dir, ENTRY), /Rule text of remote-control\./);
-  assert.deepEqual(Object.keys(stateOf(dir).parts).sort(), ['core', 'remote-control', 'sync-engine']);
+  assert.deepEqual(Object.keys(stateOf(dir).parts).sort(), ['compact-window', 'core', 'remote-control', 'sync-engine']);
 });
 
 test('install with both parts of a one-of question is refused before anything is written', () => {

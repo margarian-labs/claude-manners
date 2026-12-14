@@ -265,8 +265,8 @@ export function packHtml(m) {
   const measured = all.filter((p) => p.tokens_always_on != null);
   return [
     '<div class="pack" aria-labelledby="pack-h">',
-    '<h2 id="pack-h">What Core + recommended installs</h2>',
-    `<p class="pack__lead">Pick &ldquo;Core + recommended&rdquo; and you get these ${count(everywhere, 'part', 'parts')}${windows ? ` (${everywhere + windows} on Windows)` : ''}. Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>`,
+    '<h2 id="pack-h">What Core Recommendations installs</h2>',
+    `<p class="pack__lead">Pick &ldquo;Core Recommendations&rdquo; and you get these ${count(everywhere, 'part', 'parts')}${windows ? ` (${everywhere + windows} on Windows)` : ''}. Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>`,
     ...group('Always installed', core),
     ...group('Recommended', recommended),
     ...group('On by default', onByDefault),

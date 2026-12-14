@@ -98,7 +98,7 @@ test('round trip with everything accepted restores the original exactly', () => 
   const hooks = settings().hooks.SessionStart.flatMap((e) => e.hooks.map((h) => h.command));
   assert.deepEqual(hooks.sort(), ['mine.sh', 'part.sh']);
   assert.equal(env.exists(ENTRY), true);
-  assert.deepEqual(Object.keys(env.stateOf().parts).sort(), ['core', 'skill-research', 'status-line', 'sync-engine', 'update-check']);
+  assert.deepEqual(Object.keys(env.stateOf().parts).sort(), ['compact-window', 'core', 'skill-research', 'status-line', 'sync-engine', 'update-check']);
   ok(cli(['status']));
   const afterInstall = snap();
   ok(cli(['uninstall', '--plan']));

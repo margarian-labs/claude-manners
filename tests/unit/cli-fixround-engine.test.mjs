@@ -168,7 +168,7 @@ test('R3: uninstall --parts re-renders every remaining file with conditions, and
   assert.doesNotMatch(text, /Status-line-only text\./);
   assert.equal(text, 'Away base.\nAway end.\n');
   const st = env.stateOf(dir);
-  assert.deepEqual(Object.keys(st.parts).sort(), ['away-mode', 'core', 'sync-engine']);
+  assert.deepEqual(Object.keys(st.parts).sort(), ['away-mode', 'compact-window', 'core', 'sync-engine']);
   assert.ok(st.files[AWAY]);
   assert.equal(st.runs.at(-1).kind, 'remove');
   ok(cli(dir, ['rollback', '--last']));

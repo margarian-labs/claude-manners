@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
@@ -13,7 +15,7 @@ import { mergedValues } from './values.mjs';
 import { CORE, ENGINE, ask, baseX, condCtx, crashGuard, engineItem, execute, fetchHead, finalize, has, list, loadCat, ok, one, order, pairs, planPartItem, resLines, revertSettings, riskQuestion, stepsOf, tagAt, uniq, updateEngine, withEntries } from './cli.mjs';
 
 const CHOICES = ['core-recommended', 'core-only', 'pick'];
-const ALWAYS = [CORE, ENGINE];
+const ALWAYS = [CORE, ENGINE, COMPACT];
 const CORE_ONLY = ['update-check'];
 const UNDO_LINE = 'To remove everything: say "remove claude-manners". Anything it replaced is restored from backup.';
 const TRY_LINE = 'Try it first: ask Claude to explain a change before it is made (-d), to plan before editing (-p), or to ask you questions first (-q).';
@@ -140,14 +142,25 @@ function oneOfGuard(questions, chosen) {
   }
 }
 
-function valueQuestions(entries, x) {
+const detected = (home, dirs) => {
+  const found = dirs.filter((d) => {
+    try {
+      return fs.statSync(path.join(home, ...d.split('/'))).isDirectory();
+    } catch {
+      return false;
+    }
+  });
+  return found.length ? found.slice(0, 4) : ['Desktop/Projects'];
+};
+
+function valueQuestions(entries, x, home) {
   const out = [];
   const seen = new Set();
   for (const e of entries) {
     for (const d of e.values) {
       if (d.silent || d.key in x.values || seen.has(d.key) || !(d.default === undefined || d.default === null || d.default === '' || (Array.isArray(d.default) && !d.default.length))) continue;
       seen.add(d.key);
-      out.push({ kind: 'value', part: e.id, key: d.key, ask: d.ask, type: d.type, ...(d.options && { options: d.options }), text: `${e.title}: ${d.ask} (pass it with --values ${d.key}=<answer>)` });
+      out.push({ kind: 'value', part: e.id, key: d.key, ask: d.ask, type: d.type, ...(d.options && { options: d.options }), ...(d.detect_dirs && { options: detected(home, d.detect_dirs) }), text: `${e.title}: ${d.ask} (pass it with --values ${d.key}=<answer>)` });
     }
   }
   return out;
@@ -356,7 +369,7 @@ function shortSummary({ b, head, items, set, skipped, steps, cat, pitches }) {
   return lines;
 }
 
-const CHOICE_LABELS = { 'core-recommended': 'Core + recommended', 'core-only': 'Core only', pick: 'Your pick' };
+const CHOICE_LABELS = { 'core-recommended': 'Core Recommendations', 'core-only': 'Core only', pick: 'Your pick' };
 
 function confirmList({ choice, set, skipped, cat, pitches }) {
   const gone = new Set(skipped.filter((s) => !s.kept).map((s) => s.part));
@@ -395,8 +408,8 @@ export function cmdInstall(b) {
   oneOfGuard(qs, chosen);
   const x = baseX(b);
   const compactAnswer = compactModeOf(a);
-  const compact = compactForPlan(b, set.ids.has(COMPACT) || isIn(b, COMPACT));
-  const asks = valueQuestions(sorted(set.ids).map((id) => cat.get(id)), x);
+  const compact = compactForPlan(b, true);
+  const asks = valueQuestions(sorted(set.ids).map((id) => cat.get(id)), x, b.home);
   if (asks.length) return ask(asks);
   let items = buildItems(b, head, cat, chosen, x);
   if (!has(a, 'plan')) items = undeclined(b, head, cat, chosen, set, skipped, x, items);
@@ -458,18 +471,21 @@ export function cmdCatalog(b) {
   const choices = Object.fromEntries(['core-recommended', 'core-only'].map((c) => [c, sorted(resolve(b, cat, base, wanted(c, cat, [])).ids)]));
   const qs = [...questions.values()].map((q) => ({ id: q.id, title: q.title, order: q.order, kind: q.kind, intro: q.intro, parts: rows(PART_QUESTIONS[q.id] ?? []) }));
   const withoutAlways = (c) => rows(choices[c].filter((id) => !ALWAYS.includes(id)));
-  const choice_previews = { 'core-recommended': choicePreview('Core + recommended', withoutAlways('core-recommended')), 'core-only': choicePreview('Core only', withoutAlways('core-only')) };
+  const choice_previews = { 'core-recommended': choicePreview('Core Recommendations', withoutAlways('core-recommended')) };
   const read = (p) => readAt(b, head, p);
   const addsFor = (p) => addsOf(cat.get(p.id), read);
   const mainRows = withoutAlways('core-recommended');
-  const install_cards = cardList(`Core + recommended adds these ${mainRows.length} parts`, mainRows.map((p) => cardOf(p, addsFor(p), false)), 'Everything else is optional: pick it under "Let me pick".');
+  const inMain = new Set(choices['core-recommended']);
+  const rest = sorted(cat).filter((id) => cat.get(id).level !== 'core' && !inMain.has(id) && !unmet(id).length).length;
+  const install_cards = cardList(`Core Recommendations adds these ${mainRows.length} parts`, mainRows.map((p) => cardOf(p, addsFor(p), false)), `Everything else (${rest} ${rest === 1 ? 'part' : 'parts'}) is optional. Choose "Core Recommendations + optionals" to add Core Recommendations and then pick from the rest, or "Let me pick everything" to choose each part yourself.`);
   for (const q of qs) q.cards = cardList(q.title, q.parts.map((p) => cardOf(p, addsFor(p), p.level === 'recommended')), '');
-  const pickText = `${qs.length} short questions. Recommended parts come ticked.`;
+  const pickText = `${qs.length} short questions about every part. Recommended parts come ticked.`;
+  const optText = 'Installs the parts listed above, then asks about the optional parts.';
   const detailsText = 'The full card of every part: what, when, gain, cost and an example.';
   const install_options = [
-    { label: 'Core + recommended', description: 'Orchestration and the parts that keep long sessions on track.', preview: choice_previews['core-recommended'] },
-    { label: 'Core only', description: 'Just the core rules and the update notice.', preview: choice_previews['core-only'] },
-    { label: 'Let me pick', description: pickText, preview: `**Let me pick**\n${pickText}` },
+    { label: 'Core Recommendations', description: 'Installs the parts listed above, after one confirm.', preview: choice_previews['core-recommended'] },
+    { label: 'Core Recommendations + optionals', description: optText, preview: `**Core Recommendations + optionals**\n${optText}` },
+    { label: 'Let me pick everything', description: pickText, preview: `**Let me pick everything**\n${pickText}` },
     { label: 'Show details', description: detailsText, preview: `**Show details**\n${detailsText}` },
   ];
   const unavailable = sorted(cat).map((id) => ({ id, unmet: unmet(id) })).filter((u) => u.unmet.length);
@@ -524,11 +540,11 @@ export function cmdUpdate(b) {
   oneOfGuard(qs, chosen);
   const compactAnswer = compactModeOf(a);
   const inOnly = !only.length || only.includes(COMPACT);
-  const compact = inOnly ? compactForPlan(b, set.ids.has(COMPACT)) : null;
+  const compact = inOnly ? compactForPlan(b, true) : null;
   const legacy = inOnly ? legacyWindow(b) : null;
   const badOnly = only.filter((id) => !set.ids.has(id));
   if (badOnly.length) throw new Error(`--only names part(s) that are not in this update: ${badOnly.join(', ')}`);
-  const asks = valueQuestions([...fresh].map((id) => cat.get(id)), x);
+  const asks = valueQuestions([...fresh].map((id) => cat.get(id)), x, b.home);
   if (asks.length) return ask(asks);
   let items = buildItems(b, head, cat, chosen, x);
   if (!dry) {
@@ -549,9 +565,9 @@ export function cmdUpdate(b) {
   const open = (id) => !isIn(b, id) && !set.unmet(id).length && !skipped.some((s) => s.part === id);
   const never = new Set(b.state.never_ask);
   const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && !never.has(id) && open(id));
-  const newParts = sorted(cat).filter((id) => open(id) && !never.has(id) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
-  const newIds = new Set(newParts.map((p) => p.id));
   const parentIn = (e) => e.parent === null || isIn(b, e.parent) || fresh.has(e.parent);
+  const newParts = sorted(cat).filter((id) => open(id) && !never.has(id) && parentIn(cat.get(id)) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
+  const newIds = new Set(newParts.map((p) => p.id));
   const withAsk = (row) => ({ ...row, ask_separately: askSeparately(qs, cat.get(row.id)) });
   for (const p of newParts) p.ask_separately = askSeparately(qs, cat.get(p.id));
   const notAdded = sorted(cat).filter((id) => open(id) && seen.has(id) && !never.has(id) && !newIds.has(id) && !fresh.has(id) && cat.get(id).level !== 'core' && parentIn(cat.get(id))).map((id) => withAsk(partRow(b, cat.get(id), set.unmet, pitches)));
@@ -580,7 +596,7 @@ export function cmdUpdate(b) {
   if (files.length) lines.push(`${files.length} file change${files.length === 1 ? '' : 's'} in total.`);
   const plainParts = newParts.filter((p) => !p.now_recommended);
   if (plainParts.length) lines.push('New parts you can add (pass --parts <id>):', ...plainParts.map((p) => `- ${p.title} (${p.id}): ${p.use_when}`));
-  if (nowRec.length) lines.push('Now recommended and not installed (pass --parts <id> to add):', ...newParts.filter((p) => p.now_recommended).map((p) => `- ${p.title} (${p.id}): ${p.pitch ?? p.card.what}`));
+  if (newParts.some((p) => p.now_recommended)) lines.push('Now recommended and not installed (pass --parts <id> to add):', ...newParts.filter((p) => p.now_recommended).map((p) => `- ${p.title} (${p.id}): ${p.pitch ?? p.card.what}`));
   if (retired.length) lines.push(`No longer in the catalog, left as they are: ${retired.join(', ')}.`);
   lines.push(...skippedLines(skipped, cat));
   if (idle) lines.push('Everything is up to date.');
