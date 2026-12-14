@@ -43,9 +43,7 @@
   "mcp": [],
   "plugins": [],
   "values": [],
-  "user_steps": [
-    "If jq --version fails, install jq for the best status line (Windows: winget install --exact jqlang.jq; macOS: brew install jq; Linux: apt install jq or your package manager); without it a weaker fallback parser is used."
-  ],
+  "user_steps": [],
   "machine_steps": [],
   "verify": [
     "sl=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/statusline.sh\"; d=$(mktemp -d) || exit 1; CLAUDE_CONFIG_DIR=\"$d\" bash \"$sl\" < \"$CLAUDE_SETUP_REPO/payload/settings/sample-statusline-input.json\" > /dev/null; s=$?; rm -rf \"$d\"; exit $s"

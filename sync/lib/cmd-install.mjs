@@ -566,7 +566,7 @@ export function cmdUpdate(b) {
   const never = new Set(b.state.never_ask);
   const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && !never.has(id) && open(id));
   const parentIn = (e) => e.parent === null || isIn(b, e.parent) || fresh.has(e.parent);
-  const newParts = sorted(cat).filter((id) => open(id) && !never.has(id) && parentIn(cat.get(id)) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
+  const newParts = sorted(cat).filter((id) => open(id) && !never.has(id) && cat.get(id).level !== 'core' && parentIn(cat.get(id)) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
   const newIds = new Set(newParts.map((p) => p.id));
   const withAsk = (row) => ({ ...row, ask_separately: askSeparately(qs, cat.get(row.id)) });
   for (const p of newParts) p.ask_separately = askSeparately(qs, cat.get(p.id));
