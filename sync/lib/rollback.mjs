@@ -54,7 +54,7 @@ export function planRollback(state, targetCommit, ctx) {
         if (partId === 'core') {
           const all = Object.assign({}, ...[...chosen].map((id) => mergedValues(tcat.get(id), ctx.values ?? state.values)));
           const readText = (x) => { try { return showFileAt(repo, target, x.always_on).toString('utf8'); } catch { return null; } };
-          const bytes = Buffer.from(renderEntry({ cat: tcat, chosen, values: all, readText }), 'utf8');
+          const bytes = Buffer.from(renderEntry({ cat: tcat, chosen, values: all, readText, never: state.never_ask }), 'utf8');
           m.set(ENTRY_POINT, { item: { dest: ENTRY_POINT, mode: 'rendered', exec: false }, bytes, hash: hashBuffer(bytes) });
         }
       }
@@ -289,6 +289,7 @@ export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSett
       for (const k of ['repo', 'parts', 'files']) state[k] = structuredClone(snap[k]);
       state.settings = structuredClone(snap.settings);
       state.mcp_kept = structuredClone(snap.mcp_kept ?? {});
+      state.never_ask = structuredClone(snap.never_ask ?? []);
       for (const dest of res.kept) if (state.files[dest]) state.files[dest].held = true;
       const inSuffix = new Set(plan.suffix);
       for (const id of plan.suffix) {

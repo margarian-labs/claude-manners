@@ -93,7 +93,7 @@ export function hookPointers(plan) {
 const num = (n) => n.toLocaleString('en-US');
 const sentence = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
-function tokenText(t, label, when) {
+export function tokenText(t, label, when) {
   if (t?.value == null) return `${label} not measured`;
   const est = String(t.how ?? '').startsWith('estimated');
   if (t.value === 0) return `nothing ${when}`;

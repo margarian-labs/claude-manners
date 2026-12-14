@@ -22,6 +22,7 @@ export const emptyState = () => ({
   steps: [],
   seen: [],
   seen_recommended: [],
+  never_ask: [],
   runs: [],
 });
 

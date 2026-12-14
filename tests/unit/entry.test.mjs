@@ -28,7 +28,7 @@ const cat = new Map([
 ]);
 const EXPLAINER = [
   'The index below lists every part of my setup, installed or not. For an installed part the line says when to use it.',
-  'When my task clearly matches a part marked not installed, mention it once, in one line with what it gives me, and say I can add it with `sync my setup, add <part>`.',
+  'When my task clearly matches a part marked not installed, mention it once, in one line with what it gives me, and say I can add it with `sync my setup, add <part>`. Never mention a part marked never suggest.',
   'Once per task at most; if I say no, do not bring it up again in that task.',
   'Never install anything without my yes.',
 ];
@@ -201,4 +201,14 @@ test('planPart with the rendered entry writes it as a file of core and entryStat
   put(c, `${text}my line\n`);
   assert.equal(entryStatus(c, st).state, 'edited');
   assert.equal(planPart(core, ctx).conflicts[0].reason, 'local-edit');
+});
+
+test('renderEntry: a never id says never suggest; installed and other parts keep their suffix', () => {
+  const text = render(['core', 'sync-engine', 'orchestration'], { never: ['handoff', 'orchestration'] });
+  assert.match(text, /- Handoff: A session ends and work continues\. \(not installed, never suggest; add it with: sync my setup, add handoff\)/);
+  assert.match(text, /- Orchestration: The task splits into parts\. \(installed\)/);
+  assert.match(text, /- Clarify: The request is vague\. \(not installed, add it with: sync my setup, add skill-clarify\)/);
+  assert.ok(text.includes('Never mention a part marked never suggest.'));
+  assert.equal(render(['core'], { never: new Set(['handoff']) }), render(['core'], { never: ['handoff'] }));
+  assert.equal(render(['core']), render(['core'], { never: [] }));
 });

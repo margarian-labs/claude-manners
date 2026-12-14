@@ -15,6 +15,7 @@ let c2;
 let c3;
 let c4;
 let c5;
+let c6;
 let n = 0;
 
 const ok = (r) => {
@@ -91,6 +92,17 @@ before(() => {
   c4 = env.release('fourth', 'v2026.12.09.4');
   env.putPart(entryV2('status-line', { level: 'recommended' }));
   c5 = env.release('fifth', 'v2026.12.09.5');
+  const measured = (id, extra) => {
+    const e = entryV2(id, extra);
+    e.card.cost.tokens_always_on = { value: 300, how: 'estimated chars/4' };
+    return e;
+  };
+  env.putPart(measured('skill-research', { level: 'recommended' }));
+  env.putPart(entryV2('tidy'));
+  env.putPart(entryV2('bypass-mode'));
+  env.putPart(entryV2('skill-ui-craft', { condition: 'Only when the person works on web pages' }));
+  env.putPart(entryV2('inbound-sessions'));
+  c6 = env.release('sixth', 'v2026.12.09.6');
   clone = env.user;
   env.cloneAt(c1);
 });
@@ -422,4 +434,85 @@ test('an old state without seen_recommended is offered only the parts that becam
   const plan = ok(cli(dir, ['update', '--plan']));
   assert.deepEqual(plan.new_parts.map((p) => p.id), ['status-line']);
   assert.equal(plan.new_parts[0].now_recommended, true);
+});
+
+const patchState = (dir, fn) => {
+  const file = path.join(dir, 'claude-manners', 'state', 'state.json');
+  const st = JSON.parse(fs.readFileSync(file, 'utf8'));
+  fn(st);
+  fs.writeFileSync(file, JSON.stringify(st));
+};
+
+test('not_added lists parts seen at install and not picked, minus never_ask ids and new parts', () => {
+  const dir = setup();
+  to(c2);
+  const plan = ok(cli(dir, ['update', '--plan']));
+  assert.deepEqual(plan.new_parts.map((p) => p.id), ['away-mode']);
+  assert.deepEqual(plan.not_added.map((p) => p.id), ['status-line']);
+  assert.equal(plan.not_added[0].ask_separately, false);
+  assert.equal(plan.not_added[0].installed, false);
+  assert.deepEqual(plan.never_ask, []);
+  assert.deepEqual(plan.not_added_list, ['- Part status-line: Does one small thing for the person. Session cost not measured.']);
+  assert.deepEqual(plan.new_list, ['- Part away-mode: Add -away, leave, and come back to finished work. Session cost not measured.']);
+  assert.equal(dash([...plan.new_list, ...plan.not_added_list].join('\n')), false);
+  patchState(dir, (st) => { st.never_ask = ['status-line']; });
+  const hidden = ok(cli(dir, ['update', '--plan']));
+  assert.deepEqual(hidden.not_added, []);
+  assert.deepEqual(hidden.not_added_list, []);
+  assert.deepEqual(hidden.never_ask, ['status-line']);
+  assert.deepEqual(hidden.new_parts.map((p) => p.id), ['away-mode']);
+  patchState(dir, (st) => { st.never_ask = []; st.seen = []; st.seen_recommended = []; });
+  assert.deepEqual(ok(cli(dir, ['update', '--plan'])).not_added, []);
+});
+
+test('install_all and ask_separately split the new parts; the lists put recommended first', () => {
+  const dir = setupAt(c5);
+  to(c6);
+  const plan = ok(cli(dir, ['update', '--plan']));
+  assert.deepEqual(plan.new_parts.map((p) => p.id), ['bypass-mode', 'skill-research', 'tidy', 'skill-ui-craft', 'inbound-sessions']);
+  assert.deepEqual(plan.ask_separately, ['bypass-mode', 'skill-ui-craft', 'inbound-sessions']);
+  assert.deepEqual(plan.install_all, ['skill-research', 'tidy']);
+  assert.deepEqual(plan.new_parts.map((p) => p.ask_separately), [true, false, false, true, true]);
+  assert.deepEqual(plan.new_list, [
+    '- Part skill-research: Does one small thing for the person. Recommended. About 300 tokens in every session (estimated).',
+    '- Part bypass-mode: Does one small thing for the person. Session cost not measured.',
+    '- Part tidy: Does one small thing for the person. Session cost not measured.',
+    '- Part skill-ui-craft: Does one small thing for the person. Session cost not measured.',
+    '- Part inbound-sessions: Does one small thing for the person. Session cost not measured.',
+  ]);
+  assert.deepEqual(plan.not_added.map((p) => p.id), ['away-mode', 'skill-liteparse']);
+  assert.equal(plan.not_added_list.length, 2);
+  assert.ok(plan.not_added_list.every((l) => !l.includes('\n')));
+  const j = ok(cli(dir, ['update']));
+  assert.deepEqual(j.install_all, ['skill-research', 'tidy']);
+  assert.deepEqual(j.ask_separately, plan.ask_separately);
+});
+
+test('confirm lists the release changes, the added parts and ends with the nothing-written line', () => {
+  const dir = setupAt(c5);
+  to(c6);
+  assert.deepEqual(ok(cli(dir, ['update', '--plan'])).confirm, ['Nothing is written until you choose Update.']);
+  const one = ok(cli(dir, ['update', '--plan', '--parts', 'tidy']));
+  assert.deepEqual(one.confirm, ['Adds 1 part:', '- Part tidy: Does one small thing for the person.', 'Nothing is written until you choose Update.']);
+  const two = ok(cli(dir, ['update', '--plan', '--parts', 'tidy,skill-research']));
+  assert.deepEqual(two.confirm.slice(0, 3), ['Adds 2 parts:', '- Part skill-research: Does one small thing for the person.', '- Part tidy: Does one small thing for the person.']);
+  const d2 = setup();
+  to(c3);
+  const withChanges = ok(cli(d2, ['update', '--plan'])).confirm;
+  assert.equal(withChanges[0], 'What is new in this release:');
+  assert.ok(withChanges.includes('- Orchestration moved out'));
+  assert.equal(withChanges.at(-1), 'Nothing is written until you choose Update.');
+});
+
+test('update --parts X clears X from never_ask and the rule file shows the others', () => {
+  const dir = setup();
+  to(c2);
+  patchState(dir, (st) => { st.never_ask = ['away-mode', 'status-line']; });
+  ok(cli(dir, ['update', '--plan', '--parts', 'away-mode']));
+  assert.deepEqual(stateOf(dir).never_ask, ['away-mode', 'status-line']);
+  ok(cli(dir, ['update', '--parts', 'away-mode']));
+  assert.deepEqual(stateOf(dir).never_ask, ['status-line']);
+  const text = read(dir, ENTRY);
+  assert.match(text, /Part away-mode: .*\(installed\)/);
+  assert.match(text, /Part status-line: .*\(not installed, never suggest; add it with: sync my setup, add status-line\)/);
 });

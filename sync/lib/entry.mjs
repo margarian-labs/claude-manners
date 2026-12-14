@@ -12,14 +12,15 @@ const HEADER = 'This is the rule file of the claude-manners guest setup. claude-
 
 const INDEX_EXPLAINER = [
   'The index below lists every part of my setup, installed or not. For an installed part the line says when to use it.',
-  'When my task clearly matches a part marked not installed, mention it once, in one line with what it gives me, and say I can add it with `sync my setup, add <part>`.',
+  'When my task clearly matches a part marked not installed, mention it once, in one line with what it gives me, and say I can add it with `sync my setup, add <part>`. Never mention a part marked never suggest.',
   'Once per task at most; if I say no, do not bring it up again in that task.',
   'Never install anything without my yes.',
 ];
 
 const clean = (s) => s.replace(/\r\n/g, '\n').trim();
 
-export function renderEntry({ cat, chosen, values, readText }) {
+export function renderEntry({ cat, chosen, values, readText, never = [] }) {
+  const no = new Set(never);
   const out = [ENTRY_MARK, HEADER];
   const ids = ['core', ...[...PART_IDS].filter((id) => id !== 'core')];
   for (const id of ids) {
@@ -34,7 +35,7 @@ export function renderEntry({ cat, chosen, values, readText }) {
   for (const id of PART_IDS) {
     const e = cat.get(id);
     if (!e || e.level === 'core' || !e.use_when) continue;
-    lines.push(`- ${e.title}: ${e.use_when} ${chosen.has(id) ? '(installed)' : `(not installed, add it with: sync my setup, add ${id})`}`);
+    lines.push(`- ${e.title}: ${e.use_when} ${chosen.has(id) ? '(installed)' : `(not installed, ${no.has(id) ? 'never suggest; add it' : 'add it'} with: sync my setup, add ${id})`}`);
   }
   if (lines.length) out.push(['## Setup index', ...INDEX_EXPLAINER, ...lines].join('\n'));
   return `${out.join('\n\n')}\n`;

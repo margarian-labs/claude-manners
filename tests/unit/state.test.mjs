@@ -30,6 +30,7 @@ test('load returns the default v1 state when nothing is saved', () => {
   assert.deepEqual(s.runs, []);
   assert.deepEqual(s.steps, []);
   assert.deepEqual(s.seen, []);
+  assert.deepEqual(s.never_ask, []);
   assert.equal('answers' in s, false);
 });
 
@@ -50,6 +51,9 @@ test('load rejects an unknown version and fills missing keys', () => {
   const s = load();
   assert.deepEqual(s.files, {});
   assert.equal(s.values.a, 1);
+  assert.deepEqual(s.never_ask, []);
+  fs.writeFileSync(stateFile(), JSON.stringify({ version: 1, never_ask: ['x'] }));
+  assert.deepEqual(load().never_ask, ['x']);
   fs.writeFileSync(stateFile(), JSON.stringify({ version: 2 }));
   assert.throws(() => load(), /unsupported state version/);
 });

@@ -1,7 +1,7 @@
 import { PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
-import { cardBlock, cardList, choicePreview, previewCard, unifiedDiff } from './display.mjs';
+import { cardBlock, cardList, choicePreview, previewCard, tokenText, unifiedDiff } from './display.mjs';
 import { AUTO_TOKENS, COMPACT, applyCompactChoice, compactForPlan, isLarge, legacyWindow, sizeText } from './compact.mjs';
 import { renderEntry } from './entry.mjs';
 import { findCollisions, revertEntry } from './install.mjs';
@@ -20,6 +20,16 @@ const TRY_LINE = 'Try it first: ask Claude to explain a change before it is made
 const TRY_LINE_ORCH = 'Try it first: ask Claude to explain a change before it is made (-d), to plan before editing (-p), or to orchestrate a big task (-o).';
 
 const isIn = (b, id) => b.state.parts[id]?.installed === true;
+const ASK_ALONE = ['bypass-mode', 'skill-real-design', 'skill-design-md'];
+const askSeparately = (qs, e) => ASK_ALONE.includes(e.id) || e.condition != null || [...qs.values()].some((q) => q.kind === 'one-of' && (PART_QUESTIONS[q.id] ?? []).includes(e.id));
+const dotted = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
+const offerLine = (e, pitches, recommended) => {
+  const given = pitches[e.id];
+  const pitch = typeof given === 'string' && given.trim() ? given : e.card.what;
+  const tokens = tokenText(e.card.cost.tokens_always_on, 'session cost', 'in every session');
+  return `- ${e.title}: ${dotted(pitch.replace(/\s+/g, ' ').trim())}${recommended ? ' Recommended.' : ''} ${tokens[0].toUpperCase()}${tokens.slice(1)}.`;
+};
+const recommendedFirst = (rows) => [...rows.filter((r) => r.recommended), ...rows.filter((r) => !r.recommended)];
 const recommendedIds = (cat) => [...cat.values()].filter((e) => e.level === 'recommended').map((e) => e.id);
 const recommendedAtInstall = (b) => {
   try {
@@ -160,7 +170,7 @@ function buildItems(b, head, cat, chosen, x) {
   const entries = order(sorted(chosen).map((id) => cat.get(id)));
   withEntries(b, x, entries);
   const values = Object.assign({}, ...entries.map((e) => mergedValues(e, x.values)));
-  const bytes = Buffer.from(renderEntry({ cat, chosen, values, readText: (e) => readAt(b, head, e.always_on) }), 'utf8');
+  const bytes = Buffer.from(renderEntry({ cat, chosen, values, readText: (e) => readAt(b, head, e.always_on), never: b.state.never_ask }), 'utf8');
   const items = entries.map((e) => undrop(planPartItem(b, head, e, x, cat, { chosen, ...(e.id === CORE && { synthetic: [{ dest: ENTRY_POINT, bytes }] }) })));
   for (const it of items) for (const c of it.plan.settingsConflicts) for (const p of [...x.accept]) if (c.pointer.startsWith(`${p}/`)) x.accept.add(c.pointer);
   return items;
@@ -413,6 +423,7 @@ export function cmdInstall(b) {
   if (compact && compactAnswer) applyCompactChoice(b, run, compactAnswer, compact.large, res);
   b.state.seen = [...cat.keys()];
   b.state.seen_recommended = recommendedIds(cat);
+  b.state.never_ask = b.state.never_ask.filter((id) => !isIn(b, id));
   finalize(b, head, run);
   res.steps = res.steps.filter((s) => !recorded(b, s));
   return ok({ ...base, mode: 'applied', run: run.id, parts: rows.map((e) => e.id), steps: res.steps, result: res, warnings: warns },
@@ -538,10 +549,26 @@ export function cmdUpdate(b) {
   const open = (id) => !isIn(b, id) && !set.unmet(id).length && !skipped.some((s) => s.part === id);
   const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && open(id));
   const newParts = sorted(cat).filter((id) => open(id) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
+  const never = new Set(b.state.never_ask);
+  const newIds = new Set(newParts.map((p) => p.id));
+  const withAsk = (row) => ({ ...row, ask_separately: askSeparately(qs, cat.get(row.id)) });
+  for (const p of newParts) p.ask_separately = askSeparately(qs, cat.get(p.id));
+  const notAdded = sorted(cat).filter((id) => open(id) && seen.has(id) && !never.has(id) && !newIds.has(id) && !fresh.has(id) && cat.get(id).level !== 'core').map((id) => withAsk(partRow(b, cat.get(id), set.unmet, pitches)));
+  const listOf = (rows) => recommendedFirst(rows.map((r) => ({ ...r, recommended: r.level === 'recommended' || !!r.now_recommended }))).map((r) => offerLine(cat.get(r.id), pitches, r.recommended));
+  const addLine = (id) => `- ${cat.get(id).title}: ${pitches[id]?.trim?.() || cat.get(id).card.what}`;
   const idle = items.every((it) => it.noop) && b.state.repo.commit === head && !fresh.size && !legacy && !(compact && (compactAnswer || dry));
   const steps = stepsFor(b, items, x, new Set(fresh));
   const warns = [...warnings, ...set.warnings, ...items.flatMap((it) => it.plan.warnings)];
-  const common = { command: 'update', head, tag, from_tag: b.state.repo.tag, engine_update: false, changes, new_parts: newParts, retired, skipped, unavailable: set.unavailable, added_needed: set.added };
+  const confirm = [
+    ...(changes.length ? ['What is new in this release:', ...changesSummary(changes)] : []),
+    ...(fresh.size ? [`Adds ${plural(fresh.size, 'part')}:`, ...sorted(fresh).map(addLine)] : []),
+    ...settingLines(settings), ...confirmLines(items), 'Nothing is written until you choose Update.',
+  ];
+  const common = {
+    command: 'update', head, tag, from_tag: b.state.repo.tag, engine_update: false, changes, new_parts: newParts, retired, skipped, unavailable: set.unavailable, added_needed: set.added,
+    ask_separately: newParts.filter((p) => p.ask_separately).map((p) => p.id), install_all: newParts.filter((p) => !p.ask_separately).map((p) => p.id), new_list: listOf(newParts),
+    not_added: notAdded, not_added_list: listOf(notAdded), never_ask: [...b.state.never_ask], confirm,
+  };
 
   const lines = [];
   if (changes.length) lines.push('What is new in this release:', ...changesSummary(changes));
@@ -578,9 +605,10 @@ export function cmdUpdate(b) {
     b.state.seen = [...cat.keys()];
     b.state.seen_recommended = recommendedIds(cat);
   }
+  b.state.never_ask = b.state.never_ask.filter((id) => !isIn(b, id));
   finalize(b, head, run, { setCommit: advance });
   res.steps = res.steps.filter((s) => !recorded(b, s) && !(s.kind === 'user' && !fresh.has(s.part)));
   const done = targets.map((it) => it.entry.id);
-  return ok({ ...common, mode: 'applied', nothing_to_do: false, run: run.id, repo_advanced: advance, applied: done, pending, steps: res.steps, result: res, warnings: warns },
+  return ok({ ...common, never_ask: [...b.state.never_ask], mode: 'applied', nothing_to_do: false, run: run.id, repo_advanced: advance, applied: done, pending, steps: res.steps, result: res, warnings: warns },
     [`Updated ${done.length} part${done.length === 1 ? '' : 's'}: ${done.join(', ')}.`, advance ? `claude-manners is now at ${tag ?? head.slice(0, 8)}.` : `${pending.length ? `Still to apply: ${pending.join(', ')}.` : 'A kept file of yours was left as it is.'} The recorded version stays the same until everything is applied.`, ...resLines(res)]);
 }
