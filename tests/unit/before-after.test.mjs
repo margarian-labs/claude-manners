@@ -9,6 +9,7 @@ const EM = String.fromCharCode(0x2014);
 const HEAD = '| Part | Before | After |\n|---|---|---|\n';
 const FOOT_AFTER = "After is Claude Code's default unless a row names your own setting.";
 const FOOT_BEFORE = "Before is Claude Code's default unless a row names your own setting; your own rules may already cover some of it.";
+const FOOT_CHANGED = 'Before is the version you had and After the one you have now.';
 const FULL = 'Everything is back to how it was before claude-manners.';
 const LINE = { type: 'command', command: 'bash ~/.claude/claude-manners/tools/statusline.sh', padding: 0 };
 const BEFORE = { core: 'Claude Code starts with no rules of yours.', 'skill-clarify': 'Claude Code guesses what you mean.', 'status-line': 'Claude Code shows no status line.' };
@@ -67,8 +68,8 @@ test('an accepted statusLine setting is named in the Before cell of its row', ()
   fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ statusLine: { type: 'command', command: 'my-line', padding: 0 } }, null, 2));
   const j = ok(cli(f, dir, ['install', '--choice', 'pick', '--parts', 'status-line', '--accept-settings', '/statusLine']));
   const row = rowsOf(j.before_after).find((l) => l.startsWith('| Part status-line |'));
-  assert.match(row, /^\| Part status-line \| Your setting statusLine: my-line \| /);
-  assert.equal(row, '| Part status-line | Your setting statusLine: my-line | Shows a status line. |');
+  assert.match(row, /^\| Part status-line \| Your setting statusLine: `my-line` \| /);
+  assert.equal(row, '| Part status-line | Your setting statusLine: `my-line` | Shows a status line. |');
 });
 
 test('update adds one row, uninstall of one part gives a reversed row, full uninstall gives the fixed line', () => {
@@ -107,7 +108,7 @@ test('a changed part shows its oldest before and its newest after across the tag
     'v1.3.0': { x: { before: 'Later before', after: 'Later after' } },
   };
   const t = pure(st(['x'], 'v1.0.0'), st(['x'], 'v1.2.0'), { changes });
-  assert.equal(t, `${HEAD}| x | First before | Last after |\n\n${FOOT_BEFORE}`);
+  assert.equal(t, `${HEAD}| x | First before | Last after |\n\n${FOOT_CHANGED}`);
 });
 
 test('a change marked no visible change gives no row, and no tag move gives no table', () => {
@@ -122,7 +123,7 @@ test('a backward move (rollback) reverses the row: newest after, then oldest bef
     'v1.2.0': { x: { before: 'Mid before', after: 'Last after' } },
   };
   const t = pure(st(['x'], 'v1.2.0'), st(['x'], 'v1.0.0'), { changes });
-  assert.equal(t, `${HEAD}| x | Last after | First before |\n\n${FOOT_BEFORE}`);
+  assert.equal(t, `${HEAD}| x | Last after | First before |\n\n${FOOT_CHANGED}`);
 });
 
 test('cells are cleaned: pipes escaped, em dash to hyphen, newlines joined, cut to 70 with dots', () => {
@@ -130,4 +131,16 @@ test('cells are cleaned: pipes escaped, em dash to hyphen, newlines joined, cut 
   const t = pure(st(['x', 'core']), st(['core']), { after, before: { x: 'Old' } });
   assert.equal(t, `${HEAD}| x | pipe a\\|b-dash next line ${'y'.repeat(43)}... | Old |\n\n${FOOT_AFTER}`);
   assert.ok(!t.includes(EM));
+});
+
+test('a mixed table names each kind in its footer, and an own Windows path keeps its backslashes inside code quotes', () => {
+  const settings = { k: { part: 'y', pointer: '/statusLine/command', value: 'ours', prev: 'C:\\Users\\me\\.claude\\line.ps1', run: 1 } };
+  const changes = { 'v1.0.1': { x: { before: 'Old', after: 'New' } } };
+  const t = pure(st(['x', 'y'], 'v1.0.0', settings), st(['x'], 'v1.0.1'), { changes, after: { y: 'Y on' }, before: { y: 'Y off' } });
+  assert.match(t, /\| y \| Y on \| Your setting statusLine: `C:\\Users\\me\\\.claude\\line\.ps1` \|/);
+  assert.ok(t.endsWith("For a removed part, After is Claude Code's default unless the row names your own setting. For a changed part, Before is the version you had and After the one you have now."));
+  const long = { k: { part: 'y', pointer: '/statusLine/command', value: 'ours', prev: 'z'.repeat(200), run: 1 } };
+  const row = pure(st(['x', 'y'], 'v1.0.0', long), st(['x'], 'v1.0.0')).split('\n')[2];
+  assert.match(row, /Your setting statusLine: `z+\.\.\.` \|$/);
+  assert.ok(row.split(' | ')[2].length <= 72);
 });

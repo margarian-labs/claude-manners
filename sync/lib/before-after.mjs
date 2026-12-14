@@ -8,6 +8,12 @@ const EM = String.fromCharCode(0x2014);
 const EN = String.fromCharCode(0x2013);
 const FOOT_AFTER = "After is Claude Code's default unless a row names your own setting.";
 const FOOT_BEFORE = "Before is Claude Code's default unless a row names your own setting; your own rules may already cover some of it.";
+const FOOT_CHANGED = 'Before is the version you had and After the one you have now.';
+const FOOT_MIXED = {
+  added: "For a new part, Before is Claude Code's default unless the row names your own setting; your own rules may already cover some of it.",
+  removed: "For a removed part, After is Claude Code's default unless the row names your own setting.",
+  changed: 'For a changed part, Before is the version you had and After the one you have now.',
+};
 const ORDER = Object.values(PART_QUESTIONS).flat();
 
 export const snapshot = (state) => ({ ids: installedIds(state), tag: state.repo?.tag ?? null, settings: structuredClone(state.settings ?? {}) });
@@ -26,7 +32,11 @@ const short = (v) => (typeof v === 'string' ? v : typeof v?.command === 'string'
 
 const own = (settings, id) => {
   const r = Object.values(settings).find((s) => s.part === id && s.prev != null && !s.prev.$absent && JSON.stringify(s.prev) !== JSON.stringify(s.value));
-  return r ? `Your setting ${r.pointer.split('/')[1]}: ${short(r.prev)}` : null;
+  if (!r) return null;
+  const lead = `Your setting ${r.pointer.split('/')[1]}: `;
+  const v = short(r.prev).replace(/[\r\n]+/g, ' ').replaceAll('`', "'");
+  const room = 70 - lead.length - 2;
+  return `${lead}\`${v.length > room ? `${v.slice(0, room - 3)}...` : v}\``;
 };
 
 const cell = (s) => {
@@ -55,8 +65,8 @@ export function buildTable({ snap, now, cat, before, after, changes }) {
   const removed = snap.ids.filter((id) => !now.ids.includes(id));
   const kept = now.ids.filter((id) => snap.ids.includes(id));
   const title = (id) => cat.get(id)?.title ?? id;
-  const row = (id, group, from, to) => ({ id, group, cells: [title(id), from, to] });
-  const out = added.map((id) => row(id, 0, own(now.settings, id) ?? before[id] ?? '', after[id] ?? ''));
+  const row = (id, kind, from, to) => ({ id, kind, group: kind === 'removed' ? 1 : 0, cells: [title(id), from, to] });
+  const out = added.map((id) => row(id, 'added', own(now.settings, id) ?? before[id] ?? '', after[id] ?? ''));
   const span = first ? null : spanOf(snap, now, changes);
   if (span) {
     for (const id of kept) {
@@ -64,13 +74,14 @@ export function buildTable({ snap, now, cat, before, after, changes }) {
       if (!list.length) continue;
       const f = list[0];
       const l = list.at(-1);
-      out.push(row(id, 0, span.fwd ? f.before : l.after, span.fwd ? l.after : f.before));
+      out.push(row(id, 'changed', span.fwd ? f.before : l.after, span.fwd ? l.after : f.before));
     }
   }
-  for (const id of removed) out.push(row(id, 1, after[id] ?? '', own(snap.settings, id) ?? before[id] ?? ''));
+  for (const id of removed) out.push(row(id, 'removed', after[id] ?? '', own(snap.settings, id) ?? before[id] ?? ''));
   if (!out.length) return null;
   out.sort((x, y) => x.group - y.group || rank(x.id) - rank(y.id) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
-  const footer = out.every((r) => r.group === 1) ? FOOT_AFTER : FOOT_BEFORE;
+  const kinds = [...new Set(out.map((r) => r.kind))];
+  const footer = kinds.length === 1 ? { added: FOOT_BEFORE, removed: FOOT_AFTER, changed: FOOT_CHANGED }[kinds[0]] : ['added', 'removed', 'changed'].filter((k) => kinds.includes(k)).map((k) => FOOT_MIXED[k]).join(' ');
   return ['| Part | Before | After |', '|---|---|---|', ...out.map((r) => `| ${r.cells.map(cell).join(' | ')} |`), '', footer].join('\n');
 }
 
