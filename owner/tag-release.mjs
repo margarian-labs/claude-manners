@@ -53,13 +53,13 @@ function readAt(repoDir, ref, file) {
 export function changedParts(repoDir, fromRef, toRef = 'HEAD') {
   if (fromRef == null) return [];
   const files = lines(git(repoDir, ['ls-tree', '--name-only', toRef, 'catalog/'])).filter((p) => /^catalog\/[^/]+\.json$/.test(p));
-  const diff = lines(git(repoDir, ['diff', '--name-only', fromRef, toRef]));
+  const diff = lines(git(repoDir, ['-c', 'core.quotepath=false', 'diff', '--name-only', '--no-renames', fromRef, toRef]));
   const ids = [];
   for (const file of files) {
     const now = readAt(repoDir, toRef, file);
     const before = readAt(repoDir, fromRef, file);
     if (!now || !before) continue;
-    const srcs = (Array.isArray(now.files) ? now.files : []).map((f) => String(f?.src ?? '').replace(/\/$/, '')).filter(Boolean);
+    const srcs = [...(Array.isArray(now.files) ? now.files.map((f) => f?.src) : []), now.always_on, ...(Array.isArray(now.settings) ? now.settings : [])].map((s) => String(s ?? '').replace(/\/$/, '')).filter(Boolean);
     const fieldChanged = PART_FIELDS.some((f) => JSON.stringify(now[f]) !== JSON.stringify(before[f]));
     const pathChanged = diff.some((p) => srcs.some((s) => p === s || p.startsWith(`${s}/`)));
     if (fieldChanged || pathChanged) ids.push(now.id);

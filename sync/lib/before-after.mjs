@@ -1,12 +1,9 @@
-import { PART_QUESTIONS, pitchesAt } from './catalog.mjs';
+import { PART_QUESTIONS, beforeAt, changesDataAt, pitchesAt } from './catalog.mjs';
 import { compareTags } from './changes.mjs';
-import { headCommit, showFileAt } from './repo.mjs';
+import { headCommit } from './repo.mjs';
 import { installedIds } from './state.mjs';
 
-const BEFORE_FILE = 'catalog/cards/before.json';
-const CHANGES_FILE = 'catalog/cards/changes.json';
-const FULL = 'Everything is back to how it was before claude-manners.';
-const NO_CHANGE = 'no visible change';
+export const FULL = 'Everything is back to how it was before claude-manners.';
 const EM = String.fromCharCode(0x2014);
 const EN = String.fromCharCode(0x2013);
 const FOOT_AFTER = "After is Claude Code's default unless a row names your own setting.";
@@ -15,15 +12,11 @@ const ORDER = Object.values(PART_QUESTIONS).flat();
 
 export const snapshot = (state) => ({ ids: installedIds(state), tag: state.repo?.tag ?? null, settings: structuredClone(state.settings ?? {}) });
 
-const readCard = (repo, commit, file) => {
-  try { return JSON.parse(showFileAt(repo, commit, file).toString('utf8')); } catch { return {}; }
-};
-
 function texts(repo) {
   try {
     if (!repo) throw new Error('no clone');
     const head = headCommit(repo);
-    return { before: readCard(repo, head, BEFORE_FILE), after: pitchesAt(repo, head), changes: readCard(repo, head, CHANGES_FILE) };
+    return { before: beforeAt(repo, head), after: pitchesAt(repo, head), changes: changesDataAt(repo, head) };
   } catch {
     return { before: {}, after: {}, changes: {} };
   }
@@ -37,8 +30,8 @@ const own = (settings, id) => {
 };
 
 const cell = (s) => {
-  const t = String(s ?? '').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ').replaceAll(EM, '-').replaceAll(EN, '-').trim();
-  return t.length > 70 ? `${t.slice(0, 67)}...` : t;
+  const t = String(s ?? '').replace(/[\r\n]+/g, ' ').replaceAll(EM, '-').replaceAll(EN, '-').trim();
+  return (t.length > 70 ? `${t.slice(0, 67)}...` : t).replace(/\|/g, '\\|');
 };
 
 const rank = (id) => {
@@ -82,6 +75,10 @@ export function buildTable({ snap, now, cat, before, after, changes }) {
 }
 
 export function beforeAfter(b, snap, cat) {
-  const { before, after, changes } = texts(b.repo);
-  return buildTable({ snap, now: snapshot(b.state), cat, before, after, changes });
+  try {
+    const { before, after, changes } = texts(b.repo);
+    return buildTable({ snap, now: snapshot(b.state), cat, before, after, changes });
+  } catch {
+    return null;
+  }
 }

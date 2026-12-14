@@ -128,6 +128,6 @@ test('a backward move (rollback) reverses the row: newest after, then oldest bef
 test('cells are cleaned: pipes escaped, em dash to hyphen, newlines joined, cut to 70 with dots', () => {
   const after = { x: `pipe a|b${EM}dash\nnext line ${'y'.repeat(80)}` };
   const t = pure(st(['x', 'core']), st(['core']), { after, before: { x: 'Old' } });
-  assert.equal(t, `${HEAD}| x | pipe a\\|b-dash next line ${'y'.repeat(42)}... | Old |\n\n${FOOT_AFTER}`);
+  assert.equal(t, `${HEAD}| x | pipe a\\|b-dash next line ${'y'.repeat(43)}... | Old |\n\n${FOOT_AFTER}`);
   assert.ok(!t.includes(EM));
 });

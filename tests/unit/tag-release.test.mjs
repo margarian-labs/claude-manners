@@ -181,6 +181,19 @@ test('a change to always_on is counted', () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('a changed always_on file or settings fragment is counted, a look-alike path is not', () => {
+  const dir = makeRepo();
+  commit(dir, { 'CHANGES.md': changes(`v${today}.1`), 'catalog/x.json': part({ files: [], always_on: 'payload/always-on/x.md', settings: ['payload/settings/x.json'] }), 'payload/always-on/x.md': 'a', 'payload/settings/x.json': '{}', 'payload/always-on/x.md.bak': 'a' });
+  git(dir, 'tag', '-a', `v${today}.1`, '-m', 'one');
+  commit(dir, { 'CHANGES.md': changes(`v${today}.2`, `v${today}.1`), 'payload/always-on/x.md.bak': 'b' });
+  assert.equal(release(dir, { dryRun: true }).tag, `v${today}.2`);
+  commit(dir, { 'payload/always-on/x.md': 'b' });
+  assert.throws(() => release(dir, { dryRun: true }), missingRows(2));
+  commit(dir, { 'payload/always-on/x.md': 'a', 'payload/settings/x.json': '{"a":1}' });
+  assert.throws(() => release(dir, { dryRun: true }), missingRows(2));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('a part added since the previous tag needs no row', () => {
   const dir = releasedRepo();
   commit(dir, { 'CHANGES.md': changes(`v${today}.2`, `v${today}.1`), 'catalog/y.json': part({ id: 'y', files: [{ src: 'payload/y', dest: 'claude-manners/y' }] }), 'payload/y/b.md': 'b' });

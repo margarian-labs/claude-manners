@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { assertAllowed, hashFile, readJson, removeEmptyDirs } from './fsx.mjs';
 import { ENTRY_POINT, GUEST, STATE_DIR, backupsDir } from './layout.mjs';
-import { beforeAfter, snapshot } from './before-after.mjs';
+import { FULL, beforeAfter, snapshot } from './before-after.mjs';
 import { git, headCommit, isAfter, listTags, showFileAt } from './repo.mjs';
 import { entryStatus, renderEntry } from './entry.mjs';
 import { mergedValues, revertEntry } from './install.mjs';
@@ -246,7 +246,7 @@ export function cmdUninstall(b) {
   const left = stays(out.kept);
   let cat = new Map();
   try { if (only && b.repo) cat = loadCat(b, headCommit(b.repo)).cat; } catch {}
-  const before_after = only ? beforeAfter(b, snap, cat) : 'Everything is back to how it was before claude-manners.';
+  const before_after = only ? beforeAfter(b, snap, cat) : FULL;
   return ok({ command: 'uninstall', mode: 'applied', ...partial, run: res.run, parts, removed: out.removed, restored: out.restored, kept: out.kept, settings_reverted: out.settings_reverted, settings_conflicts: out.settings_conflicts, mcp: out.mcp, outside, stays: left, warnings: [...warnings, ...out.warnings], before_after },
     [only ? `Removed ${partIds.join(', ')} (the rest of claude-manners stays).` : 'Removed everything claude-manners installed.', ...resLines(out),
       ...outside.map((o) => `Outside the Claude folder, not removed (offered one by one afterwards): [${o.part}] ${o.text}${o.undo ? ` To undo: ${o.undo}` : ''}`),
