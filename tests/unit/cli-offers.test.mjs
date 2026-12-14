@@ -165,3 +165,27 @@ test('a local edit of the rule file asks keep or overwrite before offers writes 
   assert.deepEqual(stateOf(dir).never_ask, ['status-line']);
   assert.match(read(dir, ENTRY), NEVER('status-line'));
 });
+
+test('update right after offers changes nothing and sees no local edit', () => {
+  const dir = setup();
+  ok(cli(dir, ['offers', '--never', 'status-line']));
+  const text = read(dir, ENTRY);
+  const plan = ok(cli(dir, ['update', '--plan']));
+  assert.equal(plan.nothing_to_do, true);
+  assert.deepEqual(plan.files, []);
+  assert.deepEqual(plan.questions, []);
+  assert.deepEqual(plan.never_ask, ['status-line']);
+  ok(cli(dir, ['update']));
+  assert.equal(read(dir, ENTRY), text);
+  assert.deepEqual(stateOf(dir).never_ask, ['status-line']);
+});
+
+test('offers --keep on an edited rule file keeps the edit, stores the mark and says so', () => {
+  const dir = setup();
+  fs.appendFileSync(path.join(dir, ENTRY), 'my own line\n');
+  const j = ok(cli(dir, ['offers', '--never', 'status-line', '--keep', ENTRY]));
+  assert.deepEqual(stateOf(dir).never_ask, ['status-line']);
+  assert.match(read(dir, ENTRY), /my own line/);
+  assert.match(read(dir, ENTRY), ASK('status-line'));
+  assert.ok(j.result.held.includes(ENTRY));
+});

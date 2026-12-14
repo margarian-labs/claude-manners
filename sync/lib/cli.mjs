@@ -405,10 +405,11 @@ export function applyDropped(b, item, runDir, answers, res) {
   removeFiles(b, item.drop.ops, runDir, answers, res);
 }
 
-export function execute(b, head, items, x, { kind = 'apply', answers = {} } = {}) {
+export function execute(b, head, items, x, { kind = 'apply', answers = {}, onRun } = {}) {
   const { state, cfg } = b;
   state.values = x.values;
   const run = newRun(state, kind, state.repo.commit, head, cfg);
+  onRun?.(state);
   save(state, cfg);
   const runDir = runDirOf(run, cfg);
   const res = newRes(run);

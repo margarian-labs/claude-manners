@@ -36,8 +36,7 @@ export function cmdOffers(b) {
   const open = item.questions.filter((q) => !x.keep.includes(q.dest) && !x.overwrite.includes(q.dest));
   if (open.length) return ask(open, lines);
   crashGuard(b);
-  const { run, res } = execute(b, head, [item], x, { kind: 'offers' });
-  b.state.never_ask = after;
+  const { run, res } = execute(b, head, [item], x, { kind: 'offers', onRun: (state) => { state.never_ask = after; } });
   finalize(b, head, run, { setCommit: false });
   const kept = res.held?.includes(ENTRY_POINT) ? [`${ENTRY_POINT} has your own edit and was kept, so its index shows the marks after you let it be replaced.`] : [];
   return ok({ ...data, mode: 'applied', files: item.files, entry: entryStatus(b.cfg, b.state), run: run.id, result: res }, [...lines.filter((l) => !kept.length || !l.startsWith('The index')), ...kept, ...resLines(res)]);

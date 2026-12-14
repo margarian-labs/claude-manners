@@ -547,13 +547,14 @@ export function cmdUpdate(b) {
   const offered = new Set(b.state.seen_recommended);
   if (!offered.size && b.state.seen.length) for (const id of recommendedAtInstall(b)) offered.add(id);
   const open = (id) => !isIn(b, id) && !set.unmet(id).length && !skipped.some((s) => s.part === id);
-  const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && open(id));
-  const newParts = sorted(cat).filter((id) => open(id) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
   const never = new Set(b.state.never_ask);
+  const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && !never.has(id) && open(id));
+  const newParts = sorted(cat).filter((id) => open(id) && !never.has(id) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
   const newIds = new Set(newParts.map((p) => p.id));
+  const parentIn = (e) => e.parent === null || isIn(b, e.parent) || fresh.has(e.parent);
   const withAsk = (row) => ({ ...row, ask_separately: askSeparately(qs, cat.get(row.id)) });
   for (const p of newParts) p.ask_separately = askSeparately(qs, cat.get(p.id));
-  const notAdded = sorted(cat).filter((id) => open(id) && seen.has(id) && !never.has(id) && !newIds.has(id) && !fresh.has(id) && cat.get(id).level !== 'core').map((id) => withAsk(partRow(b, cat.get(id), set.unmet, pitches)));
+  const notAdded = sorted(cat).filter((id) => open(id) && seen.has(id) && !never.has(id) && !newIds.has(id) && !fresh.has(id) && cat.get(id).level !== 'core' && parentIn(cat.get(id))).map((id) => withAsk(partRow(b, cat.get(id), set.unmet, pitches)));
   const listOf = (rows) => recommendedFirst(rows.map((r) => ({ ...r, recommended: r.level === 'recommended' || !!r.now_recommended }))).map((r) => offerLine(cat.get(r.id), pitches, r.recommended));
   const addLine = (id) => `- ${cat.get(id).title}: ${pitches[id]?.trim?.() || cat.get(id).card.what}`;
   const idle = items.every((it) => it.noop) && b.state.repo.commit === head && !fresh.size && !legacy && !(compact && (compactAnswer || dry));

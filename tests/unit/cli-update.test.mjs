@@ -16,6 +16,7 @@ let c3;
 let c4;
 let c5;
 let c6;
+let c7;
 let n = 0;
 
 const ok = (r) => {
@@ -103,6 +104,8 @@ before(() => {
   env.putPart(entryV2('skill-ui-craft', { condition: 'Only when the person works on web pages' }));
   env.putPart(entryV2('inbound-sessions'));
   c6 = env.release('sixth', 'v2026.12.09.6');
+  env.putPart(entryV2('bypass-mode', { parent: 'away-mode' }));
+  c7 = env.release('seventh', 'v2026.12.09.7');
   clone = env.user;
   env.cloneAt(c1);
 });
@@ -515,4 +518,29 @@ test('update --parts X clears X from never_ask and the rule file shows the other
   const text = read(dir, ENTRY);
   assert.match(text, /Part away-mode: .*\(installed\)/);
   assert.match(text, /Part status-line: .*\(not installed, never suggest; add it with: sync my setup, add status-line\)/);
+});
+
+test('a part marked never is not offered again, neither as new nor as now recommended', () => {
+  const dir = setup();
+  patchState(dir, (st) => { st.never_ask = ['away-mode']; });
+  to(c2);
+  const plan = ok(cli(dir, ['update', '--plan']));
+  assert.deepEqual(plan.new_parts, []);
+  assert.deepEqual(plan.new_list, []);
+  const d2 = setupAt(c4);
+  patchState(d2, (st) => { st.never_ask = ['status-line']; });
+  to(c5);
+  const p5 = ok(cli(d2, ['update', '--plan']));
+  assert.deepEqual(p5.new_parts, []);
+  assert.equal(p5.not_added.some((p) => p.id === 'status-line'), false);
+});
+
+test('not_added hides a part whose parent is neither installed nor being added', () => {
+  const dir = setupAt(c6);
+  to(c7);
+  const plan = ok(cli(dir, ['update', '--plan']));
+  assert.ok(plan.not_added.some((p) => p.id === 'away-mode'));
+  assert.equal(plan.not_added.some((p) => p.id === 'bypass-mode'), false);
+  const withParent = ok(cli(dir, ['update', '--plan', '--parts', 'away-mode']));
+  assert.ok(withParent.not_added.some((p) => p.id === 'bypass-mode'));
 });
