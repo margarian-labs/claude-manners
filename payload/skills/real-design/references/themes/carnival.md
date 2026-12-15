@@ -9,6 +9,7 @@ posture: full-palette
 keywords: record label, podcast, comedy, indie, zine, poster, illustrator, games, hot sauce, merch, streetwear, cassette, vinyl, live show, festival, loud, maximalist, scrappy
 material: tinted paper, deep warm ink, Big Shoulders Display 800 capitals set poster-large over Golos Text, 2px rules, a hard 4px ink shadow, two accents that compete as whole fields
 photo: natural vib=20 con=10
+deal: by-request
 pictured: Label and Ledger, Stage hero
 ---
 

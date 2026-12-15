@@ -9,6 +9,7 @@ posture: restrained
 keywords: newspaper, broadsheet, journalism, publication, magazine, newsletter, local news, op-ed, opinion, essay, longform, column, reportage, press, gazette, review, dispatch, literary
 material: pale newsprint stock, warm black ink, Zilla Slab heads over a Spectral body with Libre Franklin agate for listed figures, justified columns under hairline column rules, a double rule, one dried-brick signal
 photo: mono
+deal: by-request
 pictured: Broadsheet Front, Stage hero
 ---
 

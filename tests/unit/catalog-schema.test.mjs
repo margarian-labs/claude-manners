@@ -310,20 +310,20 @@ test('validateCatalog needs, value types and question files', () => {
 });
 
 test('missingParts lists the ids that are not in the catalog', () => {
-  assert.equal(missingParts(new Map()).length, 42);
+  assert.equal(missingParts(new Map()).length, 43);
   const some = new Map(['core', 'sync-engine', 'tidy'].map((id) => [id, entryV2(id)]));
   const miss = missingParts(some);
-  assert.equal(miss.length, 39);
+  assert.equal(miss.length, 40);
   assert.ok(!miss.includes('tidy') && miss.includes('memohopper'));
   assert.deepEqual(miss, [...miss].sort());
   assert.deepEqual(missingParts(new Map([...PART_IDS].map((id) => [id, entryV2(id)]))), []);
 });
 
 test('part id tables', () => {
-  assert.equal(PART_IDS.size, 42);
+  assert.equal(PART_IDS.size, 43);
   assert.equal(QUESTION_IDS.length, 13);
   assert.equal(new Set(QUESTION_IDS).size, 13);
-  assert.equal(Object.values(PART_QUESTIONS).flat().length, 42);
+  assert.equal(Object.values(PART_QUESTIONS).flat().length, 43);
   assert.deepEqual(Object.keys(PART_QUESTIONS).sort(), [...QUESTION_IDS, 'core', 'outside'].sort());
   assert.deepEqual(PART_QUESTIONS.core, ['core', 'sync-engine', 'compact-window']);
   assert.deepEqual(PART_QUESTIONS['terminal-look'].slice(0, 2), ['status-line', 'jq']);

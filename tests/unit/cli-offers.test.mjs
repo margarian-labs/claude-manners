@@ -189,3 +189,24 @@ test('offers --keep on an edited rule file keeps the edit, stores the mark and s
   assert.match(read(dir, ENTRY), ASK('status-line'));
   assert.ok(j.result.held.includes(ENTRY));
 });
+
+test('offers --never accepts a part that is new in the clone and not yet installed', () => {
+  const e2 = createEnv();
+  try {
+    e2.putPart(entryV2('core', { always_on: 'payload/core/core.md', files: [] }), { 'payload/core/core.md': 'Core rule line.\n' });
+    const r1 = e2.release('base', 'v2026.12.15.1');
+    e2.putPart(entryV2('skill-research'));
+    const r2 = e2.release('research added', 'v2026.12.15.2');
+    e2.cloneAt(r1);
+    const dir = path.join(e2.root, 'cfg-new');
+    fs.mkdirSync(dir, { recursive: true });
+    const run = (args) => runCli(e2, [...args, '--repo', e2.user, '--no-fetch'], { dir });
+    ok(run(['install', '--choice', 'core-only']));
+    e2.cloneAt(r2);
+    assert.equal(ok(run(['offers', '--never', 'skill-research'])).ok, true);
+    assert.deepEqual(e2.stateOf(dir).never_ask, ['skill-research']);
+    assert.match(bad(run(['offers', '--never', 'nope'])), /unknown part\(s\): nope/);
+  } finally {
+    e2.cleanup();
+  }
+});

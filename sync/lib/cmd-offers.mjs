@@ -1,7 +1,8 @@
 import { ENTRY_POINT } from './layout.mjs';
 import { entryStatus } from './entry.mjs';
 import { entryItem } from './cmd-remove.mjs';
-import { ask, baseX, crashGuard, execute, finalize, has, list, ok, resLines } from './cli.mjs';
+import { ask, baseX, crashGuard, execute, finalize, has, list, loadCat, ok, resLines } from './cli.mjs';
+import { headCommit } from './repo.mjs';
 
 const sortedUniq = (ids) => [...new Set(ids)].sort();
 const titles = (cat, ids) => ids.map((id) => cat.get(id)?.title ?? id).join(', ');
@@ -14,11 +15,19 @@ export function cmdOffers(b) {
   const before = sortedUniq(b.state.never_ask);
   const x = baseX(b);
   const { cat } = entryItem(b, x);
-  const unknown = ids.filter((id) => !cat.has(id) && !(has(a, 'ask-again') && before.includes(id)));
+  const newest = (() => {
+    try {
+      return b.repo ? loadCat(b, headCommit(b.repo)).cat : new Map();
+    } catch {
+      return new Map();
+    }
+  })();
+  const known = new Map([...newest, ...cat]);
+  const unknown = ids.filter((id) => !known.has(id) && !(has(a, 'ask-again') && before.includes(id)));
   if (unknown.length) throw new Error(`unknown part(s): ${unknown.join(', ')}`);
   let after;
   if (has(a, 'never')) {
-    const bad = ids.filter((id) => b.state.parts[id]?.installed === true || cat.get(id).level === 'core');
+    const bad = ids.filter((id) => b.state.parts[id]?.installed === true || known.get(id).level === 'core');
     if (bad.length) throw new Error(`cannot mark installed or core part(s) as never suggest: ${bad.join(', ')}`);
     after = sortedUniq([...before, ...ids]);
   } else after = ids.length ? before.filter((id) => !ids.includes(id)) : [];
@@ -28,8 +37,8 @@ export function cmdOffers(b) {
   const marked = after.filter((id) => !before.includes(id));
   const cleared = before.filter((id) => !after.includes(id));
   const lines = [
-    ...(marked.length ? [`Never suggest: ${titles(cat, marked)}.`] : []),
-    ...(cleared.length ? [`Ask about again: ${titles(cat, cleared)}.`] : []),
+    ...(marked.length ? [`Never suggest: ${titles(known, marked)}.`] : []),
+    ...(cleared.length ? [`Ask about again: ${titles(known, cleared)}.`] : []),
     `The index in ${ENTRY_POINT} is updated.`,
   ];
   if (has(a, 'plan')) return ok({ ...data, mode: 'plan', files: item.files }, lines);

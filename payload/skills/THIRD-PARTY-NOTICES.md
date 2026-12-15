@@ -36,7 +36,7 @@ SOFTWARE.
 
 Used in: real-design (renamed, modified)
 
-Changes: renamed to real-design (skill name, command, project folder, CSS stamp prefix, environment variables, page global); removed the image generator script, its comp reference and image fixtures, the installer, the hook installer and the edit-time lint hook scripts, and the lines that pointed at them; removed the "Powered by Together AI" line; description replaced with a short trigger line; design lessons added in our own words.
+Changes: renamed to real-design (skill name, command, project folder, CSS stamp prefix, environment variables, page global); removed the image generator script, its comp reference and image fixtures, the installer, the hook installer and the edit-time lint hook scripts, and the lines that pointed at them; removed the "Powered by Together AI" line; description replaced with a short trigger line; design lessons added in our own words. The automatic deal skips the themes Halftone, Carnival, Cobalt and Newsprint (a "deal: by-request" header line); they are used only when asked for by name.
 
 ```
 MIT License

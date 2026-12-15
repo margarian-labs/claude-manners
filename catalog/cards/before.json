@@ -33,6 +33,7 @@
   "skill-systematic-debugging": "Claude may try fixes before finding the cause.",
   "skill-test-driven-development": "Code first, tests after or not at all.",
   "skill-ui-craft": "Screens can look generic and AI-made.",
+  "skill-ui-craft-full": "Claude uses only the general design rules for every kind of screen.",
   "skill-video-analysis": "Claude cannot watch a video file or link.",
   "status-line": "No context size or usage limits on screen.",
   "style-no-dashes": "Claude often writes em and en dashes.",

@@ -45,6 +45,7 @@ function parseHeader(src, file) {
   }
   const need = ['name', 'slug', 'genre', 'paper', 'display', 'accent', 'posture', 'keywords', 'material'];
   for (const k of need) if (!h[k]) throw new Error(`${file}: header is missing "${k}"`);
+  if (h.deal !== undefined && h.deal !== 'by-request') throw new Error(`${file}: deal must be by-request`);
   const [pband, pL, phue] = h.paper.split(/\s+/);
   const [dclass, ...dface] = h.display.split(/\s+/);
   const [aband, ahue] = h.accent.split(/\s+/);
@@ -57,6 +58,7 @@ function parseHeader(src, file) {
     material: h.material, file: `references/themes/${basename(file)}`,
     ...(h.photo ? { photo: h.photo } : {}),
     ...(h.pictured ? { pictured: h.pictured } : {}),
+    ...(h.deal ? { byRequest: true } : {}),
     ...(existsSync(join(THEMES, basename(file).replace(/\.md$/, '.jpg'))) ? { picture: `references/themes/${basename(file).replace(/\.md$/, '.jpg')}` } : {}),
   };
 }
@@ -242,7 +244,7 @@ function deal() {
     let fit = 0; const hits = [];
     for (const k of t.keywords) { const kw = k.toLowerCase().split(/\s+/).map(stem); if (kw.every((w) => bw.has(w))) { const d = df.get(k.toLowerCase()); fit += d <= 2 ? 3 : d <= 4 ? 2 : 1; hits.push(k); } }
     if (t.genre === genre) fit += 2; else fit -= 1;
-    const blocked = recentNames.has(t.name.toLowerCase()) || (lastAxes && lastAxes === triple(t));
+    const blocked = t.byRequest || recentNames.has(t.name.toLowerCase()) || (lastAxes && lastAxes === triple(t));
     const sibling = occupiedAxes.has(triple(t));
     if (sibling && !blocked) fit -= 1;
     return { t, fit, hits, blocked, sibling, r: rand() };

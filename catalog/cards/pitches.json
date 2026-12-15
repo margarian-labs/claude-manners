@@ -33,6 +33,7 @@
   "skill-systematic-debugging": "Finds a bug's cause before trying any fix.",
   "skill-test-driven-development": "A failing test first, then the code.",
   "skill-ui-craft": "Screens that don't look AI-generated.",
+  "skill-ui-craft-full": "Guides for phones, sites, dashboards and a final design check.",
   "skill-video-analysis": "Claude tells you what happens in a video.",
   "status-line": "Context size and usage limits under every prompt.",
   "style-no-dashes": "No long dashes that give away AI text.",

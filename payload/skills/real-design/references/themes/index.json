@@ -368,6 +368,7 @@
    "file": "references/themes/carnival.md",
    "photo": "natural vib=20 con=10",
    "pictured": "Label and Ledger, Stage hero",
+   "byRequest": true,
    "picture": "references/themes/carnival.jpg"
   },
   {
@@ -413,6 +414,7 @@
    "file": "references/themes/cobalt.md",
    "photo": "duotone graphite paper",
    "pictured": "Feature Ledger, Field hero",
+   "byRequest": true,
    "picture": "references/themes/cobalt.jpg"
   },
   {
@@ -927,6 +929,7 @@
    "file": "references/themes/halftone.md",
    "photo": "natural vib=25 sat=10 con=6",
    "pictured": "Back of the Can, Settled hero",
+   "byRequest": true,
    "picture": "references/themes/halftone.jpg"
   },
   {
@@ -1335,6 +1338,7 @@
    "file": "references/themes/newsprint.md",
    "photo": "mono",
    "pictured": "Broadsheet Front, Stage hero",
+   "byRequest": true,
    "picture": "references/themes/newsprint.jpg"
   },
   {
