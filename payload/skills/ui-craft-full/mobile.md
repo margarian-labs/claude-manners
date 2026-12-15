@@ -24,12 +24,12 @@ Use for phones and tablets, in the browser or native. The app's own design syste
 - Haptics: once, for success, an error or a snap, always together with something visible. Never on scroll.
 
 ## Layout
-- One column, 16px side padding (12px under 360px). One main thing per screen, the rest one tap away. What is already theirs (next booking, open order) sits on top with its action.
+- One column, 16px side padding (12px under 360px). One main thing per screen, the rest one tap away. What is already theirs (next booking, open order) sits on top with its action, and its key fact ("Friday 17:00") is the largest text after the title.
 - Tab bar: 2-5 places, icon and label, never actions, only on top-level screens. One way of navigating per app.
 - A week, a few tabs or filters fit the width completely: seven days are seven equal columns, with a mark on the days that hold something of theirs. Scroll sideways only through long sets, with the next item clearly cut.
 - Filters, sort and extra options open in a bottom sheet. A sheet closes by swipe, button and back.
 - Settings are grouped lists, not stacks of cards.
-- Choices say their state in words ("Free", "Taken", "Yours") under clear column names. Times and ranges stay on one line.
+- Choices say their state in words ("Taken", "Yours") under clear column names; one that can be tapped at once says the action ("Book"). A day strip can show how much is free per day. Times and ranges stay on one line.
 - Tables become a list of rows with the 2-3 values people compare, or scroll inside their box with the first column fixed.
 - In landscape, rearrange (two columns, wider side padding) instead of stretching. Layout follows the width, not the device model. What matters on the desktop also works here.
 - On Android one floating button per screen at most, for the main action only.

@@ -98,7 +98,8 @@ These come before taste.
 - No decorative tags ("New", "Beta", a category over a card). A small chip is fine when it shows a state the user acts on.
 - Callouts, quotes and cards: a tint, space or a full outline, never a coloured bar on one side.
 - The active nav item has full contrast and a thin marker; the others are dimmed but readable.
-- Forms: a visible label above every field; the error sits under its field and says what to type; a failed submit keeps what was typed.
+- `[hidden] { display: none !important; }` belongs in the base styles: a class with `display: flex` shows a hidden button again.
+- Forms: a visible label above every field, help text under it; the error sits under its field and says what to type; a failed submit keeps what was typed.
 - A logo is the real file, or the product name in plain type.
 
 ## 9. Data
@@ -122,7 +123,7 @@ These come before taste.
 - Titles name the thing, without a greeting. No exclamation marks anywhere, no full stop after titles, labels and buttons. Cut hype: seamless, powerful, robust, unlock, supercharge, AI-powered.
 - Buttons are a verb plus the thing ("Export CSV"), never "Learn more", "Click here" or "Submit". An action keeps its name through the flow (Publish, then "Published").
 - Errors say what went wrong and how to fix it, without codes, blame, apologies or jokes. Empty states say what will be here and offer the first step.
-- One word for one thing everywhere. Say each thing once. No notes to yourself on the screen: no colour names, "(accent)", "(calculated)" or "(sample)" behind a label.
+- One word for one thing everywhere. Say each thing once, inside one row too ("98% full", not "Full, 98% full"). No notes to yourself on the screen: no colour names, "(accent)", "(calculated)" or "(sample)" behind a label.
 - Name things by what users understand, not by how the system works inside.
 <!-- if part:skill-plain-writing -->
 - For longer copy follow the `plain-writing` skill.

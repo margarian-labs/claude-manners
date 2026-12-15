@@ -1,4 +1,14 @@
 {
+  "v2026.12.15.2": {
+    "skill-ui-craft": {
+      "before": "Rows could repeat words, and hidden buttons could show.",
+      "after": "Each fact once per row; hidden parts stay hidden."
+    },
+    "skill-ui-craft-full": {
+      "before": "The forms guide had rules only.",
+      "after": "The forms guide starts with ready styles for aligned fields."
+    }
+  },
   "v2026.12.15.1": {
     "skill-ui-craft": {
       "before": "Screens follow general design rules, with no check of what fits.",

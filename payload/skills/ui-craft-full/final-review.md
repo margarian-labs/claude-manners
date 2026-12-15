@@ -9,6 +9,7 @@ Open it in a browser if you have one, else read the code as if you did. At 320, 
 - Force every state: empty, loading, error, one item, very many items, a very long name, no permission. In what you built, a missing state is a bug, not polish; in a screen you were only asked to review, it goes in the report.
 - Every button and link you built does something. What is only simulated says so in your report.
 - Compare every fact, name, date and promise on the screen with the brief: cut what nobody gave you.
+- Look for parts that should be hidden at the start (a remove button without a file, an empty message box) and for cut labels at 375px.
 - Compare things of one kind with each other: the gap under every group heading, label against grid line, the height of fields in a row. One that differs is a bug. Without a browser, work these out from the CSS, above all where you used `transform`, absolute positions, `fieldset` or automatic grid columns.
 - Text reaches 4.5:1, large text, icons and field edges 3:1, in each theme you ship.
 - With reduced motion on, nothing moves and nothing stays hidden.
