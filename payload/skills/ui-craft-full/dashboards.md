@@ -31,7 +31,7 @@ Use for dashboards, admin screens, tables and charts. `SKILL.md` section 9 has t
 - Text left, numbers right, headers aligned with their column. Only horizontal lines. Header and first column stay while scrolling.
 - The columns people compare come first; the rest in a detail panel or a column picker.
 - Sort, filter and search keep their state when people come back. The sorted column shows it.
-- Row actions: one or two visible, more in a menu. The same action in every row is a calm outline button, not six filled ones. When there is a detail, the name in the row is a real link to it and the rest of the row may open it too.
+- Row actions: one or two visible, more in a menu. The same action in every row is a calm outline button, not six filled ones. On a phone it stays beside the row's text with a short label ("Assign"), not full width under it. When there is a detail, the name in the row is a real link to it and the rest of the row may open it too.
 - Several rows selected: a bar with the count and the actions. Same action for many rows at once.
 - Long text is cut with an ellipsis and shown in full in the detail. Ids can be copied.
 - From about 1,000 rows use pages or a virtual list, and say how many there are.

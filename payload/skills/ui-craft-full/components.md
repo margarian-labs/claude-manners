@@ -15,7 +15,7 @@ legend { padding: 0; margin-bottom: 16px; }
 .choices { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 144px), 1fr)); }
 ```
 In a `.field` the order is always label, input, help or error. Space comes from `gap`, never from margins that a last child takes away. Make the choice columns wide enough for the longest label with its box and padding.
-- From about eight fields on a wide screen, put a short intro (what it is for, what to have ready) beside the form, where it stays in view, instead of one narrow column on an empty page.
+- From about eight fields on a wide screen, put a short intro (what it is for, what to have ready) beside the form, where it stays in view, instead of one narrow column on an empty page. On a phone that intro is two lines at most, so the first field shows at once.
 - Offer every real choice: all seven days, unless the brief leaves some out.
 - Ask only for what is needed now; the rest later or never. One column, short pairs (email and phone, amount and unit) side by side on wide screens, related fields together, long forms in named steps with a way back.
 - Required or optional is written in words. Format help stands under the field from the start, not only in the placeholder, and only where people get it wrong.
