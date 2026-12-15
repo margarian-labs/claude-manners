@@ -9,19 +9,20 @@ Open it in a browser if you have one, else read the code as if you did. At 320, 
 - Force every state: empty, loading, error, one item, very many items, a very long name, no permission. In what you built, a missing state is a bug, not polish; in a screen you were only asked to review, it goes in the report.
 - Every button and link you built does something. What is only simulated says so in your report.
 - Compare every fact, name, date and promise on the screen with the brief: cut what nobody gave you.
+- Compare things of one kind with each other: the gap under every group heading, label against grid line, the height of fields in a row. One that differs is a bug. Without a browser, work these out from the CSS, above all where you used `transform`, absolute positions, `fieldset` or automatic grid columns.
 - Text reaches 4.5:1, large text, icons and field edges 3:1, in each theme you ship.
 - With reduced motion on, nothing moves and nothing stays hidden.
 
 ## 2. Let the script look
 <!-- if part:skill-real-design -->
 For plain HTML and CSS (it cannot read SCSS, so skip this step there):
-`node <skills>/real-design/scripts/sloplint.mjs <file or folder> --scope app --json` (`--scope page` for a website; `<skills>` is the folder that holds this skill, usually `~/.claude/skills`). Always pass `--json`: without it the script can write a report folder into the project.
+`node <skills>/real-design/scripts/sloplint.mjs <file or folder> --scope app --json` (`--scope page` for a website; `<skills>` is the folder that holds this skill, usually `~/.claude/skills`). It needs Node.
 - Ignore on a page not built with Real Design: 20, 42 and 44 (they ask for its stamp), 7a, 7b, 24a and 48 (pure white or black and values outside its token block), 70 when the sending is simulated on purpose. Never add a Real Design stamp to silence it.
 - `tier: floor` is broken use or a clear tell: open the place, decide, fix. Most common: 34 sideways scroll, 26a focus ring, 40 and 41 contrast, 27 reduced motion, 49a wrapping button.
 - `reflex` and `finish` are suggestions: fix what the project's own system does not settle otherwise.
 - Fix one finding, run again, go on. Stop when no floor finding is left that you cannot explain in one sentence.
 <!-- endif -->
-Also search the code yourself for: `transition: all`, `outline: none`, `100vw`, `100vh`, `href="#"`, a placeholder used as the only label, emoji used as icons, text under 11px.
+Also search the code yourself for: `transition: all`, `outline: none`, `100vw`, `100vh`, `href="#"`, a placeholder used as the only label, emoji used as icons, text under 12px.
 
 ## 3. Look at it like an art director
 A page with no faults can still look like a template. Take a screenshot, or picture the rendered page, and answer in one line each:

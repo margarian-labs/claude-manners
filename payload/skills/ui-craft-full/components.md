@@ -6,8 +6,10 @@ Use when you build or fix forms, dialogs, navigation, loading, messages, or an i
 - Ask only for what is needed now; the rest later or never. One column, short pairs (email and phone, amount and unit) side by side on wide screens, related fields together, long forms in named steps with a way back.
 - Required or optional is written in words. Format help stands under the field from the start, not only in the placeholder, and only where people get it wrong.
 - Check a field when the person leaves it, then live while they fix it. Never on the first letter.
-- After a failed submit: focus the first wrong field, say how many there are, keep every value. Let people press the button and tell them what is missing; a button that is dead without a reason helps nobody.
-- While sending: the button shows it and cannot be pressed twice. After: say what happened and what comes next.
+- A `legend` sits on the border of its `fieldset`: take the border and padding off the fieldset, so every group heading has the same gap below it.
+- Check only what must be right. An address without a house number or a short name is valid.
+- After a failed submit: say how many fields are wrong, link to each, focus the first, keep every value. Let people press the button and tell them what is missing; a button that is dead without a reason helps nobody.
+- While sending: the button shows it and cannot be pressed twice. After: say what happened, show what was sent, and what comes next if you know it.
 - The right `type`, `inputmode` and `autocomplete`. Pasting always works. Passwords can be shown.
 - Input and button beside it have the same height. The border keeps its width in every state. The error takes the place of the hint; do not reserve an empty line under every field, it makes the form long.
 
@@ -19,7 +21,7 @@ Use when you build or fix forms, dialogs, navigation, loading, messages, or an i
 
 ## Navigation
 - Every screen answers: where am I, what can I do, how do I get out. Each has its own address; back returns to the same place, scroll and filters included.
-- Names say what is inside ("Invoices"), no umbrella words ("Resources"). Icons in the main navigation have labels.
+- Names say what is inside ("Invoices"), no umbrella words ("Resources"). Filter tabs carry their count when it helps to choose. Icons in the main navigation have labels.
 - One pattern per level. The same place on every page. Breadcrumbs from three levels on.
 - Something the person may not use: say why, or leave it out completely.
 
@@ -32,8 +34,8 @@ Use when you build or fix forms, dialogs, navigation, loading, messages, or an i
 ## Screen readers and keyboard
 - Real elements first: `button`, `a`, `nav`, `main`, `label`, headings in order. ARIA only for what HTML cannot say.
 - Icon-only buttons have a name. Pictures have alt text; decoration is hidden from screen readers.
-- Errors and results are announced politely, without moving the focus. A count after typing is announced after a short pause.
-- No keyboard traps. Hover content also opens on focus and tap.
+- Errors while typing and results are announced politely without moving the focus; only a failed submit moves it, to the first wrong field. A count after typing is announced after a short pause.
+- No keyboard traps. Hover content also opens on focus and tap. When a button disappears after use, move the focus to the result beside it.
 
 ## First use
 - Let people try before a tour. A tour can be skipped, left and never comes back by itself. Teach inside the real task.
@@ -52,3 +54,7 @@ Use when you build or fix forms, dialogs, navigation, loading, messages, or an i
 - Pictures at the size shown, modern formats, lazy below the first screen. Only the fonts the first screen needs, with a fallback of similar width.
 - Long lists: pages or a virtual list. Typing and scrolling never wait for heavy work.
 - A layer scale (10, 20, 30, 50) instead of `z-index: 9999`.
+
+## Small layout faults
+- A row highlight sticks out past the text, so text never jumps when a row becomes active.
+- A wrapped grid leaves no single item alone on the last row: change the column count.

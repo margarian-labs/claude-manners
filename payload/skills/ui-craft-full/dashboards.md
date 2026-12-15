@@ -9,14 +9,16 @@ Use for dashboards, admin screens, tables and charts. `SKILL.md` section 9 has t
 - Show the period, the time of the last update and the filter that is on. Filters sit above what they change, keep their state in the URL and are cleared in one click.
 
 ## Figures
-- 3-5 stat cards at most, only those somebody acts on; on a phone two per row or one compact strip, not a long stack. Same height, titles on one line, figures on one baseline.
+- 3-5 stat cards at most, only those somebody acts on, the count of today's work first and in the accent; on a phone two per row or one compact strip, not a long stack. Same height, titles on one line, figures on one baseline.
 - A change needs its reference, its direction and whether that is good: fewer complaints is good news, so colour by meaning, not by the arrow.
 - A figure without context gets a goal, a limit or last period beside it.
-- Short big numbers (12.4k) with the exact one in the tooltip. Units always. The user's own number and date format.
+- Short big numbers (12.4k), with the exact one in the table or detail too, not only in the tooltip. Units always. The user's own number and date format.
 - No data is "No data yet", never 0. An estimate is marked.
 
 ## Charts
-- The title names the measure with its unit and period, or a finding the data proves by itself. Without dates number the points; do not guess weekdays. Label lines directly; a legend only from four series up.
+- The title names the measure with its unit and period, or a finding the data proves by itself. Without dates, number the points; do not guess weekdays. Label lines directly; a legend only from four series up.
+- Each axis label is centred on its own grid line, and 0 sits on the base line: check this after any `transform` or absolute position.
+- One sentence under the chart says what it shows, worked out from the data.
 - Bars start at 0. One y axis, never two. 3-5 thin solid horizontal grid lines, no frame, no 3D, no shadows.
 - Time runs left to right with no hidden gaps. On a phone label every second or third point; a label never wraps, breaks or turns.
 - More than five parts: bars sorted by size. Never a pie to compare values, never a row of gauges, never a chart with one bar.
@@ -28,14 +30,14 @@ Use for dashboards, admin screens, tables and charts. `SKILL.md` section 9 has t
 - Text left, numbers right, headers aligned with their column. Only horizontal lines. Header and first column stay while scrolling.
 - The columns people compare come first; the rest in a detail panel or a column picker.
 - Sort, filter and search keep their state when people come back. The sorted column shows it.
-- Row actions: one or two visible, more in a menu. The whole row opens the detail when there is one.
+- Row actions: one or two visible, more in a menu. When there is a detail, the name in the row is a real link to it and the rest of the row may open it too.
 - Several rows selected: a bar with the count and the actions. Same action for many rows at once.
 - Long text is cut with an ellipsis and shown in full in the detail. Ids can be copied.
 - From about 1,000 rows use pages or a virtual list, and say how many there are.
-- Status: a word plus a quiet colour. Most rows are normal, so normal has no colour.
+- Status: a word plus a muted colour. Most rows are normal, so normal has no colour.
 
 ## Working screens
-- Dense but ordered: rows 32-40px, 12-14px text, one padding everywhere. Let the user choose a roomier view.
+- Dense but ordered: rows 28-40px, 12-14px text, one padding everywhere. Let the user choose a roomier view.
 - Sidebar when there are more than about seven places; under that, tabs or a top bar.
 - Detail opens beside the list, so the list keeps its place.
 - Data arrives in parts: each block has its own skeleton, error and retry. One failed block does not take down the page.

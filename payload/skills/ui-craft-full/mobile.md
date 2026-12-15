@@ -25,9 +25,10 @@ Use for phones and tablets, in the browser or native. The app's own design syste
 ## Layout
 - One column, 16px side padding (12px under 360px). One main thing per screen, the rest one tap away. What is already theirs (next booking, open order) sits on top with its action.
 - Tab bar: 2-5 places, icon and label, never actions, only on top-level screens. One way of navigating per app.
-- A week, a few tabs or filters fit the width completely: seven days are seven equal columns. Scroll sideways only through long sets, with the next item clearly cut.
+- A week, a few tabs or filters fit the width completely: seven days are seven equal columns, with a mark on the days that hold something of theirs. Scroll sideways only through long sets, with the next item clearly cut.
 - Filters, sort and extra options open in a bottom sheet. A sheet closes by swipe, button and back.
 - Settings are grouped lists, not stacks of cards.
+- Choices say their state in words ("Free", "Taken", "Yours") under clear column names. Times and ranges stay on one line.
 - Tables become a list of rows with the 2-3 values people compare, or scroll inside their box with the first column fixed.
 - Tablets get their own layout (list beside detail, a side rail instead of the bottom bar), never a stretched phone.
 - Charts: fewer ticks, upright labels, the key value written out.

@@ -20,7 +20,7 @@ Use when you add or fix animation, transitions or gestures. `SKILL.md` section 1
 | Menu, tooltip, popover | 160-220ms | from its trigger, scale 0.95 to 1 |
 | Dialog | 200-250ms | stays centred, scale 0.96 to 1 |
 | Sheet, drawer | 250-400ms | leaves the way it came |
-| Page entrance on a website | 400-600ms | once |
+| Page entrance on a website | 300-500ms | once |
 
 - Ease-out for coming and going; `ease-in-out` only for something that moves from A to B on screen; linear only for progress and spinners.
 - Start from scale 0.9-0.97 plus opacity, never from 0. Move 8-16px, not 40.
@@ -35,6 +35,7 @@ Use when you add or fix animation, transitions or gestures. `SKILL.md` section 1
 - **Reveal with a mask or wipe:** one entrance on a website, never in apps or dashboards.
 - **Tabs:** slide the marker; move text colour with a clip so that nothing flickers.
 - **Numbers:** let digits roll only when the change itself is the news.
+- **Overlapping things** (an avatar stack) fade as one group, not one by one.
 - **Theme change:** an even, short fade of colours.
 
 ## Dragging
@@ -45,11 +46,11 @@ Use when you add or fix animation, transitions or gestures. `SKILL.md` section 1
 
 ## Smooth
 - Aim for 60 frames per second on a mid-range phone; under 24 it looks broken: remove the effect.
-- Only `transform`, `opacity`, colours, and small `clip-path` or `filter` changes. Animated blur stays under 20px; for moving shadows fade a second layer.
+- Only `transform`, `opacity` and colours; a small `clip-path` or `filter` change on a small element is the one exception. Animated blur stays under 20px; for moving shadows fade a second layer.
 - Set per-frame values on the element itself, not on a CSS variable of a parent and not through framework state.
 - `will-change` only on the element that moves, only when you saw a problem.
 - `IntersectionObserver` instead of scroll listeners.
-- React: Motion 14.2 or later, or a full `transform` string. React Native: Reanimated on the UI thread, the native stack for screen changes.
+- React with a motion library: check that it animates `transform` outside the render loop. React Native: Reanimated on the UI thread, the native stack for screen changes.
 
 ## Reduced motion
 Under `prefers-reduced-motion: reduce` drop movement, springs, parallax and whole sequences; keep short fades and colour changes that explain a state. Nothing flashes more than three times a second. What moves by itself longer than 5 seconds has a pause button.

@@ -2,7 +2,7 @@
 
 Use for an existing website or marketing page: a new section, a fix, a polish. The site's own brand and system win.
 <!-- if part:skill-real-design -->
-For a new site or landing page suggest `real-design` first; if the user says no, use this file.
+A new site or landing page is the job of `real-design`, if the user picked it in the question of `SKILL.md` section 1. Else use this file, without asking again.
 <!-- endif -->
 
 ## Broken without these

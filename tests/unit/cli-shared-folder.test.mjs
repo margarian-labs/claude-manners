@@ -213,3 +213,49 @@ test('shared folder: a release that changes only the parent keeps the child file
   assert.equal(read(dir, A), '# A\n');
   assert.equal(read(dir, B), '# B\n');
 });
+
+test('a hand-edited guide is reported when only the full pack is removed', () => {
+  const dir = fresh();
+  env.cloneAt(c2);
+  ok(cli(dir, ['install', '--choice', 'pick', '--parts', `${PARENT},${CHILD}`]));
+  fs.appendFileSync(path.join(dir, A), 'mine by hand\n');
+  const r = cli(dir, ['uninstall', '--parts', CHILD]);
+  assert.equal(r.status, 2, `${r.text}\n${r.stderr}`);
+  assert.equal(r.json.status, 'needs-answer');
+  assert.ok(r.json.questions.some((q) => q.dest === A), r.text);
+  assert.equal(read(dir, A), '# A\nmine by hand\n');
+});
+
+test('a hand-edited guide is reported on update', () => {
+  const dir = fresh();
+  env.cloneAt(c2);
+  ok(cli(dir, ['install', '--choice', 'pick', '--parts', `${PARENT},${CHILD}`]));
+  fs.appendFileSync(path.join(dir, A), 'mine by hand\n');
+  env.putPart(entryV2(CHILD, {
+    parent: PARENT,
+    files: [
+      { src: 'payload/skills/ui-craft-full/a.md', dest: A, mode: 'managed' },
+      { src: 'payload/skills/ui-craft-full/b.md', dest: B, mode: 'managed' },
+      { src: 'payload/skills/ui-craft-full/c.md', dest: C, mode: 'managed' },
+    ],
+  }), { 'payload/skills/ui-craft-full/a.md': '# A two\n' });
+  const c5 = env.release('child a changed', 'v2026.12.15.5');
+  env.cloneAt(c5);
+  const r = cli(dir, ['update']);
+  assert.equal(r.status, 2, `${r.text}\n${r.stderr}`);
+  assert.equal(r.json.status, 'needs-answer');
+  assert.ok(r.json.questions.some((q) => q.dest === A && q.kind === 'local-edit'), r.text);
+  assert.equal(read(dir, A), '# A\nmine by hand\n');
+});
+
+test('a hand-edited SKILL.md is kept when the full pack is added', () => {
+  const dir = fresh();
+  env.cloneAt(c2);
+  ok(cli(dir, ['install', '--choice', 'pick', '--parts', PARENT]));
+  fs.appendFileSync(path.join(dir, SKILL), 'mine by hand\n');
+  const r = cli(dir, ['update', '--parts', CHILD]);
+  assert.equal(r.status, 2, `${r.text}\n${r.stderr}`);
+  assert.equal(r.json.status, 'needs-answer');
+  assert.ok(r.json.questions.some((q) => q.dest === SKILL && q.kind === 'local-edit'), r.text);
+  assert.match(read(dir, SKILL), /mine by hand\n$/);
+});
