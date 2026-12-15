@@ -20,6 +20,7 @@ let clone;
 let c1;
 let c2;
 let c3;
+let c4;
 let n = 0;
 
 const ok = (r) => {
@@ -97,6 +98,11 @@ before(() => {
   c2 = env.release('child added', 'v2026.12.15.2');
   env.putPart(childEntryTrimmed);
   c3 = env.release('child drops c', 'v2026.12.15.3');
+  env.putPart(parentEntry, {
+    'payload/skills/ui-craft/SKILL.md': 'Base two\n<!-- if part:skill-readable-pages -->\nChild block.\n<!-- endif -->\nEnd two\n',
+    'payload/skills/ui-craft/references/tokens.md': 'tokens three\n',
+  });
+  c4 = env.release('parent changed', 'v2026.12.15.4');
   env.cloneAt(c1);
   clone = env.user;
 });
@@ -187,4 +193,23 @@ test('shared folder: a person\'s own folder of that name', () => {
   assert.ok(!ids(dir).includes(PARENT));
   assert.ok(!ids(dir).includes(CHILD));
   assert.ok(env.stateOf(dir).parts.core);
+});
+
+test('shared folder: a release that changes only the parent keeps the child files', () => {
+  const dir = fresh();
+  env.cloneAt(c3);
+  ok(cli(dir, ['install', '--choice', 'pick', '--parts', `${PARENT},${CHILD}`]));
+  assert.equal(has(dir, C), false);
+  env.cloneAt(c4);
+  ok(cli(dir, ['update']));
+  assert.equal(read(dir, TOKENS), 'tokens three\n');
+  assert.equal(read(dir, SKILL), 'Base two\nChild block.\nEnd two\n');
+  assert.equal(read(dir, A), '# A\n');
+  assert.equal(read(dir, B), '# B\n');
+  assert.equal(env.stateOf(dir).files[A].part, CHILD);
+  assert.equal(env.stateOf(dir).files[SKILL].part, PARENT);
+  ok(cli(dir, ['rollback', '--last']));
+  assert.equal(read(dir, TOKENS), 'tokens two\n');
+  assert.equal(read(dir, A), '# A\n');
+  assert.equal(read(dir, B), '# B\n');
 });
