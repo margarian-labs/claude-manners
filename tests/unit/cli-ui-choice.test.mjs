@@ -219,3 +219,26 @@ test('ui choice: removing Real Design alone works with the full pack; UI craft a
   assert.match(read(dir, UI_SKILL), /Real block\./);
   assert.ok(ids(dir).includes('skill-real-design'));
 });
+
+test('ui choice: naming a design part with --parts does not ask', () => {
+  const dir = fresh();
+  to(r1);
+  ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'skill-ui-craft']));
+  to(r2);
+  ok(cli(dir, ['update', '--parts', 'skill-readable-pages']));
+  assert.ok(ids(dir).includes('skill-readable-pages'));
+  assert.ok(!ids(dir).includes('skill-ui-craft-full'));
+});
+
+test('ui choice: Minimum names the never mark it removes', () => {
+  const dir = fresh();
+  to(r1);
+  ok(cli(dir, ['install', '--choice', 'core-only']));
+  ok(cli(dir, ['offers', '--never', 'skill-ui-craft']));
+  to(r2);
+  const q = ok(cli(dir, ['update', '--plan'])).ui_question;
+  assert.match(q.options.find((o) => o.choice === 'minimum').description, /Removes your never mark/);
+  ok(cli(dir, ['update', '--ui', 'minimum']));
+  assert.ok(ids(dir).includes('skill-ui-craft'));
+  assert.ok(!env.stateOf(dir).never_ask.includes('skill-ui-craft'));
+});

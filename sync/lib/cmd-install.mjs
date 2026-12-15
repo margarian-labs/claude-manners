@@ -49,7 +49,7 @@ function uiQuestion(b, cat, pitches, unmet, read, withNever) {
   const fullParts = missing(UI_CHOICES.full);
   const marked = fullParts.filter((id) => b.state.never_ask.includes(id));
   const options = [{ choice: 'none', label: have ? 'Keep what I have' : 'No UI/UX', description: 'Nothing is added. Asked again at the next sync.', preview: preview(have ? 'Keep what I have' : 'No UI/UX', [], 'Nothing is added.'), parts: [] }];
-  if (!isIn(b, 'skill-ui-craft')) options.push({ choice: 'minimum', label: 'Minimum', description: 'Adds UI craft: the core design rules.', preview: preview('Minimum', ['skill-ui-craft'], ''), parts: ['skill-ui-craft'] });
+  if (!isIn(b, 'skill-ui-craft')) options.push({ choice: 'minimum', label: 'Minimum', description: `Adds UI craft: the core design rules.${b.state.never_ask.includes('skill-ui-craft') ? ' Removes your never mark on it.' : ''}`, preview: preview('Minimum', ['skill-ui-craft'], ''), parts: ['skill-ui-craft'] });
   options.push({ choice: 'full', label: 'Full', description: `Adds ${titles(fullParts)}.${marked.length ? ` Removes your never mark on ${titles(marked)}.` : ''}`, preview: preview('Full', fullParts, ''), parts: fullParts });
   if (withNever) {
     const rest = missing(ids);
@@ -580,7 +580,7 @@ export function cmdUpdate(b) {
   if (unknown.length) throw new Error(`unknown part(s): ${unknown.join(', ')}`);
   const set = resolve(b, cat, live.map((id) => [id, 'installed']), new Map(picked.filter((id) => !isIn(b, id)).map((id) => [id, 'picked'])));
   const uiAsk = uiQuestion(b, cat, pitches, set.unmet, (p) => readAt(b, head, p), true);
-  const uiQ = has(a, 'ui') ? null : uiAsk;
+  const uiQ = has(a, 'ui') || picked.some((id) => PART_QUESTIONS.design.includes(id)) ? null : uiAsk;
   const uiHide = new Set(uiAsk || has(a, 'ui') ? PART_QUESTIONS.design : []);
   const skipped = [...collide(b, cat, set.ids), ...kept(b, cat)];
   const fresh = new Set([...set.ids.keys()].filter((id) => !isIn(b, id) && (!only.length || only.includes(id))));
