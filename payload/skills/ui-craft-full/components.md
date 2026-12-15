@@ -1,0 +1,54 @@
+# Components in detail
+
+Use when you build or fix forms, dialogs, navigation, loading, messages, or an interface in several languages. The project's component library comes first: use its tested dialog, menu and date picker instead of writing your own.
+
+## Forms
+- Ask only for what is needed now; the rest later or never. One column, short pairs (email and phone, amount and unit) side by side on wide screens, related fields together, long forms in named steps with a way back.
+- Required or optional is written in words. Format help stands under the field from the start, not only in the placeholder, and only where people get it wrong.
+- Check a field when the person leaves it, then live while they fix it. Never on the first letter.
+- After a failed submit: focus the first wrong field, say how many there are, keep every value. Let people press the button and tell them what is missing; a button that is dead without a reason helps nobody.
+- While sending: the button shows it and cannot be pressed twice. After: say what happened and what comes next.
+- The right `type`, `inputmode` and `autocomplete`. Pasting always works. Passwords can be shown.
+- Input and button beside it have the same height. The border keeps its width in every state. The error takes the place of the hint; do not reserve an empty line under every field, it makes the form long.
+
+## Dialogs, menus, tooltips
+- First try it in place: edit in the row, open a panel, offer undo. A dialog is for a decision that cannot wait.
+- Confirm only real loss. The question names the thing and the result ("Delete 3 invoices?"), the buttons name the action ("Delete", "Keep").
+- Dim the page by 40-60%. Focus goes in, stays in and returns; Escape and the close button work; the page behind does not scroll.
+- Menus and tooltips open above everything (popover or portal), never cut off by a parent. A tooltip only adds; it never holds the only copy of something needed.
+
+## Navigation
+- Every screen answers: where am I, what can I do, how do I get out. Each has its own address; back returns to the same place, scroll and filters included.
+- Names say what is inside ("Invoices"), no umbrella words ("Resources"). Icons in the main navigation have labels.
+- One pattern per level. The same place on every page. Breadcrumbs from three levels on.
+- Something the person may not use: say why, or leave it out completely.
+
+## Loading and messages
+- Under 300ms show nothing. Then a skeleton with the size and shape of the content. Waiting inside a button shows in the button. Known length: real progress.
+- Nothing jumps: reserve space for images, messages and late content; new banners lie on top; keep the place when items load above.
+- Success shows where the person is looking (the label turns into "Saved"). A toast is for what they cannot see or can undo: 4-6 seconds, longer with a button, stops under the pointer. Errors stay until they are solved, next to their cause, with a way to try again.
+- Offline and failed parts: keep what works, keep what was typed.
+
+## Screen readers and keyboard
+- Real elements first: `button`, `a`, `nav`, `main`, `label`, headings in order. ARIA only for what HTML cannot say.
+- Icon-only buttons have a name. Pictures have alt text; decoration is hidden from screen readers.
+- Errors and results are announced politely, without moving the focus. A count after typing is announced after a short pause.
+- No keyboard traps. Hover content also opens on focus and tap.
+
+## First use
+- Let people try before a tour. A tour can be skipped, left and never comes back by itself. Teach inside the real task.
+- Sound only after the person turned it on.
+
+## AI features
+- Say what is written by AI, where the reader could mistake it. Show the answer as it is written. Let people stop, try again, edit and undo.
+
+## Other languages
+- Leave room: translations run about a third longer. No fixed widths, no text in pictures, no sentences glued from pieces; plurals, numbers and dates from the platform's language functions.
+- Choose fonts drawn for the script, with real weights, and check that they load. Arabic, Hebrew, Chinese, Japanese, Korean, Armenian and others never fall back by accident. No faked italic or bold, no letter spacing in Arabic, more line height (1.6-1.8) where letters are tall.
+- Right to left: `dir` and `lang` on the root, logical properties (`margin-inline-start`, `text-align: start`). Arrows and progress turn around; logos, media buttons, clocks and code do not. Wrap foreign words and numbers in `bdi`.
+- Copy religious and legal text exactly, from a checked source.
+
+## Speed people feel
+- Pictures at the size shown, modern formats, lazy below the first screen. Only the fonts the first screen needs, with a fallback of similar width.
+- Long lists: pages or a virtual list. Typing and scrolling never wait for heavy work.
+- A layer scale (10, 20, 30, 50) instead of `z-index: 9999`.

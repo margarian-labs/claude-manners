@@ -39,7 +39,7 @@ Accent: keep a real brand colour. Without one, take it from the product's world 
 | Page title | 28-36 / 1.15 | 400-500 |
 | Hero headline | 56-72 desktop, 36-44 mobile / 1.02-1.08 | 400-500 |
 
-Letter spacing 0 under 16px; display text from 40px may go to -0.02em, from 56px to -0.03em.
+Letter spacing 0; display text from 40px may go to -0.02em, never tighter.
 
 ## Radius, depth, motion
 

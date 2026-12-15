@@ -6,19 +6,19 @@
   "level": "optional",
   "default_ticked": false,
   "card": {
-    "what": "Eight extra guides for UI craft: mobile, websites, desktop apps, dashboards, artifacts, motion, UX laws and a final review.",
+    "what": "Nine extra guides for UI craft: mobile, websites, desktop apps, dashboards, artifacts, components, motion, UX laws and a final review.",
     "when": "You build or review one of these kinds of screen and want rules made for it.",
     "gain": "Claude follows rules for that kind of screen, not only the general ones.",
     "cost": {
       "tokens_always_on": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 0,
+        "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": null,
-        "how": "not measured yet"
+        "value": 4040,
+        "how": "estimated chars/2.6"
       },
-      "disk": "Not measured",
+      "disk": "About 32 KB",
       "installs": [],
       "network": "None",
       "writes_to_projects": []
@@ -55,6 +55,11 @@
       "mode": "managed"
     },
     {
+      "src": "payload/skills/ui-craft-full/components.md",
+      "dest": "skills/ui-craft/references/components.md",
+      "mode": "managed"
+    },
+    {
       "src": "payload/skills/ui-craft-full/motion.md",
       "dest": "skills/ui-craft/references/motion.md",
       "mode": "managed"
@@ -79,5 +84,5 @@
   "verify": [
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/ui-craft/references/final-review.md\""
   ],
-  "license": null
+  "license": "CC-BY-4.0"
 }

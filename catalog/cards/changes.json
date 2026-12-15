@@ -1,8 +1,8 @@
 {
   "v2026.12.15.1": {
     "skill-ui-craft": {
-      "before": "Screens follow one general file of design rules.",
-      "after": "Extra guides for each kind of screen are available as a Full pack."
+      "before": "Screens follow general design rules, with no check of what fits.",
+      "after": "Big UI requests get up to 3 matching skills to pick from."
     },
     "sync-engine": {
       "before": "UI/UX parts are offered one by one.",

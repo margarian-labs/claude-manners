@@ -27,6 +27,7 @@ Write so it reads like a careful person wrote it. If the user has rules on these
 
 - **Hype words:** seamless, robust, powerful, cutting-edge, world-class, best-in-class, state-of-the-art, next-gen, transformative, holistic, game-changing, unlock, elevate, empower, supercharge, leverage, effortless, unparalleled. Replace each with the fact it stands for (the setup steps, the failure case, the figure). Literal uses are fine.
 - **Inflated and dead phrases:** delve, tapestry, realm, myriad, plethora, meticulous, intricate, pivotal, crucial, landscape, ecosystem, journey, "in today's fast-paced world", "say goodbye to", "look no further", "at your fingertips", "the world of", "where X meets Y".
+- **"Quiet" and "real" as mood words:** "quietly trusted by", "the real win", "real results". Cut them or name the fact. Literal uses are fine (a quiet fan, real time).
 - **Virtue words about yourself:** honest, genuinely, truly, simply, thoughtful, intentional. Show it with a fact or an admission.
 - **Avoiding plain verbs:** "serves as", "stands as", "boasts" become is, are, has.
 - **Borrowed authority:** "experts say", "studies show". Name the real source and what it said, or cut it.
