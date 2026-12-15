@@ -14,7 +14,7 @@ Use for phones and tablets, in the browser or native. The app's own design syste
 - **Rotation and split screen** clip nothing. Lock the orientation only for a clear reason.
 
 ## Reach and touch
-- Main action in the lower half, full width or nearly, 48px or taller. Destructive actions away from the thumb's path.
+- Main action in the lower half, full width or nearly, 48px or taller. A fixed bar at the bottom appears when there is something to do, not as a dead button that covers the list. Destructive actions away from the thumb's path.
 - 44pt on iOS, 48dp on Android, 8px apart. A 20px icon gets its target from padding.
 - Pressed feedback on touch down, within 100ms; the action fires on release.
 - `touch-action: manipulation` on controls; `pan-y` on a carousel, so the page still scrolls; `none` only on a real drag surface.

@@ -7,32 +7,33 @@ description: Use when designing, building, redesigning or reviewing the look of 
 
 ## 1. Start here
 
-- **Small change** (a button, a spacing fix, one state): use the rules that fit and name them in one line of your reply.
-- **New screen, app, page or redesign, or the user is unhappy with how something looks or works:** first look at what is there: the project's design system and the UI skills this session lists. Ask one question with the 3 best matches at most, each with why it fits this request, plus "None, just do it". Then use what was picked: a pick counts as the user's yes for that skill. Offer only installed skills that are not in use in this task yet. Ask once per task, and not at all when nothing fits, when the user already named a skill or style, or when nobody can answer (away mode, a sub-agent, a run without a user): then choose yourself and say what you chose.
+- **Small change** (a button, a spacing fix, one state, one more field or filter): use the rules that fit and name them in one line of your reply.
+- **New screen, app, page or redesign, or the user is unhappy with how something looks or works:** look at what is there first: the project's design system, the installed UI skills and the guides below, if there are any. Ask one question with up to 3 best matches, skills and guides alike, each with why it fits this request, plus "None, just do it". One match is enough to ask. A pick counts as the user's yes for that skill. Then use what was picked.
+- **Do not ask** when the user already named a skill or a brand look (use that one), when you asked in this task already, or when nobody can answer (away mode, a sub-agent, a run without a user). Choose yourself then and say what you chose.
 <!-- if part:skill-real-design -->
-- `real-design` fits a new website or landing page (about 4-6 minutes per page).
+- `real-design`: a new website or landing page (about 4-6 minutes per page).
 <!-- endif -->
 <!-- if part:skill-design-md -->
-- `design-md` fits only when the request names a brand look (Linear, Stripe) and the project has no design system; never list it otherwise.
+- `design-md`: only when the request names a brand look (Linear, Stripe) and the project has no design system.
 <!-- endif -->
 <!-- if part:skill-readable-pages -->
-- `readable-pages` fits a report, an artifact or any page people mostly read.
+- `readable-pages`: a report, an artifact or any page people mostly read.
 <!-- endif -->
 <!-- if part:skill-ui-craft-full -->
 
-Then, before you write code, open the guide for the kind of screen: two at most, not counting the final review. Small changes need one only when they touch its subject.
+Before you build, open the guide for the kind of screen: two at most, not counting the final review. A small change opens one only when it touches its subject.
 
 | File in `references/` | Open it for |
 | --- | --- |
 | `mobile.md` | phones and tablets, native or in the browser |
-| `websites.md` | an existing website or marketing page |
+| `websites.md` | a website or marketing page, unless `real-design` builds it |
 | `desktop-apps.md` | windowed desktop apps (Electron, Tauri, native) |
 | `dashboards.md` | charts, tables, admin screens |
 | `artifacts.md` | reports, documents, one-page HTML |
 | `components.md` | forms, dialogs, navigation, loading, screen readers, other languages |
 | `motion.md` | animation, transitions, gestures |
 | `ux-laws.md` | a flow that feels long, slow or confusing |
-| `final-review.md` | always, once, when a new screen or redesign is ready |
+| `final-review.md` | once per new screen or redesign, when it is ready |
 
 After a compaction only this file comes back: open the guide again before you go on.
 <!-- endif -->
@@ -121,7 +122,7 @@ These come before taste.
 - Titles name the thing, without a full stop, greeting or exclamation mark. Cut hype: seamless, powerful, robust, unlock, supercharge, AI-powered.
 - Buttons are a verb plus the thing ("Export CSV"), never "Learn more", "Click here" or "Submit". An action keeps its name through the flow (Publish, then "Published").
 - Errors say what went wrong and how to fix it, without codes, blame or jokes. Empty states say what will be here and offer the first step.
-- One word for one thing everywhere. Say each thing once.
+- One word for one thing everywhere. Say each thing once. No notes to yourself on the screen: no colour names, "(accent)", "(calculated)" or "(sample)" behind a label.
 - Name things by what users understand, not by how the system works inside.
 <!-- if part:skill-plain-writing -->
 - For longer copy follow the `plain-writing` skill.

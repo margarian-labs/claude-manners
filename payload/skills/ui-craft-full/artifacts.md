@@ -13,8 +13,8 @@ Use for one-page HTML, reports, documents, explainers and shared artifacts: thin
 
 ## Answer first
 - The first screen holds the answer, the two or three figures behind it and what should happen next. No cover, no table of contents before it.
-- Headings are statements ("Complaints fell by more than half"), so reading only the headings tells the story.
-- Every figure has a unit, a period and a source. What you worked out yourself says so. Uncertain things are marked, not hidden.
+- Headings are statements ("Complaints fell by more than half"), so reading only the headings tells the story. The title uses the width it has: two lines at most on a desktop.
+- Every figure has a unit, a period and a source. What you worked out yourself is explained once, in the method note, not behind every figure. Uncertain things are marked, not hidden.
 
 ## The look
 - Reading column 60-75 characters, 16-18px, line height 1.6. Tables and charts may be wider than the text.
