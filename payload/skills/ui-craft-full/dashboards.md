@@ -11,6 +11,7 @@ Use for dashboards, admin screens, tables and charts. `SKILL.md` section 9 has t
 ## Figures
 - 3-5 stat cards at most, only those somebody acts on, the count of today's work first and in the accent; on a phone two per row or one compact strip, not a long stack. Same height, titles on one line, figures on one baseline.
 - A change needs its reference, its direction and whether that is good: fewer complaints is good news, so colour by meaning, not by the arrow.
+- The label of a stat card is short enough for a phone or wraps; it is never cut with dots.
 - A figure without context gets a goal, a limit or last period beside it.
 - Short big numbers (12.4k), with the exact one in the table or detail too, not only in the tooltip. Units always. The user's own number and date format.
 - No data is "No data yet", never 0. An estimate is marked.
@@ -30,7 +31,7 @@ Use for dashboards, admin screens, tables and charts. `SKILL.md` section 9 has t
 - Text left, numbers right, headers aligned with their column. Only horizontal lines. Header and first column stay while scrolling.
 - The columns people compare come first; the rest in a detail panel or a column picker.
 - Sort, filter and search keep their state when people come back. The sorted column shows it.
-- Row actions: one or two visible, more in a menu. When there is a detail, the name in the row is a real link to it and the rest of the row may open it too.
+- Row actions: one or two visible, more in a menu. The same action in every row is a calm outline button, not six filled ones. When there is a detail, the name in the row is a real link to it and the rest of the row may open it too.
 - Several rows selected: a bar with the count and the actions. Same action for many rows at once.
 - Long text is cut with an ellipsis and shown in full in the detail. Ids can be copied.
 - From about 1,000 rows use pages or a virtual list, and say how many there are.

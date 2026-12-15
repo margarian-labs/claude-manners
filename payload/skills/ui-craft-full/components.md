@@ -3,13 +3,27 @@
 Use when you build or fix forms, dialogs, navigation, loading, messages, or an interface in several languages. The project's component library comes first: use its tested dialog, menu and date picker instead of writing your own.
 
 ## Forms
+Start from these styles when the project has none. They keep fields in line, the gaps even on a phone, and hidden parts hidden:
+```css
+[hidden] { display: none !important; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 16px; }
+.fields { display: grid; gap: 24px; }
+.pair { display: grid; gap: 24px 16px; align-items: start; }
+@media (min-width: 640px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.field { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.choices { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 144px), 1fr)); }
+```
+In a `.field` the order is always label, input, help or error. Space comes from `gap`, never from margins that a last child takes away. Make the choice columns wide enough for the longest label with its box and padding.
+- From about eight fields on a wide screen, put a short intro (what it is for, what to have ready) beside the form, where it stays in view, instead of one narrow column on an empty page.
+- Offer every real choice: all seven days, unless the brief leaves some out.
 - Ask only for what is needed now; the rest later or never. One column, short pairs (email and phone, amount and unit) side by side on wide screens, related fields together, long forms in named steps with a way back.
 - Required or optional is written in words. Format help stands under the field from the start, not only in the placeholder, and only where people get it wrong.
 - Check a field when the person leaves it, then live while they fix it. Never on the first letter.
 - A `legend` sits on the border of its `fieldset`: take the border and padding off the fieldset, so every group heading has the same gap below it.
 - Check only what must be right. An address without a house number or a short name is valid.
 - After a failed submit: say how many fields are wrong, link to each, focus the first, keep every value. Let people press the button and tell them what is missing; a button that is dead without a reason helps nobody.
-- While sending: the button shows it and cannot be pressed twice. After: say what happened, show what was sent, and what comes next if you know it.
+- While sending: the button shows it and cannot be pressed twice. After: say what happened, show everything that was sent, then what comes next. If nobody told you the next step, say what the person can do now (print it, send another) and ask for the rest in your report.
 - The right `type`, `inputmode` and `autocomplete`. Pasting always works. Passwords can be shown.
 - Help text answers a question the label leaves open; if it only repeats the label, drop it.
 - A button that does not send the form has `type="button"`.

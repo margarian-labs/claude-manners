@@ -1,5 +1,10 @@
 # Changes
 
+## v2026.12.15.2 - 2026-12-15
+
+- UI craft: the forms guide now starts with ready styles, so fields line up, gaps hold on phones and hidden buttons stay hidden. Test builds had shown all three faults.
+- Dashboards and phone screens: labels are not cut off, a row does not repeat itself, repeated row buttons are calm, and the person's own booking or order stands out.
+
 ## v2026.12.15.1 - 2026-12-15
 
 - The first install and every update now ask how much UI/UX help you want: none, Minimum (UI craft) or Full (UI craft with nine extra guides, Readable pages, Real Design and Design MD). People who already have some of these parts see "Keep what I have", and "Never ask again" marks the parts they do not have.
