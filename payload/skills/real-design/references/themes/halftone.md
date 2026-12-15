@@ -9,6 +9,7 @@ posture: committed
 keywords: drinks, soda, food brand, print shop, zine, magazine, record label, packaging, campaign, label, bottle, can, screen print, bold, one colour, retail, craft, loud, fruit, snack
 material: butter-cream stock, brown-black ink, Ultra over Chivo, three-pixel ink rules and square wells, one vermilion printed solid and through a dot screen, photographs in full colour
 photo: natural vib=25 sat=10 con=6
+deal: by-request
 pictured: Back of the Can, Settled hero
 ---
 

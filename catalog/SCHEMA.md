@@ -138,14 +138,14 @@ The questions, in the order the person sees them, and the part ids in each. The 
 | 5 `work-habits` | `habit-plan-mode`, `habit-use-skills` |
 | 6 `answer-style` | `style-short`, `style-no-dashes` |
 | 7 `writing` | `skill-plain-writing`, `skill-pr-description` |
-| 8 `design` | `skill-ui-craft`, `skill-readable-pages`, `skill-real-design`, `skill-design-md` |
+| 8 `design` | `skill-ui-craft`, `skill-ui-craft-full`, `skill-readable-pages`, `skill-real-design`, `skill-design-md` |
 | 9 `extra-abilities` | `plugin-playwright`, `skill-video-analysis`, `skill-liteparse` |
 | 10 `terminal-look` | `status-line`, `jq`, `fullscreen`, `session-names` |
 | 11 `sessions` | `inbound-sessions`, `remote-control` |
 | 12 `cc-settings` | `setting-utf8`, `setting-no-cron`, `setting-transcript-days`, `setting-worktree-fresh`, `skill-overrides` |
 | 13 `your-setup` | `two-accounts`, `memohopper` |
 
-The catalog is complete when it holds all 42 ids. A part with a `parent` must sit in the same question as its parent, and the parent must have `parent: null`. For example `bypass-mode` has `parent: "away-mode"` and `jq` has `parent: "status-line"`.
+The catalog is complete when it holds all 43 ids. A part with a `parent` must sit in the same question as its parent, and the parent must have `parent: null`. For example `bypass-mode` has `parent: "away-mode"` and `jq` has `parent: "status-line"`.
 
 ## Question files
 
@@ -158,7 +158,7 @@ id, title, order, kind, intro, condition
 - `id`: one of the 13 question ids; the same as the file name.
 - `title`: non-empty, at most 40 characters.
 - `order`: a whole number from 1 to 13, unique across the folder (the numbers in the table above).
-- `kind`: `yes-no`, `multi` or `one-of`. `yes-no`: first a yes or no for the question; after a yes the parts that have a parent or are listed below the first part are offered as a multi-select. For `design` the yes-no comes first and then a multi-select over its parts. For `away-mode` the yes-no is for the part `away-mode`, then `bypass-mode` is offered (its parent is `away-mode`). `multi`: the person ticks any parts. `one-of`: the person picks at most one (for `sessions`: none, this PC only, or all sessions).
+- `kind`: `yes-no`, `multi` or `one-of`. `yes-no`: first a yes or no for the question; after a yes the parts that have a parent or are listed below the first part are offered as a multi-select. For `design` the yes-no comes first and then a multi-select over its parts. The sync tool asks its UI/UX question (None, Minimum or Full, flag `--ui`) before that yes-no. For `away-mode` the yes-no is for the part `away-mode`, then `bypass-mode` is offered (its parent is `away-mode`). `multi`: the person ticks any parts. `one-of`: the person picks at most one (for `sessions`: none, this PC only, or all sessions).
 - `intro`: non-empty plain sentences, at most 200 characters.
 - `condition`: `null`, or a plain text of at most 80 characters. A question level condition; the engine does not evaluate it. All 13 files use `null`.
 

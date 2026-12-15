@@ -101,3 +101,24 @@ test('bad arguments exit 2, an unreadable catalog exits 1', () => {
     try { assert.equal(main(['--repo', empty, '--config-dir', empty]), 1); } finally { clean(empty); }
   } finally { console.error = err; }
 });
+
+test('a file another part ships into the folder is not live-only', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'drift-claim-'));
+  const cfg = fs.mkdtempSync(path.join(os.tmpdir(), 'drift-claim-'));
+  try {
+    write(dir, 'payload/skills/x/SKILL.md', 'a\n');
+    write(dir, 'payload/extra/e.md', 'e\n');
+    const clarify = entryV2('skill-clarify', { files: [{ src: 'payload/skills/x', dest: 'skills/x', mode: 'managed' }] });
+    const research = entryV2('skill-research', { files: [{ src: 'payload/extra/e.md', dest: 'skills/x/e.md', mode: 'managed' }] });
+    write(dir, 'catalog/skill-clarify.json', JSON.stringify(clarify, null, 2) + '\n');
+    write(dir, 'catalog/skill-research.json', JSON.stringify(research, null, 2) + '\n');
+    write(cfg, 'skills/x/SKILL.md', 'a\n');
+    write(cfg, 'skills/x/e.md', 'e\n');
+    write(cfg, 'skills/x/stray.md', 's\n');
+    const r = drift(dir, cfg);
+    const files = r.parts.flatMap((p) => p.files);
+    assert.equal(files.find((f) => f.dest === 'skills/x/e.md').status, 'same');
+    assert.ok(!files.some((f) => f.dest === 'skills/x/e.md' && f.status === 'live-only'));
+    assert.equal(files.find((f) => f.dest === 'skills/x/stray.md').status, 'live-only');
+  } finally { clean(dir, cfg); }
+});

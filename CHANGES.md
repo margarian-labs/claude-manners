@@ -1,5 +1,14 @@
 # Changes
 
+## v2026.12.15.1 - 2026-12-15
+
+- The first install and every update now ask how much UI/UX help you want: none, Minimum (UI craft) or Full (UI craft with nine extra guides, Readable pages, Real Design and Design MD). People who already have some of these parts see "Keep what I have", and "Never ask again" marks the parts they do not have.
+- New part UI craft: full pack. It adds guides for mobile, websites, desktop apps, dashboards, artifacts, components, motion, UX laws and a final review to the UI craft skill.
+- UI craft has new general rules (states, contrast, tap size, no sideways scroll) and now offers up to three matching design skills or guides before a new screen, a redesign or after a complaint. Small changes go ahead and name the rules they used.
+- Plain writing also flags the filler words "quiet" and "real".
+- Real Design no longer picks the themes Halftone, Carnival, Cobalt and Newsprint on its own. It uses them when you ask for them by name.
+- "Never ask again" now also works for a part that is new in the release you are about to install.
+
 ## v2026.12.14.3 - 2026-12-14
 
 - Every sync now ends with a table of what changed: for each part added, removed or changed, what Claude Code did before and what it does now. When a part replaced your own setting, Before shows your old value.

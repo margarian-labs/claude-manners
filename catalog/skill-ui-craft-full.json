@@ -1,0 +1,88 @@
+{
+  "id": "skill-ui-craft-full",
+  "title": "UI craft: full pack",
+  "question": "design",
+  "parent": "skill-ui-craft",
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Nine extra guides for UI craft: mobile, websites, desktop apps, dashboards, artifacts, components, motion, UX laws and a final review.",
+    "when": "You build or review one of these kinds of screen and want rules made for it.",
+    "gain": "Claude follows rules for that kind of screen, not only the general ones.",
+    "cost": {
+      "tokens_always_on": {
+        "value": 0,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": 4654,
+        "how": "estimated chars/2.6"
+      },
+      "disk": "About 37 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "The user builds or reviews a mobile app, website, desktop app, dashboard or artifact, adds motion, or wants a final UI review.",
+  "always_on": null,
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/ui-craft-full/mobile.md",
+      "dest": "skills/ui-craft/references/mobile.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/ui-craft-full/websites.md",
+      "dest": "skills/ui-craft/references/websites.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/ui-craft-full/desktop-apps.md",
+      "dest": "skills/ui-craft/references/desktop-apps.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/ui-craft-full/dashboards.md",
+      "dest": "skills/ui-craft/references/dashboards.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/ui-craft-full/artifacts.md",
+      "dest": "skills/ui-craft/references/artifacts.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/ui-craft-full/components.md",
+      "dest": "skills/ui-craft/references/components.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/ui-craft-full/motion.md",
+      "dest": "skills/ui-craft/references/motion.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/ui-craft-full/ux-laws.md",
+      "dest": "skills/ui-craft/references/ux-laws.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/ui-craft-full/final-review.md",
+      "dest": "skills/ui-craft/references/final-review.md",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/ui-craft/references/final-review.md\""
+  ],
+  "license": "CC-BY-4.0"
+}

@@ -1,4 +1,14 @@
 {
+  "v2026.12.15.1": {
+    "skill-ui-craft": {
+      "before": "Screens follow general design rules, with no check of what fits.",
+      "after": "Big UI requests get up to 3 matching skills to pick from."
+    },
+    "sync-engine": {
+      "before": "UI/UX parts are offered one by one.",
+      "after": "One question: none, Minimum or Full UI/UX."
+    }
+  },
   "v2026.12.14.3": {
     "sync-engine": {
       "before": "A sync ends with a short list of what it did.",

@@ -9,6 +9,7 @@ posture: restrained
 keywords: api, sdk, cli, dev tool, developer platform, docs, documentation, infrastructure, backend, database, observability, webhooks, events, type-safe, open source, ship, deploy, developer experience, technical
 material: cool near-white paper, blue-grey ink and hairlines, Familjen Grotesk over IBM Plex Sans, a generated ASCII field on an 8 by 16 cell, keycaps and cut-corner panels, JetBrains Mono on graphite, one electric cobalt signal
 photo: duotone graphite paper
+deal: by-request
 pictured: Feature Ledger, Field hero
 ---
 
@@ -54,7 +55,7 @@ An exact, technical register: cool near-white paper ruled with hairlines, Familj
 - Panels, chips and fields are cut on two opposite corners: `border-radius: var(--cut-l) 4px` with `corner-shape: bevel round bevel round` inside `@supports`, `--cut` on small parts, plain 8px and 6px radius as the fallback. Depth is `--shadow-card` and a paper step; only keys have an edge.
 - The ground is a generated ASCII field on one canvas, never a picture: noise sampled per 8 by 16 cell into a character ramp, tinted `--color-glyph-1` to `-4` with `--color-accent-deep` for the densest cells, shaped by the product's own flow (raw on one side, resolved on the other). It sits behind the hero; one divider row and one graphite panel (graphite glyph tints) may repeat it, four places at most; a dot grid on the cell stands in without script.
 - Graphite is the dark material: `--color-graphite` under `--color-graphite-ink`, `--color-graphite-2` for a selected line or header strip, `--color-graphite-muted` for comments. Syntax takes `--color-accent-2`, never a rainbow. Two bands a page at most, one graphite.
-- Photographs are rare: one at most, a real system seen from a distance, in the duotone, no type on it.
+- Photographs are rare: one at most, a real system seen from afar, in the duotone, no type on it.
 
 ## Range
 
@@ -75,7 +76,7 @@ The field runs at 30 fps with a pointer lens, pauses off screen, and is one comp
 
 ## Voice
 
-Declarative and specific, like a good changelog: the event, the endpoint, the status code. No hype adjectives.
+Declarative, specific, like a good changelog: the event, the endpoint, the status code. No hype adjectives.
 
 ## Do-nots
 

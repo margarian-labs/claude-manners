@@ -17,7 +17,7 @@ export const PART_QUESTIONS = {
   'work-habits': ['habit-plan-mode', 'habit-use-skills'],
   'answer-style': ['style-short', 'style-no-dashes'],
   writing: ['skill-plain-writing', 'skill-pr-description'],
-  design: ['skill-ui-craft', 'skill-readable-pages', 'skill-real-design', 'skill-design-md'],
+  design: ['skill-ui-craft', 'skill-ui-craft-full', 'skill-readable-pages', 'skill-real-design', 'skill-design-md'],
   'extra-abilities': ['plugin-playwright', 'skill-video-analysis', 'skill-liteparse'],
   'terminal-look': ['status-line', 'jq', 'fullscreen', 'session-names'],
   sessions: ['inbound-sessions', 'remote-control'],

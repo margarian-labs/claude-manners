@@ -31,6 +31,14 @@ function compare(srcAbs, liveAbs, rendered) {
 }
 
 export function drift(repoDir, configDir) {
+  const claimed = new Set();
+  for (const id of allIds(repoDir)) {
+    for (const f of readEntry(repoDir, id).files ?? []) {
+      if (f.mode !== 'managed' && f.mode !== 'rendered') continue;
+      const abs = path.join(repoDir, norm(f.src));
+      if (fs.existsSync(abs) && !isDir(abs)) claimed.add(norm(f.dest));
+    }
+  }
   const parts = [];
   const rules = [];
   for (const id of allIds(repoDir)) {
@@ -50,7 +58,7 @@ export function drift(repoDir, configDir) {
         }
         if (isDir(liveDir)) {
           const known = new Set(repoFiles);
-          for (const rel of walk(liveDir)) if (!known.has(rel)) files.push({ dest: `${dest}/${rel}`, src: null, status: 'live-only' });
+          for (const rel of walk(liveDir)) if (!known.has(rel) && !claimed.has(`${dest}/${rel}`)) files.push({ dest: `${dest}/${rel}`, src: null, status: 'live-only' });
         }
       } else {
         files.push({ dest, src, status: compare(srcAbs, path.join(configDir, dest), rendered) });
