@@ -16,6 +16,7 @@ A new site or landing page is the job of `real-design`, if the user picked it in
 ## The page as an argument
 - Order sections by what this visitor must believe next, not hero, three features, figures, three steps, email band. Cut the section nobody would miss.
 - One idea per screenful, about 80 words at most. Say each fact once, where it does its work.
+- Claim only what the product does today. Beside a feature stands what it gives the visitor.
 - One primary action on the whole page, repeated in the same words. A second one is a plain text link.
 - Proof sits high and beside the claim it supports.
 - Answer the two or three real objections in a full section.
@@ -24,6 +25,7 @@ A new site or landing page is the job of `real-design`, if the user picked it in
 ## Layout
 - Neighbouring sections differ in shape; the same text-beside-picture split at most twice, never as a zigzag down the page.
 - Most heads align left. Centre a head only when what is below it is symmetric.
+- A section is as tall as its content, not a set height.
 - Every section has weight: a real visual, a list with substance, or one statement set large. A heading and two lines is not a section: merge it.
 - 80-128px between sections, with variation, so that belonging parts sit closer.
 - Navigation people know: logo left leads home, few links, one calm action on the right. A footer as long as the site needs, not four equal columns by habit.
@@ -41,7 +43,7 @@ A new site or landing page is the job of `real-design`, if the user picked it in
 - No real picture: set the fact large in type. Never an empty frame or a grey box.
 - Text on a photo sits on its calm part, over an eased fade, at 4.5:1.
 - Let photos differ in size; equal frames only for a true set. Credit what needs credit.
-- Give images width and height, modern formats and the size shown. Load the hero first, the rest lazily. Video is muted, with a poster and a way to stop it.
+- Give images width and height, modern formats and the size shown. Load the hero first, the rest lazily, and outside scripts (chat, statistics) after the page. Video is muted, with a poster and a way to stop it.
 
 ## Motion
 One entrance on load at most: a short rise, or one mask reveal of the main visual. Then the page keeps still: no parallax, moving rows of logos, custom cursor, scroll arrows or zoom on hover. Content is visible without scripts.

@@ -6,12 +6,14 @@ Use when you add or fix animation, transitions or gestures. `SKILL.md` section 1
 1. How often is it seen? 100 times a day, or started from the keyboard: no animation. Tens of times a day: nearly none. Now and then: normal. Once: there is room for a moment.
 2. What does it explain? Where something came from, what changed, what is connected. "It looks nice" is not an answer on a screen people work in.
 3. Reading text, figures and data keep still.
+4. A bad animation is fixed, not just deleted, when it explains a jump the user would otherwise lose track of.
 
 ## Never in the way
 - The state changes on the click; the animation only shows it. Input works during the movement, and a second click is never lost.
 - Everything can be interrupted: a new movement starts from where the element is now, not from the start. So use CSS transitions or springs, not keyframes, for toasts, toggles, menus and anything dragged.
 - Nothing is hidden until a script runs. Use `@starting-style`, or hide only under a class the script sets.
 - Focus rings do not animate.
+- What has faded out takes no clicks (`visibility: hidden` after the fade).
 
 ## Values
 | What | Time | How |
@@ -25,6 +27,7 @@ Use when you add or fix animation, transitions or gestures. `SKILL.md` section 1
 - Ease-out for coming and going; `ease-in-out` only for something that moves from A to B on screen; linear only for progress and spinners.
 - Start from scale 0.9-0.97 plus opacity, never from 0. Move 8-16px, not 40.
 - Leaving is faster and simpler than coming, all at once.
+- One effect per element, one or two moving things per view.
 - Stagger a list by 30-50ms, at most six items, only the first time, by importance.
 - Tooltips wait about 800ms on hover, appear at once on focus, and the next one nearby appears at once.
 

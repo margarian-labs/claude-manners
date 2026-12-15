@@ -19,6 +19,7 @@ Use for phones and tablets, in the browser or native. The app's own design syste
 - Pressed feedback on touch down, within 100ms; the action fires on release.
 - `touch-action: manipulation` on controls; `pan-y` on a carousel, so the page still scrolls; `none` only on a real drag surface.
 - `user-select: none` on controls only, never on the page. Turn the grey tap flash off only when you show your own pressed state.
+- `overscroll-behavior: none` on the page when pull-to-refresh gets in the way of an app screen; do not block it with a touch listener.
 - One gesture per area. Main content scrolls vertically; nothing fights the system's edge swipes.
 - Haptics: once, for success, an error or a snap, always together with something visible. Never on scroll.
 
@@ -30,6 +31,8 @@ Use for phones and tablets, in the browser or native. The app's own design syste
 - Settings are grouped lists, not stacks of cards.
 - Choices say their state in words ("Free", "Taken", "Yours") under clear column names. Times and ranges stay on one line.
 - Tables become a list of rows with the 2-3 values people compare, or scroll inside their box with the first column fixed.
+- In landscape, rearrange (two columns, wider side padding) instead of stretching. Layout follows the width, not the device model. What matters on the desktop also works here.
+- On Android one floating button per screen at most, for the main action only.
 - Tablets get their own layout (list beside detail, a side rail instead of the bottom bar), never a stretched phone.
 - Charts: fewer ticks, upright labels, the key value written out.
 
@@ -47,4 +50,4 @@ Use for phones and tablets, in the browser or native. The app's own design syste
 - First screen fast: nothing heavy on launch. Long lists reuse their rows. No heavy work in scroll or drag handlers. Avoid big blurs on cheap phones.
 
 ## Check
-At 320, 375 and 430 wide, once in landscape, with the keyboard open and with large text. Touch feel and speed can only be judged on a real phone: say so if you had none.
+At 320, 375 and 430 wide, once in landscape, with the keyboard open and with large text. Touch feel and speed can only be judged on a real phone, in a release build: say so if you had none.

@@ -22,7 +22,7 @@ Use for dashboards, admin screens, tables and charts. `SKILL.md` section 9 has t
 - Bars start at 0. One y axis, never two. 3-5 thin solid horizontal grid lines, no frame, no 3D, no shadows.
 - Time runs left to right with no hidden gaps. On a phone label every second or third point; a label never wraps, breaks or turns.
 - More than five parts: bars sorted by size. Never a pie to compare values, never a row of gauges, never a chart with one bar.
-- A series keeps its colour on every screen. It must survive colour blindness: direct labels, dashes or markers as well.
+- A series keeps its colour on every screen. It must survive colour blindness: direct labels, dashes or markers as well, and never red against green alone.
 - The tooltip gives date, value and unit, and works by keyboard and touch. Important charts also offer the table.
 - Highlight the one point that matters with a short note on the chart.
 

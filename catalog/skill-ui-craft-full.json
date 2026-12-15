@@ -15,10 +15,10 @@
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 4460,
+        "value": 4654,
         "how": "estimated chars/2.6"
       },
-      "disk": "About 35 KB",
+      "disk": "About 37 KB",
       "installs": [],
       "network": "None",
       "writes_to_projects": []
