@@ -18,7 +18,8 @@ Open it in a browser if you have one, else read the code as if you did. At 320, 
 For plain HTML and CSS (it cannot read SCSS, so skip this step there):
 `node <skills>/real-design/scripts/sloplint.mjs <file or folder> --scope app --json` (`--scope page` for a website; `<skills>` is the folder that holds this skill, usually `~/.claude/skills`). It needs Node.
 - Ignore on a page not built with Real Design: 20, 42 and 44 (they ask for its stamp), 7a, 7b, 24a and 48 (pure white or black and values outside its token block), 70 when the sending is simulated on purpose. Never add a Real Design stamp to silence it.
-- `tier: floor` is broken use or a clear tell: open the place, decide, fix. Most common: 34 sideways scroll, 26a focus ring, 40 and 41 contrast, 27 reduced motion, 49a wrapping button.
+- `tier: floor` is broken use or a clear tell: open the place, decide, fix. Most common: 26a focus ring, 40 and 41 contrast, 27 reduced motion, 49a wrapping button.
+- 34 only asks for a clip on `html` and `body`. A clip hides a fault: measure at 320px first and fix what sticks out; when nothing does, 34 is explained. 58 (a headline over seven words) counts for websites, not for a report title.
 - `reflex` and `finish` are suggestions: fix what the project's own system does not settle otherwise.
 - Fix one finding, run again, go on. Stop when no floor finding is left that you cannot explain in one sentence.
 <!-- endif -->
