@@ -2,11 +2,19 @@
   "v2026.12.15.1": {
     "skill-ui-craft": {
       "before": "Screens follow general design rules, with no check of what fits.",
-      "after": "Big UI requests get up to 3 matching skills to pick from."
+      "after": "Big UI requests get up to 3 matching skills or guides to pick from."
     },
     "sync-engine": {
       "before": "UI/UX parts are offered one by one.",
       "after": "One question: none, Minimum or Full UI/UX."
+    },
+    "skill-plain-writing": {
+      "before": "The filler words \"quiet\" and \"real\" pass unnoticed.",
+      "after": "\"quiet\" and \"real\" used as filler are flagged."
+    },
+    "skill-real-design": {
+      "before": "Any theme can be picked automatically.",
+      "after": "Halftone, Carnival, Cobalt and Newsprint only when you name them."
     }
   },
   "v2026.12.14.3": {
