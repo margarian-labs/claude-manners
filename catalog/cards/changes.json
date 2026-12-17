@@ -1,4 +1,14 @@
 {
+  "v2026.12.17.1": {
+    "skill-ui-craft": {
+      "before": "Claude kept the layout of an existing screen as it was.",
+      "after": "Claude fixes the 3 to 5 biggest problems of a screen first."
+    },
+    "skill-ui-craft-full": {
+      "before": "No guide for Angular Material.",
+      "after": "A guide to improve Angular Material apps through their theme."
+    }
+  },
   "v2026.12.15.2": {
     "skill-ui-craft": {
       "before": "Rows could repeat words, and hidden buttons could show.",
