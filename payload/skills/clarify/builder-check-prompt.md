@@ -2,7 +2,7 @@
 
 Dispatch a fresh sub-agent with this prompt once the written design
 exists: `second-opinion` when the Orchestration agents are installed
-(their settings deny general-purpose), otherwise general-purpose. Fill
+(their settings deny general-purpose), otherwise general-purpose. Give `second-opinion` no `Critics:` line: it answers alone. Fill
 in the domain and the document path.
 
 ```

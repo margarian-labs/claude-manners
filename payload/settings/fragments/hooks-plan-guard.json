@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/claude-manners/hooks/plan-guard.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Agent|EnterPlanMode|ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/claude-manners/hooks/plan-guard.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "planner|Plan",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/claude-manners/hooks/plan-guard.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

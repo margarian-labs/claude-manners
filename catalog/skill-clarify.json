@@ -7,23 +7,37 @@
   "default_ticked": false,
   "card": {
     "what": "A skill that asks you questions in rounds, each with a recommended answer, until a plan has nothing left assumed. Then it plays your answers back.",
-    "when": "Before a large or vague task, when you say clarify or ask me everything, use -p or -o, or when Claude enters plan mode.",
+    "when": "Before a large or vague task, when you say clarify or ask me everything, use -p or -o, or when plan mode starts.",
     "gain": "The open choices, even ones you never knew were open, are settled before any work is done.",
     "cost": {
-      "tokens_always_on": { "value": 157, "how": "estimated chars/2.6" },
-      "tokens_on_use": { "value": 3433, "how": "estimated chars/2.6" },
+      "tokens_always_on": {
+        "value": 158,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": 3499,
+        "how": "estimated chars/2.6"
+      },
       "disk": "About 69 KB",
-      "installs": ["Node.js, only for the optional browser mockups"],
+      "installs": [
+        "Node.js, only for the optional browser mockups"
+      ],
       "network": "None. The optional mockup server listens on 127.0.0.1 only.",
-      "writes_to_projects": ["docs/specs/<date>-<topic>-design.md, only if you ask for a written design"]
+      "writes_to_projects": [
+        "docs/specs/<date>-<topic>-design.md, only if you ask for a written design"
+      ]
     },
     "example": "You say: build a login page. Claude asks what you had not thought of: what happens after five wrong passwords, whether people can reset by email, and who may open the admin screen."
   },
-  "use_when": "The user starts a large or vague task, says clarify or ask me everything, uses -p or -o, or Claude enters plan mode.",
+  "use_when": "The user starts a large or vague task, says clarify or ask me everything, uses -p or -o, or plan mode starts.",
   "always_on": null,
   "needs": [],
   "files": [
-    { "src": "payload/skills/clarify", "dest": "skills/clarify", "mode": "managed" }
+    {
+      "src": "payload/skills/clarify",
+      "dest": "skills/clarify",
+      "mode": "managed"
+    }
   ],
   "settings": [],
   "mcp": [],

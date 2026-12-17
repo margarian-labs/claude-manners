@@ -1,4 +1,16 @@
 {
+  "v2026.12.17.2": {
+    "habit-plan-mode": {
+      "before": "Plan mode started by itself at 3+ files and waited for your yes.",
+      "after": "The planner agent runs by itself; Claude shows the plan and starts."
+    },
+    "orchestration": {
+      "before": "One agent gave the second opinion.",
+      "after": "3 or 4 fresh critics check the plan of a hard or critical task."
+    },
+    "skill-clarify": "no visible change",
+    "away-mode": "no visible change"
+  },
   "v2026.12.17.1": {
     "skill-ui-craft": {
       "before": "Claude kept the layout of an existing screen as it was.",

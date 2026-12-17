@@ -15,7 +15,7 @@ const bashFound = () => (process.platform === 'win32' ? !!gitBashDir() : spawnSy
 const SKIP = bashFound() ? false : 'needs bash';
 const HOOK_SHELL = process.platform === 'win32' ? 'bash' : 'sh';
 
-const DROPPED = new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_VOICE', 'HOOK_BG', 'CLAUDE_TITLE_GEN', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_AUTO_COMPACT_WINDOW', 'HOME', 'USERPROFILE']);
+const DROPPED = new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_VOICE', 'HOOK_BG', 'CLAUDE_TITLE_GEN', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_AUTO_COMPACT_WINDOW', 'HOME', 'USERPROFILE', 'CLAUDE_CODE_ENTRYPOINT']);
 
 function setEnv(env, key, value) {
   for (const k of Object.keys(env)) if (k.toUpperCase() === key.toUpperCase()) delete env[k];
@@ -306,6 +306,404 @@ t('away-guard denies EnterPlanMode with or without the habit-plan-mode part', ()
   assert.equal(denies(guard()), true, 'with the part');
 });
 
+const planHook = (home, input, extra = {}) => run('bash', [guestHook(home, 'plan-guard.sh')], { env: cleanEnv(home, extra), cwd: home, input });
+const denied = (out) => out.includes('"permissionDecision":"deny"');
+const reasonOf = (out) => JSON.parse(out).hookSpecificOutput.permissionDecisionReason;
+
+function planSession(name, ...parts) {
+  const home = makeHome(name);
+  if (parts.length) setParts(home, ...parts);
+  const send = (body) => {
+    const r = planHook(home, JSON.stringify({ session_id: 's1', cwd: home, ...body }));
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+  const tool = (tool_name, tool_input, extra = {}) => send({ hook_event_name: 'PreToolUse', tool_name, tool_input, permission_mode: 'default', ...extra });
+  const agent = (subagent_type, description = 'x') => tool('Agent', { subagent_type, description });
+  const stop = (agent_type) => send({ hook_event_name: 'SubagentStop', agent_id: 'a1', agent_type });
+  return {
+    home,
+    tool,
+    log: path.join(home, '.claude', 'claude-manners', 'state', 'plan', 's1.jsonl'),
+    prompt: (text, permission_mode = 'default') => send({ hook_event_name: 'UserPromptSubmit', prompt: text, permission_mode }),
+    edit: (file, extra = {}) => tool('Edit', { file_path: path.resolve('/plan-guard-test', file) }, extra),
+    agent,
+    enter: () => tool('EnterPlanMode', {}),
+    exit: () => tool('ExitPlanMode', {}, { permission_mode: 'plan' }),
+    stop,
+    plan: () => { agent('planner'); stop('planner'); },
+  };
+}
+
+t('plan-guard denies a 3rd file edit until a plan exists', () => {
+  const s = planSession('plan-basic');
+  s.prompt('fix it');
+  assert.equal(denied(s.edit('a.js')), false, 'a.js');
+  assert.equal(denied(s.edit('b.js')), false, 'b.js');
+  assert.ok(denied(s.edit('c.js')), 'c.js');
+  assert.ok(denied(s.edit('c.js')), 'c.js again');
+  assert.equal(denied(s.edit('a.js')), false, 'a.js again');
+  assert.ok(denied(s.edit('d.js')), 'd.js');
+});
+
+t('plan-guard never counts scratch, plans, orchestration, handoffs or projects edits', () => {
+  const s = planSession('plan-skip');
+  const scratch = path.join(s.home, 'scratchpad');
+  s.prompt('fix it');
+  for (const name of ['n1.md', 'n2.md', 'n3.md']) assert.equal(denied(s.edit(path.join(scratch, name), { scratchpad_dir: scratch })), false, `scratchpad/${name}`);
+  for (const dir of ['plans', 'orchestration', 'handoffs', 'projects']) {
+    for (const name of ['n1.md', 'n2.md', 'n3.md']) assert.equal(denied(s.edit(path.join(s.home, '.claude', dir, name))), false, `${dir}/${name}`);
+  }
+  assert.equal(denied(s.edit('a.js')), false, 'a.js');
+  assert.equal(denied(s.edit('b.js')), false, 'b.js');
+  assert.ok(denied(s.edit('c.js')), 'c.js');
+});
+
+t('plan-guard does not count sub-agent edits', () => {
+  const s = planSession('plan-sub');
+  s.prompt('fix it');
+  for (let i = 1; i <= 5; i++) assert.equal(denied(s.edit(`sub${i}.js`, { agent_id: 'a9' })), false, `sub${i}.js`);
+  assert.equal(denied(s.edit('a.js')), false, 'a.js');
+  assert.equal(denied(s.edit('b.js')), false, 'b.js');
+  assert.ok(denied(s.edit('c.js')), 'c.js');
+});
+
+t('plan-guard counts a plan only when the planner stops', () => {
+  for (const type of ['planner', 'Plan']) {
+    const s = planSession(`plan-stop-${type}`);
+    s.prompt('fix it');
+    s.edit('a.js');
+    s.edit('b.js');
+    assert.ok(denied(s.edit('c.js')), `${type}: c.js`);
+    s.stop('Explore');
+    assert.ok(denied(s.edit('c.js')), `${type}: after Explore stops`);
+    s.agent(type);
+    assert.ok(denied(s.edit('c.js')), `${type}: after start`);
+    s.stop(type);
+    assert.equal(denied(s.edit('c.js')), false, `${type}: c.js after stop`);
+    assert.equal(denied(s.edit('d.js')), false, `${type}: d.js after stop`);
+  }
+});
+
+t('plan-guard lets the 3rd file through after three planner starts', () => {
+  const s = planSession('plan-starts');
+  s.prompt('fix it');
+  s.agent('planner');
+  s.agent('planner');
+  s.agent('planner');
+  assert.equal(denied(s.edit('a.js')), false, 'a.js');
+  assert.equal(denied(s.edit('b.js')), false, 'b.js');
+  assert.equal(denied(s.edit('c.js')), false, 'c.js');
+});
+
+t('plan-guard asks for a repeat of the call after a new prompt', () => {
+  const s = planSession('plan-repeat');
+  s.prompt('fix it');
+  s.plan();
+  s.prompt('now do the next thing');
+  assert.equal(denied(s.edit('a.js')), false, 'a.js');
+  assert.equal(denied(s.edit('b.js')), false, 'b.js');
+  const out = s.edit('c.js');
+  assert.ok(denied(out) && out.includes('repeat this exact call'), out);
+  assert.equal(denied(s.edit('c.js')), false, 'c.js again');
+  assert.equal(denied(s.edit('d.js')), false, 'd.js');
+});
+
+t('plan-guard does not count notices as a new task', () => {
+  const s = planSession('plan-notice');
+  s.prompt('fix it');
+  s.plan();
+  s.prompt('continue');
+  s.prompt('<task-notification>\nx');
+  s.prompt('[Cross-session idle notice] "x" is idle now');
+  s.prompt('<app from="x">hi</app>');
+  for (const f of ['a.js', 'b.js', 'c.js', 'd.js', 'e.js']) assert.equal(denied(s.edit(f)), false, f);
+});
+
+t('plan-guard holds a sub-orchestrator until the planner stops', () => {
+  const s = planSession('plan-so');
+  s.prompt('fix it');
+  assert.ok(denied(s.agent('sub-orchestrator', 'SO1 x')), 'before the planner');
+  s.plan();
+  assert.equal(denied(s.agent('sub-orchestrator', 'SO1 x')), false, 'after the planner');
+});
+
+t('plan-guard denies plan mode unless the user typed -p', () => {
+  for (const text of ['do X', 'run mkdir -p foo now', 'the script must use mkdir -p', 'test it with claude -p', 'do X -pa']) {
+    const s = planSession('plan-enter-no');
+    s.prompt(text);
+    assert.ok(denied(s.enter()), text);
+  }
+  for (const text of ['-p do X', 'do X -p', '-p, -away do X', '-away 85 -p do X', 'do X -rc -p', 'fix the install -p']) {
+    const s = planSession('plan-enter-yes');
+    s.prompt(text);
+    assert.equal(denied(s.enter()), false, text);
+  }
+  const none = planSession('plan-enter-none');
+  assert.equal(denied(none.enter()), false, 'no prompt');
+});
+
+t('plan-guard keeps plan mode open for an answer', () => {
+  const s = planSession('plan-answer');
+  s.prompt('-p do X');
+  s.prompt('the second option');
+  assert.equal(denied(s.enter()), false, 'answer');
+  const again = planSession('plan-after-exit');
+  again.prompt('-p do X');
+  again.exit();
+  again.prompt('a new task');
+  assert.ok(denied(again.enter()), 'new task');
+});
+
+t('plan-guard drops the plan mode request after a -away prompt', () => {
+  const s = planSession('plan-away');
+  s.prompt('-p do X');
+  s.prompt('keep going -away');
+  assert.ok(denied(s.enter()), 'enter');
+  assert.equal(denied(s.edit('a.js')), false, 'a.js');
+  assert.equal(denied(s.edit('b.js')), false, 'b.js');
+  const out = s.edit('c.js');
+  assert.ok(denied(out), out);
+  assert.equal(out.includes('EnterPlanMode'), false, out);
+});
+
+t('plan-guard holds -p edits until plan mode is entered', () => {
+  const s = planSession('plan-p-edit');
+  s.prompt('-p do X');
+  s.edit('a.js');
+  s.edit('b.js');
+  const out = s.edit('c.js');
+  assert.ok(denied(out) && out.includes('EnterPlanMode'), out);
+  s.plan();
+  assert.ok(denied(s.edit('c.js')), 'after the planner stops');
+  s.exit();
+  assert.equal(denied(s.edit('c.js')), false, 'after exit');
+});
+
+t('plan-guard does not block edits made in plan mode', () => {
+  const s = planSession('plan-mode');
+  const files = ['a.js', 'b.js', 'c.js', 'd.js'];
+  s.prompt('plan it', 'plan');
+  for (const f of files) assert.equal(denied(s.edit(f, { permission_mode: 'plan' })), false, `plan: ${f}`);
+  s.exit();
+  for (const f of files) assert.equal(denied(s.edit(f)), false, `after exit: ${f}`);
+  s.prompt('a totally new task');
+  assert.equal(denied(s.edit('a.js')), false, 'a.js');
+  assert.equal(denied(s.edit('b.js')), false, 'b.js');
+  assert.ok(denied(s.edit('c.js')), 'c.js');
+});
+
+t('plan-guard asks for a repeat after the user leaves plan mode by hand', () => {
+  const s = planSession('plan-leave');
+  s.prompt('plan it', 'plan');
+  s.prompt('go', 'default');
+  s.edit('a.js');
+  s.edit('b.js');
+  assert.ok(s.edit('c.js').includes('repeat this exact call'), 'c.js');
+  assert.equal(denied(s.edit('c.js')), false, 'c.js again');
+  const p = planSession('plan-leave-p');
+  p.prompt('-p do X');
+  p.enter();
+  p.prompt('just do it');
+  assert.ok(denied(p.enter()), 'the request is over');
+});
+
+t('plan-guard switches off only for a clear no plan', () => {
+  for (const text of ['no plan, just do it', 'rename it everywhere. No plan.', 'skip the planner: rename it', '"no plan"', 'ok no plan', 'no plan please', 'rename it\n- no plan']) {
+    const s = planSession('plan-no');
+    s.prompt(text);
+    for (const f of ['a.js', 'b.js', 'c.js', 'd.js']) assert.equal(denied(s.edit(f)), false, `${text}: ${f}`);
+  }
+  for (const text of ['never skip the planner', 'do not start without a plan', 'there is no plan yet, make one', 'no plan mode, use the planner']) {
+    const s = planSession('plan-no-no');
+    s.prompt(text);
+    s.edit('a.js');
+    s.edit('b.js');
+    assert.ok(denied(s.edit('c.js')), text);
+  }
+});
+
+t('plan-guard names the planner type from the parts', () => {
+  const reasonFor = (...parts) => {
+    const s = planSession('plan-type', ...parts);
+    s.prompt('fix it');
+    s.edit('a.js');
+    s.edit('b.js');
+    return reasonOf(s.edit('c.js'));
+  };
+  const withOrch = reasonFor('orchestration');
+  assert.ok(withOrch.includes('subagent_type "planner"'), withOrch);
+  assert.equal(withOrch.includes('subagent_type "Plan"'), false, withOrch);
+  const without = reasonFor();
+  assert.ok(without.includes('subagent_type "Plan"'), without);
+  assert.equal(without.includes('subagent_type "planner"'), false, without);
+});
+
+t('plan-guard ignores broken input and a broken state file', () => {
+  const s = planSession('plan-broken');
+  const broken = planHook(s.home, 'not json');
+  assert.equal(broken.status, 0, broken.stderr);
+  assert.equal(broken.stdout, '');
+  const dir = path.join(s.home, '.claude', 'claude-manners', 'state', 'plan');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 's1.jsonl'), 'garbage\n');
+  s.prompt('fix it');
+  assert.equal(denied(s.edit('a.js')), false, 'a.js');
+  assert.equal(denied(s.edit('b.js')), false, 'b.js');
+  assert.ok(denied(s.edit('c.js')), 'c.js');
+});
+
+t('plan-guard and away mode never block each other over plan mode', () => {
+  for (const texts of [['-away do X', '-p do Y'], ['-p do X', '-away. Do the rest'], ['-p do X', 'finish the install -away']]) {
+    const s = planSession('plan-away-pair');
+    const away = (text) => run(process.execPath, [path.join(s.home, '.claude', 'claude-manners', 'hooks', 'away-mode.js')], { env: cleanEnv(s.home), cwd: s.home, input: JSON.stringify({ session_id: 's1', prompt: text, cwd: s.home }) });
+    for (const text of texts) { away(text); s.prompt(text); }
+    s.edit('a.js');
+    s.edit('b.js');
+    const out = s.edit('c.js');
+    assert.ok(denied(out), texts.join(' / '));
+    assert.equal(out.includes('EnterPlanMode'), false, texts.join(' / '));
+    s.plan();
+    assert.equal(denied(s.edit('c.js')), false, texts.join(' / '));
+  }
+});
+
+t('plan-guard keeps a pending -p against planner starts and a stuck planner', () => {
+  const s = planSession('plan-p-valve');
+  s.prompt('-p do X');
+  for (let n = 0; n < 4; n++) s.agent('planner');
+  s.edit('a.js');
+  s.edit('b.js');
+  assert.ok(denied(s.edit('c.js')), 'starts');
+  const left = planSession('plan-p-left');
+  left.prompt('look around', 'plan');
+  left.prompt('-p do Y');
+  left.edit('a.js');
+  left.edit('b.js');
+  assert.ok(left.edit('c.js').includes('EnterPlanMode'), 'left');
+});
+
+t('plan-guard lets a planner that never finishes go after 20 minutes', () => {
+  for (const [minutes, blocked] of [[19, true], [21, false]]) {
+    const s = planSession('plan-stuck');
+    s.prompt('fix it');
+    fs.appendFileSync(s.log, JSON.stringify({ type: 'start', at: Date.now() - minutes * 60000 }) + '\n');
+    s.edit('a.js');
+    s.edit('b.js');
+    assert.equal(denied(s.edit('c.js')), blocked, String(minutes));
+  }
+});
+
+t('plan-guard ends no plan, -p and the file count with the task', () => {
+  const s = planSession('plan-ends');
+  s.prompt('no plan, rename x');
+  for (const f of ['a.js', 'b.js', 'c.js']) s.edit(f);
+  s.prompt('build the billing module');
+  assert.equal(denied(s.edit('d.js')), false, 'd.js');
+  assert.equal(denied(s.edit('e.js')), false, 'e.js');
+  const out = s.edit('f.js');
+  assert.ok(denied(out) && !out.includes('earlier plan'), out);
+  assert.ok(denied(s.edit('f.js')), 'f.js again');
+  for (const second of ['no plan', 'now something else']) {
+    const p = planSession('plan-p-ends');
+    p.prompt('-p do X');
+    if (second !== 'no plan') p.edit('a.js');
+    p.prompt(second);
+    assert.ok(denied(p.enter()), second);
+  }
+});
+
+t('plan-guard wants the same call again, not another edit of the file', () => {
+  const s = planSession('plan-same-call');
+  s.prompt('fix it');
+  s.plan();
+  s.prompt('next');
+  s.edit('a.js');
+  s.edit('b.js');
+  const c = (new_string) => s.tool('Edit', { file_path: path.resolve('/plan-guard-test/c.js'), old_string: 'x', new_string });
+  assert.ok(denied(c('1')), 'first');
+  assert.ok(denied(c('2')), 'another edit');
+  assert.equal(denied(c('1')), false, 'the same edit');
+});
+
+t('plan-guard does not count a planner of an older task', () => {
+  const s = planSession('plan-old');
+  s.prompt('task A');
+  s.agent('planner');
+  s.prompt('task B');
+  s.stop('planner');
+  s.edit('a.js');
+  s.edit('b.js');
+  assert.ok(s.edit('c.js').includes('repeat this exact call'));
+});
+
+t('plan-guard takes an approved plan and a handoff as plans', () => {
+  const s = planSession('plan-approved');
+  s.prompt('Implement the following plan:\n1. x');
+  for (const f of ['a.js', 'b.js', 'c.js']) assert.equal(denied(s.edit(f)), false, f);
+  const h = planSession('plan-handoff');
+  h.prompt('Read /x/HANDOFF.md and go on');
+  h.edit('a.js');
+  h.edit('b.js');
+  assert.ok(h.edit('c.js').includes('repeat this exact call'));
+});
+
+t('plan-guard never denies plan mode inside plan mode', () => {
+  const s = planSession('plan-inside');
+  s.prompt('plan it', 'plan');
+  assert.equal(denied(s.tool('EnterPlanMode', {}, { permission_mode: 'plan' })), false);
+});
+
+t('plan-guard counts Write and NotebookEdit, and one file in two spellings once', () => {
+  const s = planSession('plan-tools');
+  s.prompt('fix it');
+  s.tool('Write', { file_path: path.resolve('/plan-guard-test/a.js') });
+  s.tool('NotebookEdit', { notebook_path: path.resolve('/plan-guard-test/b.ipynb') });
+  assert.equal(denied(s.edit('sub/../a.js')), false, 'a.js again');
+  if (process.platform === 'win32') assert.equal(denied(s.edit('A.JS')), false, 'A.JS');
+  assert.ok(denied(s.tool('Write', { file_path: path.resolve('/plan-guard-test/c.js') })), 'Write');
+  assert.ok(denied(s.tool('NotebookEdit', { notebook_path: path.resolve('/plan-guard-test/c.ipynb') })), 'NotebookEdit');
+});
+
+t('plan-guard leaves each free folder out of the count', () => {
+  const home = makeHome('plan-free');
+  const far = path.resolve('/plan-guard-home');
+  const script = path.join(home, '.claude', 'claude-manners', 'hooks', 'plan-guard.js');
+  const free = ['plans', 'orchestration', 'handoffs', 'projects', 'claude-manners/state'].map((d) => path.join(far, '.claude', d));
+  for (const [n, dir] of [...free, path.join(far, 'scratch'), path.join(far, 'cfg', 'plans'), os.tmpdir(), path.join(far, 'repo')].entries()) {
+    const env = { ...cleanEnv(home), HOME: far, USERPROFILE: far, CLAUDE_CONFIG_DIR: path.join(far, 'cfg') };
+    const edit = (f) => run(process.execPath, [script], { env, cwd: home, input: JSON.stringify({ session_id: `f${n}`, hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: path.join(dir, f) }, permission_mode: 'default', cwd: home, scratchpad_dir: path.join(far, 'scratch') }) }).stdout;
+    edit('a');
+    edit('b');
+    assert.equal(denied(edit('c')), dir.endsWith('repo'), dir);
+  }
+});
+
+t('plan-guard is registered for every event and tool it handles', () => {
+  const { hooks } = JSON.parse(fs.readFileSync(path.join(REPO, 'payload', 'settings', 'fragments', 'hooks-plan-guard.json'), 'utf8'));
+  assert.deepEqual(Object.keys(hooks).sort(), ['PreToolUse', 'SubagentStop', 'UserPromptSubmit']);
+  assert.deepEqual(hooks.PreToolUse[0].matcher.split('|').sort(), ['Agent', 'Edit', 'EnterPlanMode', 'ExitPlanMode', 'NotebookEdit', 'Write']);
+  assert.deepEqual(hooks.SubagentStop[0].matcher.split('|').sort(), ['Plan', 'planner']);
+});
+
+t('plan-guard stays fast on a long pasted prompt', () => {
+  const s = planSession('plan-long');
+  s.prompt('-lfoo '.repeat(20000) + '\n'.repeat(20000) + 'x');
+  s.edit('a.js');
+  s.edit('b.js');
+  assert.ok(denied(s.edit('c.js')), 'the prompt was recorded');
+});
+
+t('plan-guard stays silent in sdk sessions', () => {
+  const home = makeHome('plan-sdk');
+  for (const f of ['a.js', 'b.js', 'c.js', 'd.js', 'e.js']) {
+    const body = { session_id: 's1', cwd: home, hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: path.resolve('/plan-guard-test', f) }, permission_mode: 'default' };
+    const r = planHook(home, JSON.stringify(body), { CLAUDE_CODE_ENTRYPOINT: 'sdk-cli' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, '', f);
+  }
+});
+
 t('-away 85 sets no stop point without the status-line part', () => {
   const home = makeHome('away-cap');
   const prompt = (sid) => run(process.execPath, [path.join(home, '.claude', 'claude-manners', 'hooks', 'away-mode.js')], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ session_id: sid, prompt: '-away 85 do X', cwd: home }) });
@@ -495,7 +893,7 @@ t('the hooks stay silent in voice sessions', () => {
   const state = path.join(home, '.claude', 'claude-manners', 'state');
   fs.mkdirSync(path.join(state, 'away'), { recursive: true });
   fs.writeFileSync(path.join(state, 'away', 'x.json'), '{}');
-  for (const name of ['auto-approve-shell', 'away-guard', 'away-mode', 'away-stop', 'session-id', 'session-namer']) {
+  for (const name of ['auto-approve-shell', 'away-guard', 'away-mode', 'away-stop', 'plan-guard', 'session-id', 'session-namer']) {
     fs.rmSync(path.join(home, '.claude', 'claude-manners', 'hooks', `${name}.js`));
     const r = run('bash', [guestHook(home, `${name}.sh`)], { env: cleanEnv(home, { CLAUDE_VOICE: '1' }), cwd: home, input: '{}' });
     assert.equal(r.status, 0, `${name}: ${r.stderr}`);

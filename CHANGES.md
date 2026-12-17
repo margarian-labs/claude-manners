@@ -1,5 +1,12 @@
 # Changes
 
+## v2026.12.17.2 - 2026-12-17
+
+- Claude now decides by itself when to plan. A task with 3 or more files, or an unclear or risky one, runs the planner agent first; a small, clear one starts right away. Claude shows the plan in short and starts, without asking for approval.
+- Claude no longer enters plan mode by itself. `-p`, Shift+Tab and /plan work as before, with your approval.
+- New hook behind that rule: it blocks Claude's edit of a 3rd file, and the start of sub-orchestrators, until a planner has finished. Write "no plan" to skip it. It does not see edits made by workers or through the shell, and it is off in headless `claude -p` runs.
+- On hard and critical tasks the second opinion now leads 3 or 4 fresh critics. Each looks at the plan from its own angle, and one designs its own solution without knowing the plan. The lead checks what they say and gives one verdict.
+
 ## v2026.12.17.1 - 2026-12-17
 
 - UI craft now has its own path for improving an existing screen. Claude names the 3 to 5 biggest problems first, then may move, merge and regroup parts. Features, data, brand colours and the component library stay. Before, the skill told Claude to leave the layout as it was.

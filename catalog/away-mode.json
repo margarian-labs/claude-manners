@@ -10,8 +10,14 @@
     "when": "You must leave your desk in the middle of a task and still want it finished. Add a number, like -away 85, to stop at that weekly usage.",
     "gain": "You come back to finished work and a final report, not to a question waiting for an answer.",
     "cost": {
-      "tokens_always_on": { "value": 71, "how": "estimated chars/2.6" },
-      "tokens_on_use": { "value": 1500, "how": "estimated chars/2.6" },
+      "tokens_always_on": {
+        "value": 71,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": 1537,
+        "how": "estimated chars/2.6"
+      },
       "disk": "About 50 KB",
       "installs": [],
       "network": "None. Its hooks run on every prompt, tool call and stop, even when not away: local, cheap.",
@@ -21,19 +27,59 @@
   },
   "use_when": "The user adds -away to a message (or -away 85 for a weekly usage stop point) because they are leaving and want the task finished without questions.",
   "always_on": null,
-  "needs": ["cmd:node"],
-  "files": [
-    { "src": "payload/hooks/away-mode.sh", "dest": "claude-manners/hooks/away-mode.sh", "mode": "managed" },
-    { "src": "payload/hooks/away-mode.js", "dest": "claude-manners/hooks/away-mode.js", "mode": "managed" },
-    { "src": "payload/hooks/away-guard.sh", "dest": "claude-manners/hooks/away-guard.sh", "mode": "managed" },
-    { "src": "payload/hooks/away-guard.js", "dest": "claude-manners/hooks/away-guard.js", "mode": "rendered" },
-    { "src": "payload/hooks/away-stop.sh", "dest": "claude-manners/hooks/away-stop.sh", "mode": "managed" },
-    { "src": "payload/hooks/away-stop.js", "dest": "claude-manners/hooks/away-stop.js", "mode": "managed" },
-    { "src": "payload/hooks/tests/away-hook-test.js", "dest": "claude-manners/hooks/tests/away-hook-test.js", "mode": "managed" },
-    { "src": "payload/tools/away-wait.mjs", "dest": "claude-manners/tools/away-wait.mjs", "mode": "managed" },
-    { "src": "payload/skills/away-mode", "dest": "skills/away-mode", "mode": "managed" }
+  "needs": [
+    "cmd:node"
   ],
-  "settings": ["payload/settings/fragments/hooks-away.json"],
+  "files": [
+    {
+      "src": "payload/hooks/away-mode.sh",
+      "dest": "claude-manners/hooks/away-mode.sh",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/away-mode.js",
+      "dest": "claude-manners/hooks/away-mode.js",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/away-guard.sh",
+      "dest": "claude-manners/hooks/away-guard.sh",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/away-guard.js",
+      "dest": "claude-manners/hooks/away-guard.js",
+      "mode": "rendered"
+    },
+    {
+      "src": "payload/hooks/away-stop.sh",
+      "dest": "claude-manners/hooks/away-stop.sh",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/away-stop.js",
+      "dest": "claude-manners/hooks/away-stop.js",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/tests/away-hook-test.js",
+      "dest": "claude-manners/hooks/tests/away-hook-test.js",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/tools/away-wait.mjs",
+      "dest": "claude-manners/tools/away-wait.mjs",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/away-mode",
+      "dest": "skills/away-mode",
+      "mode": "managed"
+    }
+  ],
+  "settings": [
+    "payload/settings/fragments/hooks-away.json"
+  ],
   "mcp": [],
   "plugins": [],
   "values": [
@@ -42,7 +88,9 @@
       "type": "list",
       "default": [],
       "ask": "Extra tools still allowed after the stop point, as regexes separated by commas, for example mcp__<server>__.+ (leave empty for none)",
-      "target": { "file": "claude-manners/hooks/away-guard.js" },
+      "target": {
+        "file": "claude-manners/hooks/away-guard.js"
+      },
       "silent": true
     }
   ],

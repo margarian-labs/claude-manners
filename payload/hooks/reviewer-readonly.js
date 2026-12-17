@@ -59,6 +59,6 @@ if (require.main === module) {
     const cmd = i && i.tool_input && i.tool_input.command;
     const why = typeof cmd === 'string' ? check(cmd) : 'the hook input has no Bash command';
     if (!why) return;
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `reviewer is read-only: ${why}. Allowed: ${ALLOWED}.` } }) + '\n');
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `this agent is read-only: ${why}. Allowed: ${ALLOWED}.` } }) + '\n');
   });
 }

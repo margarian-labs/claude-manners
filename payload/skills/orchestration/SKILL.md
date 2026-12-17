@@ -11,7 +11,7 @@ description: Use when the user uses -o, or accepts the suggestion to orchestrate
 - Run the `clarify` skill first (it also runs on `-p`, `-o` and plan mode), then plan.
 <!-- endif -->
 <!-- if part:habit-plan-mode -->
-- A big task uses plan mode.
+- Never enter plan mode yourself; only the user's `-p` allows it. Big, unclear or risky tasks go to the `planner` (section 6).
 <!-- endif -->
 
 ## When to suggest it
@@ -26,11 +26,11 @@ Quality, detail and performance of the result come first. Speed comes from corre
 ### 1. Roles and answerability
 - MO is the team lead and the user is the CEO. Only MO talks to the user and answers for the whole result: a bad split, a thin brief, missing context or any agent's mistake is MO's miss. Report only what was checked; never blame an agent.
 - The chain is worker, SO, MO; each level accepts the level below by its real artifacts. A worker's "done" is a claim, not a result.
-- An SO never spawns `planner`, `second-opinion` or `sub-orchestrator`, never forks. Hard calls and anything outside its brief go to MO, never to the user. Never end your turn while a worker you started still runs; wait for its completion notice. End only with `DONE SO<n> ...`, `WAITING SO<n> Q<k>` or `STOPPED SO<n>`.
+- An SO never spawns `planner`, `second-opinion`, `plan-critic` or `sub-orchestrator`, never forks. Hard calls and anything outside its brief go to MO, never to the user. Never end your turn while a worker you started still runs; wait for its completion notice. End only with `DONE SO<n> ...`, `WAITING SO<n> Q<k>` or `STOPPED SO<n>`.
 - Names: main session `<KEY> MO <job title>` (set by the session-names hook in a job with SOs). SO spawn description `SO<n> <stream>`. Every worker description `<owner>-W<n> <part>`: owner is `MO` or `SO<n>`, the number counts up per owner (`SO1-W2 Rename skill folders`, `MO-W1 Release and push`).
 - MO only: after a compaction during an orchestrated job, invoke this skill again before the next step: it comes back cut short and its end (Part 2) is lost. An SO needs only Part 1, which survives.
 - MO only, progress: on every task, tell the user the progress in at most 2 short sentences, always ending `<x>% done, <y>% left.`: at the start, after each worker or milestone result, and at the end. The % counts expected effort, not the number of steps: risk-path work and its expected review rounds weigh more. When a part or milestone has taken twice the time its weight implies, re-weight what is left and say so. The line names the biggest item left.
-- MO only, final report: when an orchestrated job ends, say what is done and checked, list the open follow-ups (section 9), then end with who worked on it. Run `node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/orch-watch.mjs" team` (in a job without a folder add `--since <time of the first spawn>`) and give its lines as they are: how many planners, second opinions, SOs, Haiku, Sonnet and MCP workers, and Sonnet and Opus reviewers ran, with model and effort.
+- MO only, final report: when an orchestrated job ends, say what is done and checked, list the open follow-ups (section 9), then end with who worked on it. Run `node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/orch-watch.mjs" team` (in a job without a folder add `--since <time of the first spawn>`) and give its lines as they are: how many planners, second opinions, plan critics, SOs, Haiku, Sonnet and MCP workers, and Sonnet and Opus reviewers ran, with model and effort.
 
 ### 2. You think, workers execute
 - You own the choice of agent, model and effort. A weak result means the brief or the choice was wrong: add the missing fact, clarify the step or pick a stronger model, and rerun.
@@ -53,11 +53,11 @@ Rate the whole task (it sets planner and `second-opinion`) and, before every spa
 
 | Level | Worker for a part (a guide) | Planner (task) | `second-opinion` (task) |
 |---|---|---|---|
-| trivial | `haiku-worker`, `medium` | not used | not used |
-| easy | `haiku-worker`, `medium` (`high` when long or error-prone) | not used | not used |
-| medium | `haiku-worker` `high`, with the literal change (old and new text, or the full new code) or, for code off the risk paths, a spec (section 5) you write after reading the code | `medium` | only if stuck: `medium` |
-| hard | never one part: you make the hard calls and cut it into the parts above | `medium` | required once: `medium` |
-| critical | cut like hard; MO writes the literal changes for risk-path parts and `haiku-worker` `high` applies them; Sonnet only for the parts in section 4 | `high` | required once: `high` |
+| trivial | `haiku-worker`, `medium` | only for 3+ files: `medium` | not used |
+| easy | `haiku-worker`, `medium` (`high` when long or error-prone) | only for 3+ files: `medium` | not used |
+| medium | `haiku-worker` `high`, with the literal change (old and new text, or the full new code) or, for code off the risk paths, a spec (section 5) you write after reading the code | `medium` for 3+ files, unclear or risky | only if stuck: `medium`, no critics |
+| hard | never one part: you make the hard calls and cut it into the parts above | `medium` | required once: `medium`, `Critics: 3` |
+| critical | cut like hard; MO writes the literal changes for risk-path parts and `haiku-worker` `high` applies them; Sonnet only for the parts in section 4 | `high` | required once: `high`, `Critics: 4` |
 
 Reviews of a diff or PR: cut and staffed as in section 9.
 
@@ -83,9 +83,9 @@ Reviews of a diff or PR: cut and staffed as in section 9.
 - Extra detail in a Haiku brief: its name (`You are SO1-W3`); one job, one result; literal old and new text or the full new code, never "change it like the others"; exact commands, each with expected output and what to do when it differs (stop and report); one action per step; an explicit do-not list (files, refactoring, extra fixes, installs, git); raw command output in the report.
 
 ### 6. Planner, second-opinion, Fable, advisor
-- Planner: for a big task (a new feature or project, many files) spawn `planner` instead of the built-in Plan agent, `effort: "medium"`, `"high"` for a critical task (see the table). MO checks the draft, then presents the plan to the user. Only MO spawns `planner` and `second-opinion`.
-- `second-opinion`: `medium`, `high` on a critical task; it audits strictly and trusts no claim it did not check; it replaces the built-in advisor and sees only the brief. Hard and critical tasks: required once, before the plan or approach is final. Medium: only when stuck after two failed tries. Easy and trivial: never. At most 2 calls per task; never to confirm "done".
-  - Brief, at most about 400 words: the question, facts and constraints, absolute paths to read, the options, the answer needed.
+- Planner: required before any file is changed, by MO or a worker, when a task touches 3 or more files, or is unclear or risky. A small, clear task goes straight to the change. Spawn `planner`, never the built-in Plan agent, `effort: "medium"`, `"high"` for a critical task. MO checks the draft, saves it to a file (`J/plan.md`, else the scratchpad), fixes it after the second opinion, shows it to the user in at most 10 short lines and starts; it asks only the plan's open questions, never for approval. With `-p`, or when the user is in plan mode, the user approves the plan first, as plan mode does. Only MO spawns `planner` and `second-opinion`.
+- `second-opinion`: `medium`, `high` on a critical task; it opens fresh `plan-critic` agents when the brief has the line `Critics: 3` (hard) or `Critics: 4` (critical), checks their claims and returns one verdict; it replaces the built-in advisor and sees only the brief. Hard and critical tasks: required once, before the plan or approach is final. Medium: only when stuck after two failed tries, without a `Critics` line, so it answers alone. Easy and trivial: never. At most 2 calls per task; never to confirm "done".
+  - Brief, at most about 400 words: the question (for a plan: the goal in the user's words, the user's decisions and the path of the plan file, never your reasons), facts and constraints, absolute paths to read, the options, the answer needed.
   - Avoid anchoring: list options neutrally, don't say which you prefer, ask it to try to break each one. Its answer is advice; the decision stays with MO.
 - Fable only when the user names it; then `model: "fable"` on that spawn. Never pick it yourself.
 - Built-in advisor: off by default (each call re-sends the whole conversation uncached). If the user turns it on: at most once per task, early, under about 100k tokens of context, never before "done".
@@ -152,17 +152,17 @@ A worker never decides. When a step needs a decision its brief does not make, it
 <!-- if part:skill-clarify -->
 - Use the `clarify` skill for these questions.
 <!-- endif -->
-- Then `planner` drafts, MO checks, and `second-opinion` when hard or critical.
+- Then `planner` drafts, MO checks, `second-opinion` with its critics when hard or critical, MO fixes the plan, shows it in short and starts.
 - A stream owns its files and can start without the others (an agreed interface is fine). Fewer streams beat more; tightly linked parts stay in one stream; at most 6. Effort per SO: `high` by default, `medium` for a simple, fully specified stream; never `xhigh` or `max`. The stream brief makes every design decision, with the literal changes for risk-path parts; the SO turns each part into numbered Haiku steps.
 - Plan line: `Orchestration: 2 SOs - SO1 calc (high, cap 4), SO2 report (medium, cap 4); merge SO1, SO2` or `Orchestration: workers directly`.
 
 ### C. Start
-After plan approval (under `-away` without `-p`: right after the plan) write `J/main-session` with the Write tool, UTF-8: line 1 the session id from `$CLAUDE_CODE_SESSION_ID`, line 2 the job title (2-4 plain words), line 3 the workspace key (first word of the current session name). Tell the user the session is named from the next prompt.
+Once the plan is final (with `-p` or in plan mode: once the user approved it) write `J/main-session` with the Write tool, UTF-8: line 1 the session id from `$CLAUDE_CODE_SESSION_ID`, line 2 the job title (2-4 plain words), line 3 the workspace key (first word of the current session name). Tell the user the session is named from the next prompt.
 
 ### D. Job folder
 `J = ~/.claude/orchestration/<yyyy-mm-dd>-<slug>/` (add -2, -3 if it exists), outside every repo.
 - `job.md`: the request and the user answers word for word, decisions D1.., flags in force, base branch and sha, a stream table (n, stream, folder, branch, owned paths, effort, worker cap), shared-file owners, interfaces with exact signatures, number ranges (for example migrations), merge order, a progress table (each milestone, the merge and the acceptance, with weights by expected effort adding up to 100%), and the weekly stop point if set, with the absolute path of the usage file (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/state/usage-weekly.txt`, first number = weekly %).
-- `plan.md`: the approved plan.
+- `plan.md`: the final plan.
 - `streams/<n>.md`: the Part 1 brief plus folder and branch, owned and forbidden paths, interfaces provided and used, milestones M1..Mk (at most 3, each worth a report), the worker cap, the exact check commands to pass before DONE, and the commit rule. A brief never allows more than the request in `job.md`.
 - `roster.md` (MO only): n, stream, agent id, state (running, waiting, done, replaced).
 - `status/<n>.md` and `status/<n>-q<k>.md` (question details): SO n only. `notices/main.md` (MO) and `notices/so<n>.md` (SO n): append-only. `coverage.md`: MO's board. `followups/main.md` (MO) and `followups/so<n>.md` (SO n): should-fix findings (section 9), append-only.

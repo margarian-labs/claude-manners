@@ -575,7 +575,7 @@ html:not(.js) .card__chev { display: none; }
         </div>
       </li>
       <li class="frame">
-        <p class="frame__say">You approve the plan.</p>
+        <p class="frame__say">You see the plan.</p>
         <div class="fr">
           <div class="fs__plancard">
         <span class="fs__pl fs__pl--h"><span class="fs__plt">Plan</span></span>
@@ -585,7 +585,6 @@ html:not(.js) .card__chev { display: none; }
             <span class="fs__pl"><span class="fs__plt">3 Billing tests, separate</span></span>
             <svg class="fs__ptick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg>
           </div>
-          <span class="fs__chip fs__chip--on">Approve plan</span>
         </div>
       </li>
       <li class="frame frame--wide">
@@ -621,7 +620,7 @@ html:not(.js) .card__chev { display: none; }
           <p class="fs__n"><span class="fs__nc">5 / 14</span><span class="fs__nt">The planner writes the plan.</span></p>
           <p class="fs__n"><span class="fs__nc">6 / 14</span><span class="fs__nt">A second opinion checks it.</span></p>
           <p class="fs__n"><span class="fs__nc">7 / 14</span><span class="fs__nt">The lead makes the changes.</span></p>
-          <p class="fs__n"><span class="fs__nc">8 / 14</span><span class="fs__nt">You approve the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">8 / 14</span><span class="fs__nt">You see the plan.</span></p>
           <p class="fs__n"><span class="fs__nc">9 / 14</span><span class="fs__nt">The lead opens two sub-orchestrators.</span></p>
           <p class="fs__n"><span class="fs__nc">10 / 14</span><span class="fs__nt">Each one opens three workers.</span></p>
           <p class="fs__n"><span class="fs__nc">11 / 14</span><span class="fs__nt">The workers run at the same time.</span></p>
@@ -643,7 +642,6 @@ html:not(.js) .card__chev { display: none; }
             </div>
             <div class="fs__yslot" data-k="slot"></div>
             <div class="fs__yfoot">
-              <span class="fs__chip" data-k="approve"><span>Approve plan</span><span class="fs__fill">Approve plan</span></span>
               <p class="fs__or" data-k="or">Or start it yourself with <code>-o</code>.</p>
             </div>
           </div>
@@ -754,7 +752,7 @@ html:not(.js) .card__chev { display: none; }
       <li>The planner writes the plan. The planner writes the plan: one step for the settings screens (Profile, Billing, Notifications) and one for the theme (tokens, toggle, tests). It goes back to the lead.</li>
       <li>A second opinion checks it. The lead sends the plan to a second opinion, which reads it line by line and adds a note: test Billing on its own. The plan goes back to the lead.</li>
       <li>The lead makes the changes. The lead strikes the note and adds a third step, Billing tests, kept separate. The plan gets a tick.</li>
-      <li>You approve the plan. The plan goes to you. You press Approve plan and it goes back to the lead.</li>
+      <li>You see the plan. The lead shows you the plan in short and starts. Add -p if you want to approve it first.</li>
       <li>The lead opens two sub-orchestrators. The lead opens two sub-orchestrators, one for the settings screens and one for the theme, and splits the plan between them.</li>
       <li>Each one opens three workers. Each sub-orchestrator opens three workers. The first has Profile, Billing and Notifications. The second has Tokens, Toggle and Tests.</li>
       <li>The workers run at the same time. The six workers write their changes at the same time, each at its own speed.</li>
@@ -986,7 +984,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   const qa = (s) => Array.from(stage.querySelectorAll(s));
   const key = (n) => q(`[data-k="${n}"]`);
   const cam = key('cam');
-  const el = Object.fromEntries(['narr', 'chat', 'msg', 'typed', 'caret', 'reply', 'yes1', 'ask', 'yes2', 'slot', 'approve', 'or',
+  const el = Object.fromEntries(['narr', 'chat', 'msg', 'typed', 'caret', 'reply', 'yes1', 'ask', 'yes2', 'slot', 'or',
     'planner', 'lead', 'ring', 'second', 'parea', 'plan', 'mag', 'task', 'st1', 'st2', 'bubA', 'bubB', 'report', 'so1', 'so2']
     .map((n) => [n, key(n)]));
   const part = (w) => ({
@@ -1222,7 +1220,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set([el.yes1, el.yes2], { opacity: 0, scale: 0.6 }, 0)
         .set(el.ask, { opacity: 0, x: -24 }, 0)
         .set(stage.querySelectorAll('.fs__fill'), { opacity: 0 }, 0)
-        .set(el.approve, { opacity: 0, scale: 0.6 }, 0)
         .set(el.or, { opacity: 0, y: 8 }, 0)
         .set(narr, { opacity: 0, y: 6 }, 0)
         .set(el.ring, { opacity: 0, scale: 1 }, 0)
@@ -1318,9 +1315,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
 
       const b8 = at(8);
       t.to(el.plan, { motionPath: arc(el.plan, planAt.lead, slotC, 0.5), duration: 0.9, ease: EIO }, b8)
-        .to(el.approve, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, b8 + 1.0);
-      press(el.approve, b8 + 1.5);
-      t.to(el.approve, { opacity: 0, duration: 0.3 }, b8 + 2.1)
         .to(el.plan, { motionPath: arc(el.plan, slotC, planAt.lead, 0.5), duration: 0.9, ease: EIO }, b8 + 2.1);
 
       const b9 = at(9);
