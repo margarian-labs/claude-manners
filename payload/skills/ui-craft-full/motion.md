@@ -1,6 +1,6 @@
 # Motion
 
-Use when you add or fix animation, transitions or gestures. `SKILL.md` section 10 has the base values; this file adds the rest. The project's own motion tokens win.
+Use when you add or fix animation, transitions or gestures. `checklist.md` has the base values; this file adds the rest. The project's own motion tokens win.
 
 ## Should it move at all?
 1. How often is it seen? 100 times a day, or started from the keyboard: no animation. Tens of times a day: nearly none. Now and then: normal. Once: there is room for a moment.

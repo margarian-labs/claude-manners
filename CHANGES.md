@@ -1,5 +1,13 @@
 # Changes
 
+## v2026.12.17.1 - 2026-12-17
+
+- UI craft now has its own path for improving an existing screen. Claude names the 3 to 5 biggest problems first, then may move, merge and regroup parts. Features, data, brand colours and the component library stay. Before, the skill told Claude to leave the layout as it was.
+- The main file is about half as long: ten rules, most important first. The small rules moved to a checklist for the end, and weak or repeated ones are gone.
+- New in UI craft: weak and better layouts for lists, forms, detail pages, dashboards, settings and the app frame.
+- New in the full pack: a guide for Angular Material. It was not checked against the docs or any version, so it tells Claude to look up each theme name in your installed package first.
+- The final review now starts with one question: is the screen visibly better than before?
+
 ## v2026.12.15.2 - 2026-12-15
 
 - UI craft: the forms guide now starts with ready styles, so fields line up, gaps hold on phones and hidden buttons stay hidden. Test builds had shown all three faults.

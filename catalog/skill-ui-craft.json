@@ -6,26 +6,26 @@
   "level": "optional",
   "default_ticked": false,
   "card": {
-    "what": "A skill with rules that keep screens, dashboards, forms and sites from looking AI-generated, plus a checklist for redesigns.",
-    "when": "You build, restyle or review the look of an app screen, dashboard, form, website or HTML report.",
-    "gain": "Screens look designed by a person. Your project's own design system is kept and worked inside.",
+    "what": "A skill with ten ranked design rules, steps that make an existing screen visibly better, sample layouts and a final checklist.",
+    "when": "You build, improve or review an app screen, dashboard, form, website or HTML report.",
+    "gain": "Claude fixes the biggest problems of a screen first, not only small details. Your brand, component library and features stay.",
     "cost": {
       "tokens_always_on": {
-        "value": 184,
+        "value": 205,
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 5329,
+        "value": 2982,
         "how": "estimated chars/2.6"
       },
-      "disk": "About 16 KB",
+      "disk": "About 21 KB",
       "installs": [],
       "network": "None",
       "writes_to_projects": []
     },
     "example": null
   },
-  "use_when": "The user designs, builds, restyles or reviews a UI in code: app screen, dashboard, form, website or HTML report.",
+  "use_when": "The user designs, builds, improves or reviews a UI in code: app screen, dashboard, form, website or HTML report.",
   "always_on": null,
   "needs": [],
   "files": [

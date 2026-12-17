@@ -6,7 +6,7 @@
   "level": "optional",
   "default_ticked": false,
   "card": {
-    "what": "Nine extra guides for UI craft: mobile, websites, desktop apps, dashboards, artifacts, components, motion, UX laws and a final review.",
+    "what": "Ten extra guides for UI craft: Angular Material, mobile, websites, desktop apps, dashboards, artifacts, components, motion, UX laws and a final review.",
     "when": "You build or review one of these kinds of screen and want rules made for it.",
     "gain": "Claude follows rules for that kind of screen, not only the general ones.",
     "cost": {
@@ -15,20 +15,25 @@
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 4942,
+        "value": 5252,
         "how": "estimated chars/2.6"
       },
-      "disk": "About 39 KB",
+      "disk": "About 43 KB",
       "installs": [],
       "network": "None",
       "writes_to_projects": []
     },
     "example": null
   },
-  "use_when": "The user builds or reviews a mobile app, website, desktop app, dashboard or artifact, adds motion, or wants a final UI review.",
+  "use_when": "The user builds, improves or reviews an Angular Material app, mobile app, website, desktop app, dashboard or artifact, adds motion, or wants a final UI review.",
   "always_on": null,
   "needs": [],
   "files": [
+    {
+      "src": "payload/skills/ui-craft-full/angular-material.md",
+      "dest": "skills/ui-craft/references/angular-material.md",
+      "mode": "managed"
+    },
     {
       "src": "payload/skills/ui-craft-full/mobile.md",
       "dest": "skills/ui-craft/references/mobile.md",

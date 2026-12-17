@@ -1,8 +1,17 @@
 # Final review
 
-Run it when a new screen, page or redesign is ready, before you hand it over. Skip it for a small change: check that one thing instead.
+Run it when a new or improved screen is ready, before you hand it over. Skip it for a small change: check that one thing instead.
 
-## 1. Use it
+## 1. Is it visibly better?
+For an existing screen, put the old and the new picture side by side. Without a browser, compare the order and grouping in the old and new template. Answer in one line each:
+- What do I see first now, and is it the main job? What was it before?
+- Which daily task takes fewer steps or less searching?
+- What is gone from the first view because nobody needs it there?
+- Is every field, action, link and permission of the old screen still there? Go through the old template line by line.
+
+If the first three answers are "the same as before", this is a polish, not an improvement: go back to section 3 of `SKILL.md`, unless the request set that limit. For a new screen, answer only the first: is the main job what I see first?
+
+## 2. Use it
 Open it in a browser if you have one, else read the code as if you did. At 320, 390, 768 and 1440 wide:
 - Nothing scrolls sideways, overlaps or is cut off. Button labels and main navigation links stay on one line.
 - Do the main job once with the keyboard only: focus is always visible, the order makes sense, Escape closes, focus returns to where it was.
@@ -11,10 +20,10 @@ Open it in a browser if you have one, else read the code as if you did. At 320, 
 - Compare every fact, name, date and promise on the screen with the brief: cut what nobody gave you.
 - Look for parts that should be hidden at the start (a remove button without a file, an empty message box) and for cut labels at 375px.
 - Compare things of one kind with each other: the gap under every group heading, label against grid line, the height of fields in a row. One that differs is a bug. Without a browser, work these out from the CSS, above all where you used `transform`, absolute positions, `fieldset` or automatic grid columns.
-- Text reaches 4.5:1, large text, icons and field edges 3:1, in each theme you ship.
+- The rest of `checklist.md`, in each theme you ship.
 - With reduced motion on, nothing moves and nothing stays hidden.
 
-## 2. Let the script look
+## 3. Let the script look
 <!-- if part:skill-real-design -->
 For plain HTML and CSS (it cannot read SCSS, so skip this step there):
 `node <skills>/real-design/scripts/sloplint.mjs <file or folder> --scope app --json` (`--scope page` for a website; `<skills>` is the folder that holds this skill, usually `~/.claude/skills`). It needs Node.
@@ -26,7 +35,7 @@ For plain HTML and CSS (it cannot read SCSS, so skip this step there):
 <!-- endif -->
 Also search the code yourself for: `transition: all`, `outline: none`, `100vw`, `100vh`, `href="#"`, a placeholder used as the only label, emoji used as icons, text under 12px.
 
-## 3. Look at it like an art director
+## 4. Look at it like an art director
 A page with no faults can still look like a template. Take a screenshot, or picture the rendered page, and answer in one line each:
 1. What do I see first, second, third? Is that the order of importance for this user?
 2. Blur it: is there one clear focus, or five equal boxes?
@@ -35,7 +44,7 @@ A page with no faults can still look like a template. Take a screenshot, or pict
 5. Where does the eye stumble: a stray edge, a gap unlike its neighbours, one word alone on the last line?
 6. Does it feel like its subject (a clinic, a game, a ledger), or like "software"?
 
-Pick the two or three changes that matter most, make them, and look once more. Then stop: a third round changes taste, not quality.
+Pick the two or three changes that matter most, make them, and look once more. Then stop: a third round changes taste, not quality. This limit is for the polish only, never for part 1.
 
-## 4. Report
+## 5. Report
 In a few lines: what was checked and how (browser or code), what you fixed, what is simulated, missing or not checked.
