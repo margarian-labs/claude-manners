@@ -1,6 +1,6 @@
 ---
 name: design-md
-description: "Use only when the user calls /design-md or asks for a brand style (like Linear, Stripe, Notion): writes a DESIGN.md from 84 brand-inspired systems. Never offered on its own. Args: list | <brand>. Not for projects that already have a design system (Angular Material, tokens, DESIGN.md)."
+description: "Use only when the user calls /design-md or asks for a brand style (like Linear, Stripe, Notion): writes a DESIGN.md from 84 brand-inspired systems. Never offered on its own. Args: list | <brand>. Not for projects that already have a design system (a component library, tokens, DESIGN.md)."
 argument-hint: "list | <brand>"
 ---
 

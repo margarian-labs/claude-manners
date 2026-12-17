@@ -9,7 +9,14 @@
       "after": "3 or 4 fresh critics check the plan of a hard or critical task."
     },
     "skill-clarify": "no visible change",
-    "away-mode": "no visible change"
+    "away-mode": "no visible change",
+    "skill-ui-craft-full": {
+      "before": "One guide was only for Angular Material.",
+      "after": "Every guide fits any stack."
+    },
+    "skill-ui-craft": "no visible change",
+    "skill-design-md": "no visible change",
+    "skill-real-design": "no visible change"
   },
   "v2026.12.17.1": {
     "skill-ui-craft": {
@@ -17,8 +24,8 @@
       "after": "Claude fixes the 3 to 5 biggest problems of a screen first."
     },
     "skill-ui-craft-full": {
-      "before": "No guide for Angular Material.",
-      "after": "A guide to improve Angular Material apps through their theme."
+      "before": "The final review went straight to the details.",
+      "after": "The final review first asks: is the screen visibly better?"
     }
   },
   "v2026.12.15.2": {
