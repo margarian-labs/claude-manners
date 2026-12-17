@@ -11,7 +11,7 @@ const FREE_FILES = 2;
 const PLANNERS = ['planner', 'Plan'];
 const EDITS = { Edit: 'file_path', Write: 'file_path', NotebookEdit: 'notebook_path' };
 const FLAG = '-[a-z]+(?:[\\s,]+\\d{1,3}%?)?';
-const LEAD = new RegExp(`^(?:${FLAG}(?:[\\s,]+|$))+`);
+const LEAD = new RegExp(`^(?:${FLAG}(?:[\\s,.]+|$))+`);
 const TRAIL = new RegExp(`(?:^|[\\s,])(?:${FLAG}[\\s,.]*)+$`);
 const COMMAND = /(?:^|\s)(?:mkdir|claude|docker run|git (?:add|checkout|commit|diff|log|reset|show|stash))$/i;
 const NO_PLAN = /(?:^|[,.;:!\n-]\s*|\bok(?:ay)?[\s,]+)["'`]?(?:no plan(?:ner|ning)?|skip the plan(?:ner|ning)?)["'`]?(?:\s+please)?\s*(?:[,.;:!\n]|$)/i;
@@ -21,7 +21,7 @@ const APPROVED = 'Implement the following plan:';
 const fileFor = (sid) => path.join(DIR, `${String(sid).replace(/[^\w-]/g, '_')}.jsonl`);
 
 function replay(events, noPlanMode) {
-  const s = { p: false, planned: false, earlier: false, inPlan: false, files: [], asked: [], starts: [] };
+  const s = { p: false, planned: false, earlier: false, inPlan: false, files: [], asked: [], starts: [], stale: 0 };
   const ask = (key) => {
     if (s.asked.includes(key) && s.earlier && !s.p) s.planned = true;
     else if (!s.asked.includes(key)) s.asked.push(key);
@@ -32,14 +32,18 @@ function replay(events, noPlanMode) {
       const pending = s.p && !left && !e.skip && !e.approved && !e.away && !s.files.length;
       s.earlier = s.earlier || left || e.approved || e.handoff;
       s.p = !noPlanMode && (e.p || pending);
+      s.stale += s.starts.length;
       Object.assign(s, { planned: !s.p && (e.skip || e.approved), inPlan: e.inPlan, files: [], asked: [], starts: [] });
     } else if (e.type === 'handoff') s.earlier = true;
     else if (e.type === 'inPlan') s.inPlan = true;
     else if (e.type === 'start') s.starts.push(e.at);
     else if (e.type === 'planner') {
       s.earlier = true;
-      if (!s.p && s.starts.length) s.planned = true;
-      s.starts = [];
+      if (s.stale) s.stale--;
+      else {
+        if (!s.p && s.starts.length) s.planned = true;
+        s.starts = [];
+      }
     } else if (e.type === 'exit') Object.assign(s, { p: false, planned: true, earlier: true, inPlan: false });
     else if (e.type === 'orchestrator') ask(e.key);
     else if (e.type === 'edit' && !s.files.includes(e.key)) {
@@ -123,7 +127,7 @@ function onPrompt(i, sid) {
   add(sid, {
     type: 'prompt',
     p: typed.includes('-p'),
-    away: typed.includes('-away'),
+    away: typed.includes('-away') || typed.includes('-back'),
     skip: NO_PLAN.test(text),
     approved: text.startsWith(APPROVED),
     inPlan: i.permission_mode === 'plan',
@@ -143,7 +147,7 @@ function onTool(i, sid) {
     return;
   }
   if (tool === 'ExitPlanMode') {
-    if (inPlan || (before && (before.inPlan || before.p))) add(sid, { type: 'exit' });
+    if (inPlan || (before && before.inPlan)) add(sid, { type: 'exit' });
     return;
   }
   if (inPlan) {

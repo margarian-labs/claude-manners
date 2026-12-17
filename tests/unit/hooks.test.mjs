@@ -635,6 +635,26 @@ t('plan-guard does not count a planner of an older task', () => {
   s.edit('a.js');
   s.edit('b.js');
   assert.ok(s.edit('c.js').includes('repeat this exact call'));
+  const two = planSession('plan-old-two');
+  two.prompt('task A');
+  two.agent('planner');
+  two.prompt('task B');
+  two.agent('planner');
+  two.stop('planner');
+  two.edit('a.js');
+  two.edit('b.js');
+  assert.ok(denied(two.edit('c.js')), 'the old planner');
+  two.stop('planner');
+  assert.equal(denied(two.edit('c.js')), false, 'the new planner');
+});
+
+t('plan-guard does not bring an old -p back after -back', () => {
+  for (const texts of [['-away do X', '-p do Y', '-back'], ['-p do X', '-away. Do the rest', '-back']]) {
+    const s = planSession('plan-back');
+    const away = (text) => run(process.execPath, [path.join(s.home, '.claude', 'claude-manners', 'hooks', 'away-mode.js')], { env: cleanEnv(s.home), cwd: s.home, input: JSON.stringify({ session_id: 's1', prompt: text, cwd: s.home }) });
+    for (const text of texts) { away(text); s.prompt(text); }
+    assert.ok(denied(s.enter()), texts.join(' / '));
+  }
 });
 
 t('plan-guard takes an approved plan and a handoff as plans', () => {
