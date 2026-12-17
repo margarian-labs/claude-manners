@@ -544,11 +544,11 @@ html:not(.js) .card__chev { display: none; }
 <ul class="pack__list">
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-skill-clarify">Clarify</a><span class="pack__pitch">Every open choice settled before work starts.</span></div>
-<div class="pack__meta"><span>Adds: skill clarify</span><span>~157 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: skill clarify</span><span>~158 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks cut into briefed parts, each on the right model, checked.</span></div>
-<div class="pack__meta"><span>Adds: skill orchestration, 7 agents, 1 setting, 3 files</span><span>~1,051 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: skill orchestration, 8 agents, 1 setting, 3 files</span><span>~1,182 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-compact-recovery">Compaction recovery</a><span class="pack__pitch">Claude keeps your exact words after a compaction.</span></div>
@@ -575,8 +575,8 @@ html:not(.js) .card__chev { display: none; }
 <div class="pack__meta"><span>Adds: text in your rule file, skill tidy, 1 file</span><span>~156 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
-<div class="pack__main"><a class="pack__name" href="#part-habit-plan-mode">Plan mode for big tasks</a><span class="pack__pitch">Big changes get a plan you approve first.</span></div>
-<div class="pack__meta"><span>Adds: text in your rule file</span><span>~85 tokens per session (estimated)</span></div>
+<div class="pack__main"><a class="pack__name" href="#part-habit-plan-mode">Planner for big tasks</a><span class="pack__pitch">Big tasks get a plan first. Nothing to type, nothing to approve.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, 3 hooks, 2 files</span><span>~458 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-style-short">Short and direct answers</a><span class="pack__pitch">Short answers, the answer first.</span></div>
@@ -606,7 +606,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="pack__meta"><span>Adds: 1 hook, 2 files</span><span>nothing in every session</span></div>
 </li>
 </ul>
-<p class="pack__total">Together: about 3,935 tokens in every session (estimated).</p>
+<p class="pack__total">Together: about 4,440 tokens in every session (estimated).</p>
 <p class="pack__more">Everything else is optional: see the <a href="#choices">13 choices</a> below.</p>
 </div>
   </div>
@@ -743,7 +743,7 @@ html:not(.js) .card__chev { display: none; }
 <p class="pb__pitch">Every open choice settled before work starts.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that asks you questions in rounds, each with a recommended answer, until a plan has nothing left assumed. Then it plays your answers back.</dd></div>
-<div><dt>When you need it</dt><dd>Before a large or vague task, when you say clarify or ask me everything, use <code>-p</code> or <code>-o</code>, or when Claude enters plan mode.</dd></div>
+<div><dt>When you need it</dt><dd>Before a large or vague task, when you say clarify or ask me everything, use <code>-p</code> or <code>-o</code>, or when plan mode starts.</dd></div>
 <div><dt>What you gain</dt><dd>The open choices, even ones you never knew were open, are settled before any work is done.</dd></div>
 <div><dt>Example</dt><dd>You say: build a login page. Claude asks what you had not thought of: what happens after five wrong passwords, whether people can reset by email, and who may open the admin screen.</dd></div>
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 69 KB. Installs: Node.js, only for the optional browser mockups. Writes to projects: <code>docs/specs/&lt;date&gt;-&lt;topic&gt;-design.md</code>, only if you ask for a written design.</dd></div>
@@ -753,8 +753,8 @@ html:not(.js) .card__chev { display: none; }
 <div class="pb__head"><h4 class="pb__t" id="pt-orchestration">Orchestration</h4><span class="rec">Recommended</span></div>
 <p class="pb__pitch">Big tasks cut into briefed parts, each on the right model, checked.</p>
 <dl class="facts">
-<div><dt>What it is</dt><dd>A skill, seven agents and a watchdog: the lead writes detailed briefs, workers run them on the model that fits, and a stalled job wakes the lead.</dd></div>
-<div><dt>When you need it</dt><dd>When you use <code>-o</code>, or say yes when Claude suggests it for a task that fits. It never starts on its own.</dd></div>
+<div><dt>What it is</dt><dd>A skill, eight agents and a watchdog: the lead writes detailed briefs, workers run them on the model that fits, and a stalled job wakes the lead.</dd></div>
+<div><dt>When you need it</dt><dd>When you use <code>-o</code>, or say yes when Claude suggests it for a task that fits. The planner and the second opinion also run for big tasks.</dd></div>
 <div><dt>What you gain</dt><dd>Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.</dd></div>
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 50 KB. Installs: Node.js, for the reviewer’s read-only hook.</dd></div>
 </dl>
@@ -888,13 +888,13 @@ html:not(.js) .card__chev { display: none; }
 </div>
 <div class="card__panel" id="panel-work-habits">
 <section class="pb" id="part-habit-plan-mode" aria-labelledby="pt-habit-plan-mode">
-<div class="pb__head"><h4 class="pb__t" id="pt-habit-plan-mode">Plan mode for big tasks</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Big changes get a plan you approve first.</p>
+<div class="pb__head"><h4 class="pb__t" id="pt-habit-plan-mode">Planner for big tasks</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Big tasks get a plan first. Nothing to type, nothing to approve.</p>
 <dl class="facts">
-<div><dt>What it is</dt><dd>One short rule in the always-on file: Claude switches to plan mode by itself when a task touches 3 or more files.</dd></div>
-<div><dt>When you need it</dt><dd>Every session. It applies when a task touches 3 or more files, a big bug fix included. Never while you are away (<code>-away</code>).</dd></div>
-<div><dt>What you gain</dt><dd>Big changes are planned and agreed before any file is edited.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
+<div><dt>What it is</dt><dd>A rule and a hook: Claude decides itself when to plan. Big, unclear or risky tasks run a planner agent first; small ones start right away.</dd></div>
+<div><dt>When you need it</dt><dd>Every session. The planner runs when a task touches 3 or more files, or is unclear or risky. Plan mode opens only with <code>-p</code>, Shift+Tab or <code>/plan</code>.</dd></div>
+<div><dt>What you gain</dt><dd>Big changes are planned before any file is edited. You see the plan in short and the work goes on; there is nothing to approve.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 8 KB. Installs: Node.js.</dd></div>
 </dl>
 </section>
 <section class="pb" id="part-habit-use-skills" aria-labelledby="pt-habit-use-skills">
@@ -987,10 +987,10 @@ html:not(.js) .card__chev { display: none; }
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-ui-craft-full">UI craft: full pack</h4></div>
 <p class="pb__pitch">Guides for phones, sites, dashboards and a final design check.</p>
 <dl class="facts">
-<div><dt>What it is</dt><dd>Ten extra guides for UI craft: Angular Material, mobile, websites, desktop apps, dashboards, artifacts, components, motion, UX laws and a final review.</dd></div>
+<div><dt>What it is</dt><dd>Nine extra guides for UI craft: mobile, websites, desktop apps, dashboards, artifacts, components, motion, UX laws and a final review.</dd></div>
 <div><dt>When you need it</dt><dd>You build or review one of these kinds of screen and want rules made for it.</dd></div>
 <div><dt>What you gain</dt><dd>Claude follows rules for that kind of screen, not only the general ones.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 43 KB.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 39 KB.</dd></div>
 </dl>
 </section>
 </section>
@@ -1415,7 +1415,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   const qa = (s) => Array.from(stage.querySelectorAll(s));
   const key = (n) => q(`[data-k="${n}"]`);
   const cam = key('cam');
-  const el = Object.fromEntries(['narr', 'chat', 'msg', 'typed', 'caret', 'reply', 'yes1', 'ask', 'yes2', 'slot', 'approve', 'or',
+  const el = Object.fromEntries(['narr', 'chat', 'msg', 'typed', 'caret', 'reply', 'yes1', 'ask', 'yes2', 'slot', 'or',
     'planner', 'lead', 'ring', 'second', 'parea', 'plan', 'mag', 'task', 'st1', 'st2', 'bubA', 'bubB', 'report', 'so1', 'so2']
     .map((n) => [n, key(n)]));
   const part = (w) => ({
@@ -1651,7 +1651,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set([el.yes1, el.yes2], { opacity: 0, scale: 0.6 }, 0)
         .set(el.ask, { opacity: 0, x: -24 }, 0)
         .set(stage.querySelectorAll('.fs__fill'), { opacity: 0 }, 0)
-        .set(el.approve, { opacity: 0, scale: 0.6 }, 0)
         .set(el.or, { opacity: 0, y: 8 }, 0)
         .set(narr, { opacity: 0, y: 6 }, 0)
         .set(el.ring, { opacity: 0, scale: 1 }, 0)
@@ -1747,9 +1746,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
 
       const b8 = at(8);
       t.to(el.plan, { motionPath: arc(el.plan, planAt.lead, slotC, 0.5), duration: 0.9, ease: EIO }, b8)
-        .to(el.approve, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, b8 + 1.0);
-      press(el.approve, b8 + 1.5);
-      t.to(el.approve, { opacity: 0, duration: 0.3 }, b8 + 2.1)
         .to(el.plan, { motionPath: arc(el.plan, slotC, planAt.lead, 0.5), duration: 0.9, ease: EIO }, b8 + 2.1);
 
       const b9 = at(9);

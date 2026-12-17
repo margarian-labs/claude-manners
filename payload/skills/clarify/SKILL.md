@@ -1,6 +1,6 @@
 ---
 name: clarify
-description: Ask the user questions in rounds until a plan or design has nothing left assumed. Use when the user says "clarify" or "ask me everything", uses the flag -p or -o, or enters plan mode (Shift+Tab or Claude switches into it); and on its own before a big task only when something important is really unclear. Optional: browser mockups, a written design in docs/specs/ if the user asks.
+description: Ask the user questions in rounds until a plan or design has nothing left assumed. Use when the user says "clarify" or "ask me everything", uses the flag -p or -o, or enters plan mode (Shift+Tab, /plan, or Claude after `-p`); and on its own before a big task only when something important is really unclear. Optional: browser mockups, a written design in docs/specs/ if the user asks.
 ---
 
 # Clarify
@@ -9,7 +9,7 @@ You find out what the user really wants, and why, before you plan or build. Peop
 
 ## When it runs
 
-- It runs when the user says "clarify" or "ask me everything", uses the flag `-p`, uses the flag `-o`, or enters plan mode (Shift+Tab or Claude switches into it). With `-p`, `-o` or plan mode it runs first, before anything is planned.
+- It runs when the user says "clarify" or "ask me everything", uses the flag `-p`, uses the flag `-o`, or enters plan mode (Shift+Tab, /plan, or Claude after `-p`). With `-p`, `-o` or plan mode it runs first, before anything is planned.
 - On its own, before a big task, it runs only when something important is really unclear. File count is not a trigger.
 - It is not for small tasks. If everything that matters is already in the request (example: "make the icon cornflower blue"), skip this skill, do the task and say what you did.
 - When you start it yourself, first say in one line which open points or assumptions made you start. If the user does not want the questions, stop and carry on with the task.
@@ -94,9 +94,12 @@ If the work is really several independent projects, say so, agree on an order an
 
 You are done when the open points are settled and nothing is silently assumed. Play the result back as one short summary: decisions, your calls, and what is left open.
 
-Do not act on it (no building, no plan) until the user confirms you share the same understanding. If a design doc was written, wait for their approval of the doc. After that the next step is the plan: use plan mode only if the user uses it, and get the plan approved.
+Do not act on it (no building, no plan) until the user confirms you share the same understanding. If a design doc was written, wait for their approval of the doc. After that the next step is the plan: use plan mode only if the user uses it.
+<!-- if !part:habit-plan-mode -->
+Get the plan approved.
+<!-- endif -->
 <!-- if part:habit-plan-mode -->
-A task touching 3 or more files also gets plan mode.
+With `-p` or in plan mode get the plan approved; otherwise show it in short and start. A task that touches 3 or more files, or is unclear or risky, goes to the planner first.
 <!-- endif -->
 
 If the user says to stop asking, or "just go", stop at once. State any significant choice (platform, language, medium) in one plain line, and carry on with the task.

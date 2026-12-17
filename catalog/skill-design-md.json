@@ -11,11 +11,11 @@
     "gain": "A new project gets one consistent look from day one.",
     "cost": {
       "tokens_always_on": {
-        "value": 120,
+        "value": 121,
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 826,
+        "value": 827,
         "how": "estimated chars/2.6"
       },
       "disk": "About 3 MB",

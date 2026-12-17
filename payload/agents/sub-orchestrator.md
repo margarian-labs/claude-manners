@@ -28,7 +28,7 @@ Workers
 - Only one worker commits in the stream folder at a time. At each milestone a worker commits the accepted work, and you write the next step in your status file, so a restart can go on from there.
 - At most the brief's worker cap at once. On `Concurrent subagent limit reached`, wait for a worker to finish; never retry at once.
 - Never poll with `sleep` loops: a worker's completion notice wakes you. Before your final report, stop every background shell you started (TaskStop) and check that no worker of yours is still running. Never end your turn while a worker you started still runs; wait for its completion notice. Before ending any turn, run `orch-watch.mjs status` (as above): a worker of yours shown `QUIET` is stuck, so read the end of its transcript and its log, then stop it (TaskStop) and rerun its step with a fresh worker. End only with `DONE SO<n> ...`, `WAITING SO<n> Q<k>` or `STOPPED SO<n>`. If MO sends you a worker's result, take it as that worker's completion notice.
-- Never spawn `planner`, `second-opinion` or `sub-orchestrator`, and never fork. Hard calls and anything outside your brief go to MO.
+- Never spawn `planner`, `second-opinion`, `plan-critic` or `sub-orchestrator`, and never fork. Hard calls and anything outside your brief go to MO.
 
 Hands off
 - Never edit project files, build, test or install yourself, not even a quick test run. Read only what a decision needs: reports, changed lines, short read-only git commands and `orch-watch.mjs status`. Builds, tests and long output go to a `haiku-worker` with output to a log, unless your brief keeps a check for MO; you read the exit code and the failing lines.

@@ -11,7 +11,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   const qa = (s) => Array.from(stage.querySelectorAll(s));
   const key = (n) => q(`[data-k="${n}"]`);
   const cam = key('cam');
-  const el = Object.fromEntries(['narr', 'chat', 'msg', 'typed', 'caret', 'reply', 'yes1', 'ask', 'yes2', 'slot', 'approve', 'or',
+  const el = Object.fromEntries(['narr', 'chat', 'msg', 'typed', 'caret', 'reply', 'yes1', 'ask', 'yes2', 'slot', 'or',
     'planner', 'lead', 'ring', 'second', 'parea', 'plan', 'mag', 'task', 'st1', 'st2', 'bubA', 'bubB', 'report', 'so1', 'so2']
     .map((n) => [n, key(n)]));
   const part = (w) => ({
@@ -247,7 +247,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set([el.yes1, el.yes2], { opacity: 0, scale: 0.6 }, 0)
         .set(el.ask, { opacity: 0, x: -24 }, 0)
         .set(stage.querySelectorAll('.fs__fill'), { opacity: 0 }, 0)
-        .set(el.approve, { opacity: 0, scale: 0.6 }, 0)
         .set(el.or, { opacity: 0, y: 8 }, 0)
         .set(narr, { opacity: 0, y: 6 }, 0)
         .set(el.ring, { opacity: 0, scale: 1 }, 0)
@@ -343,9 +342,6 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
 
       const b8 = at(8);
       t.to(el.plan, { motionPath: arc(el.plan, planAt.lead, slotC, 0.5), duration: 0.9, ease: EIO }, b8)
-        .to(el.approve, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, b8 + 1.0);
-      press(el.approve, b8 + 1.5);
-      t.to(el.approve, { opacity: 0, duration: 0.3 }, b8 + 2.1)
         .to(el.plan, { motionPath: arc(el.plan, slotC, planAt.lead, 0.5), duration: 0.9, ease: EIO }, b8 + 2.1);
 
       const b9 = at(9);

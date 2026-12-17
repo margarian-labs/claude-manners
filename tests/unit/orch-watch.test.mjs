@@ -224,6 +224,7 @@ test('team counts the agents by role, model and effort', () => {
     t3: { agentType: 'reviewer', model: 'claude-sonnet-5-5', effort: 'high' },
     t4: { agentType: 'reviewer', model: 'claude-opus-5-5', effort: 'high' },
     t5: { agentType: 'Explore', model: 'haiku' },
+    t6: { agentType: 'plan-critic', model: 'claude-sonnet-5-5', effort: 'high' },
   };
   for (const [id, meta] of Object.entries(agents)) {
     const ts = id === 't5' ? '2020-01-01T00:00:00Z' : '2030-01-01T00:00:00Z';
@@ -232,13 +233,14 @@ test('team counts the agents by role, model and effort', () => {
   }
   const all = tool(['team', '--session', sid3]);
   assert.equal(all.status, 0, all.stderr);
-  assert.match(all.stdout, /^team: 5 agents in this session/);
+  assert.match(all.stdout, /^team: 6 agents in this session/);
   assert.match(all.stdout, /  planner: 0\r?\n/);
   assert.match(all.stdout, /  haiku-worker: 2 \(haiku (medium|high) 1, haiku (medium|high) 1\)/);
   assert.match(all.stdout, /  reviewer: 2 \(sonnet high 1, opus high 1\)|  reviewer: 2 \(opus high 1, sonnet high 1\)/);
   assert.match(all.stdout, /  Explore: 1 \(haiku 1\)/);
+  assert.match(all.stdout, /  plan-critic: 1 \(sonnet high 1\)/);
   const later = tool(['team', '--session', sid3, '--since', '2025-01-01T00:00:00Z']);
-  assert.match(later.stdout, /^team: 4 agents since /);
+  assert.match(later.stdout, /^team: 5 agents since /);
   assert.doesNotMatch(later.stdout, /Explore/);
 });
 

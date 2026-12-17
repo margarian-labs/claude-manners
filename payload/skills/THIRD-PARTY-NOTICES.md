@@ -561,7 +561,7 @@ SOFTWARE.
 
 Used in: clarify, systematic-debugging, test-driven-development, verification-before-completion
 
-Changes: long dashes replaced with plain hyphens; clarify (adapted from brainstorming): the hand-off to the writing-plans skill now says to write the plan in plan mode, and the remote logo image was removed from scripts/server.cjs; the clarify companion's folders were renamed (.brainstorm/, docs/specs/) and its brand footer and telemetry code removed; systematic-debugging: references to the test-driven-development and verification-before-completion skills lost the "superpowers:" prefix and say "(if installed)"; test-driven-development: the pointer to the writing-skills skill was removed from writing-good-tests.md; clarify: browser mockups are written to the session scratchpad, not the project; triggers rewritten.
+Changes: long dashes replaced with plain hyphens; clarify (adapted from brainstorming): the hand-off to the writing-plans skill now points to this setup's own planning step, and the remote logo image was removed from scripts/server.cjs; the clarify companion's folders were renamed (.brainstorm/, docs/specs/) and its brand footer and telemetry code removed; systematic-debugging: references to the test-driven-development and verification-before-completion skills lost the "superpowers:" prefix and say "(if installed)"; test-driven-development: the pointer to the writing-skills skill was removed from writing-good-tests.md; clarify: browser mockups are written to the session scratchpad, not the project; triggers rewritten.
 
 ```
 MIT License

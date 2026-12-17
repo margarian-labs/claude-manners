@@ -40,7 +40,7 @@ process.stdin.on('end', () => {
       return;
     }
     if (i.tool_name === 'EnterPlanMode' && !state.plan) {
-      deny('Away mode: plan mode would wait for an approval the user cannot give. Do not retry. Plan in your own notes, take the recommended option at each choice and carry on.');
+      deny('Away mode: plan mode would wait for an approval the user cannot give. Do not retry. For a big task run the planner agent (or the built-in Plan agent) instead, take the recommended option at each choice and carry on.');
       return;
     }
     if (i.tool_name !== 'AskUserQuestion') return;

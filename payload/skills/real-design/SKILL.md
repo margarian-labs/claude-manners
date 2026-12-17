@@ -1,6 +1,6 @@
 ---
 name: real-design
-description: "Use whenever the user asks to build or design a new website, landing page or marketing page, but ask first: suggest /real-design (about 4-6 min per page) and invoke it only after the user says yes. Also /real-design redesign <path> or audit <path> when the user names Real Design. Not for app screens or Angular admin UIs."
+description: "Use whenever the user asks to build or design a new website, landing page or marketing page, but ask first: suggest /real-design (about 4-6 min per page) and invoke it only after the user says yes. Also /real-design redesign <path> or audit <path> when the user names Real Design. Not for app screens or admin UIs."
 argument-hint: "<prompt> | redesign <path> | audit <path>"
 version: 2.1.0
 ---

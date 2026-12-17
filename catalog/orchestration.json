@@ -6,14 +6,22 @@
   "level": "recommended",
   "default_ticked": true,
   "card": {
-    "what": "A skill, seven agents and a watchdog: the lead writes detailed briefs, workers run them on the model that fits, and a stalled job wakes the lead.",
-    "when": "When you use -o, or say yes when Claude suggests it for a task that fits. It never starts on its own.",
+    "what": "A skill, eight agents and a watchdog: the lead writes detailed briefs, workers run them on the model that fits, and a stalled job wakes the lead.",
+    "when": "When you use -o, or say yes when Claude suggests it for a task that fits. The planner and the second opinion also run for big tasks.",
     "gain": "Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.",
     "cost": {
-      "tokens_always_on": { "value": 1051, "how": "estimated chars/2.6" },
-      "tokens_on_use": { "value": 24398, "how": "estimated chars/2.6" },
+      "tokens_always_on": {
+        "value": 1182,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": 26367,
+        "how": "estimated chars/2.6"
+      },
       "disk": "About 50 KB",
-      "installs": ["Node.js, for the reviewer's read-only hook"],
+      "installs": [
+        "Node.js, for the reviewer's read-only hook"
+      ],
       "network": "None",
       "writes_to_projects": []
     },
@@ -21,21 +29,75 @@
   },
   "use_when": "A task fits orchestration (suggest it once) or the user uses -o or says yes to it; Claude cuts a task into worker parts, writes a brief or accepts a result; the user says check progress in a job.",
   "always_on": null,
-  "needs": ["claude>=2.1.339", "cmd:node"],
-  "files": [
-    { "src": "payload/skills/orchestration", "dest": "skills/orchestration", "mode": "managed" },
-    { "src": "payload/agents/sub-orchestrator.md", "dest": "agents/sub-orchestrator.md", "mode": "managed" },
-    { "src": "payload/agents/sonnet-worker.md", "dest": "agents/sonnet-worker.md", "mode": "managed" },
-    { "src": "payload/agents/haiku-worker.md", "dest": "agents/haiku-worker.md", "mode": "managed" },
-    { "src": "payload/agents/reviewer.md", "dest": "agents/reviewer.md", "mode": "managed" },
-    { "src": "payload/agents/mcp-worker.md", "dest": "agents/mcp-worker.md", "mode": "managed" },
-    { "src": "payload/agents/planner.md", "dest": "agents/planner.md", "mode": "rendered" },
-    { "src": "payload/agents/second-opinion.md", "dest": "agents/second-opinion.md", "mode": "rendered" },
-    { "src": "payload/hooks/reviewer-readonly.sh", "dest": "claude-manners/hooks/reviewer-readonly.sh", "mode": "managed" },
-    { "src": "payload/hooks/reviewer-readonly.js", "dest": "claude-manners/hooks/reviewer-readonly.js", "mode": "managed" },
-    { "src": "payload/tools/orch-watch.mjs", "dest": "claude-manners/tools/orch-watch.mjs", "mode": "managed" }
+  "needs": [
+    "claude>=2.1.339",
+    "cmd:node"
   ],
-  "settings": ["payload/settings/fragments/deny-general-purpose.json"],
+  "files": [
+    {
+      "src": "payload/skills/orchestration",
+      "dest": "skills/orchestration",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/sub-orchestrator.md",
+      "dest": "agents/sub-orchestrator.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/sonnet-worker.md",
+      "dest": "agents/sonnet-worker.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/haiku-worker.md",
+      "dest": "agents/haiku-worker.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/reviewer.md",
+      "dest": "agents/reviewer.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/mcp-worker.md",
+      "dest": "agents/mcp-worker.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/planner.md",
+      "dest": "agents/planner.md",
+      "mode": "rendered"
+    },
+    {
+      "src": "payload/agents/second-opinion.md",
+      "dest": "agents/second-opinion.md",
+      "mode": "rendered"
+    },
+    {
+      "src": "payload/agents/plan-critic.md",
+      "dest": "agents/plan-critic.md",
+      "mode": "rendered"
+    },
+    {
+      "src": "payload/hooks/reviewer-readonly.sh",
+      "dest": "claude-manners/hooks/reviewer-readonly.sh",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/reviewer-readonly.js",
+      "dest": "claude-manners/hooks/reviewer-readonly.js",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/tools/orch-watch.mjs",
+      "dest": "claude-manners/tools/orch-watch.mjs",
+      "mode": "managed"
+    }
+  ],
+  "settings": [
+    "payload/settings/fragments/deny-general-purpose.json"
+  ],
   "mcp": [],
   "plugins": [],
   "values": [
@@ -43,15 +105,31 @@
       "key": "planner_agent_model",
       "type": "string",
       "default": "opus",
-      "ask": "Model for the planner and second-opinion agents (opus, sonnet, haiku or a full model id)",
-      "target": { "file": "agents/planner.md", "frontmatter": "model" }
+      "ask": "Model for the planner, second-opinion and plan-critic agents (opus, sonnet, haiku or a full model id)",
+      "target": {
+        "file": "agents/planner.md",
+        "frontmatter": "model"
+      }
     },
     {
       "key": "planner_agent_model",
       "type": "string",
       "default": "opus",
-      "ask": "Model for the planner and second-opinion agents (opus, sonnet, haiku or a full model id)",
-      "target": { "file": "agents/second-opinion.md", "frontmatter": "model" }
+      "ask": "Model for the planner, second-opinion and plan-critic agents (opus, sonnet, haiku or a full model id)",
+      "target": {
+        "file": "agents/second-opinion.md",
+        "frontmatter": "model"
+      }
+    },
+    {
+      "key": "planner_agent_model",
+      "type": "string",
+      "default": "opus",
+      "ask": "Model for the planner, second-opinion and plan-critic agents (opus, sonnet, haiku or a full model id)",
+      "target": {
+        "file": "agents/plan-critic.md",
+        "frontmatter": "model"
+      }
     }
   ],
   "user_steps": [],
@@ -63,6 +141,7 @@
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/haiku-worker.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/planner.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/second-opinion.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/plan-critic.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/reviewer.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/mcp-worker.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/orch-watch.mjs\"",

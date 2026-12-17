@@ -376,7 +376,7 @@ function status(opts) {
   else console.log(`STALLED: ${quiet.map((a) => a.name).join(', ')}, quiet ${Math.floor(Math.min(...quiet.map((a) => a.idleMin)))} min`);
 }
 
-const ROLES = ['planner', 'second-opinion', 'sub-orchestrator', 'haiku-worker', 'sonnet-worker', 'mcp-worker', 'reviewer'];
+const ROLES = ['planner', 'second-opinion', 'plan-critic', 'sub-orchestrator', 'haiku-worker', 'sonnet-worker', 'mcp-worker', 'reviewer'];
 const shortModel = (m) => (/opus/i.test(m) ? 'opus' : /sonnet/i.test(m) ? 'sonnet' : /haiku/i.test(m) ? 'haiku' : /fable/i.test(m) ? 'fable' : m || '?');
 
 function startedAt(file) {

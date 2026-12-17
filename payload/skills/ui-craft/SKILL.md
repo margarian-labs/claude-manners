@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: Use when designing, building, improving, redesigning or reviewing a user interface in code - an existing app that should look or work better, app screens, phone and desktop apps, admin panels, dashboards, forms, websites, landing pages, HTML reports - in any stack (Angular, React, plain HTML/CSS), and when the user says a UI looks bad, generic or hard to use. Ten ranked rules, steps that make an existing screen visibly better, and a final checklist. Not for pure logic bugs or framework API questions.
+description: Use when designing, building, improving, redesigning or reviewing a user interface in code - an existing app that should look or work better, app screens, phone and desktop apps, admin panels, dashboards, forms, websites, landing pages, HTML reports - in any stack, and when the user says a UI looks bad, generic or hard to use. Ten ranked rules, steps that make an existing screen visibly better, and a final checklist. Not for pure logic bugs or framework API questions.
 ---
 
 # UI craft
@@ -30,7 +30,6 @@ Files in `references/`, opened when you need them:
 | `checklist.md` | at the end: the small rules. For a new screen also before you choose colours and type |
 | `tokens.md` | only when the project has no design system |
 <!-- if part:skill-ui-craft-full -->
-| `angular-material.md` | the project uses Angular Material |
 | `dashboards.md` | charts, tables, admin screens |
 | `components.md` | forms, dialogs, navigation, loading, screen readers, other languages |
 | `mobile.md` | phones and tablets, native or in the browser |
@@ -41,7 +40,7 @@ Files in `references/`, opened when you need them:
 | `ux-laws.md` | a flow that feels long, slow or confusing |
 | `final-review.md` | once per new or improved screen, when it is ready |
 
-From `dashboards.md` to `ux-laws.md` open two at most, the ones that fit the screen's main job. `angular-material.md` and `final-review.md` do not count.
+From `dashboards.md` to `ux-laws.md` open two at most, the ones that fit the screen's main job. `final-review.md` does not count.
 <!-- endif -->
 
 After a compaction only this file comes back: open the others again before you go on.

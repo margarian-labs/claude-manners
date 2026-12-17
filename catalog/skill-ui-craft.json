@@ -11,11 +11,11 @@
     "gain": "Claude fixes the biggest problems of a screen first, not only small details. Your brand, component library and features stay.",
     "cost": {
       "tokens_always_on": {
-        "value": 205,
+        "value": 192,
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 2982,
+        "value": 2936,
         "how": "estimated chars/2.6"
       },
       "disk": "About 21 KB",
