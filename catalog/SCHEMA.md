@@ -62,7 +62,7 @@ needs, files, settings, mcp, plugins, values, user_steps, machine_steps, verify,
 
 - `id`: kebab-case, the same as the file name, and one of the fixed part ids in the table below.
 - `title`: non-empty, at most 60 characters.
-- `question`: one of the 13 question ids, or `core`, or `outside`. The id must be listed under that question in the table below.
+- `question`: one of the 14 question ids, or `core`, or `outside`. The id must be listed under that question in the table below.
 - `parent`: `null`, or the id of another part in the same question whose own parent is `null`. A part with a parent is shown only after its parent is chosen. One level only. A part cannot be its own parent.
 - `level`: `core`, `recommended` or `optional`. `core` if and only if `question` is `core`. `bypass-mode` must not be `recommended`.
 - `default_ticked`: `true` or `false`. `true` is allowed only for `setting-utf8`, `update-check` and `orchestration`.
@@ -144,23 +144,24 @@ The questions, in the order the person sees them, and the part ids in each. The 
 | 11 `sessions` | `inbound-sessions`, `remote-control` |
 | 12 `cc-settings` | `setting-utf8`, `setting-no-cron`, `setting-transcript-days`, `setting-worktree-fresh`, `skill-overrides` |
 | 13 `your-setup` | `two-accounts`, `memohopper` |
+| 14 `security` | `skill-security`, `skill-security-full`, `plugin-claude-security`, `tool-skillspector` |
 
-The catalog is complete when it holds all 43 ids. A part with a `parent` must sit in the same question as its parent, and the parent must have `parent: null`. For example `bypass-mode` has `parent: "away-mode"` and `jq` has `parent: "status-line"`.
+The catalog is complete when it holds all 47 ids. A part with a `parent` must sit in the same question as its parent, and the parent must have `parent: null`. For example `bypass-mode` has `parent: "away-mode"` and `jq` has `parent: "status-line"`.
 
 ## Question files
 
-`catalog/questions/<id>.json`, one per question, 13 in all. Keys in this order:
+`catalog/questions/<id>.json`, one per question, 14 in all. Keys in this order:
 
 ```
 id, title, order, kind, intro, condition
 ```
 
-- `id`: one of the 13 question ids; the same as the file name.
+- `id`: one of the 14 question ids; the same as the file name.
 - `title`: non-empty, at most 40 characters.
-- `order`: a whole number from 1 to 13, unique across the folder (the numbers in the table above).
-- `kind`: `yes-no`, `multi` or `one-of`. `yes-no`: first a yes or no for the question; after a yes the parts that have a parent or are listed below the first part are offered as a multi-select. For `design` the yes-no comes first and then a multi-select over its parts. The sync tool asks its UI/UX question (None, Minimum or Full, flag `--ui`) before that yes-no. For `away-mode` the yes-no is for the part `away-mode`, then `bypass-mode` is offered (its parent is `away-mode`). `multi`: the person ticks any parts. `one-of`: the person picks at most one (for `sessions`: none, this PC only, or all sessions).
+- `order`: a whole number from 1 to 14, unique across the folder (the numbers in the table above).
+- `kind`: `yes-no`, `multi` or `one-of`. `yes-no`: first a yes or no for the question; after a yes the parts that have a parent or are listed below the first part are offered as a multi-select. For `design` and `security` the yes-no comes first and then a multi-select over their parts. Before that yes-no the sync tool asks its pack question (None, Minimum or Full): UI/UX with the flag `--ui`, Security with `--security`. For `away-mode` the yes-no is for the part `away-mode`, then `bypass-mode` is offered (its parent is `away-mode`). `multi`: the person ticks any parts. `one-of`: the person picks at most one (for `sessions`: none, this PC only, or all sessions).
 - `intro`: non-empty plain sentences, at most 200 characters.
-- `condition`: `null`, or a plain text of at most 80 characters. A question level condition; the engine does not evaluate it. All 13 files use `null`.
+- `condition`: `null`, or a plain text of at most 80 characters. A question level condition; the engine does not evaluate it. All 14 files use `null`.
 
 The question files are already written. Part authors do not edit them.
 

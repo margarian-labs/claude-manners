@@ -5,7 +5,7 @@ import { lsTree, showFileAt } from './repo.mjs';
 
 export const NEEDS_RE = /^(windows|macos|linux|second-profile|memohopper-connected|fable-access|haiku-access|part:[a-z0-9-]+|plugin:[a-z0-9-]+|cmd:[a-z0-9.-]+|claude>=[0-9.]+)$/;
 
-export const QUESTION_IDS = ['planning', 'long-sessions', 'away-mode', 'coding-skills', 'work-habits', 'answer-style', 'writing', 'design', 'extra-abilities', 'terminal-look', 'sessions', 'cc-settings', 'your-setup'];
+export const QUESTION_IDS = ['planning', 'long-sessions', 'away-mode', 'coding-skills', 'work-habits', 'answer-style', 'writing', 'design', 'extra-abilities', 'terminal-look', 'sessions', 'cc-settings', 'your-setup', 'security'];
 
 export const PART_QUESTIONS = {
   core: ['core', 'sync-engine', 'compact-window'],
@@ -23,6 +23,7 @@ export const PART_QUESTIONS = {
   sessions: ['inbound-sessions', 'remote-control'],
   'cc-settings': ['setting-utf8', 'setting-no-cron', 'setting-transcript-days', 'setting-worktree-fresh', 'skill-overrides'],
   'your-setup': ['two-accounts', 'memohopper'],
+  security: ['skill-security', 'skill-security-full', 'plugin-claude-security', 'tool-skillspector'],
 };
 
 export const PART_IDS = new Set(Object.values(PART_QUESTIONS).flat());

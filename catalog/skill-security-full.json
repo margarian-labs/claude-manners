@@ -1,0 +1,58 @@
+{
+  "id": "skill-security-full",
+  "title": "App security: full pack",
+  "question": "security",
+  "parent": "skill-security",
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Three extra guides for App security: 10 more checks, a deeper check of a whole app, and a check of skills and plugins before you install them.",
+    "when": "You check a bigger app, or are about to install a skill, plugin or MCP server from the internet.",
+    "gain": "Also covers what most apps forget, such as login attempt limits and security headers, and reads a skill before it can run.",
+    "cost": {
+      "tokens_always_on": {
+        "value": 52,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": 2085,
+        "how": "estimated chars/2.6"
+      },
+      "disk": "About 7 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "A deep check of a whole app, or a new skill, plugin or MCP server.",
+  "always_on": "payload/always-on/skill-security-full.md",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/app-security-full/more-checks.md",
+      "dest": "skills/app-security/references/more-checks.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/app-security-full/deep-check.md",
+      "dest": "skills/app-security/references/deep-check.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/app-security-full/before-install.md",
+      "dest": "skills/app-security/references/before-install.md",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/app-security/references/more-checks.md\""
+  ],
+  "license": null
+}

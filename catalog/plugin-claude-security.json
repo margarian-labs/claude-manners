@@ -1,0 +1,55 @@
+{
+  "id": "plugin-claude-security",
+  "title": "Claude Security scanner",
+  "question": "security",
+  "parent": "skill-security",
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Anthropic's plugin: a team of agents searches the whole codebase, and other agents check each finding. Its scan needs Claude Code workflows turned on.",
+    "when": "You want a deep scan of a whole codebase. It takes long and uses many tokens, so it asks first.",
+    "gain": "The deepest check of the pack. With the full pack, Claude can also do a smaller check without it.",
+    "cost": {
+      "tokens_always_on": {
+        "value": 2300,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": null,
+        "how": "not measured yet"
+      },
+      "disk": "Not measured (the plugin is stored by Claude Code, nothing is copied by this setup)",
+      "installs": [
+        "Python 3.9 or newer",
+        "git",
+        "Claude Code workflows turned on"
+      ],
+      "network": "Usage counts go to Anthropic, unless DISABLE_TELEMETRY=1 is set",
+      "writes_to_projects": [
+        "CLAUDE-SECURITY-<date>/ report folder after a scan, ignored by git"
+      ]
+    },
+    "example": null
+  },
+  "use_when": "A deep scan of a whole codebase.",
+  "always_on": null,
+  "needs": [],
+  "files": [],
+  "settings": [],
+  "mcp": [],
+  "plugins": [
+    {
+      "name": "claude-security",
+      "marketplace": "anthropics/claude-plugins-official"
+    }
+  ],
+  "values": [],
+  "user_steps": [
+    "Only if you install the Claude Security plugin and do not want its scan suggestions after a push: set CLAUDE_SECURITY_SCAN_TIP=off. It also starts a small script before every Bash command."
+  ],
+  "machine_steps": [],
+  "verify": [
+    "claude plugin list | grep -q claude-security"
+  ],
+  "license": null
+}

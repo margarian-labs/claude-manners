@@ -14,6 +14,7 @@
   "jq": "The status line shows exact token counts.",
   "memohopper": "Memory of decisions and tasks across sessions.",
   "orchestration": "Big tasks cut into briefed parts, each on the right model, checked.",
+  "plugin-claude-security": "A team of agents scans your whole codebase for holes.",
   "plugin-playwright": "A real browser Claude can click through.",
   "remote-control": "Reach your sessions from your other machines.",
   "session-names": "Short readable names for every session.",
@@ -30,6 +31,8 @@
   "skill-readable-pages": "Reports and pages that lead with the answer.",
   "skill-real-design": "Websites that look made, not generated.",
   "skill-research": "Answers from primary sources, each with its source.",
+  "skill-security": "13 checks that find the worst holes before you launch.",
+  "skill-security-full": "10 more checks, a deeper app check, and skills read before install.",
   "skill-systematic-debugging": "Finds a bug's cause before trying any fix.",
   "skill-test-driven-development": "A failing test first, then the code.",
   "skill-ui-craft": "Screens that don't look AI-generated.",
@@ -40,6 +43,7 @@
   "style-short": "Short answers, the answer first.",
   "sync-engine": "Install, update, roll back or remove it all by asking.",
   "tidy": "No stray files, worktrees or containers left behind.",
+  "tool-skillspector": "A second look at a skill before you install it.",
   "two-accounts": "Two Claude accounts at once, no signing out.",
   "update-check": "One line when a new version is out."
 }

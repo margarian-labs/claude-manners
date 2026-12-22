@@ -14,6 +14,7 @@
   "jq": "The status line shows no token count.",
   "memohopper": "Only CLAUDE.md files and auto memory per repository.",
   "orchestration": "Big tasks run in one session on one model.",
+  "plugin-claude-security": "No scan of the whole codebase.",
   "plugin-playwright": "Claude only fetches pages; it cannot click through.",
   "remote-control": "Sessions reachable only on the machine they run on.",
   "session-names": "Sessions named like my-app-3f, titled from first prompt.",
@@ -30,6 +31,8 @@
   "skill-readable-pages": "Reports may bury the answer under detail.",
   "skill-real-design": "Generated sites often look generic.",
   "skill-research": "Answers may come from memory, without sources.",
+  "skill-security": "Claude checks security only when you ask, with no fixed list.",
+  "skill-security-full": "Skills from the internet are installed without a check.",
   "skill-systematic-debugging": "Claude may try fixes before finding the cause.",
   "skill-test-driven-development": "Code first, tests after or not at all.",
   "skill-ui-craft": "Screens can look generic and AI-made.",
@@ -40,6 +43,7 @@
   "style-short": "Longer answers with intros, summaries and next steps.",
   "sync-engine": "You install and update setup files by hand.",
   "tidy": "Throwaway files and worktrees can be left behind.",
+  "tool-skillspector": "Claude only reads a skill's files itself.",
   "two-accounts": "One account at a time; switching means signing out.",
   "update-check": "You find new versions only by checking yourself."
 }

@@ -310,27 +310,27 @@ test('validateCatalog needs, value types and question files', () => {
 });
 
 test('missingParts lists the ids that are not in the catalog', () => {
-  assert.equal(missingParts(new Map()).length, 43);
+  assert.equal(missingParts(new Map()).length, 47);
   const some = new Map(['core', 'sync-engine', 'tidy'].map((id) => [id, entryV2(id)]));
   const miss = missingParts(some);
-  assert.equal(miss.length, 40);
+  assert.equal(miss.length, 44);
   assert.ok(!miss.includes('tidy') && miss.includes('memohopper'));
   assert.deepEqual(miss, [...miss].sort());
   assert.deepEqual(missingParts(new Map([...PART_IDS].map((id) => [id, entryV2(id)]))), []);
 });
 
 test('part id tables', () => {
-  assert.equal(PART_IDS.size, 43);
-  assert.equal(QUESTION_IDS.length, 13);
-  assert.equal(new Set(QUESTION_IDS).size, 13);
-  assert.equal(Object.values(PART_QUESTIONS).flat().length, 43);
+  assert.equal(PART_IDS.size, 47);
+  assert.equal(QUESTION_IDS.length, 14);
+  assert.equal(new Set(QUESTION_IDS).size, 14);
+  assert.equal(Object.values(PART_QUESTIONS).flat().length, 47);
   assert.deepEqual(Object.keys(PART_QUESTIONS).sort(), [...QUESTION_IDS, 'core', 'outside'].sort());
   assert.deepEqual(PART_QUESTIONS.core, ['core', 'sync-engine', 'compact-window']);
   assert.deepEqual(PART_QUESTIONS['terminal-look'].slice(0, 2), ['status-line', 'jq']);
   assert.deepEqual(PART_QUESTIONS.outside, ['update-check', 'contribute']);
 });
 
-test('the 13 real question files validate and load in order', () => {
+test('the 14 real question files validate and load in order', () => {
   const dir = path.join(repo, 'catalog', 'questions');
   assert.deepEqual(fs.readdirSync(dir).sort(), QUESTION_IDS.map((id) => `${id}.json`).sort());
   for (const id of QUESTION_IDS) {
@@ -341,7 +341,7 @@ test('the 13 real question files validate and load in order', () => {
   }
   const qs = loadQuestions(repo);
   assert.deepEqual([...qs.keys()], QUESTION_IDS);
-  assert.deepEqual([...qs.values()].map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  assert.deepEqual([...qs.values()].map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
   assert.equal(qs.get('away-mode').kind, 'yes-no');
   assert.equal(qs.get('design').kind, 'yes-no');
   assert.equal(qs.get('sessions').kind, 'one-of');
@@ -354,7 +354,7 @@ test('validateQuestion rules', () => {
   assert.ok(has(validateQuestion({ ...q(), id: 'other' }), 'id: must be one of'));
   assert.ok(has(validateQuestion({ ...q(), title: 'x'.repeat(41) }), 'max 40'));
   assert.ok(has(validateQuestion({ ...q(), order: 0 }), 'order'));
-  assert.ok(has(validateQuestion({ ...q(), order: 14 }), 'order'));
+  assert.ok(has(validateQuestion({ ...q(), order: 15 }), 'order'));
   assert.ok(has(validateQuestion({ ...q(), order: 1.5 }), 'order'));
   assert.ok(has(validateQuestion({ ...q(), kind: 'radio' }), 'kind: must be one of'));
   assert.ok(has(validateQuestion({ ...q(), intro: 'x'.repeat(201) }), 'max 200'));
