@@ -31,6 +31,7 @@ photo: muted
 - `material`: one line, the deal prints it: paper, ink, faces, surface, signal. Materials only, no objects.
 - `photo`: the treatment every photograph on a page takes, written into `base.css` by the scaffold as CSS on every image in a slot: `natural`, `warm`, `muted`, `mono`, `duotone <dark> <light>` or `tint <colour>` (token names without `--color-`, so `duotone ink paper`), optionally followed by `con=`, `sat=`, `vib=`, `exp=`, `sepia=`, `high=` or `shad=` with a whole number. Pick what the material would do to a photograph: a newsprint prints it black, a riso pulls it in two inks, a warm studio keeps it natural.
 - `pictured`: written by `scripts/picture.mjs`, the shape and hero posture of the page in the theme's picture, so a build knows which composition is already taken.
+- `deal`: optional, and `by-request` is its only value. The deal then never offers the theme; it is used only when the user names it. Leave the line out for every other theme.
 
 ## The picture
 

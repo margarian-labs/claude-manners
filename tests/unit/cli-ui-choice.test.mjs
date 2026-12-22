@@ -88,6 +88,8 @@ test('ui choice: catalog has no question without the full pack and one question 
   assert.equal(typeof q.text, 'string');
   assert.equal(typeof q.how, 'string');
   assert.ok(q.cards.includes('Part skill-ui-craft'));
+  assert.match(q.cards, /Adds: skill ui-craft\n/);
+  assert.match(q.cards, /Adds: 1 file for skill ui-craft(\n|$)/);
 });
 
 test('ui choice: install --ui maps to parts', () => {

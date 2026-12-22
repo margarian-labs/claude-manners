@@ -58,6 +58,7 @@ In a `.field` the order is always label, input, help or error. Space comes from 
 ## Other languages
 - Leave room: translations run about a third longer. No fixed widths, no text in pictures, no sentences glued from pieces; plurals, numbers and dates from the platform's language functions.
 - Choose fonts drawn for the script, with real weights, and check that they load. Arabic, Hebrew, Chinese, Japanese, Korean, Armenian and others never fall back by accident. No faked italic or bold, no letter spacing in Arabic, more line height (1.6-1.8) where letters are tall.
+- Changing case follows the language: `lang` on the text for CSS, the locale in code (Turkish i becomes İ). Never change the case of ids, keys or addresses.
 - Right to left: `dir` and `lang` on the root, logical properties (`margin-inline-start`, `text-align: start`). Arrows and progress turn around; logos, media buttons, clocks and code do not. Wrap foreign words and numbers in `bdi`.
 
 ## Speed people feel

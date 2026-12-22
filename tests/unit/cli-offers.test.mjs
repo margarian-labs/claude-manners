@@ -206,6 +206,9 @@ test('offers --never accepts a part that is new in the clone and not yet install
     assert.equal(ok(run(['offers', '--never', 'skill-research'])).ok, true);
     assert.deepEqual(e2.stateOf(dir).never_ask, ['skill-research']);
     assert.match(bad(run(['offers', '--never', 'nope'])), /unknown part\(s\): nope/);
+    e2.write('catalog/broken.json', '{');
+    e2.cloneAt(e2.release('broken catalog', 'v2026.12.15.3'));
+    assert.match(bad(run(['offers', '--never', 'nope'])), /newest catalog could not be read.*nope/);
   } finally {
     e2.cleanup();
   }

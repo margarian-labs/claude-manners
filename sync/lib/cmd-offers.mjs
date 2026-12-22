@@ -15,16 +15,16 @@ export function cmdOffers(b) {
   const before = sortedUniq(b.state.never_ask);
   const x = baseX(b);
   const { cat } = entryItem(b, x);
-  const newest = (() => {
-    try {
-      return b.repo ? loadCat(b, headCommit(b.repo)).cat : new Map();
-    } catch {
-      return new Map();
-    }
-  })();
+  let newest = new Map();
+  let unreadable = false;
+  try {
+    if (b.repo) newest = loadCat(b, headCommit(b.repo)).cat;
+  } catch {
+    unreadable = true;
+  }
   const known = new Map([...newest, ...cat]);
   const unknown = ids.filter((id) => !known.has(id) && !(has(a, 'ask-again') && before.includes(id)));
-  if (unknown.length) throw new Error(`unknown part(s): ${unknown.join(', ')}`);
+  if (unknown.length) throw new Error(unreadable ? `the newest catalog could not be read, so these part(s) could not be checked: ${unknown.join(', ')}` : `unknown part(s): ${unknown.join(', ')}`);
   let after;
   if (has(a, 'never')) {
     const bad = ids.filter((id) => b.state.parts[id]?.installed === true || known.get(id).level === 'core');
