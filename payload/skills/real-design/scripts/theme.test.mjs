@@ -49,19 +49,15 @@ test('deal never offers a by-request theme', () => {
   assert.deepEqual([...blocked].sort(), ['carnival', 'cobalt', 'halftone', 'newsprint']);
   const cli = fileURLToPath(new URL('./theme.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'real-design-deal-'));
-  const failures = [];
+  const offered = themes.filter((t) => !t.byRequest).map((t) => t.slug).sort();
   try {
-    for (let i = 0; i < 200; i++) {
-      const src = i < 20 ? themes.filter((t) => t.byRequest)[i % 4] : themes[i % themes.length];
-      const prompt = `${src.keywords.slice(0, 5).join(' ')} number ${i}`;
-      const genre = ['editorial', 'modern-minimal', 'atmospheric', 'playful'][i % 4];
-      const result = spawnSync(process.execPath, [cli, 'deal', '--genre', genre, '--prompt', prompt, '--n', '12', '--json', '--log', join(dir, 'log.json')], { encoding: 'utf8' });
-      if (result.status !== 0) { failures.push(`${i} ${genre}: exit ${result.status} ${result.stderr}`); continue; }
-      const deal = JSON.parse(result.stdout).deal;
-      if (deal.length < 1) failures.push(`${i} ${genre}: nothing dealt`);
-      for (const pick of deal) if (blocked.has(pick.slug)) failures.push(`${i} ${genre}: dealt by-request theme ${pick.slug}`);
+    for (const theme of themes.filter((t) => t.byRequest)) {
+      for (const genre of ['editorial', 'modern-minimal', 'atmospheric', 'playful']) {
+        const result = spawnSync(process.execPath, [cli, 'deal', '--genre', genre, '--prompt', theme.keywords.slice(0, 5).join(' '), '--n', String(themes.length), '--json', '--log', join(dir, 'log.json')], { encoding: 'utf8' });
+        assert.equal(result.status, 0, `${theme.slug} ${genre}: ${result.stderr}`);
+        assert.deepEqual(JSON.parse(result.stdout).deal.map((t) => t.slug).sort(), offered, `${theme.slug} ${genre}`);
+      }
     }
-    assert.deepEqual(failures, []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

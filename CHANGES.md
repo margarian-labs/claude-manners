@@ -1,5 +1,12 @@
 # Changes
 
+## v2026.12.22.1 - 2026-12-22
+
+- UI craft full pack: the final review's script now also reads SCSS files. What comes from mixins, other files, maps or functions is skipped, not guessed. The focus ring, reduced motion and wrapping buttons still need a look by eye in SCSS projects, and styles inside `.ts` files are not read.
+- UI craft full pack: one new rule for other languages. Changing upper and lower case follows the language, so a Turkish i becomes İ.
+- The setup now says what the full pack really adds (nine files for the UI craft skill) and what it costs when used (about 5,300 tokens). It said 0 before.
+- "Never ask again" now says so when it could not read the newest list of parts, instead of calling a part unknown.
+
 ## v2026.12.17.2 - 2026-12-17
 
 - Claude now decides by itself when to plan. A task with 3 or more files, or an unclear or risky one, runs the planner agent first; a small, clear one starts right away. Claude shows the plan in short and starts, without asking for approval.

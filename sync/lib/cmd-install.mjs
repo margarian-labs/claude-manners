@@ -310,6 +310,12 @@ function skippedLines(skipped, cat) {
   });
 }
 
+const skillBits = (e, dests, skills, own) => {
+  const owned = skills.filter((s) => e.files.some((f) => f.dest === `skills/${s}` || f.dest === `skills/${s}/SKILL.md`));
+  const guests = skills.filter((s) => !owned.includes(s)).map((s) => `${plural(dests.filter((d) => d.startsWith(`skills/${s}/`)).length, 'file')} for skill ${s}`);
+  return [...(owned.length ? [own(owned)] : []), ...guests];
+};
+
 function writesOf(it) {
   const dests = it.plan.ops.filter((o) => o.dest !== ENTRY_POINT).map((o) => o.dest);
   const guest = dests.filter((d) => d.startsWith(`${GUEST}/`)).length;
@@ -319,7 +325,7 @@ function writesOf(it) {
   const bits = [];
   if (it.entry.always_on) bits.push('rule text added to the entry point');
   if (guest) bits.push(`${guest} file${guest === 1 ? '' : 's'} in ${GUEST}/`);
-  if (skills.length) bits.push(`skill ${skills.join(', ')}`);
+  bits.push(...skillBits(it.entry, dests, skills, (s) => `skill ${s.join(', ')}`));
   if (agents.length) bits.push(`agent ${agents.join(', ')}`);
   if (pointers.length) bits.push(`settings ${pointers.join(', ')}`);
   const mcp = it.plan.mcp.filter((m) => m.action === 'add').map((m) => m.name);
@@ -352,7 +358,7 @@ function addsOf(e, read) {
     }
   }
   const bits = [];
-  if (skills.length) bits.push(skills.length > 2 ? `${skills.length} skills` : skills.map((s) => `skill ${s}`).join(', '));
+  bits.push(...skillBits(e, dests, skills, (own) => (own.length > 2 ? `${own.length} skills` : own.map((s) => `skill ${s}`).join(', '))));
   if (agents.length) bits.push(agents.length === 1 ? `agent ${agents[0]}` : `${agents.length} agents`);
   if (hooks) bits.push(plural(hooks, 'hook'));
   if (settings) bits.push(plural(settings, 'setting'));

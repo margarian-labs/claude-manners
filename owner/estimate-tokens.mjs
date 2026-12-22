@@ -106,7 +106,7 @@ export function writeEstimate(repoDir, id, tokens, onUse) {
   const obj = JSON.parse(raw);
   const cost = obj.card.cost;
   cost.tokens_always_on = { value: tokens, how: HOW };
-  const keepByHand = onUse?.tokens === 0 && cost.tokens_on_use?.value === null;
+  const keepByHand = onUse?.tokens === 0 && cost.tokens_on_use?.value !== 0;
   if (onUse && 'tokens_on_use' in cost && !keepByHand) cost.tokens_on_use = { value: onUse.tokens, how: onUse.how };
   const nl = raw.endsWith('\n') ? '\n' : '';
   fs.writeFileSync(p, JSON.stringify(obj, null, 2) + nl);
