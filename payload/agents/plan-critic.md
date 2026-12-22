@@ -1,6 +1,6 @@
 ---
 name: plan-critic
-description: Checks a plan from one given angle, or designs its own solution to a goal, with a fresh context, and reports with proof. Read-only. Started only by the second-opinion agent.
+description: Checks a plan from one angle or designs its own solution. Read-only. Started only by second-opinion.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 model: opus
 effort: medium
