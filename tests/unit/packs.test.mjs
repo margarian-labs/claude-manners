@@ -139,12 +139,12 @@ test('a never answer closes a pack that was reopened', () => {
   assert.deepEqual(packsAfterNever(s, ['skill-code']), { code: 'ask' });
 });
 
-test('a removed part lowers the record, a rollback forgets it', () => {
+test('a removed part lowers the record, a rollback asks again', () => {
   const s = state(PACKS.code.minimum, { packs: { code: 'full', ui: 'none' } });
   recordHeld(s, ['code']);
   assert.deepEqual(s.packs, { code: 'minimum', ui: 'none' });
   forgetPacks(s, ['skill-code']);
-  assert.deepEqual(s.packs, { ui: 'none' });
+  assert.deepEqual(s.packs, { code: 'ask', ui: 'none' });
 });
 
 test('the packs line names every level', () => {
