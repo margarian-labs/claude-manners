@@ -1,4 +1,18 @@
 {
+  "v2026.12.22.1": {
+    "skill-ui-craft-full": {
+      "before": "The final review skipped SCSS files.",
+      "after": "The final review also reads SCSS and skips what is unclear."
+    },
+    "skill-real-design": {
+      "before": "The page checker read only HTML, CSS and component files.",
+      "after": "The page checker also reads SCSS."
+    },
+    "sync-engine": {
+      "before": "The full UI/UX pack was shown as costing 0 tokens.",
+      "after": "Setup shows what the full UI/UX pack adds and costs."
+    }
+  },
   "v2026.12.17.2": {
     "habit-plan-mode": {
       "before": "Plan mode started by itself at 3+ files and waited for your yes.",
