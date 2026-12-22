@@ -5,7 +5,8 @@ import { PACKS, PART_QUESTIONS, packChoices } from '../sync/lib/catalog.mjs';
 
 const GROUPS = Object.keys(PART_QUESTIONS);
 const ORDER = Object.values(PART_QUESTIONS).flat();
-const PACK_LEVEL = new Map(Object.values(PACKS).flatMap((p) => packChoices(p).full.map((id) => [id, id === p.base ? 'Minimum' : 'Full'])));
+const inPack = (p) => PACK_LEVEL.has(p.id);
+const PACK_LEVEL = new Map(Object.values(PACKS).flatMap((p) => packChoices(p).full.map((id) => [id, p.minimum.includes(id) ? 'Minimum' : 'Full'])));
 const SITE = path.join('owner', 'site');
 const OUT = 'docs';
 export const hiddenFromSite = (e) => e.id === 'sync-engine';
@@ -266,15 +267,34 @@ export function packHtml(m) {
   const measured = all.filter((p) => p.tokens_always_on != null);
   return [
     '<div class="pack" aria-labelledby="pack-h">',
-    '<h2 id="pack-h">What Core Recommendations installs</h2>',
-    `<p class="pack__lead">Pick &ldquo;Core Recommendations&rdquo; and you get these ${count(everywhere, 'part', 'parts')}${windows ? ` (${everywhere + windows} on Windows)` : ''}. Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>`,
+    '<h2 id="pack-h">What Recommended installs</h2>',
+    `<p class="pack__lead">Pick &ldquo;Recommended&rdquo; and you get these ${count(everywhere, 'part', 'parts')}${windows ? ` (${everywhere + windows} on Windows)` : ''}. Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>`,
     ...group('Always installed', core),
-    ...group('Recommended', recommended),
+    ...group('Base', recommended.filter((p) => !inPack(p))),
+    ...Object.values(PACKS).flatMap((k) => group(`${esc(k.header)}: Minimum`, recommended.filter((p) => k.minimum.includes(p.id)))),
     ...group('On by default', onByDefault),
     measured.length ? `<p class="pack__total">Together: about ${num(measured.reduce((s, p) => s + p.tokens_always_on, 0))} tokens in every session (estimated).</p>` : '',
     `<p class="pack__more">Everything else is optional: see the <a href="#choices">${count(m.questions.length, 'choice', 'choices')}</a> below.</p>`,
     '</div>',
   ].filter(Boolean).join('\n');
+}
+
+export function baseHtml(m) {
+  const list = m.parts.filter((p) => p.level === 'core' || (p.level === 'recommended' && !inPack(p)));
+  if (!list.length) return '';
+  const known = list.filter((p) => p.tokens_always_on != null);
+  return [
+    '<div class="packs__base"><h3>The base, for everyone</h3>',
+    `<ul class="packs__list packs__list--cols" role="list">${list.map((p) => `<li><a href="details.html#${p.level === 'core' ? 'always-on' : `part-${esc(p.id)}`}">${esc(p.title)}</a><span>${rich(p.pitch || p.card.what)}</span></li>`).join('')}</ul>`,
+    known.length ? `<p class="packs__cost">About ${num(known.reduce((n, p) => n + p.tokens_always_on, 0))} tokens in every session (estimated).</p>` : '',
+    '</div>',
+  ].filter(Boolean).join('\n');
+}
+
+export function extrasHtml(m) {
+  const shown = new Set(m.questions.map((q) => q.id));
+  const list = m.parts.filter((p) => shown.has(p.group) && p.level === 'optional' && !inPack(p));
+  return list.length ? `<p class="packs__extras"><strong>Extras, each its own choice:</strong> ${list.map((p) => `<a href="details.html#part-${esc(p.id)}">${esc(p.title)}</a>`).join(', ')}.</p>` : '';
 }
 
 export function packsHtml(m) {
@@ -287,9 +307,9 @@ export function packsHtml(m) {
   };
   const toolCost = (p) => (p.tokens_always_on === 0 ? `Nothing in every session. ${rich(bare(p.card.cost.disk))}.` : cost([p]));
   const items = (list, extra = () => '') => `<ul class="packs__list" role="list">${list.map((p) => `<li><a href="details.html#part-${esc(p.id)}">${esc(p.title)}</a><span>${rich(p.pitch || p.card.what)}</span>${extra(p)}</li>`).join('')}</ul>`;
-  const panels = Object.values(PACKS).filter((p) => byId.has(p.base)).map((p) => {
-    const min = pick([p.base]);
-    const more = pick([p.full, ...p.extras]);
+  const panels = Object.values(PACKS).filter((p) => p.minimum.every((id) => byId.has(id))).map((p) => {
+    const min = pick(p.minimum);
+    const more = pick(p.full);
     const tools = pick(p.tools);
     return [
       `<article class="packs__card"><h3>${esc(p.header)}</h3>`,
@@ -335,7 +355,9 @@ function renderPage(m, repoDir, template) {
     'site:js': js ? `<script>\n${js}\n</script>` : '',
     'site:choices': choicesHtml(m),
     'site:pack': packHtml(m),
+    'site:base': baseHtml(m),
     'site:packs': packsHtml(m),
+    'site:extras': extrasHtml(m),
     'site:flags': flagsHtml(m.flags),
   };
   for (const [k, v] of Object.entries(m.stats)) fill[`site:stat:${k}`] = v === null ? 'not measured' : num(v).replace(/,/g, '<span class="num-sep">,</span>');
@@ -354,7 +376,7 @@ export async function renderAll(repoDir) {
 
 const REQUIRED = ['page.html', 'details.html', 'tokens.css', 'base.css', 'page.css', 'guide.js', 'film.js', 'story.json'];
 const VENDOR = ['gsap.min.js', 'MotionPathPlugin.min.js'];
-const MARKERS = { 'page.html': ['css', 'js', 'packs'], 'details.html': ['css', 'js', 'choices', 'pack', 'flags'] };
+const MARKERS = { 'page.html': ['css', 'js', 'base', 'packs', 'extras'], 'details.html': ['css', 'js', 'choices', 'pack', 'flags'] };
 const DASH = new RegExp(`[${String.fromCharCode(0x2014)}${String.fromCharCode(0x2013)}]`);
 
 export async function problems(repoDir) {

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { assertAllowed, backupFile, configDir, hashFile, journal, readJson, relInside, removeFile, writeFileAtomic, writeJsonAtomic } from './fsx.mjs';
 import { fetchAndUpdate, git, headCommit, listTags } from './repo.mjs';
-import { questionsAt, validateEntry } from './catalog.mjs';
+import { PART_QUESTIONS, questionsAt, validateEntry } from './catalog.mjs';
 import { check, defaultCtx, defaultRun, makeWhich } from './conditions.mjs';
 import { GUEST } from './layout.mjs';
 import { absOf, applyPlan, defaultMerge as merge, findCollisions, installedSkills, mergedValues, planDropped, planPart } from './install.mjs';
@@ -15,7 +15,7 @@ export { merge };
 export const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 export const ENGINE = 'sync-engine';
 export const CORE = 'core';
-export const ENGINE_VERSION = '3.6.1';
+export const ENGINE_VERSION = '3.7.0';
 export const ENGINE_DEST = `${GUEST}/sync`;
 export const ENGINE_SKILL = 'skills/claude-manners-sync';
 export function installedEngineVersion(cfg, fallback = ENGINE_VERSION) {
@@ -131,12 +131,15 @@ export function condCtx(b, extraParts = []) {
   return c;
 }
 
+const QUESTION_OF = new Map(Object.entries(PART_QUESTIONS).flatMap(([q, ids]) => ids.map((id) => [id, q])));
+
 export function loadCat(b, commit) {
   const warnings = [];
   const raw = catalogAt(b.repo, commit);
   const ids = new Set(raw.keys());
   const cat = new Map();
   for (const [id, e] of raw) {
+    if (QUESTION_OF.has(id)) e.question = QUESTION_OF.get(id);
     const errs = validateEntry(e, ids);
     if (errs.length) warnings.push(`catalog part ${id} skipped: ${errs[0]}`);
     else cat.set(id, e);

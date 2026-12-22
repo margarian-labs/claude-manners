@@ -3,7 +3,7 @@
   "title": "App security",
   "question": "security",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "A skill with 13 checks for the worst security holes, from login and leaked keys to payments, uploads and outdated packages.",

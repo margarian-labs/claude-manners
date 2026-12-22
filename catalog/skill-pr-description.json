@@ -1,7 +1,7 @@
 {
   "id": "skill-pr-description",
   "title": "Pull request descriptions",
-  "question": "writing",
+  "question": "code",
   "parent": null,
   "level": "optional",
   "default_ticked": false,

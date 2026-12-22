@@ -1,7 +1,7 @@
 {
   "id": "tidy",
   "title": "Tidy",
-  "question": "coding-skills",
+  "question": "behavior",
   "parent": null,
   "level": "recommended",
   "default_ticked": false,

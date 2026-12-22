@@ -5,18 +5,15 @@ import { lsTree, showFileAt } from './repo.mjs';
 
 export const NEEDS_RE = /^(windows|macos|linux|second-profile|memohopper-connected|fable-access|haiku-access|part:[a-z0-9-]+|plugin:[a-z0-9-]+|cmd:[a-z0-9.-]+|claude>=[0-9.]+)$/;
 
-export const QUESTION_IDS = ['planning', 'long-sessions', 'away-mode', 'coding-skills', 'work-habits', 'answer-style', 'writing', 'design', 'extra-abilities', 'terminal-look', 'sessions', 'cc-settings', 'your-setup', 'security'];
+export const QUESTION_IDS = ['planning', 'long-sessions', 'behavior', 'code', 'design', 'security', 'extra-abilities', 'terminal-look', 'sessions', 'cc-settings', 'your-setup'];
 
 export const PART_QUESTIONS = {
   core: ['core', 'sync-engine', 'compact-window'],
   outside: ['update-check', 'contribute'],
-  planning: ['skill-clarify', 'orchestration'],
+  planning: ['skill-clarify', 'habit-plan-mode', 'orchestration'],
   'long-sessions': ['compact-recovery', 'compact-summary', 'handoff'],
-  'away-mode': ['away-mode', 'bypass-mode'],
-  'coding-skills': ['skill-systematic-debugging', 'skill-test-driven-development', 'skill-research', 'tidy'],
-  'work-habits': ['habit-plan-mode', 'habit-use-skills'],
-  'answer-style': ['style-short', 'style-no-dashes'],
-  writing: ['skill-plain-writing', 'skill-pr-description'],
+  behavior: ['style-short', 'tidy', 'away-mode', 'bypass-mode', 'skill-plain-writing', 'style-no-dashes', 'habit-use-skills', 'skill-research'],
+  code: ['skill-code', 'skill-code-full', 'skill-systematic-debugging', 'skill-test-driven-development', 'skill-pr-description'],
   design: ['skill-ui-craft', 'skill-ui-craft-full', 'skill-readable-pages', 'skill-real-design', 'skill-design-md'],
   'extra-abilities': ['plugin-playwright', 'skill-video-analysis', 'skill-liteparse'],
   'terminal-look': ['status-line', 'jq', 'fullscreen', 'session-names'],
@@ -29,20 +26,36 @@ export const PART_QUESTIONS = {
 export const PART_IDS = new Set(Object.values(PART_QUESTIONS).flat());
 
 export const PACKS = {
+  behavior: {
+    question: 'behavior', header: 'Behavior',
+    minimum: ['style-short', 'tidy', 'away-mode'],
+    full: ['skill-plain-writing', 'style-no-dashes', 'habit-use-skills', 'skill-research'],
+    tools: [],
+    text: 'How should Claude talk and work? Minimum: short answers, cleanup after a task, and work that goes on while you are away. Full adds plain writing, no long dashes, your skills used unasked, and research with sources.',
+  },
+  code: {
+    question: 'code', header: 'Code',
+    minimum: ['skill-code'],
+    full: ['skill-code-full', 'skill-test-driven-development', 'skill-pr-description'],
+    tools: [],
+    text: 'How much help with code? Minimum: follow the project\'s style, reuse what exists, test what changed and check before done. Full adds safe refactoring, what to test, test-first work, a deep review offered once, and pull request texts.',
+  },
   ui: {
-    question: 'design', header: 'UI/UX', none: 'No UI/UX', base: 'skill-ui-craft', full: 'skill-ui-craft-full',
-    extras: ['skill-readable-pages', 'skill-real-design', 'skill-design-md'], tools: [],
-    minimum: 'Adds UI craft: the core design rules.',
-    text: 'How much UI/UX help do you want? Minimum is one skill with the core design rules. Full adds guides for each kind of screen, Readable pages, Real Design and Design MD.',
+    question: 'design', header: 'UI/UX',
+    minimum: ['skill-ui-craft'],
+    full: ['skill-ui-craft-full', 'skill-readable-pages', 'skill-real-design', 'skill-design-md'],
+    tools: [],
+    text: 'How much UI/UX help? Minimum: the core design rules. Full adds guides for each kind of screen, Readable pages, Real Design and Design MD.',
   },
   security: {
-    question: 'security', header: 'Security', none: 'No security pack', base: 'skill-security', full: 'skill-security-full',
-    extras: [], tools: ['plugin-claude-security', 'tool-skillspector'],
-    minimum: 'Adds App security: 13 checks for the worst holes.',
-    text: 'How much security help do you want for the apps you build? Minimum is one skill with 13 checks for the worst holes. Full adds 10 more checks, a deeper check of a whole app, a check of skills before you install them, and two outside tools, each installed only after its own yes.',
+    question: 'security', header: 'Security',
+    minimum: ['skill-security'],
+    full: ['skill-security-full'],
+    tools: ['plugin-claude-security', 'tool-skillspector'],
+    text: 'How much security help for the apps you build? Minimum: 13 checks for the worst holes. Full adds 10 more, a deeper check of a whole app, a check of skills before you install them, and two outside tools, each after its own yes.',
   },
 };
-export const packChoices = (p) => ({ none: [], minimum: [p.base], full: [p.base, p.full, ...p.extras, ...p.tools] });
+export const packChoices = (p) => ({ none: [], minimum: p.minimum, full: [...p.minimum, ...p.full, ...p.tools] });
 
 const KEYS = ['id', 'title', 'question', 'parent', 'level', 'default_ticked', 'condition', 'card', 'use_when', 'always_on', 'needs', 'files', 'settings', 'mcp', 'plugins', 'values', 'user_steps', 'machine_steps', 'verify', 'license'];
 const OPTIONAL = ['condition'];

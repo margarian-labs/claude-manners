@@ -1,7 +1,7 @@
 {
   "id": "skill-test-driven-development",
   "title": "Test-driven development",
-  "question": "coding-skills",
+  "question": "code",
   "parent": null,
   "level": "optional",
   "default_ticked": false,

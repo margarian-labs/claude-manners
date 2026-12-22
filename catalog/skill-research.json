@@ -1,7 +1,7 @@
 {
   "id": "skill-research",
   "title": "Research",
-  "question": "coding-skills",
+  "question": "behavior",
   "parent": null,
   "level": "optional",
   "default_ticked": false,

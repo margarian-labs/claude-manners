@@ -7,6 +7,7 @@ import { git, headCommit, isAfter, listTags, showFileAt } from './repo.mjs';
 import { entryStatus, renderEntry } from './entry.mjs';
 import { mergedValues, revertEntry } from './install.mjs';
 import { compactRestoreLine, isCompactRestore } from './compact.mjs';
+import { packsWith, recordHeld } from './packs.mjs';
 import { applyRollback, catalogAt, planRollback } from './rollback.mjs';
 import { findCrashedRun, installedIds, save } from './state.mjs';
 import { CORE, ENGINE, ask, baseX, crashGuard, enabledPlugins, execMcpRollback, execute, fill, finalize, has, installedEngineVersion, isEngineDest, list, loadCat, merge, newRes, ok, one, pairs, planPartItem, pointerList, resLines } from './cli.mjs';
@@ -56,6 +57,7 @@ function dropParts(b, ids) {
   const { state } = b;
   for (const k of ['files', 'settings', 'mcp', 'mcp_kept']) for (const [key, v] of Object.entries(state[k] ?? {})) if (ids.has(v.part)) delete state[k][key];
   for (const id of ids) delete state.parts[id];
+  recordHeld(state, packsWith(ids));
   state.steps = state.steps.filter((s) => !ids.has(s.part));
   save(state, b.cfg);
 }

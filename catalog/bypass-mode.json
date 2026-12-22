@@ -1,7 +1,7 @@
 {
   "id": "bypass-mode",
   "title": "Bypass mode",
-  "question": "away-mode",
+  "question": "behavior",
   "parent": "away-mode",
   "level": "optional",
   "default_ticked": false,

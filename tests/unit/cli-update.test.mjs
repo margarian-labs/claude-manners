@@ -49,7 +49,7 @@ const setup = () => {
   const dir = path.join(env.root, `cfg-${++n}`);
   fs.mkdirSync(dir, { recursive: true });
   env.cloneAt(c1);
-  ok(cli(dir, ['install', '--choice', 'core-recommended', '--parts', 'orchestration,skill-liteparse']));
+  ok(cli(dir, ['install', '--choice', 'recommended', '--parts', 'orchestration,skill-liteparse']));
   return dir;
 };
 const to = (sha) => env.cloneAt(sha);
@@ -57,7 +57,7 @@ const setupAt = (sha) => {
   const dir = path.join(env.root, `cfg-${++n}`);
   fs.mkdirSync(dir, { recursive: true });
   env.cloneAt(sha);
-  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  ok(cli(dir, ['install', '--choice', 'recommended']));
   return dir;
 };
 

@@ -1,7 +1,7 @@
 {
   "id": "your-setup",
   "title": "Your setup",
-  "order": 13,
+  "order": 11,
   "kind": "multi",
   "intro": "Things that depend on how you work: several accounts and a memory layer. Each is asked only if it applies.",
   "condition": null

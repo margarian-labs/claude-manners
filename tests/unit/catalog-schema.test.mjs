@@ -59,7 +59,7 @@ test('condition is accepted after default_ticked and rejected elsewhere', () => 
 test('id must be a known part id and listed under the question', () => {
   assert.ok(has(validateEntry({ ...entryV2('skill-clarify'), id: 'not-a-part' }, PART_IDS), 'not a known part id'));
   assert.ok(has(validateEntry({ ...entryV2('skill-clarify'), id: 'Bad Id' }, PART_IDS), 'kebab-case'));
-  assert.ok(has(check('skill-clarify', { question: 'writing', level: 'optional' }), 'not listed under "writing"'));
+  assert.ok(has(check('skill-clarify', { question: 'code', level: 'optional' }), 'not listed under "code"'));
   assert.ok(has(check('skill-clarify', { question: 'nope' }), 'question: must be one of'));
 });
 
@@ -303,34 +303,34 @@ test('validateCatalog needs, value types and question files', () => {
   assert.deepEqual(validateCatalog(cat(mk('habit-plan-mode', 'string', ''), mk('habit-use-skills', 'string', 'a')), new Map()), []);
   assert.ok(has(validateCatalog(cat(mk('habit-plan-mode', 'string', ''), mk('habit-use-skills', 'number', 1)), new Map()), 'has type number'));
   const questions = loadQuestions(repo);
-  assert.ok(has(validateCatalog(cat(entryV2('skill-clarify')), new Map([['writing', questions.get('writing')]])), 'question "planning" has parts but no file'));
+  assert.ok(has(validateCatalog(cat(entryV2('skill-clarify')), new Map([['code', questions.get('code')]])), 'question "planning" has parts but no file'));
   assert.deepEqual(validateCatalog(cat(entryV2('skill-clarify'), entryV2('core')), questions), []);
   assert.ok(has(validateCatalog(cat({ ...entryV2('skill-clarify'), question: 'nope' }), questions), 'does not exist'));
   assert.ok(has(validateCatalog(new Map([['core', entryV2('sync-engine')]]), questions), 'does not match its key'));
 });
 
 test('missingParts lists the ids that are not in the catalog', () => {
-  assert.equal(missingParts(new Map()).length, 47);
+  assert.equal(missingParts(new Map()).length, 49);
   const some = new Map(['core', 'sync-engine', 'tidy'].map((id) => [id, entryV2(id)]));
   const miss = missingParts(some);
-  assert.equal(miss.length, 44);
+  assert.equal(miss.length, 46);
   assert.ok(!miss.includes('tidy') && miss.includes('memohopper'));
   assert.deepEqual(miss, [...miss].sort());
   assert.deepEqual(missingParts(new Map([...PART_IDS].map((id) => [id, entryV2(id)]))), []);
 });
 
 test('part id tables', () => {
-  assert.equal(PART_IDS.size, 47);
-  assert.equal(QUESTION_IDS.length, 14);
-  assert.equal(new Set(QUESTION_IDS).size, 14);
-  assert.equal(Object.values(PART_QUESTIONS).flat().length, 47);
+  assert.equal(PART_IDS.size, 49);
+  assert.equal(QUESTION_IDS.length, 11);
+  assert.equal(new Set(QUESTION_IDS).size, 11);
+  assert.equal(Object.values(PART_QUESTIONS).flat().length, 49);
   assert.deepEqual(Object.keys(PART_QUESTIONS).sort(), [...QUESTION_IDS, 'core', 'outside'].sort());
   assert.deepEqual(PART_QUESTIONS.core, ['core', 'sync-engine', 'compact-window']);
   assert.deepEqual(PART_QUESTIONS['terminal-look'].slice(0, 2), ['status-line', 'jq']);
   assert.deepEqual(PART_QUESTIONS.outside, ['update-check', 'contribute']);
 });
 
-test('the 14 real question files validate and load in order', () => {
+test('the 11 real question files validate and load in order', () => {
   const dir = path.join(repo, 'catalog', 'questions');
   assert.deepEqual(fs.readdirSync(dir).sort(), QUESTION_IDS.map((id) => `${id}.json`).sort());
   for (const id of QUESTION_IDS) {
@@ -341,9 +341,9 @@ test('the 14 real question files validate and load in order', () => {
   }
   const qs = loadQuestions(repo);
   assert.deepEqual([...qs.keys()], QUESTION_IDS);
-  assert.deepEqual([...qs.values()].map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
-  assert.equal(qs.get('away-mode').kind, 'yes-no');
-  assert.equal(qs.get('design').kind, 'yes-no');
+  assert.deepEqual([...qs.values()].map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.equal(qs.get('behavior').kind, 'multi');
+  assert.equal(qs.get('design').kind, 'multi');
   assert.equal(qs.get('sessions').kind, 'one-of');
   assert.equal(qs.get('sessions').title, 'Sessions and remote access');
 });
@@ -372,10 +372,10 @@ test('loadQuestions throws on a bad file and ignores non-json files', () => {
   const put = (name, obj) => fs.writeFileSync(path.join(qdir, name), typeof obj === 'string' ? obj : JSON.stringify(obj));
   try {
     put('planning.json', questionFile('planning'));
-    put('writing.json', questionFile('writing'));
+    put('code.json', questionFile('code'));
     put('notes.txt', 'ignore me');
     fs.mkdirSync(path.join(qdir, 'sub.json'));
-    assert.deepEqual([...loadQuestions(dir).keys()], ['planning', 'writing']);
+    assert.deepEqual([...loadQuestions(dir).keys()], ['planning', 'code']);
     put('design.json', { ...questionFile('design'), id: 'planning' });
     assert.throws(() => loadQuestions(dir), /id must equal the file name "design"/);
     put('design.json', { ...questionFile('design'), order: 1 });
@@ -395,8 +395,8 @@ test('loadQuestions sorts by order, not by file name', () => {
   const qdir = path.join(dir, 'catalog', 'questions');
   fs.mkdirSync(qdir, { recursive: true });
   try {
-    for (const id of ['writing', 'planning', 'design']) fs.writeFileSync(path.join(qdir, `${id}.json`), JSON.stringify(questionFile(id)));
-    assert.deepEqual([...loadQuestions(dir).keys()], ['planning', 'writing', 'design']);
+    for (const id of ['design', 'planning', 'code']) fs.writeFileSync(path.join(qdir, `${id}.json`), JSON.stringify(questionFile(id)));
+    assert.deepEqual([...loadQuestions(dir).keys()], ['planning', 'code', 'design']);
     assert.equal(loadQuestions(empty).size, 0);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -445,16 +445,16 @@ test('questionsAt reads the question files from a git commit', () => {
     git('init', '-q');
     const qdir = path.join(dir, 'catalog', 'questions');
     fs.mkdirSync(qdir, { recursive: true });
-    for (const id of ['writing', 'planning', 'design']) fs.writeFileSync(path.join(qdir, `${id}.json`), JSON.stringify(questionFile(id)));
+    for (const id of ['design', 'planning', 'code']) fs.writeFileSync(path.join(qdir, `${id}.json`), JSON.stringify(questionFile(id)));
     fs.writeFileSync(path.join(dir, 'catalog', 'tidy.json'), JSON.stringify(entryV2('tidy')));
     git('add', '-A');
     git('commit', '-q', '-m', 'one');
     const first = git('rev-parse', 'HEAD');
     const qs = questionsAt(dir, first);
-    assert.deepEqual([...qs.keys()], ['planning', 'writing', 'design']);
+    assert.deepEqual([...qs.keys()], ['planning', 'code', 'design']);
     assert.deepEqual(qs.get('planning'), questionFile('planning'));
     assert.equal(questionsAt(dir, '').size, 0);
-    fs.writeFileSync(path.join(qdir, 'writing.json'), JSON.stringify({ ...questionFile('writing'), kind: 'radio' }));
+    fs.writeFileSync(path.join(qdir, 'code.json'), JSON.stringify({ ...questionFile('code'), kind: 'radio' }));
     git('add', '-A');
     git('commit', '-q', '-m', 'two');
     assert.throws(() => questionsAt(dir, git('rev-parse', 'HEAD')), /kind: must be one of/);

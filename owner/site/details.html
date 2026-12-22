@@ -134,7 +134,13 @@
               <p>Then say:</p>
               <div class="copy"><pre class="code"><code>Follow START.md</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the prompt">Copy</button></div>
             </li>
-            <li>Pick &ldquo;Core Recommendations&rdquo;, &ldquo;Core Recommendations + optionals&rdquo; or &ldquo;Let me pick everything&rdquo;. Before anything is written, the question lists every part it will add, one line each, and you say Install once.</li>
+            <li>Answer at most three short screens:
+              <ol class="list-num">
+                <li>How to set up: &ldquo;Recommended&rdquo;, &ldquo;Choose my packs&rdquo; or &ldquo;Pick every part&rdquo;.</li>
+                <li>Only for &ldquo;Choose my packs&rdquo;: None, Minimum or Full for each of the four packs, on one screen.</li>
+                <li>The list of every part it will add, with the token cost. Nothing is written until you choose Install.</li>
+              </ol>
+            </li>
           </ol>
           <p>First it asks one small yes to add its sync tool.</p>
         </section>
@@ -160,7 +166,7 @@
 
         <section class="sec" id="choices" aria-labelledby="choices-h">
           <h2 id="choices-h">The <!-- site:stat:questions --> choices</h2>
-          <p>UI/UX and Security come as packs: <a href="index.html#packs">see Minimum and Full</a>. Recommended parts are marked; everything else is optional. Add any of them now or later. Token costs are estimates (characters divided by 2.6), not exact counts.</p>
+          <p>Behavior, Code, UI/UX and Security come as packs: <a href="index.html#packs">see Minimum and Full</a>. Recommended parts are marked; everything else is optional. Add any of them now or later. Token costs are estimates (characters divided by 2.6), not exact counts.</p>
           <div class="choices__bar"><button class="btn btn--secondary btn--sm" type="button" data-toggle-all hidden>Open all</button></div>
           <!-- site:choices -->
         </section>

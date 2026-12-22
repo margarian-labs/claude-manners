@@ -10,9 +10,9 @@ import { loadCatalog, loadPitches, loadQuestions, validateCatalog, validateEntry
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const fragment = (s) => JSON.parse(fs.readFileSync(path.join(repo, s), 'utf8'));
 
-test('the real catalog holds exactly the 47 part ids and validates', () => {
+test('the real catalog holds exactly the 49 part ids and validates', () => {
   const cat = loadCatalog(repo);
-  assert.equal(PART_IDS.size, 47);
+  assert.equal(PART_IDS.size, 49);
   assert.deepEqual([...cat.keys()].sort(), [...PART_IDS].sort());
   assert.deepEqual(missingParts(cat), []);
   assert.deepEqual(validateCatalog(cat, loadQuestions(repo)), []);
@@ -22,9 +22,9 @@ test('the real pitch lines cover every part and validate', () => {
   assert.deepEqual(validatePitches(loadPitches(repo), [...PART_IDS]), []);
 });
 
-test('the recommended parts are exactly the thirteen mission parts', () => {
+test('the recommended parts are the base and the Minimum of each pack', () => {
   const rec = [...loadCatalog(repo).values()].filter((e) => e.level === 'recommended').map((e) => e.id).sort();
-  assert.deepEqual(rec, ['away-mode', 'compact-recovery', 'compact-summary', 'habit-plan-mode', 'handoff', 'inbound-sessions', 'jq', 'orchestration', 'skill-clarify', 'skill-systematic-debugging', 'status-line', 'style-short', 'tidy']);
+  assert.deepEqual(rec, ['away-mode', 'compact-recovery', 'compact-summary', 'habit-plan-mode', 'handoff', 'inbound-sessions', 'jq', 'orchestration', 'skill-clarify', 'skill-code', 'skill-security', 'skill-systematic-debugging', 'skill-ui-craft', 'status-line', 'style-short', 'tidy']);
 });
 
 test('compact-window is core and jq is a recommended child of the status line', () => {

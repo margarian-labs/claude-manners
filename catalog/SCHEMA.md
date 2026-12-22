@@ -62,7 +62,7 @@ needs, files, settings, mcp, plugins, values, user_steps, machine_steps, verify,
 
 - `id`: kebab-case, the same as the file name, and one of the fixed part ids in the table below.
 - `title`: non-empty, at most 60 characters.
-- `question`: one of the 14 question ids, or `core`, or `outside`. The id must be listed under that question in the table below.
+- `question`: one of the 11 question ids, or `core`, or `outside`. The id must be listed under that question in the table below.
 - `parent`: `null`, or the id of another part in the same question whose own parent is `null`. A part with a parent is shown only after its parent is chosen. One level only. A part cannot be its own parent.
 - `level`: `core`, `recommended` or `optional`. `core` if and only if `question` is `core`. `bypass-mode` must not be `recommended`.
 - `default_ticked`: `true` or `false`. `true` is allowed only for `setting-utf8`, `update-check` and `orchestration`.
@@ -131,37 +131,34 @@ The questions, in the order the person sees them, and the part ids in each. The 
 |---|---|
 | `core` (no file, always installed) | `core`, `sync-engine`, `compact-window` |
 | `outside` (no file, asked outside the questions) | `update-check`, `contribute` |
-| 1 `planning` | `skill-clarify`, `orchestration` |
+| 1 `planning` | `skill-clarify`, `habit-plan-mode`, `orchestration` |
 | 2 `long-sessions` | `compact-recovery`, `compact-summary`, `handoff` |
-| 3 `away-mode` | `away-mode`, `bypass-mode` |
-| 4 `coding-skills` | `skill-systematic-debugging`, `skill-test-driven-development`, `skill-research`, `tidy` |
-| 5 `work-habits` | `habit-plan-mode`, `habit-use-skills` |
-| 6 `answer-style` | `style-short`, `style-no-dashes` |
-| 7 `writing` | `skill-plain-writing`, `skill-pr-description` |
-| 8 `design` | `skill-ui-craft`, `skill-ui-craft-full`, `skill-readable-pages`, `skill-real-design`, `skill-design-md` |
-| 9 `extra-abilities` | `plugin-playwright`, `skill-video-analysis`, `skill-liteparse` |
-| 10 `terminal-look` | `status-line`, `jq`, `fullscreen`, `session-names` |
-| 11 `sessions` | `inbound-sessions`, `remote-control` |
-| 12 `cc-settings` | `setting-utf8`, `setting-no-cron`, `setting-transcript-days`, `setting-worktree-fresh`, `skill-overrides` |
-| 13 `your-setup` | `two-accounts`, `memohopper` |
-| 14 `security` | `skill-security`, `skill-security-full`, `plugin-claude-security`, `tool-skillspector` |
+| 3 `behavior` | `style-short`, `tidy`, `away-mode`, `bypass-mode`, `skill-plain-writing`, `style-no-dashes`, `habit-use-skills`, `skill-research` |
+| 4 `code` | `skill-code`, `skill-code-full`, `skill-systematic-debugging`, `skill-test-driven-development`, `skill-pr-description` |
+| 5 `design` | `skill-ui-craft`, `skill-ui-craft-full`, `skill-readable-pages`, `skill-real-design`, `skill-design-md` |
+| 6 `security` | `skill-security`, `skill-security-full`, `plugin-claude-security`, `tool-skillspector` |
+| 7 `extra-abilities` | `plugin-playwright`, `skill-video-analysis`, `skill-liteparse` |
+| 8 `terminal-look` | `status-line`, `jq`, `fullscreen`, `session-names` |
+| 9 `sessions` | `inbound-sessions`, `remote-control` |
+| 10 `cc-settings` | `setting-utf8`, `setting-no-cron`, `setting-transcript-days`, `setting-worktree-fresh`, `skill-overrides` |
+| 11 `your-setup` | `two-accounts`, `memohopper` |
 
-The catalog is complete when it holds all 47 ids. A part with a `parent` must sit in the same question as its parent, and the parent must have `parent: null`. For example `bypass-mode` has `parent: "away-mode"` and `jq` has `parent: "status-line"`.
+The catalog is complete when it holds all 49 ids. A part with a `parent` must sit in the same question as its parent, and the parent must have `parent: null`. For example `bypass-mode` has `parent: "away-mode"` and `jq` has `parent: "status-line"`.
 
 ## Question files
 
-`catalog/questions/<id>.json`, one per question, 14 in all. Keys in this order:
+`catalog/questions/<id>.json`, one per question, 11 in all. Keys in this order:
 
 ```
 id, title, order, kind, intro, condition
 ```
 
-- `id`: one of the 14 question ids; the same as the file name.
+- `id`: one of the 11 question ids; the same as the file name.
 - `title`: non-empty, at most 40 characters.
-- `order`: a whole number from 1 to 14, unique across the folder (the numbers in the table above).
-- `kind`: `yes-no`, `multi` or `one-of`. `yes-no`: first a yes or no for the question; after a yes the parts that have a parent or are listed below the first part are offered as a multi-select. For `design` and `security` the yes-no comes first and then a multi-select over their parts. Before that yes-no the sync tool asks its pack question (None, Minimum or Full): UI/UX with the flag `--ui`, Security with `--security`. For `away-mode` the yes-no is for the part `away-mode`, then `bypass-mode` is offered (its parent is `away-mode`). `multi`: the person ticks any parts. `one-of`: the person picks at most one (for `sessions`: none, this PC only, or all sessions).
+- `order`: a whole number from 1 to 11, unique across the folder (the numbers in the table above).
+- `kind`: `yes-no`, `multi` or `one-of`. `yes-no`: first a yes or no for the question; after a yes the parts that have a parent or are listed below the first part are offered as a multi-select. For `design` and `security` the yes-no comes first and then a multi-select over their parts. Before that yes-no the sync tool asks its pack question (None, Minimum or Full): UI/UX with the flag `--ui`, Security with `--security`. `multi`: the person ticks any parts. `one-of`: the person picks at most one (for `sessions`: none, this PC only, or all sessions).
 - `intro`: non-empty plain sentences, at most 200 characters.
-- `condition`: `null`, or a plain text of at most 80 characters. A question level condition; the engine does not evaluate it. All 14 files use `null`.
+- `condition`: `null`, or a plain text of at most 80 characters. A question level condition; the engine does not evaluate it. All 11 files use `null`.
 
 The question files are already written. Part authors do not edit them.
 

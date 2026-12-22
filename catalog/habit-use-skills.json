@@ -1,7 +1,7 @@
 {
   "id": "habit-use-skills",
   "title": "Use my skills",
-  "question": "work-habits",
+  "question": "behavior",
   "parent": null,
   "level": "optional",
   "default_ticked": false,

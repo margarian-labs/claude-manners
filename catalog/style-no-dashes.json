@@ -1,7 +1,7 @@
 {
   "id": "style-no-dashes",
   "title": "No em dash or en dash",
-  "question": "answer-style",
+  "question": "behavior",
   "parent": null,
   "level": "optional",
   "default_ticked": false,

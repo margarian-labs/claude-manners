@@ -91,9 +91,9 @@ test('catalog lists the questions, choices, availability and first run', () => {
   assert.deepEqual(j.core, ['core', 'sync-engine', 'compact-window']);
   assert.deepEqual(j.outside.map((p) => p.id), ['update-check']);
   assert.deepEqual(j.choices['core-only'], ['core', 'sync-engine', 'compact-window', 'update-check']);
-  assert.deepEqual(j.choices['core-recommended'], ['core', 'sync-engine', 'compact-window', 'update-check', 'skill-clarify', 'setting-utf8']);
-  assert.equal(j.questions.length, 14);
-  assert.deepEqual(j.questions.map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(j.choices['recommended'], ['core', 'sync-engine', 'compact-window', 'update-check', 'skill-clarify', 'setting-utf8']);
+  assert.equal(j.questions.length, 11);
+  assert.deepEqual(j.questions.map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   const planning = j.questions.find((q) => q.id === 'planning');
   assert.deepEqual(planning.parts.map((p) => p.id), ['skill-clarify', 'orchestration']);
   const row = planning.parts[0];
@@ -104,52 +104,32 @@ test('catalog lists the questions, choices, availability and first run', () => {
   assert.equal(row.pitch, 'Every open choice settled before work starts.');
   assert.equal(row.preview, ['**Part skill-clarify**', 'Every open choice settled before work starts.', '', 'Recommended', 'When: Used when the person asks for it.', 'Costs: Not measured.'].join('\n'));
   assert.equal(planning.parts[1].pitch, 'Big tasks split over cheap Haiku workers.');
-  const bare = j.questions.find((q) => q.id === 'coding-skills').parts.find((p) => p.id === 'tidy');
+  const bare = j.questions.find((q) => q.id === 'behavior').parts.find((p) => p.id === 'tidy');
   assert.equal(bare.pitch, null);
   assert.equal(bare.preview.split('\n')[1], 'Does one small thing for the person.');
   assert.deepEqual(j.questions.find((q) => q.id === 'planning').parts[1].needs_parts, []);
-  assert.deepEqual(j.questions.find((q) => q.id === 'coding-skills').parts.find((p) => p.id === 'tidy').needs_parts, ['part:orchestration'].map((s) => s.slice(5)));
+  assert.deepEqual(j.questions.find((q) => q.id === 'behavior').parts.find((p) => p.id === 'tidy').needs_parts, ['part:orchestration'].map((s) => s.slice(5)));
   const cron = j.questions.find((q) => q.id === 'cc-settings').parts.find((p) => p.id === 'setting-no-cron');
   assert.equal(cron.available, false);
   assert.deepEqual(cron.unmet_needs, ['cmd:no-such-tool-xyz']);
   assert.deepEqual(j.unavailable.map((u) => u.id), ['setting-no-cron', 'setting-transcript-days']);
   assert.equal(j.questions.find((q) => q.id === 'terminal-look').parts.find((p) => p.id === 'status-line').level, 'optional');
-  const wv = j.questions.find((q) => q.id === 'answer-style').parts[0].values;
+  const wv = j.questions.find((q) => q.id === 'behavior').parts[0].values;
   assert.deepEqual(wv, [{ key: 'WORD', ask: 'Which word do you want repeated?', type: 'string', default: '' }]);
   assert.ok(j.questions[0].parts.length >= 0);
   assert.equal(has(dir, 'claude-manners'), false);
   assert.ok(j.warnings.every((w) => !/skipped:/.test(w)), j.warnings.join('|'));
 });
 
-test('catalog gives a preview for each install choice, without core and the engine', () => {
+test('catalog gives four install options, each with one short description', () => {
   const j = ok(cli(fresh(), ['catalog']));
-  assert.deepEqual(Object.keys(j.choice_previews), ['core-recommended']);
-  assert.equal(j.choice_previews['core-recommended'], [
-    '**Core Recommendations**',
-    '- Part update-check: One line when a new version is out.',
-    '- Part skill-clarify: Every open choice settled before work starts.',
-    '- Part setting-utf8: No garbled text from Python on Windows.',
-  ].join('\n'));
-});
-
-test('catalog gives four install options with short descriptions and previews', () => {
-  const j = ok(cli(fresh(), ['catalog']));
-  assert.deepEqual(j.install_options.map((o) => o.label), ['Core Recommendations', 'Core Recommendations + optionals', 'Let me pick everything', 'Show details']);
+  assert.deepEqual(j.install_options.map((o) => o.label), ['Recommended', 'Choose my packs', 'Pick every part', 'Show details']);
   for (const o of j.install_options) {
-    assert.deepEqual(Object.keys(o), ['label', 'description', 'preview']);
-    assert.equal(o.description.includes('\n'), false);
-    assert.ok(o.description.length <= 80, o.description);
-    assert.equal(dash(o.preview) || dash(o.description), false);
+    assert.deepEqual(Object.keys(o), ['label', 'description']);
+    assert.ok(!o.description.includes('\n') && o.description.length <= 90, o.description);
+    assert.equal(dash(o.description), false);
   }
-  assert.equal(j.install_options[0].preview, j.choice_previews['core-recommended']);
-  assert.equal(j.install_options[0].description, 'Installs the parts listed above, after one confirm.');
-  const optText = 'Installs the parts listed above, then asks about the optional parts.';
-  assert.equal(j.install_options[1].description, optText);
-  assert.equal(j.install_options[1].preview, `**Core Recommendations + optionals**\n${optText}`);
-  const text = `${j.questions.length} short questions about every part. Recommended parts come ticked.`;
-  assert.equal(j.install_options[2].description, text);
-  assert.equal(j.install_options[2].preview, `**Let me pick everything**\n${text}`);
-  assert.equal(j.install_options[3].preview, '**Show details**\nThe full card of every part: what, when, gain, cost and an example.');
+  assert.match(j.install_options[2].description, new RegExp(`^${j.questions.length} short questions`));
 });
 
 test('install core-only writes core, the engine and update-check only', () => {
@@ -181,7 +161,7 @@ test('core-only plan lists core, the engine and update-check and not setting-utf
 
 test('the entry point is a regular file with the marker and the text of the chosen parts', () => {
   const dir = fresh();
-  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  ok(cli(dir, ['install', '--choice', 'recommended']));
   const file = path.join(dir, ENTRY);
   const st = fs.lstatSync(file);
   assert.equal(st.isFile(), true);
@@ -204,13 +184,13 @@ test('the entry point is a regular file with the marker and the text of the chos
 
 test('parts.json lists the installed ids', () => {
   const dir = fresh();
-  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  ok(cli(dir, ['install', '--choice', 'recommended']));
   assert.deepEqual(JSON.parse(read(dir, 'claude-manners/state/parts.json')).parts, ['compact-window', 'core', 'setting-utf8', 'skill-clarify', 'sync-engine', 'update-check']);
 });
 
-test('core-recommended adds the recommended parts and the default parts', () => {
+test('recommended adds the recommended parts and the default parts', () => {
   const dir = fresh();
-  const j = ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  const j = ok(cli(dir, ['install', '--choice', 'recommended']));
   assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window', 'update-check', 'skill-clarify', 'setting-utf8']);
   assert.equal(JSON.parse(read(dir, 'settings.json')).env.PYTHONUTF8, '1');
   assert.equal(has(dir, 'skills/clarify/SKILL.md'), true);
@@ -220,7 +200,7 @@ test('core-recommended adds the recommended parts and the default parts', () => 
 test('pick installs exactly --parts and pulls in the parent and the needed parts', () => {
   const dir = fresh();
   const j = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'bypass-mode,tidy', '--plan']));
-  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window', 'orchestration', 'away-mode', 'bypass-mode', 'tidy']);
+  assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window', 'orchestration', 'tidy', 'away-mode', 'bypass-mode']);
   assert.deepEqual(j.added_needed, [{ id: 'away-mode', needed_by: ['bypass-mode'] }, { id: 'orchestration', needed_by: ['tidy'] }]);
   const reason = Object.fromEntries(j.parts.map((p) => [p.id, p.reason]));
   assert.equal(reason.core, 'always');
@@ -236,7 +216,7 @@ test('pick installs exactly --parts and pulls in the parent and the needed parts
 
 test('--without drops a part from the choice', () => {
   const dir = fresh();
-  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--without', 'update-check,skill-clarify,setting-utf8']));
+  const j = ok(cli(dir, ['install', '--choice', 'recommended', '--without', 'update-check,skill-clarify,setting-utf8']));
   assert.deepEqual(ids(j), ['core', 'sync-engine', 'compact-window']);
   assert.equal(has(dir, 'claude-manners/hooks/update-check.sh'), false);
   assert.equal(read(dir, ENTRY).includes('Rule text of update-check.'), false);
@@ -270,9 +250,9 @@ test('unknown ids, a missing choice and leaving out core are errors', () => {
 
 test('the plan summary has the undo line and the try-first line and writes nothing', () => {
   const dir = fresh();
-  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  const j = ok(cli(dir, ['install', '--choice', 'recommended', '--plan']));
   assert.equal(j.mode, 'plan');
-  assert.equal(j.choice, 'core-recommended');
+  assert.equal(j.choice, 'recommended');
   assert.equal(j.summary[0], 'claude-manners will install 6 new parts.');
   assert.ok(j.summary.includes(UNDO));
   assert.ok(j.summary.includes(TRY));
@@ -293,42 +273,31 @@ test('the plan summary has the undo line and the try-first line and writes nothi
   assert.equal(runCli(env, ['versions', '--repo', clone], { dir }).json.runs.length, 0);
 });
 
-test('the plan has a confirm list: a header, one line per part, a footer, no dashes', () => {
+test('the plan has a confirm list: the parts by group, the cost, a footer, no dashes', () => {
   const dir = fresh();
-  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
-  const cat = ok(cli(dir, ['catalog']));
-  const rows = [...cat.questions.flatMap((q) => q.parts), ...cat.outside];
-  const order = ['core', 'sync-engine', 'compact-window', ...j.parts.map((p) => p.id).filter((id) => !['core', 'sync-engine', 'compact-window'].includes(id))];
-  assert.equal(order.length, 6);
-  assert.equal(j.confirm.length, order.length + 2);
-  assert.equal(j.confirm[0], 'Core Recommendations installs these 6 parts:');
+  const j = ok(cli(dir, ['install', '--choice', 'recommended', '--plan']));
+  assert.equal(j.confirm[0], 'Recommended installs these 6 parts:');
+  assert.match(j.confirm[1], /^Base: .*Part update-check, Part skill-clarify, Part setting-utf8$/);
+  assert.match(j.confirm[2], /^Cost: about [\d,]+ tokens in every session \(estimated\)\.$/);
   assert.equal(j.confirm.at(-1), 'Nothing is written until you choose Install.');
-  order.forEach((id, i) => {
-    const line = j.confirm[i + 1];
-    const row = rows.find((p) => p.id === id);
-    if (row) assert.equal(line, `- ${row.title}: ${row.pitch ?? row.card.what}`);
-    else assert.match(line, /^- .+: .+$/);
-  });
+  assert.equal(j.confirm.length, 4);
   assert.equal(j.confirm.some(dash), false);
 });
 
 test('the confirm list leaves out a part whose settings the person keeps, and the count matches', () => {
   const dir = fresh();
   fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ env: { PYTHONUTF8: '0' } }, null, 2));
-  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  const j = ok(cli(dir, ['install', '--choice', 'recommended', '--plan']));
   assert.ok(ids(j).includes('setting-utf8'));
-  assert.equal(j.confirm[0], 'Core Recommendations installs these 5 parts:');
-  assert.equal(j.confirm.length, 7);
+  assert.equal(j.confirm[0], 'Recommended installs these 5 parts:');
   assert.equal(j.confirm.some((l) => l.includes('setting-utf8') || l.includes('Part setting-utf8')), false);
-  const lines = j.confirm.filter((l) => l.startsWith('- '));
-  assert.equal(lines.length, 5);
-  const applied = ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  const applied = ok(cli(dir, ['install', '--choice', 'recommended']));
   assert.equal(applied.parts.length, 5);
-  const again = ok(cli(fresh(), ['install', '--choice', 'core-recommended', '--accept-settings', '/env', '--plan']));
-  assert.equal(again.confirm[0], 'Core Recommendations installs these 6 parts:');
+  const again = ok(cli(fresh(), ['install', '--choice', 'recommended', '--accept-settings', '/env', '--plan']));
+  assert.equal(again.confirm[0], 'Recommended installs these 6 parts:');
 });
 
-test('the confirm list of the real catalog names every part of Core Recommendations and has no dashes', () => {
+test('the confirm list of the real catalog names every part of Recommended and has no dashes', () => {
   const real = createEnv({ questions: true });
   try {
     fs.cpSync(path.join(PROJECT, 'catalog'), path.join(real.owner, 'catalog'), { recursive: true });
@@ -338,12 +307,13 @@ test('the confirm list of the real catalog names every part of Core Recommendati
     const repo = real.cloneAt(real.release('real catalog', 'v2026.12.13.1'));
     const dir = path.join(real.root, 'cfg-real');
     fs.mkdirSync(dir, { recursive: true });
-    const r = runCli(real, ['install', '--choice', 'core-recommended', '--plan', '--repo', repo, '--no-fetch'], { dir });
+    const r = runCli(real, ['install', '--choice', 'recommended', '--plan', '--repo', repo, '--no-fetch'], { dir });
     assert.equal(r.status, 0, `${r.text}\n${r.stderr}`);
-    const want = process.platform === 'win32' ? 18 : 17;
+    const want = process.platform === 'win32' ? 21 : 20;
     const confirm = r.json.confirm;
-    assert.equal(confirm[0], `Core Recommendations installs these ${want} parts:`);
-    assert.equal(confirm.filter((l) => l.startsWith('- ')).length, want);
+    assert.equal(confirm[0], `Recommended installs these ${want} parts:`);
+    assert.equal(confirm.slice(1).filter((l) => /^(Base|Behavior|Code|UI\/UX|Security)\b/.test(l)).flatMap((l) => l.slice(l.indexOf(': ') + 2).split(', ')).length, want);
+    assert.deepEqual(confirm.slice(2, 6).map((l) => l.split(':')[0]), ['Behavior (Minimum)', 'Code (Minimum)', 'UI/UX (Minimum)', 'Security (Minimum)']);
     assert.equal(confirm.some(dash), false);
   } finally {
     real.cleanup();
@@ -354,19 +324,19 @@ test('the confirm list names the choice and leaves out a skipped part', () => {
   const dir = fresh();
   const only = ok(cli(dir, ['install', '--choice', 'core-only', '--plan']));
   assert.equal(only.confirm[0], 'Core only installs these 4 parts:');
-  assert.equal(only.confirm.length, 6);
+  assert.equal(only.confirm.length, 4);
   fs.mkdirSync(path.join(dir, 'skills', 'research'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'skills', 'research', 'SKILL.md'), '# mine\n');
   const pick = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'skill-research', '--plan']));
   assert.ok(pick.skipped.some((s) => s.part === 'skill-research'));
   assert.equal(pick.confirm[0], 'Your pick installs these 3 parts:');
-  assert.equal(pick.confirm.length, 5);
+  assert.equal(pick.confirm.length, 4);
   assert.equal(pick.confirm.some((l) => l.includes('Research')), false);
 });
 
 test('the short summary has one card block per new part and none of the file, hook or setting lines', () => {
   const dir = fresh();
-  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  const j = ok(cli(dir, ['install', '--choice', 'recommended', '--plan']));
   const cat = ok(cli(dir, ['catalog']));
   const rows = cat.questions.flatMap((q) => q.parts);
   const pitchOf = (title) => { const p = rows.find((r) => r.title === title); return p ? (p.pitch ?? p.card.what) : null; };
@@ -413,7 +383,7 @@ test('the plan summary counts only parts that are not installed yet', () => {
   ok(cli(dir, ['install', '--choice', 'core-only']));
   const same = ok(cli(dir, ['install', '--choice', 'core-only', '--plan']));
   assert.equal(same.summary[0], 'No new parts to install.');
-  const more = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  const more = ok(cli(dir, ['install', '--choice', 'recommended', '--plan']));
   assert.equal(more.summary[0], 'claude-manners will install 2 new parts.');
 });
 
@@ -581,7 +551,7 @@ test('a local edit of the entry point asks keep or overwrite', () => {
   ok(cli(dir, ['install', '--choice', 'core-only']));
   const original = read(dir, ENTRY);
   fs.writeFileSync(path.join(dir, ENTRY), `${original}my own line\n`);
-  const args = ['install', '--choice', 'core-recommended'];
+  const args = ['install', '--choice', 'recommended'];
   const q = asked(cli(dir, args));
   assert.equal(q.length, 1);
   assert.equal(q[0].kind, 'local-edit');
@@ -654,16 +624,16 @@ test('a crashed run blocks install until it is finished', () => {
 
 test('install twice changes nothing the second time', () => {
   const dir = fresh();
-  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  ok(cli(dir, ['install', '--choice', 'recommended']));
   const before = read(dir, ENTRY);
-  const j = ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  const j = ok(cli(dir, ['install', '--choice', 'recommended']));
   assert.deepEqual(j.result.written, []);
   assert.equal(read(dir, ENTRY), before);
 });
 
 test('catalog after an install marks the parts installed and first_run false', () => {
   const dir = fresh();
-  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  ok(cli(dir, ['install', '--choice', 'recommended']));
   const j = ok(cli(dir, ['catalog']));
   assert.equal(j.first_run, false);
   const row = j.questions.find((q) => q.id === 'planning').parts.find((p) => p.id === 'skill-clarify');
@@ -675,7 +645,7 @@ const startHooks = (dir) => (JSON.parse(read(dir, 'settings.json')).hooks?.Sessi
 test('hook commands point into a config folder that is not ~/.claude, and uninstall removes them', () => {
   const dir = fresh();
   const cmd = aim(dir, 'bash ~/.claude/claude-manners/hooks/update-check.sh');
-  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  ok(cli(dir, ['install', '--choice', 'recommended']));
   assert.deepEqual(startHooks(dir), [cmd]);
   assert.deepEqual(Object.values(stateOf(dir).settings).filter((e) => e.pointer.startsWith('/hooks/')).map((e) => e.value.command), [cmd]);
   assert.equal(read(dir, 'settings.json').includes('~/.claude/'), false);
@@ -696,7 +666,7 @@ test('a config folder under the home folder is written as ~/<folder>/ and ~/.cla
 
 test('the try-first line suggests -o only when orchestration is installed after the run', () => {
   const dir = fresh();
-  const without = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  const without = ok(cli(dir, ['install', '--choice', 'recommended', '--plan']));
   assert.ok(without.summary.includes(TRY));
   assert.equal(without.summary.includes(TRY_O), false);
   const withOrch = ok(cli(dir, ['install', '--choice', 'pick', '--parts', 'orchestration', '--plan']));
@@ -710,7 +680,7 @@ test('the try-first line suggests -o only when orchestration is installed after 
 test('the plan summary leaves out installed parts that have nothing to write', () => {
   const dir = fresh();
   ok(cli(dir, ['install', '--choice', 'core-only']));
-  const j = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
+  const j = ok(cli(dir, ['install', '--choice', 'recommended', '--plan']));
   assert.equal(j.summary[0], 'claude-manners will install 2 new parts.');
   assert.equal(j.summary.some((l) => l.includes('nothing to write')), false);
   assert.equal(j.summary.some((l) => l.startsWith('- Sync engine:')), false);
@@ -727,26 +697,21 @@ test('install records every recommended part as seen, even when it is left out',
 
 test('catalog treats a blank pitch as no pitch', () => {
   const j = ok(cli(fresh(), ['catalog']));
-  const row = j.questions.find((q) => q.id === 'coding-skills').parts.find((p) => p.id === 'skill-research');
+  const row = j.questions.find((q) => q.id === 'behavior').parts.find((p) => p.id === 'skill-research');
   assert.equal(row.pitch, null);
   assert.equal(row.preview.split('\n')[1], 'Does one small thing for the person.');
 });
 
 const blocksOf = (text) => text.split('\n\n').filter((b) => b.startsWith('▸ '));
 
-test('catalog gives install_cards: one block per part of Core Recommendations, a footer, no dashes', () => {
+test('catalog gives install_cards: one line per part of Recommended, the cost, no dashes', () => {
   const j = ok(cli(fresh(), ['catalog']));
-  const head = j.install_cards.split('\n')[0];
-  const n = Number(/^Core Recommendations adds these (\d+) parts$/.exec(head)?.[1]);
-  const blocks = blocksOf(j.install_cards);
-  assert.equal(blocks.length, n);
-  assert.deepEqual(blocks.map((b) => b.split('\n')[0].slice(2)), j.choices['core-recommended'].filter((id) => !j.core.includes(id)).map((id) => [...j.questions.flatMap((q) => q.parts), ...j.outside].find((p) => p.id === id).title));
-  assert.equal(blocks.some((b) => b.includes('(recommended)')), false);
-  const rest = [...j.questions.flatMap((q) => q.parts), ...j.outside].filter((p) => p.level !== 'core' && !j.choices['core-recommended'].includes(p.id) && p.available).length;
-  assert.ok(rest > 0);
-  assert.ok(j.install_cards.endsWith(`\n\nEverything else (${rest} ${rest === 1 ? 'part' : 'parts'}) is optional. Choose "Core Recommendations + optionals" to add Core Recommendations and then pick from the rest, or "Let me pick everything" to choose each part yourself.`));
+  const lines = j.install_cards.split('\n');
+  assert.equal(lines[0], `Recommended installs these ${j.choices.recommended.length} parts`);
+  assert.equal(lines.filter((l) => l.startsWith('  ')).length, j.choices.recommended.length);
+  assert.ok(lines.includes('  Part skill-clarify: Every open choice settled before work starts.'));
+  assert.match(lines.at(-1), /^Cost: about /);
   assert.equal(dash(j.install_cards), false);
-  assert.ok(blocks.find((b) => b.startsWith('▸ Part skill-clarify')).includes('\n  Adds: skill clarify'));
 });
 
 test('each catalog question has cards with one block per part', () => {
@@ -767,14 +732,14 @@ test('each catalog question has cards with one block per part', () => {
 test('a part writing no files, hooks or settings gets the rule-text line, and the install plan agrees with the catalog', () => {
   const dir = fresh();
   const cat = ok(cli(dir, ['catalog']));
-  const plan = ok(cli(dir, ['install', '--choice', 'core-recommended', '--plan']));
-  assert.ok(blocksOf(cat.questions.find((q) => q.id === 'coding-skills').cards).find((b) => b.startsWith('▸ Part tidy')).endsWith('Adds: rule text in the rule file'));
+  const plan = ok(cli(dir, ['install', '--choice', 'recommended', '--plan']));
+  assert.ok(blocksOf(cat.questions.find((q) => q.id === 'behavior').cards).find((b) => b.startsWith('▸ Part tidy')).endsWith('Adds: rule text in the rule file'));
   const addsIn = (lines, title) => {
     const i = lines.indexOf(`▸ ${title}`);
     return i < 0 ? null : lines[i + 2];
   };
-  const catLines = cat.install_cards.split('\n');
-  for (const title of ['Part update-check', 'Part skill-clarify', 'Part setting-utf8']) {
+  const catLines = cat.questions.map((q) => q.cards).join('\n\n').split('\n');
+  for (const title of ['Part setting-utf8']) {
     assert.ok(addsIn(catLines, title), title);
     assert.equal(addsIn(plan.short_summary, title), addsIn(catLines, title), title);
   }

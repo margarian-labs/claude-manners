@@ -3,6 +3,6 @@
   "title": "Planning",
   "order": 1,
   "kind": "multi",
-  "intro": "Tools for big tasks. Clarify finds the questions you did not know were open. Orchestration splits a large task into parts that helpers work on.",
+  "intro": "Tools for big tasks: open questions settled first, a plan before work starts, and large tasks split into parts that helpers work on.",
   "condition": null
 }

@@ -23,6 +23,8 @@
   "setting-utf8": "No garbled text from Python on Windows.",
   "setting-worktree-fresh": "New worktrees start from the latest remote branch.",
   "skill-clarify": "Every open choice settled before work starts.",
+  "skill-code": "Code that fits your project, tested and checked before done.",
+  "skill-code-full": "Safe refactoring, what to test, and a deep review offered once.",
   "skill-design-md": "A DESIGN.md in the style of a known brand.",
   "skill-liteparse": "Scans and long PDFs read on your PC, with fewer tokens.",
   "skill-overrides": "Switch off built-in skills you never use.",
