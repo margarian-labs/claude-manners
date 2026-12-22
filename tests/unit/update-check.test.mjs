@@ -136,5 +136,5 @@ t('the update notice tells once a day and stays silent otherwise', () => {
 
 t('the update-check hook runs the script in the guest folder', () => {
   const sh = fs.readFileSync(path.join(REPO, 'payload', 'hooks', 'update-check.sh'), 'utf8');
-  assert.ok(sh.includes('exec node "$HOME/.claude/claude-manners/hooks/update-check.js"'));
+  assert.ok(sh.includes('exec node "$(dirname "$0")/update-check.js"'));
 });

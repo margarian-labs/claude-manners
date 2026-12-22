@@ -80,6 +80,7 @@ before(async () => {
   env.putPart(entryV2('plugin-playwright', { plugins: [{ name: 'playwright', marketplace: 'acme/plugins' }] }));
   env.putPart(entryV2('skill-liteparse', { machine_steps: [{ run: 'npm install -g liteparse', undo: 'npm uninstall -g liteparse', ask: 'Install liteparse with npm install -g?' }] }));
   env.putPart(entryV2('memohopper', { mcp: [{ name: 'memo', config: { command: 'memo-server' } }] }));
+  env.write('sync/lib/cli.mjs', fs.readFileSync(path.join(env.owner, 'sync/lib/cli.mjs'), 'utf8').replace(/ENGINE_VERSION = '[^']+'/, "ENGINE_VERSION = '9.9.9'"));
   c1 = env.release('first', 'v0.1.0');
   clone = env.cloneAt(c1);
 });
@@ -305,7 +306,8 @@ test('status reports installed parts, entry state, update and never writes', asy
   assert.deepEqual(r.installed.sort(), [...IDS].sort());
   assert.equal(r.repo.path, clone);
   assert.equal(r.tag, 'v0.1.0');
-  assert.equal(r.engine.version, '3.6.0');
+  assert.equal(r.engine.version, '9.9.9');
+  assert.equal(env.stateOf().engine.version, '9.9.9');
   assert.equal(r.entry.state, 'ok');
   assert.equal(r.entry.path, path.join(env.cfg, 'rules', 'claude-manners.md'));
   assert.equal(r.crashed_run, null);

@@ -489,6 +489,18 @@ html:not(.js) .card__chev { display: none; }
 .tabs__panel li p, .tabs__note { margin-top: var(--space-xs); }
 .tabs__note { color: var(--color-muted); }
 .tabs .list-plain li + li { margin-top: var(--space-sm); }
+
+.packs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); margin-top: var(--space-lg); }
+.packs__card { padding: var(--space-md); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
+.packs__card h4 { margin-top: var(--space-md); }
+.packs__list { margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.packs__list li { padding: var(--space-xs) 0; border-top: 1px solid var(--color-wash); }
+.packs__list a { font-weight: 700; }
+.packs__list span { display: block; }
+.packs__cost, .pb__level { color: var(--color-muted); font-size: var(--text-sm); }
+.packs__lead { max-width: var(--measure); margin-top: var(--space-xs); color: var(--color-muted); }
+.packs__more { margin-top: var(--space-md); }
+@media (min-width: 60rem) { .packs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); } }
 </style>
 </head>
 <body>
@@ -728,7 +740,7 @@ html:not(.js) .card__chev { display: none; }
 
         <section class="sec" id="choices" aria-labelledby="choices-h">
           <h2 id="choices-h">The 14 choices</h2>
-          <p>Recommended parts are marked; everything else is optional. Add any of them now or later. Token costs are estimates (characters divided by 2.6), not exact counts.</p>
+          <p>UI/UX and Security come as packs: <a href="index.html#packs">see Minimum and Full</a>. Recommended parts are marked; everything else is optional. Add any of them now or later. Token costs are estimates (characters divided by 2.6), not exact counts.</p>
           <div class="choices__bar"><button class="btn btn--secondary btn--sm" type="button" data-toggle-all hidden>Open all</button></div>
           <div class="cards">
 <article class="card" id="card-planning" data-card>
@@ -975,7 +987,7 @@ html:not(.js) .card__chev { display: none; }
 </div>
 <div class="card__panel" id="panel-design">
 <section class="pb" id="part-skill-ui-craft" aria-labelledby="pt-skill-ui-craft">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-ui-craft">UI craft</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-ui-craft">UI craft</h4><span class="pb__level">Minimum</span></div>
 <p class="pb__pitch">Screens that don’t look AI-generated.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill with ten ranked design rules, steps that make an existing screen visibly better, sample layouts and a final checklist.</dd></div>
@@ -984,7 +996,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 21 KB.</dd></div>
 </dl>
 <section class="pb pb--child" id="part-skill-ui-craft-full" aria-labelledby="pt-skill-ui-craft-full">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-ui-craft-full">UI craft: full pack</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-ui-craft-full">UI craft: full pack</h4><span class="pb__level">Full</span></div>
 <p class="pb__pitch">Guides for phones, sites, dashboards and a final design check.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Nine extra guides for UI craft: mobile, websites, desktop apps, dashboards, artifacts, components, motion, UX laws and a final review.</dd></div>
@@ -995,7 +1007,7 @@ html:not(.js) .card__chev { display: none; }
 </section>
 </section>
 <section class="pb" id="part-skill-readable-pages" aria-labelledby="pt-skill-readable-pages">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-readable-pages">Readable pages</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-readable-pages">Readable pages</h4><span class="pb__level">Full</span></div>
 <p class="pb__pitch">Reports and pages that lead with the answer.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill plus one always-on line: before building a page or report, Claude loads rules for pages a busy person reads.</dd></div>
@@ -1005,7 +1017,7 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 <section class="pb" id="part-skill-real-design" aria-labelledby="pt-skill-real-design">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-real-design">Real Design</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-real-design">Real Design</h4><span class="pb__level">Full</span></div>
 <p class="pb__pitch">Websites that look made, not generated.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that builds a website or landing page to look made, not generated. It can also redesign or audit an existing page.</dd></div>
@@ -1015,7 +1027,7 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 <section class="pb" id="part-skill-design-md" aria-labelledby="pt-skill-design-md">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-design-md">Design MD</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-design-md">Design MD</h4><span class="pb__level">Full</span></div>
 <p class="pb__pitch">A <code>DESIGN.md</code> in the style of a known brand.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that writes a <code>DESIGN.md</code> from one of 84 real brands' looks. It copies their colours and type as inspiration, not names or logos.</dd></div>
@@ -1240,7 +1252,7 @@ html:not(.js) .card__chev { display: none; }
 </div>
 <div class="card__panel" id="panel-security">
 <section class="pb" id="part-skill-security" aria-labelledby="pt-skill-security">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-security">App security</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-security">App security</h4><span class="pb__level">Minimum</span></div>
 <p class="pb__pitch">13 checks that find the worst holes before you launch.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill with 13 checks for the worst security holes, from login and leaked keys to payments, uploads and outdated packages.</dd></div>
@@ -1250,7 +1262,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 7 KB.</dd></div>
 </dl>
 <section class="pb pb--child" id="part-skill-security-full" aria-labelledby="pt-skill-security-full">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-security-full">App security: full pack</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-security-full">App security: full pack</h4><span class="pb__level">Full</span></div>
 <p class="pb__pitch">10 more checks, a deeper app check, and skills read before install.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Three extra guides for App security: 10 more checks, a deeper check of a whole app, and a check of skills and plugins before you install them.</dd></div>
@@ -1260,7 +1272,7 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 <section class="pb pb--child" id="part-plugin-claude-security" aria-labelledby="pt-plugin-claude-security">
-<div class="pb__head"><h4 class="pb__t" id="pt-plugin-claude-security">Claude Security scanner</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-plugin-claude-security">Claude Security scanner</h4><span class="pb__level">Full</span></div>
 <p class="pb__pitch">A team of agents scans your whole codebase for holes.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Anthropic’s plugin: a team of agents searches the whole codebase, and other agents check each finding. Its scan needs Claude Code workflows turned on.</dd></div>
@@ -1270,7 +1282,7 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 <section class="pb pb--child" id="part-tool-skillspector" aria-labelledby="pt-tool-skillspector">
-<div class="pb__head"><h4 class="pb__t" id="pt-tool-skillspector">SkillSpector</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-tool-skillspector">SkillSpector</h4><span class="pb__level">Full</span></div>
 <p class="pb__pitch">A second look at a skill before you install it.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>NVIDIA’s scanner for skills. Claude runs it on your PC, besides reading the files, before you install a skill or plugin.</dd></div>

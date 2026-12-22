@@ -147,3 +147,32 @@ test('security choice: Minimum leaves the Full offer, never hides the question',
   assert.equal(plan.ui_question.kind, 'ui');
   assert.ok(!idsOf([...plan.new_parts, ...plan.not_added]).some((id) => SECURITY.includes(id)));
 });
+
+test('uninstall names every part that needs the removed one, with a list that works', () => {
+  env.cloneAt(packs);
+  const dir = fresh();
+  ok(cli(dir, ['install', '--choice', 'core-only', '--security', 'full']));
+  const refused = (id) => {
+    const r = cli(dir, ['uninstall', '--parts', id]);
+    assert.equal(r.status, 1);
+    return r.json.error;
+  };
+  assert.match(refused('skill-security-full'), /^tool-skillspector needs skill-security-full: remove it too \(--parts skill-security-full,tool-skillspector\) or leave both$/);
+  const text = refused('skill-security');
+  for (const id of SECURITY.slice(1)) assert.ok(text.includes(id), text);
+  assert.match(text, / need skill-security: remove them too \(--parts skill-security,.*\) or leave all of them$/);
+  ok(cli(dir, ['uninstall', '--parts', /--parts ([^)]+)\)/.exec(text)[1]]));
+  assert.deepEqual(SECURITY.filter((id) => installed(dir).includes(id)), []);
+});
+
+test('uninstall also names a part that needs the removed one only through another part', () => {
+  env.putPart(entryV2('tidy', { needs: ['part:plugin-claude-security'], files: [{ src: 'payload/skills/tidy', dest: 'skills/tidy', mode: 'managed' }] }));
+  env.cloneAt(env.release('chain', 'v2026.12.16.4'));
+  const dir = fresh();
+  ok(cli(dir, ['install', '--choice', 'core-only', '--security', 'full']));
+  ok(cli(dir, ['update', '--parts', 'tidy', '--ui', 'none']));
+  const r = cli(dir, ['uninstall', '--parts', 'skill-security']);
+  assert.equal(r.status, 1);
+  assert.match(r.json.error, /\btidy\b.* need skill-security, plugin-claude-security: |\btidy\b.* need skill-security: /);
+  assert.match(r.json.error, /--parts skill-security,[^)]*tidy/);
+});

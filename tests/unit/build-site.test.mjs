@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { footprint, addsText, validateStory, model, render, renderAll, problems, choicesHtml, packHtml, flagsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
+import { footprint, addsText, validateStory, model, render, renderAll, problems, choicesHtml, packHtml, packsHtml, flagsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
 import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -32,7 +32,7 @@ const mdl = (parts, questions) => ({ parts, questions: questions ?? [{ id: 'q1',
 const SITE_IDS = ['core', 'sync-engine', 'update-check', 'orchestration', 'skill-clarify', 'away-mode'];
 const QUESTIONS = [['planning', 'Planning', 1], ['away-mode', 'Away mode', 3]];
 const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<section id="always-on"></section>\n<section id="choices"></section>\n<!-- site:choices -->\n<!-- site:pack -->\n<!-- site:flags -->\n<!-- site:js -->\n</body></html>\n';
-const PAGE_TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<a href="details.html#part-skill-clarify">x</a>\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
+const PAGE_TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<a href="details.html#part-skill-clarify">x</a>\n<section id="packs"><!-- site:packs --></section>\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
 
 function siteRepo() {
   const dir = makeRepo({});
@@ -467,6 +467,46 @@ test('render fills the pack marker with the install set of the catalog', async (
     assert.ok(html.includes('href="#always-on">Title of core</a>'));
     assert.ok(html.includes('<span class="pack__name">Title of sync-engine</span>'));
     assert.ok(!html.includes('href="#part-core"'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+const packParts = () => {
+  const p = (id, group, tokens, over = {}) => cpart({ id, group, title: `T ${id}`, pitch: `P ${id}`, tokens_always_on: tokens, ...over });
+  const tool = cardOf();
+  tool.cost.disk = 'About 58 MB.';
+  return [
+    p('skill-ui-craft', 'design', 100), p('skill-ui-craft-full', 'design', 0, { parent: 'skill-ui-craft' }), p('skill-readable-pages', 'design', 20), p('skill-plain-writing', 'design', 7000),
+    p('skill-security', 'security', 200), p('skill-security-full', 'security', 50, { parent: 'skill-security' }),
+    p('plugin-claude-security', 'security', 2300, { parent: 'skill-security' }), p('tool-skillspector', 'security', 0, { parent: 'skill-security', card: tool }),
+  ];
+};
+const packQuestions = [{ id: 'design', title: 'Design', intro: '' }, { id: 'security', title: 'Security', intro: '' }];
+
+test('packsHtml shows both packs with links, sums per level and the outside tools apart', () => {
+  const html = packsHtml(mdl(packParts(), packQuestions));
+  const [, ui, security] = html.split('<article class="packs__card">');
+  assert.ok(ui.startsWith('<h3>UI/UX</h3>') && security.startsWith('<h3>Security</h3>'));
+  assert.ok(ui.includes('<a href="details.html#part-skill-readable-pages">T skill-readable-pages</a><span>P skill-readable-pages</span>'));
+  assert.ok(ui.includes('About 100 tokens') && ui.includes('All of Full: about 120 tokens'));
+  assert.ok(!ui.includes('Outside tools') && !html.includes('skill-plain-writing'));
+  assert.ok(security.includes('About 200 tokens') && security.includes('All of Full: about 250 tokens') && !security.includes('2,550'));
+  const tools = security.slice(security.indexOf('Outside tools'));
+  assert.ok(tools.includes('#part-plugin-claude-security') && tools.includes('About 2,300 tokens'));
+  assert.ok(tools.includes('Nothing in every session. About 58 MB.'));
+  assert.equal(packsHtml(mdl([cpart()])), '');
+});
+
+test('choicesHtml tags the parts of a pack with their level', () => {
+  const html = choicesHtml(mdl(packParts(), packQuestions));
+  const level = (id) => new RegExp(`id="pt-${id}">[^<]*</h4>(?:<span class="pb__level">(\\w+)</span>)?`).exec(html)[1];
+  assert.deepEqual(['skill-security', 'skill-security-full', 'tool-skillspector', 'skill-plain-writing'].map(level), ['Minimum', 'Full', 'Full', undefined]);
+});
+
+test('problems requires the packs marker in page.html', async () => {
+  const dir = siteRepo();
+  try {
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), PAGE_TEMPLATE.replace('<!-- site:packs -->', ''));
+    assert.ok((await problems(dir)).includes('page.html: missing marker <!-- site:packs -->'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

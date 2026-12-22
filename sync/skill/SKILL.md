@@ -135,7 +135,7 @@ Pass `--ui none --security none` on every `update` run of an add (the plan and t
 
 For "remove <part>". Core and sync-engine cannot be removed this way. Run `uninstall --parts <id> --plan --json`. Show `parts`, `files`, `settings`, `mcp`, `outside` in plain words (paste the plan unchanged in a code block; the person cannot see command output), and say the rest stays and the rule file `rules/claude-manners.md` is written again without this part. Answer questions as above. Ask yes or no, then run the same command without `--plan`. The result has `partial: true` and `removed_parts`. Offer the `outside` items as in Remove everything. One-screen report.
 
-If the tool answers `<X> needs <Y>: remove it too (--parts a,b) or leave both`, tell the person in plain words that X needs Y, and ask whether to remove both (pass `--parts` with both ids) or leave both. Never remove only the part that the other one needs.
+If the tool answers that other parts need this one (`<X> needs <Y>: remove it too (--parts ...) or leave both`, or `<A>, <B> need <Y>: remove them too (--parts ...) or leave all of them`), tell the person in plain words which parts need it, and ask whether to remove all of them (pass the `--parts` list from the message unchanged) or leave all of them. Never remove only the part that the others need.
 
 ## Roll back
 

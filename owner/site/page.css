@@ -402,3 +402,15 @@ html:not(.js) .card__chev { display: none; }
 .tabs__panel li p, .tabs__note { margin-top: var(--space-xs); }
 .tabs__note { color: var(--color-muted); }
 .tabs .list-plain li + li { margin-top: var(--space-sm); }
+
+.packs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); margin-top: var(--space-lg); }
+.packs__card { padding: var(--space-md); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
+.packs__card h4 { margin-top: var(--space-md); }
+.packs__list { margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.packs__list li { padding: var(--space-xs) 0; border-top: 1px solid var(--color-wash); }
+.packs__list a { font-weight: 700; }
+.packs__list span { display: block; }
+.packs__cost, .pb__level { color: var(--color-muted); font-size: var(--text-sm); }
+.packs__lead { max-width: var(--measure); margin-top: var(--space-xs); color: var(--color-muted); }
+.packs__more { margin-top: var(--space-md); }
+@media (min-width: 60rem) { .packs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); } }

@@ -2,6 +2,6 @@
 set -euo pipefail
 [[ -n "${CLAUDE_VOICE:-}" ]] && exit 0
 shopt -s nullglob
-files=("$HOME"/.claude/claude-manners/state/away/*.json)
+files=("$(dirname "$0")"/../state/away/*.json)
 (( ${#files[@]} )) || exit 0
-exec node "$HOME/.claude/claude-manners/hooks/away-guard.js"
+exec node "$(dirname "$0")/away-guard.js"

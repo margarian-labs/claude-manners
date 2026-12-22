@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
+import { PACKS, PART_IDS, PART_QUESTIONS, packChoices, pitchesAt } from './catalog.mjs';
 import { beforeAfter, snapshot } from './before-after.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
@@ -24,22 +24,7 @@ const TRY_LINE_ORCH = 'Try it first: ask Claude to explain a change before it is
 
 const isIn = (b, id) => b.state.parts[id]?.installed === true;
 const ASK_ALONE = ['bypass-mode', 'skill-real-design', 'skill-design-md'];
-const PACKS = {
-  ui: {
-    question: 'design', header: 'UI/UX', none: 'No UI/UX', base: 'skill-ui-craft', full: 'skill-ui-craft-full',
-    extras: ['skill-readable-pages', 'skill-real-design', 'skill-design-md'],
-    minimum: 'Adds UI craft: the core design rules.',
-    text: 'How much UI/UX help do you want? Minimum is one skill with the core design rules. Full adds guides for each kind of screen, Readable pages, Real Design and Design MD.',
-  },
-  security: {
-    question: 'security', header: 'Security', none: 'No security pack', base: 'skill-security', full: 'skill-security-full',
-    extras: ['plugin-claude-security', 'tool-skillspector'],
-    minimum: 'Adds App security: 13 checks for the worst holes.',
-    text: 'How much security help do you want for the apps you build? Minimum is one skill with 13 checks for the worst holes. Full adds 10 more checks, a deeper check of a whole app, a check of skills before you install them, and two outside tools, each installed only after its own yes.',
-  },
-};
 const PACK_KEYS = Object.keys(PACKS);
-const packChoices = (p) => ({ none: [], minimum: [p.base], full: [p.base, p.full, ...p.extras] });
 
 function packParts(a, cat) {
   return PACK_KEYS.flatMap((key) => {

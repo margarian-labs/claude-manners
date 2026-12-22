@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { PART_QUESTIONS } from '../sync/lib/catalog.mjs';
+import { PACKS, PART_QUESTIONS, packChoices } from '../sync/lib/catalog.mjs';
 
 const GROUPS = Object.keys(PART_QUESTIONS);
 const ORDER = Object.values(PART_QUESTIONS).flat();
+const PACK_LEVEL = new Map(Object.values(PACKS).flatMap((p) => packChoices(p).full.map((id) => [id, id === p.base ? 'Minimum' : 'Full'])));
 const SITE = path.join('owner', 'site');
 const OUT = 'docs';
 export const hiddenFromSite = (e) => e.id === 'sync-engine';
@@ -203,7 +204,7 @@ function partBlock(p, parts, child) {
   ].filter(Boolean).join('\n');
   return [
     `<section class="pb${child ? ' pb--child' : ''}" id="part-${esc(p.id)}" aria-labelledby="pt-${esc(p.id)}">`,
-    `<div class="pb__head"><h4 class="pb__t" id="pt-${esc(p.id)}">${esc(p.title)}</h4>${p.level === 'recommended' ? REC : ''}</div>`,
+    `<div class="pb__head"><h4 class="pb__t" id="pt-${esc(p.id)}">${esc(p.title)}</h4>${p.level === 'recommended' ? REC : ''}${PACK_LEVEL.has(p.id) ? `<span class="pb__level">${PACK_LEVEL.get(p.id)}</span>` : ''}</div>`,
     p.pitch ? `<p class="pb__pitch">${rich(p.pitch)}</p>` : '',
     `<dl class="facts">\n${rows}\n</dl>`,
     ...kids.map((x) => partBlock(x, parts, true)),
@@ -276,6 +277,31 @@ export function packHtml(m) {
   ].filter(Boolean).join('\n');
 }
 
+export function packsHtml(m) {
+  const shown = new Set(m.questions.map((q) => q.id));
+  const byId = new Map(m.parts.filter((p) => shown.has(p.group)).map((p) => [p.id, p]));
+  const pick = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
+  const cost = (list, lead = 'About') => {
+    const known = list.filter((p) => p.tokens_always_on != null);
+    return known.length ? `${lead} ${num(known.reduce((n, p) => n + p.tokens_always_on, 0))} tokens in every session (estimated).` : 'Token cost not measured yet.';
+  };
+  const toolCost = (p) => (p.tokens_always_on === 0 ? `Nothing in every session. ${rich(bare(p.card.cost.disk))}.` : cost([p]));
+  const items = (list, extra = () => '') => `<ul class="packs__list" role="list">${list.map((p) => `<li><a href="details.html#part-${esc(p.id)}">${esc(p.title)}</a><span>${rich(p.pitch || p.card.what)}</span>${extra(p)}</li>`).join('')}</ul>`;
+  const panels = Object.values(PACKS).filter((p) => byId.has(p.base)).map((p) => {
+    const min = pick([p.base]);
+    const more = pick([p.full, ...p.extras]);
+    const tools = pick(p.tools);
+    return [
+      `<article class="packs__card"><h3>${esc(p.header)}</h3>`,
+      `<h4>Minimum</h4>${items(min)}<p class="packs__cost">${cost(min)}</p>`,
+      more.length ? `<h4>Full: everything in Minimum, plus</h4>${items(more)}<p class="packs__cost">${cost([...min, ...more], 'All of Full: about')}</p>` : '',
+      tools.length ? `<h4>Outside tools in Full, each only after its own yes</h4>${items(tools, (t) => `<span class="packs__cost">${toolCost(t)}</span>`)}<p class="packs__cost">Not counted in the number for Full.</p>` : '',
+      '</article>',
+    ].filter(Boolean).join('\n');
+  });
+  return panels.length ? `<div class="packs">\n${panels.join('\n')}\n</div>` : '';
+}
+
 const FALLBACK_PAGE =`<!doctype html>
 <html lang="en">
 <head>
@@ -309,6 +335,7 @@ function renderPage(m, repoDir, template) {
     'site:js': js ? `<script>\n${js}\n</script>` : '',
     'site:choices': choicesHtml(m),
     'site:pack': packHtml(m),
+    'site:packs': packsHtml(m),
     'site:flags': flagsHtml(m.flags),
   };
   for (const [k, v] of Object.entries(m.stats)) fill[`site:stat:${k}`] = v === null ? 'not measured' : num(v).replace(/,/g, '<span class="num-sep">,</span>');
@@ -327,7 +354,7 @@ export async function renderAll(repoDir) {
 
 const REQUIRED = ['page.html', 'details.html', 'tokens.css', 'base.css', 'page.css', 'guide.js', 'film.js', 'story.json'];
 const VENDOR = ['gsap.min.js', 'MotionPathPlugin.min.js'];
-const MARKERS = { 'page.html': ['css', 'js'], 'details.html': ['css', 'js', 'choices', 'pack', 'flags'] };
+const MARKERS = { 'page.html': ['css', 'js', 'packs'], 'details.html': ['css', 'js', 'choices', 'pack', 'flags'] };
 const DASH = new RegExp(`[${String.fromCharCode(0x2014)}${String.fromCharCode(0x2013)}]`);
 
 export async function problems(repoDir) {
