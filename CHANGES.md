@@ -1,6 +1,6 @@
 # Changes
 
-## v2026.12.23.1 - 2026-12-23
+## v2026.12.22.5 - 2026-12-22
 
 - Orchestration now covers Claude Code workflows. Claude says when a normal session, orchestration or a workflow fits, and suggests a workflow once, with the number of agents, the models and a rough cost.
 - Every stage of a workflow gets its own model and effort. Simple steps run on Haiku, checks on Sonnet, and the hard judgment stays with the main session.
