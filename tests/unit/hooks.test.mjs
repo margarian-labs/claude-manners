@@ -908,6 +908,31 @@ t('the reviewer agent hook command denies, allows and blocks when its script is 
   assert.equal(hook('git log --oneline -1').status, 2);
 });
 
+t('the hook wrappers run the script next to them and use the state beside it', () => {
+  const guest = path.join(newDir('elsewhere-'), 'other config', 'claude-manners');
+  const hooks = path.join(guest, 'hooks');
+  const src = path.join(REPO, 'payload', 'hooks');
+  const names = fs.readdirSync(src).filter((f) => f.endsWith('.sh')).map((f) => f.slice(0, -3));
+  fs.mkdirSync(hooks, { recursive: true });
+  for (const name of names) {
+    fs.copyFileSync(path.join(src, `${name}.sh`), path.join(hooks, `${name}.sh`));
+    fs.writeFileSync(path.join(hooks, `${name}.js`), `console.log('${name}');\n`);
+  }
+  const home = newDir('home-');
+  const out = (name) => {
+    const r = run('bash', [fwd(path.join(hooks, `${name}.sh`))], { env: cleanEnv(home), cwd: home, input: '{}' });
+    assert.equal(r.status, 0, `${name}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  assert.equal(out('away-guard'), '');
+  fs.mkdirSync(path.join(guest, 'state', 'away'), { recursive: true });
+  fs.writeFileSync(path.join(guest, 'state', 'away', 'x.json'), '{}');
+  assert.deepEqual(names.map(out), names);
+  fs.mkdirSync(path.join(guest, 'state', 'session-namer'), { recursive: true });
+  fs.writeFileSync(path.join(guest, 'state', 'session-namer', 'off'), '');
+  assert.equal(out('session-namer'), '');
+});
+
 t('the hooks stay silent in voice sessions', () => {
   const home = makeHome('voice');
   const state = path.join(home, '.claude', 'claude-manners', 'state');

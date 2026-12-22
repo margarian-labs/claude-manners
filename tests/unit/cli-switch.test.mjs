@@ -203,7 +203,7 @@ test('errors: core, engine, not installed, needed by a staying part, --delete-ba
   failed(cli(dir, ['uninstall', '--parts', 'core']), /core cannot be removed alone; use uninstall without --parts/);
   failed(cli(dir, ['uninstall', '--parts', 'sync-engine']), /sync-engine cannot be removed alone; use uninstall without --parts/);
   failed(cli(dir, ['uninstall', '--parts', 'skill-clarify,remote-control']), /not installed: remote-control/);
-  failed(cli(dir, ['uninstall', '--parts', 'orchestration']), /tidy needs orchestration: remove it too \(--parts a,b\) or leave both/);
+  failed(cli(dir, ['uninstall', '--parts', 'orchestration']), /tidy needs orchestration: remove it too \(--parts orchestration,tidy\) or leave both/);
   failed(cli(dir, ['uninstall', '--parts', 'skill-clarify', '--delete-backups']), /--delete-backups cannot be used with --parts/);
   assert.deepEqual(listing(dir), before);
   ok(cli(dir, ['uninstall', '--parts', 'orchestration,tidy']));

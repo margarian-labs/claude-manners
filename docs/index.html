@@ -489,6 +489,18 @@ html:not(.js) .card__chev { display: none; }
 .tabs__panel li p, .tabs__note { margin-top: var(--space-xs); }
 .tabs__note { color: var(--color-muted); }
 .tabs .list-plain li + li { margin-top: var(--space-sm); }
+
+.packs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); margin-top: var(--space-lg); }
+.packs__card { padding: var(--space-md); border: var(--border-w) solid var(--color-line); border-radius: var(--radius); background: var(--color-paper); }
+.packs__card h4 { margin-top: var(--space-md); }
+.packs__list { margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.packs__list li { padding: var(--space-xs) 0; border-top: 1px solid var(--color-wash); }
+.packs__list a { font-weight: 700; }
+.packs__list span { display: block; }
+.packs__cost, .pb__level { color: var(--color-muted); font-size: var(--text-sm); }
+.packs__lead { max-width: var(--measure); margin-top: var(--space-xs); color: var(--color-muted); }
+.packs__more { margin-top: var(--space-md); }
+@media (min-width: 60rem) { .packs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); } }
 </style>
 </head>
 <body>
@@ -761,6 +773,25 @@ html:not(.js) .card__chev { display: none; }
       <li>Reports go up. You hear done, and who worked on it. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, one part went back once. Then it lists who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators and 7 workers, as Billing ran twice. You can also start it yourself with -o.</li>
     </ol>
     <a class="film__link" href="details.html#part-orchestration">How orchestration works</a>
+  </div>
+</section>
+
+<section class="band" id="packs" aria-labelledby="packs-h">
+  <div class="container">
+    <h2 id="packs-h">Two packs, as much as you want</h2>
+    <p class="packs__lead">One for better-looking screens, one for safer apps. Setup asks how much of each you want: none, Minimum or Full. Nothing is added without an answer.</p>
+    <div class="packs">
+<article class="packs__card"><h3>UI/UX</h3>
+<h4>Minimum</h4><ul class="packs__list" role="list"><li><a href="details.html#part-skill-ui-craft">UI craft</a><span>Screens that don’t look AI-generated.</span></li></ul><p class="packs__cost">About 192 tokens in every session (estimated).</p>
+<h4>Full: everything in Minimum, plus</h4><ul class="packs__list" role="list"><li><a href="details.html#part-skill-ui-craft-full">UI craft: full pack</a><span>Guides for phones, sites, dashboards and a final design check.</span></li><li><a href="details.html#part-skill-readable-pages">Readable pages</a><span>Reports and pages that lead with the answer.</span></li><li><a href="details.html#part-skill-real-design">Real Design</a><span>Websites that look made, not generated.</span></li><li><a href="details.html#part-skill-design-md">Design MD</a><span>A <code>DESIGN.md</code> in the style of a known brand.</span></li></ul><p class="packs__cost">All of Full: about 604 tokens in every session (estimated).</p>
+</article>
+<article class="packs__card"><h3>Security</h3>
+<h4>Minimum</h4><ul class="packs__list" role="list"><li><a href="details.html#part-skill-security">App security</a><span>13 checks that find the worst holes before you launch.</span></li></ul><p class="packs__cost">About 258 tokens in every session (estimated).</p>
+<h4>Full: everything in Minimum, plus</h4><ul class="packs__list" role="list"><li><a href="details.html#part-skill-security-full">App security: full pack</a><span>10 more checks, a deeper app check, and skills read before install.</span></li></ul><p class="packs__cost">All of Full: about 310 tokens in every session (estimated).</p>
+<h4>Outside tools in Full, each only after its own yes</h4><ul class="packs__list" role="list"><li><a href="details.html#part-plugin-claude-security">Claude Security scanner</a><span>A team of agents scans your whole codebase for holes.</span><span class="packs__cost">About 2,300 tokens in every session (estimated).</span></li><li><a href="details.html#part-tool-skillspector">SkillSpector</a><span>A second look at a skill before you install it.</span><span class="packs__cost">Nothing in every session. About 58 MB to download, 77 packages.</span></li></ul><p class="packs__cost">Not counted in the number for Full.</p>
+</article>
+</div>
+    <p class="packs__more">Already set up? Say &ldquo;sync my setup&rdquo;.</p>
   </div>
 </section>
 

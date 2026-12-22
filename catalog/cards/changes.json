@@ -1,4 +1,16 @@
 {
+  "v2026.12.22.3": {
+    "sync-engine": {
+      "before": "Removing a part named only the first part that needs it.",
+      "after": "It names every part that needs it, with the full command."
+    },
+    "away-mode": "no visible change",
+    "bypass-mode": "no visible change",
+    "compact-recovery": "no visible change",
+    "habit-plan-mode": "no visible change",
+    "session-names": "no visible change",
+    "update-check": "no visible change"
+  },
   "v2026.12.22.2": {
     "sync-engine": {
       "before": "Setup asks only how much UI/UX help you want.",

@@ -9,7 +9,7 @@ import { mergedValues, revertEntry } from './install.mjs';
 import { compactRestoreLine, isCompactRestore } from './compact.mjs';
 import { applyRollback, catalogAt, planRollback } from './rollback.mjs';
 import { findCrashedRun, installedIds, save } from './state.mjs';
-import { CORE, ENGINE, ask, baseX, crashGuard, enabledPlugins, execMcpRollback, execute, fill, finalize, has, isEngineDest, list, loadCat, merge, newRes, ok, one, pairs, planPartItem, pointerList, resLines } from './cli.mjs';
+import { CORE, ENGINE, ask, baseX, crashGuard, enabledPlugins, execMcpRollback, execute, fill, finalize, has, installedEngineVersion, isEngineDest, list, loadCat, merge, newRes, ok, one, pairs, planPartItem, pointerList, resLines } from './cli.mjs';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -35,11 +35,21 @@ function checkPartial(b, ids) {
   if (missing.length) throw new Error(`not installed: ${missing.join(', ')}`);
   if (!b.repo) throw new Error('the clone is needed to update the rule file (pass --repo <path to the clone>)');
   const { cat } = loadCat(b, state.parts[CORE]?.at_commit ?? state.repo.commit);
-  for (const id of installedIds(state).filter((x) => !ids.has(x))) {
+  const needsOf = (id) => {
     const e = cat.get(id);
-    const need = [...(e?.parent ? [e.parent] : []), ...(e?.needs ?? []).filter((n) => n.startsWith('part:')).map((n) => n.slice(5))].find((r) => ids.has(r));
-    if (need) throw new Error(`${id} needs ${need}: remove it too (--parts a,b) or leave both`);
-  }
+    return [...(e?.parent ? [e.parent] : []), ...(e?.needs ?? []).filter((n) => n.startsWith('part:')).map((n) => n.slice(5))];
+  };
+  const all = new Set(ids);
+  let more;
+  do {
+    more = installedIds(state).filter((id) => !all.has(id) && needsOf(id).some((n) => all.has(n)));
+    for (const id of more) all.add(id);
+  } while (more.length);
+  const extra = [...all].filter((id) => !ids.has(id));
+  if (!extra.length) return;
+  const needed = [...ids].filter((id) => extra.some((x) => needsOf(x).includes(id)));
+  const many = extra.length > 1;
+  throw new Error(`${extra.join(', ')} ${many ? 'need' : 'needs'} ${needed.join(', ')}: remove ${many ? 'them' : 'it'} too (--parts ${[...all].join(',')}) or leave ${all.size > 2 ? 'all of them' : 'both'}`);
 }
 
 function dropParts(b, ids) {
@@ -340,7 +350,7 @@ export function cmdStatus(b) {
   if (entry.state === 'not-a-file') problems.push({ kind: 'entry-not-a-file', text: `${ENTRY_POINT} is a folder or a link, not a file. Run status --entry restore to put a real file back.` });
   if (found.warning) problems.push({ kind: 'clone-missing', text: found.warning });
   const data = {
-    command: 'status', installed: installedIds(state), repo: { path: state.repo.path ?? null, commit: state.repo.commit ?? null, tag: state.repo.tag ?? null }, tag: state.repo.tag, engine: state.engine, entry,
+    command: 'status', installed: installedIds(state), repo: { path: state.repo.path ?? null, commit: state.repo.commit ?? null, tag: state.repo.tag ?? null }, tag: state.repo.tag, engine: state.engine && { ...state.engine, version: installedEngineVersion(b.cfg, state.engine.version) }, entry,
     crashed_run: crashed ? { run: crashed.id, kind: crashed.kind, at: crashed.at } : null, held, update: updateInfo(b), problems,
   };
   if (mode === 'restore') return restoreEntry(b, data);

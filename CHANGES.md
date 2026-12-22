@@ -1,5 +1,12 @@
 # Changes
 
+## v2026.12.22.3 - 2026-12-22
+
+- Fixed: with a Claude config folder other than `~/.claude`, nine hooks looked for their script in `~/.claude` and did not run. They now use the script next to them. In the usual folder nothing changes.
+- Fixed: after an update of the sync tool, the status showed the old tool version until the next sync.
+- Fixed: when you remove a part that others need, the answer names all of them at once, also indirect ones, with the full list to remove. Before, it named one at a time.
+- The guide page shows the UI/UX and Security packs side by side: what Minimum and Full add, what they cost in every session, and the outside tools apart. It reads the same list as the setup.
+
 ## v2026.12.22.2 - 2026-12-22
 
 - New: a security pack for the apps you build. Setup asks how much you want, like it does for UI/UX: none, Minimum or Full. Nothing is added without an answer.

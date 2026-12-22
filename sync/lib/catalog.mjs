@@ -28,6 +28,22 @@ export const PART_QUESTIONS = {
 
 export const PART_IDS = new Set(Object.values(PART_QUESTIONS).flat());
 
+export const PACKS = {
+  ui: {
+    question: 'design', header: 'UI/UX', none: 'No UI/UX', base: 'skill-ui-craft', full: 'skill-ui-craft-full',
+    extras: ['skill-readable-pages', 'skill-real-design', 'skill-design-md'], tools: [],
+    minimum: 'Adds UI craft: the core design rules.',
+    text: 'How much UI/UX help do you want? Minimum is one skill with the core design rules. Full adds guides for each kind of screen, Readable pages, Real Design and Design MD.',
+  },
+  security: {
+    question: 'security', header: 'Security', none: 'No security pack', base: 'skill-security', full: 'skill-security-full',
+    extras: [], tools: ['plugin-claude-security', 'tool-skillspector'],
+    minimum: 'Adds App security: 13 checks for the worst holes.',
+    text: 'How much security help do you want for the apps you build? Minimum is one skill with 13 checks for the worst holes. Full adds 10 more checks, a deeper check of a whole app, a check of skills before you install them, and two outside tools, each installed only after its own yes.',
+  },
+};
+export const packChoices = (p) => ({ none: [], minimum: [p.base], full: [p.base, p.full, ...p.extras, ...p.tools] });
+
 const KEYS = ['id', 'title', 'question', 'parent', 'level', 'default_ticked', 'condition', 'card', 'use_when', 'always_on', 'needs', 'files', 'settings', 'mcp', 'plugins', 'values', 'user_steps', 'machine_steps', 'verify', 'license'];
 const OPTIONAL = ['condition'];
 const REMOVED = ['group', 'summary', 'benefit', 'solves', 'use_cases', 'details', 'use', 'trigger', 'rules', 'drop_settings', 'quality', 'risk', 'ask_alone', 'cost_note', 'tokens_always_on', 'tokens_on_use'];

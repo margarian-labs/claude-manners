@@ -15,9 +15,17 @@ export { merge };
 export const TEST = process.env.CLAUDE_SETUP_TEST === '1';
 export const ENGINE = 'sync-engine';
 export const CORE = 'core';
-export const ENGINE_VERSION = '3.6.0';
+export const ENGINE_VERSION = '3.6.1';
 export const ENGINE_DEST = `${GUEST}/sync`;
 export const ENGINE_SKILL = 'skills/claude-manners-sync';
+export function installedEngineVersion(cfg, fallback = ENGINE_VERSION) {
+  try {
+    const text = fs.readFileSync(path.join(cfg, ENGINE_DEST, 'lib', 'cli.mjs'), 'utf8');
+    return /^export const ENGINE_VERSION = '([^']+)'/m.exec(text)?.[1] ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 export const isEngineDest = (dest) => dest.startsWith(`${ENGINE_DEST}/`) || dest.startsWith(`${ENGINE_SKILL}/`);
 
 export const iso = () => new Date().toISOString();
@@ -429,7 +437,7 @@ export function execute(b, head, items, x, { kind = 'apply', answers = {}, onRun
     const allExisted = adds.length > 0 && adds.every((m) => existed.includes(m.name));
     res.steps.push(...stepsOf(b, it.entry, it.plan, x.values).filter((s) => !(allExisted && s.kind === 'user')));
     if (it.entry.id === ENGINE) {
-      state.engine = { version: ENGINE_VERSION, sha256: hashFile(path.join(cfg, ENGINE_DEST)) };
+      state.engine = { version: installedEngineVersion(cfg), sha256: hashFile(path.join(cfg, ENGINE_DEST)) };
       save(state, cfg);
     }
   }
