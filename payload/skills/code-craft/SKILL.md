@@ -1,6 +1,6 @@
 ---
 name: code-craft
-description: Use when writing, changing, fixing or refactoring code in a project, or when adding or repairing tests: what to reuse, who else uses the code, which tests to write and run, and a last check of the change. Not for questions about code, one-line edits, finding the unknown cause of a bug, or a security check.
+description: Use when writing, changing, fixing or refactoring code in a project, or when adding or repairing tests: which tests to write and run, and a last check of the change. Not for questions about code, one-line edits, finding the unknown cause of a bug, or a security check.
 ---
 
 # Code craft
@@ -9,8 +9,7 @@ The project decides style, tools and commands. Take its test command from its do
 
 ## Before you edit
 
-1. **Look for what exists, in this order:** the project, the standard library, the platform, a package that is already installed. Only then write new code. Search for what the code does, not only for the name you would give it: rounding, dates, parsing, retries. If something close does not fit, say why in one line.
-2. **Find everyone who uses it.** Before you change what existing code returns, accepts or does, list every caller. Search the name in code, tests, config and templates. Decide for each caller: is the new behavior right there? If one needs the old behavior, give the new behavior its own narrow way in and leave the shared default alone.
+Search for code that already does this, by what it does and not only by name. List every caller of code whose behavior you change; a caller that needs the old behavior keeps it.
 
 ## A bug
 
