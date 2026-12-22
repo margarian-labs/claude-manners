@@ -50,7 +50,12 @@ for TEST_FILE in $TEST_FILES; do
   echo "[$COUNT/$TOTAL] Testing: $TEST_FILE"
 
   # Run the test
-  $TEST_COMMAND "$TEST_FILE" > /dev/null 2>&1 || true
+  STATUS=0
+  $TEST_COMMAND "$TEST_FILE" > /dev/null 2>&1 || STATUS=$?
+  if [ "$STATUS" -eq 126 ] || [ "$STATUS" -eq 127 ]; then
+    echo "The test command cannot run (exit code $STATUS): $TEST_COMMAND"
+    exit 2
+  fi
 
   # Check if pollution appeared
   if [ -e "$POLLUTION_CHECK" ]; then

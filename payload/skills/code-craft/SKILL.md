@@ -37,7 +37,7 @@ Read the whole diff once more, new files too, as if someone else wrote it:
 - When a step fails, does the caller find out, or is the error lost?
 - Is anything left over: debug output, unused code, a change nobody asked for?
 
-Fix what you find and run the affected tests again. Then report in a few lines: what changed, which tests ran with their result, what you did not check.
+Fix what you find. Run the format, lint, type and build checks the project has, and the affected tests again. Then report in a few lines: what changed, which tests ran with their result, what you did not check.
 <!-- if part:skill-code-full -->
 
 ## More, open when needed
