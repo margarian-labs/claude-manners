@@ -422,12 +422,9 @@ function workflowRuns(sub, since) {
 
 function startedAt(file) {
   try {
-    const fd = fs.openSync(file, 'r');
-    const buf = Buffer.alloc(8192);
-    const n = fs.readSync(fd, buf, 0, buf.length, 0);
-    fs.closeSync(fd);
-    const m = /"timestamp":"([^"]+)"/.exec(buf.toString('utf8', 0, n));
-    const ms = m ? Date.parse(m[1]) : NaN;
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    const own = lines.find((l) => l.includes('"type":"user"')) || lines.find((l) => l.includes('"timestamp":"'));
+    const ms = own ? Date.parse(JSON.parse(own).timestamp) : NaN;
     return Number.isFinite(ms) ? ms : mtime(file);
   } catch {
     return null;

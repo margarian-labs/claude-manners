@@ -244,6 +244,16 @@ test('team counts the agents by role, model and effort', () => {
   assert.doesNotMatch(later.stdout, /Explore/);
 });
 
+test('team counts an agent from its first own message, not from an older queued one', () => {
+  const sid5 = 'queuedsid';
+  const sub5 = path.join(config, 'projects', 'p', sid5, 'subagents');
+  fs.mkdirSync(sub5, { recursive: true });
+  const lines = [{ type: 'data-flow-records' }, { type: 'attachment', attachment: { type: 'queued_command', text: 'x' }, timestamp: '2020-01-01T00:00:00Z' }, { type: 'user', message: { content: 'y'.repeat(9000) }, timestamp: '2030-01-01T00:00:00Z' }];
+  fs.writeFileSync(path.join(sub5, 'agent-q1.jsonl'), lines.map((l) => JSON.stringify(l)).join('\n'));
+  fs.writeFileSync(path.join(sub5, 'agent-q1.meta.json'), JSON.stringify({ agentType: 'reviewer', model: 'sonnet', effort: 'high' }));
+  assert.match(tool(['team', '--session', sid5, '--since', '2025-01-01T00:00:00Z']).stdout, /^team: 1 agents since /);
+});
+
 test('team lists workflow agents with the model and effort of their replies', () => {
   const sid4 = 'wfsid';
   const run = path.join(config, 'projects', 'p', sid4, 'subagents', 'workflows', 'wf_1');

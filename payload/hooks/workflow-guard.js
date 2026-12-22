@@ -7,18 +7,17 @@ const MENTION = /(?<![.\w$]|\bfunction\s)agent\b(?!\s*[:(])/g;
 const CHILD = /(?<![.\w$]|\bfunction\s)workflow\s*\(/;
 const FIELD = /^["']?(model|effort)["']?\s*(:|$)/;
 const KEPT_KEY = /^(["'])(?:model|effort)\1\s*:/;
-const RESULT = /(?:^|[?:|])\s*(["'`])([^"'`$]*)\1/g;
-const PATH = /^([A-Za-z_$][\w$]*)((?:(?:\?\.)?\[\]|\??\.[\w$]+)*)$/;
+const TEXT = /^\s*(["'`])([^"'`$]*)\1/;
 const BEFORE_REGEX = /(?:^|[(,=:[!&|?{};+*%~^<>-]|\b(?:return|typeof|case|in|of))\s*$/;
-const NONE = { model: false, effort: false };
 const UNKNOWN = { model: null, effort: null };
-const FORM = 'Write both in the options of the call: agent(prompt, { model: "haiku", effort: "medium", ... }), or spread one row of a map declared in the script: agent(prompt, { ...LEVEL[item.level], ... }) with const LEVEL = { easy: { model: "haiku", effort: "medium" }, ... }. Call agent() directly, not through another name';
+const FORM = 'Write both in the options of the call: agent(prompt, { model: "haiku", effort: "medium", ... }), or spread one row of a map declared in the script, with a fallback row for an unknown level: agent(prompt, { ...(LEVEL[item.level] ?? LEVEL.hard), ... }) with const LEVEL = { easy: { model: "haiku", effort: "medium" }, hard: { ... } }. Call agent() directly, not through another name';
 
-// Blanks strings, templates, comments and regexes with spaces, so brackets, commas and offsets still match the source.
+// Two copies of the source with the same offsets: one without strings, comments and regexes, one without comments only.
 function mask(src) {
   const out = src.split('');
+  const plain = src.split('');
   const holes = [];
-  const blank = (from, to) => { for (let k = from; k < to && k < src.length; k++) if (src[k] !== '\n') out[k] = ' '; };
+  const blank = (copy, from, to) => { for (let k = from; k < to && k < src.length; k++) if (src[k] !== '\n') copy[k] = ' '; };
   const stringEnd = (from) => {
     let k = from + 1;
     while (k < src.length && src[k] !== src[from]) k += src[k] === '\\' ? 2 : 1;
@@ -42,7 +41,7 @@ function mask(src) {
     let k = from + 1;
     while (k < src.length && src[k] !== '`' && !(src[k] === '$' && src[k + 1] === '{')) k += src[k] === '\\' ? 2 : 1;
     if (src[k] === '$') { holes.push(0); k++; }
-    blank(from, k + 1);
+    blank(out, from, k + 1);
     return k + 1;
   };
   for (let i = 0; i < src.length;) {
@@ -57,21 +56,27 @@ function mask(src) {
       end = stringEnd(i);
       if (KEPT_KEY.test(src.slice(i, end + 20))) { i = end; continue; }
     }
-    if (end) { blank(i, end); i = end; continue; }
+    if (end) {
+      blank(out, i, end);
+      if (/^\/[/*]/.test(src.slice(i, i + 2))) blank(plain, i, end);
+      i = end;
+      continue;
+    }
     if (holes.length && c === '{') holes[holes.length - 1]++;
     if (holes.length && c === '}') holes[holes.length - 1]--;
     i++;
   }
-  return out.join('');
+  return [out.join(''), plain.join('')];
 }
 
-function closing(code, open) {
-  let depth = 0;
-  for (let k = open; k < code.length; k++) {
-    if ('([{'.includes(code[k])) depth++;
-    else if (')]}'.includes(code[k]) && --depth === 0) return k;
+function pairs(code) {
+  const ends = new Map();
+  const open = [];
+  for (let k = 0; k < code.length; k++) {
+    if ('([{'.includes(code[k])) open.push(k);
+    else if (')]}'.includes(code[k]) && open.length) ends.set(open.pop(), k);
   }
-  return code.length;
+  return ends;
 }
 
 function trim(code, from, to) {
@@ -80,111 +85,171 @@ function trim(code, from, to) {
   return [from, to];
 }
 
-function split(code, from, to) {
-  const parts = [];
-  let start = from;
-  for (let k = from; k < to; k++) {
-    if ('([{'.includes(code[k])) k = closing(code, k);
-    else if (code[k] === ',') { parts.push([...trim(code, start, k), k]); start = k + 1; }
-  }
-  parts.push([...trim(code, start, to), to]);
-  return parts;
-}
-
-function inspect(src) {
-  const code = mask(src);
+function inspect(source) {
+  const [code, src] = mask(source);
+  const ends = pairs(code);
+  const closing = (open) => ends.get(open) ?? code.length;
   const used = { model: new Set(), effort: new Set() };
-  const bad = (text) => text === '' || text === 'inherit';
-  const merge = (list) => Object.fromEntries(['model', 'effort'].map((key) => [key, list.some((r) => r[key] === false) ? false : list.every((r) => r[key]) || null]));
 
-  function literal(open, seen) {
-    const has = { ...NONE };
-    for (const [from, to, end] of split(code, open + 1, closing(code, open))) {
-      const text = code.slice(from, to);
-      const field = FIELD.exec(text);
-      if (field) has[field[1]] = field[2] ? value(field[1], from + field[0].length, end, seen) : constant(field[1], field[1], seen);
-      else if (text.startsWith('...')) {
-        const spread = options(from + 3, to, seen);
-        for (const key of ['model', 'effort']) if (!has[key] && spread[key] !== false) has[key] = spread[key];
-      }
-    }
-    return has;
-  }
-
-  // The name and the members of a plain path such as LEVEL[item.level].model, or null for any other expression.
-  function reference(from, to) {
-    let text = '';
+  function split(from, to) {
+    const parts = [];
+    let start = from;
     for (let k = from; k < to; k++) {
-      if (code[k] === '[') { text += '[]'; k = closing(code, k); } else text += code[k];
+      if ('([{'.includes(code[k])) k = closing(k);
+      else if (code[k] === ',') { parts.push([...trim(code, start, k), k, start]); start = k + 1; }
     }
-    return PATH.exec(text.trim());
+    parts.push([...trim(code, start, to), to, start]);
+    return parts;
   }
 
-  function value(key, from, to, seen) {
-    const raw = src.slice(from, to);
-    if (/\b(?:undefined|null)\b/.test(code.slice(from, to))) return false;
-    const ref = reference(from, to);
-    if (ref) {
-      const member = /\.(model|effort)$/.exec(ref[2]);
-      return member ? declared(ref[1], seen)[member[1]] : ref[2] ? null : constant(key, ref[1], seen);
+  // true: named, false: named wrongly, undefined: left out, null: cannot tell.
+  const verdict = (all) => (!all.length ? null : all.includes(false) ? false : all.includes(undefined) ? undefined : all.every(Boolean) || null);
+  const merge = (list) => ({ model: verdict(list.map((r) => r.model)), effort: verdict(list.map((r) => r.effort)) });
+
+  // The results an expression can have: a ? B : C gives B and C, A ?? B gives A (soft, B replaces it) and B.
+  function branches(from, to) {
+    const [start, end] = trim(code, from, to);
+    if (code[start] === '(' && closing(start) === end - 1) return branches(start + 1, end - 1);
+    const found = [];
+    let at = from;
+    for (let k = from; k < to; k++) {
+      if ('([{'.includes(code[k])) { k = closing(k); continue; }
+      const op = /^(?:\?\?|\|\||\?(?!\.)|:)/.exec(code.slice(k, k + 2));
+      if (!op) continue;
+      if (op[0] !== '?') found.push(...branches(at, k).map((b) => ({ ...b, soft: op[0] !== ':' })));
+      k += op[0].length - 1;
+      at = k + 1;
     }
-    const results = [...raw.matchAll(RESULT)].map((m) => m[2]);
-    for (const text of results) used[key].add(text);
-    return results.length ? !results.some(bad) : null;
+    return at === from ? [{ from, to }] : [...found, ...branches(at, to)];
   }
 
-  function declarations(name) {
-    const at = new RegExp(`\\b(?:const|let|var)\\s+${name.replace(/\$/g, '\\$&')}\\s*=(?!=)`, 'g');
-    return [...code.matchAll(at)].map((m) => {
+  // A plain path such as LEVEL[item.level].model as its name and steps, or null for any other expression.
+  function reference(from, to) {
+    const [start, end] = trim(code, from, to);
+    const name = /^[A-Za-z_$][\w$]*/.exec(code.slice(start, end));
+    if (!name) return null;
+    const steps = [];
+    for (let k = start + name[0].length; k < end;) {
+      const dot = /^\s*(\?\.|\.)?\s*(\[|[A-Za-z_$][\w$]*)/.exec(code.slice(k, end));
+      if (!dot || (!dot[1] && dot[2] !== '[')) return null;
+      const open = k + dot[0].length - 1;
+      steps.push({ optional: dot[1] === '?.', keys: dot[2] === '[' ? fixedKeys(open + 1, closing(open)) : [dot[2]] });
+      k = dot[2] === '[' ? closing(open) + 1 : k + dot[0].length;
+    }
+    return { name: name[0], steps };
+  }
+
+  function fixedKeys(from, to) {
+    const keys = branches(from, to).map((b) => (code.slice(b.from, b.to).trim() ? null : TEXT.exec(src.slice(b.from, b.to))));
+    return keys.every(Boolean) ? keys.map((m) => m[2]) : null;
+  }
+
+  // Every value a name gets in the script, or none when a parameter or a later change makes it unknown.
+  const known = new Map();
+  function once(key, work) {
+    if (!known.has(key)) known.set(key, work());
+    return known.get(key);
+  }
+
+  const assigned = (name, withDefault) => once(`${name} ${withDefault}`, () => search(name, withDefault));
+
+  function search(name, withDefault) {
+    const id = `(?<![.\\w$])${name.replace(/\$/g, '\\$&')}(?![\\w$])`;
+    const parameter = `${id}${withDefault ? '(?!\\s*=[^>])' : ''}(?:[^()]*\\)\\s*(?:=>|\\{)|\\s*=>)`;
+    const member = '(?:\\s*(?:\\?\\.)?\\[[^\\]]*\\]|\\s*\\.[\\w$]+)+';
+    const changed = `${id}${member}\\s*[-+*/%&|?]*=(?![=>])|\\bdelete\\s+${id}|\\bObject\\.assign\\(\\s*${id}`;
+    if (new RegExp(`${parameter}|${changed}`).test(code)) return [];
+    return [...code.matchAll(new RegExp(`${id}\\s*=(?![=>])`, 'g'))].map((m) => {
       const from = m.index + m[0].length;
       let k = from;
       for (; k < code.length && !';,)}'.includes(code[k]); k++) {
-        if ('([{'.includes(code[k])) k = closing(code, k);
-        else if (code[k] === '\n' && src.slice(from, k).trim() && !/^\s*[?:|&.]/.test(code.slice(k, k + 200))) break;
+        if ('([{'.includes(code[k])) k = closing(k);
+        else if (code[k] === '\n' && src.slice(from, k).trim() && !/[?:|]\s*$/.test(src.slice(from, k)) && !/^\s*[?:|&.]/.test(code.slice(k, k + 200))) break;
       }
       return [from, k];
     });
   }
 
+  function value(key, from, to, seen) {
+    return verdict(branches(from, to).map((b) => {
+      const text = code.slice(b.from, b.to).trim();
+      const quoted = text ? null : TEXT.exec(src.slice(b.from, b.to));
+      if (quoted) {
+        used[key].add(quoted[2]);
+        return quoted[2] !== '' && quoted[2] !== 'inherit';
+      }
+      if (b.soft) return true;
+      if (text === 'undefined' || text === 'null') return false;
+      const ref = reference(b.from, b.to);
+      if (!ref) return null;
+      if (!ref.steps.length) return constant(key, ref.name, seen);
+      const last = ref.steps.pop();
+      if (!last.keys || !['model', 'effort'].includes(last.keys[0])) return null;
+      return declared(ref.name, seen, ref.steps, !last.optional)[last.keys[0]] ?? false;
+    }));
+  }
+
   function constant(key, name, seen) {
-    const found = seen.includes(name) ? [] : declarations(name).map(([from, to]) => value(key, from, to, [...seen, name]));
-    return found.includes(false) ? false : (found.length > 0 && found.every(Boolean)) || null;
+    if (seen.includes(name)) return null;
+    return once(`${name} = ${key}`, () => verdict(assigned(name, true).map(([from, to]) => value(key, from, to, [...seen, name]))));
   }
 
-  function declared(name, seen) {
-    const found = seen.includes(name) ? [] : declarations(name);
-    const inside = [...seen, name];
-    return found.length ? merge(found.map(([from, to]) => {
-      const [start, end] = trim(code, from, to);
-      return code[start] === '{' ? rowsOf(start, inside) : options(start, end, inside);
-    })) : UNKNOWN;
+  function declared(name, seen, steps, soft) {
+    if (seen.includes(name)) return UNKNOWN;
+    return once(`${name} ${JSON.stringify(steps)} ${soft}`, () => merge(assigned(name, false).map(([from, to]) => options(from, to, [...seen, name], steps, soft))));
   }
 
-  function rowsOf(open, seen) {
-    const own = literal(open, seen);
-    if (own.model !== false || own.effort !== false) return own;
-    const rows = split(code, open + 1, closing(code, open)).filter(([from, to]) => from < to).map(([from, to]) => {
-      const colon = code.indexOf(':', from);
-      return colon < 0 || colon >= to || code.startsWith('...', from) ? UNKNOWN : options(colon + 1, to, seen);
-    });
-    return rows.some((r) => r.model !== null || r.effort !== null) ? merge(rows) : UNKNOWN;
+  // soft: a missing row does no harm here, because a fallback follows or the script stops.
+  function options(from, to, seen = [], steps = [], soft = false) {
+    return merge(branches(from, to).map((b) => {
+      const [start, end] = trim(code, b.from, b.to);
+      if (start < end && code[start] === '{') return steps.length ? rows(start, seen, steps, soft || b.soft) : literal(start, seen);
+      const ref = reference(start, end);
+      return ref ? declared(ref.name, seen, [...ref.steps, ...steps], soft || b.soft) : UNKNOWN;
+    }));
   }
 
-  function options(from, to, seen = []) {
-    const [start, end] = trim(code, from, to);
-    if (start < end && code[start] === '{') return literal(start, seen);
-    const ref = reference(start, end);
-    return ref ? declared(ref[1], seen) : UNKNOWN;
+  function rows(open, seen, [{ keys }, ...steps], soft) {
+    const own = new Map();
+    const all = [];
+    for (const [from, to, , rawFrom] of split(open + 1, closing(open)).filter(([from, to]) => from < to)) {
+      if (code.startsWith('...', from)) { all.push(options(from + 3, to, seen, [{ keys }, ...steps], true)); continue; }
+      const colon = code.slice(from, to).includes(':') ? code.indexOf(':', from) : to;
+      const quoted = /(["'`])([^"'`]*)\1\s*$/.exec(src.slice(rawFrom, colon));
+      const row = () => options(colon < to ? colon + 1 : from, to, seen, steps, soft);
+      own.set(code.slice(from, colon).trim() || (quoted && quoted[2]), row);
+    }
+    if (!keys) return merge([...all, ...[...own.values()].map((row) => row()), ...(soft ? [] : [UNKNOWN])]);
+    return merge(keys.map((key) => (own.has(key) ? own.get(key)() : all.length ? merge(all) : { model: undefined, effort: undefined })));
+  }
+
+  function literal(open, seen) {
+    const has = { model: undefined, effort: undefined };
+    for (const [from, to, end] of split(open + 1, closing(open))) {
+      const text = code.slice(from, to);
+      const field = FIELD.exec(text);
+      if (field) has[field[1]] = field[2] ? value(field[1], from + field[0].length, end, seen) : constant(field[1], field[1], seen);
+      else if (text.startsWith('...')) {
+        const spread = options(from + 3, to, seen);
+        for (const key of ['model', 'effort']) if (spread[key] !== undefined && !(spread[key] === null && has[key])) has[key] = spread[key];
+      }
+    }
+    return has;
   }
 
   const line = (at) => src.slice(0, at).split('\n').length;
   const calls = [...code.matchAll(CALL)].map((m) => {
     const open = m.index + m[0].length - 1;
-    const [, second] = split(code, open + 1, closing(code, open));
-    return { line: line(m.index), ...(second && second[0] < second[1] ? options(second[0], second[1]) : NONE) };
+    const [, second] = split(open + 1, closing(open));
+    const has = second && second[0] < second[1] ? options(second[0], second[1]) : {};
+    return { line: line(m.index), model: has.model === undefined ? false : has.model, effort: has.effort === undefined ? false : has.effort };
   });
   for (const m of code.matchAll(MENTION)) calls.push({ line: line(m.index), ...UNKNOWN });
-  return { calls, child: CHILD.test(code), models: [...used.model], efforts: [...used.effort] };
+  return { calls, child: CHILD.test(code), models: [...used.model].sort(), efforts: [...used.effort].sort() };
+}
+
+function check(script) {
+  try { return inspect(script); } catch { return { calls: [{ line: 1, ...UNKNOWN }], child: false, models: [], efforts: [] }; }
 }
 
 function allowList(file) {
@@ -208,8 +273,30 @@ function awayState(sid) {
   try { return require('./away-mode.js').liveState(sid); } catch { return null; }
 }
 
+// A saved workflow runs by its name: the project folder closest to the working directory wins, then the personal one.
+function savedWorkflow(cwd, name) {
+  const folders = [];
+  for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
+    folders.push(path.join(dir, '.claude', 'workflows'));
+    if (fs.existsSync(path.join(dir, '.git')) || dir === path.dirname(dir)) break;
+  }
+  folders.push(path.join(process.env.CLAUDE_CONFIG_DIR || path.join(__dirname, '..', '..'), 'workflows'));
+  for (const folder of folders) {
+    let files = [];
+    try { files = fs.readdirSync(folder).filter((f) => /\.[cm]?js$/.test(f)); } catch {}
+    for (const file of files) {
+      try {
+        const script = fs.readFileSync(path.join(folder, file), 'utf8');
+        const meta = /\bname\s*:\s*(["'`])(.*?)\1/.exec(script);
+        if (meta && meta[2] === name) return script;
+      } catch {}
+    }
+  }
+  return null;
+}
+
 function readScript(cwd, t) {
-  if (!t.scriptPath) return t.script || null;
+  if (!t.scriptPath) return t.script || savedWorkflow(cwd, t.name);
   try { return fs.readFileSync(path.resolve(cwd, t.scriptPath), 'utf8'); } catch { return null; }
 }
 
@@ -234,10 +321,10 @@ function run(data) {
   const name = t.scriptPath || t.script ? null : t.name;
   const quiet = away || unattended || alwaysAllowed(cwd, name);
   const script = readScript(cwd, t);
-  const found = script && inspect(script);
+  const found = script && check(script);
   const open = found ? found.calls.filter((c) => !c.model || !c.effort) : [];
   const missing = open.filter((c) => c.model === false || c.effort === false);
-  const blocked = t.resumeFromRunId && !quiet ? [] : t.scriptPath ? missing : open;
+  const blocked = (name || t.resumeFromRunId) && !quiet ? [] : name || t.scriptPath ? missing : open;
   if (blocked.length) {
     decide('deny', `Workflow not started: every agent() call must name its model and its effort, also with agentType. Missing or not readable: ${where(blocked)}. ${FORM}. Choose them per stage from the stage table (references/workflows.md of the orchestration skill), not one pair for all. Then call Workflow again.`);
     return;
@@ -246,9 +333,9 @@ function run(data) {
   if (quiet) return;
   const fallback = process.env.CLAUDE_CODE_SUBAGENT_MODEL || "this session's model";
   const what = found
-    ? `Start this workflow? Its script has ${found.calls.length} agent() call(s); one call can start many agents. Models: ${found.models.join(', ') || 'not readable'}. Efforts: ${found.efforts.join(', ') || 'not readable'}.`
+    ? `Start ${name ? `the workflow "${name}"` : 'this workflow'}? Its script has ${found.calls.length} agent() call(s); one call can start many agents. Models: ${found.models.join(', ') || 'not readable'}. Efforts: ${found.efforts.join(', ') || 'not readable'}.`
     : `Start the workflow ${name ? `"${name}"` : 'from this file'}? Its models and efforts could not be checked. Agents that name no model run on ${fallback}.`;
-  const warn = open.length ? ` Not sure for ${where(open)}: such an agent can run on ${fallback}.` : '';
+  const warn = open.length ? ` Missing or not readable: ${where(open)}. Such an agent can run on ${fallback} or on the default effort.` : '';
   const child = found && found.child ? ' It also starts another workflow, whose agents were not checked.' : '';
   decide('ask', `${what}${warn}${child}${weekly()}`);
 }

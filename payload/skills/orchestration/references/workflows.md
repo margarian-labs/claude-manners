@@ -38,13 +38,13 @@ Before you write the script, cut the work into stages, rate each one (SKILL.md s
 
 - One model and effort for stages of different kinds is a mistake: it wastes usage on the easy ones or loses quality on the hard ones.
 - Name both on every `agent()` call, also with `agentType`: the call wins over the agent's file. A hook stops a script that does not.
-- Items differ too: let the first stage rate them, and pick from one map (`LEVEL` below). A failed or unsure item goes up one step, once, never in a loop.
+- Items differ too: let the first stage rate them, and pick from one map (`LEVEL` below) with a fallback row, because an unknown level would run on the session's model. A failed or unsure item goes up one step, once, never in a loop.
 - Plan for fewer than 5 agents unless the table shows why more are needed, and put the limit in the script.
 
 ## Prompts and quality
 - Each prompt is a full brief (SKILL.md section 7, for Haiku also section 5): one job, exact path, what to report, what not to touch, and "say unsure instead of guessing". The agent cannot ask, so leave no choice open.
 - Give every result that the script uses a `schema`, with a field for "unsure".
-- A fresh agent checks findings and tries to prove them wrong. It gets the claim and the path, not the first agent's reasoning.
+- A fresh agent checks findings and tries to prove them wrong. It gets the claim in full words and the path, not the first agent's reasoning.
 - Agents that edit: one owner per file, or `isolation: 'worktree'`.
 - An agent that was stopped or failed gives `null`. Return failed, unchecked and skipped items by name; never drop them with `filter(Boolean)`.
 - Then you check: open the real files for every must-fix and a sample of the rest, clean ones too. Tell the user what was not covered.
@@ -83,7 +83,7 @@ const { files } = await agent(
 
 const read = (path, level) => agent(
   `Read only ${path}. Report each network call without a timeout: line and exact quote. sure = false if you could not read or judge all of it. Change nothing.`,
-  { ...LEVEL[level], label: `read ${path}`, phase: 'Read', schema: FOUND }).catch(() => null)
+  { ...(LEVEL[level] ?? LEVEL.risky), label: `read ${path}`, phase: 'Read', schema: FOUND }).catch(() => null)
 
 const todo = files.slice(0, args.maxFiles)
 const done = await pipeline(todo, async ({ path, level }) => {
@@ -92,7 +92,7 @@ const done = await pipeline(todo, async ({ path, level }) => {
   if (!found?.sure) return { path, status: 'failed' }
   if (!found.findings.length) return { path, status: 'clean' }
   const check = await agent(
-    `Try to prove each finding wrong. Open ${path} yourself. Findings: ${JSON.stringify(found.findings)}`,
+    `Claim: each of these network calls in ${path} has no timeout. Open the file and try to prove each claim wrong. Judge nothing else. Calls: ${JSON.stringify(found.findings)}`,
     { label: `check ${path}`, phase: 'Check', agentType: 'reviewer', model: 'sonnet', effort: level === 'risky' ? 'high' : 'medium', schema: VERDICTS }).catch(() => null)
   return { path, status: check ? 'checked' : 'unchecked', findings: found.findings, verdicts: check?.verdicts }
 })
