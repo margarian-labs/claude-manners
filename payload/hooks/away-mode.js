@@ -9,6 +9,7 @@ const TRAIL = /(?:^|[\s,])-away(?:[\s,]+(\d{1,3})%?)?(?:[\s,]+-[a-z]+)*[\s,.]*$/
 const BACK_LEAD = /^\s*(?:-[a-z]+[\s,]+)*-back(?=[\s,]|\.(?!\d)|$)/;
 const BACK_TRAIL = /(?:^|[\s,])-back(?:[\s,]+-[a-z]+)*[\s,.]*$/;
 const PLAN = /(?:^|[\s,])-p(?=[\s,.]|$)/;
+const ASKS_WORKFLOW = /\bultracode\b|(?<!\b(?:not|never|don['’]?t|without)\s+(?:\w+\s+){0,3})\b(?:use|using|run|start|launch|with|as|via)\s+(?:an?\s+|the\s+)?(?:dynamic\s+)?workflows?\b/i;
 const NOT_THE_USER = /^(?:continue$|<|another claude session sent|your claude\.ai usage |you can continue now\.)/i;
 const RULES = 'Invoke the away-mode skill now if its text is not already in your context, and follow it. Not without the user: push, merge, deploy, production DB changes and messages to people, unless the task asked for them.';
 const WAKE = 'Wake-up timer finished: the usage limit window has reset. Continue the work the limit stopped; what was left is in your last message before the stop. If the user has written in this session since the limit note, or nothing is left, do not resume on your own: say so in one line. If you are already continuing, carry on.';
@@ -85,7 +86,7 @@ function run(input) {
   const trail = TRAIL.exec(prompt);
 
   if (lead || trail) {
-    const state = { since: new Date().toISOString(), cwd: i.cwd || '', cap: null, plan: PLAN.test(prompt) };
+    const state = { since: new Date().toISOString(), cwd: i.cwd || '', cap: null, plan: PLAN.test(prompt), workflow: ASKS_WORKFLOW.test(prompt) };
     const num = (lead && lead[1]) || (trail && trail[1]);
     let note = '';
     if (num) {

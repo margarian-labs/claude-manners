@@ -244,6 +244,28 @@ test('team counts the agents by role, model and effort', () => {
   assert.doesNotMatch(later.stdout, /Explore/);
 });
 
+test('team lists workflow agents with the model and effort of their replies', () => {
+  const sid4 = 'wfsid';
+  const run = path.join(config, 'projects', 'p', sid4, 'subagents', 'workflows', 'wf_1');
+  fs.mkdirSync(run, { recursive: true });
+  const reply = (model, effort) => ({ type: 'assistant', effort, message: { model, content: [] } });
+  const agents = {
+    a: ['haiku-worker', reply('claude-haiku-5-5', 'medium')],
+    b: ['haiku-worker', reply('claude-haiku-5-5', 'medium')],
+    c: ['reviewer', reply('claude-haiku-5-5', 'low'), reply('claude-sonnet-5-6', 'low')],
+    d: ['reviewer'],
+  };
+  for (const [id, [agentType, ...replies]] of Object.entries(agents)) {
+    const lines = [{ type: 'user', timestamp: '2030-01-01T00:00:00Z' }, { type: 'api-request-shape', model: 'claude-opus-5-6', effort: 'max' }, ...replies];
+    fs.writeFileSync(path.join(run, `agent-${id}.jsonl`), lines.map((l) => JSON.stringify(l)).join('\n'));
+    fs.writeFileSync(path.join(run, `agent-${id}.meta.json`), JSON.stringify({ agentType, model: 'opus' }));
+  }
+  const r = tool(['team', '--session', sid4]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /workflow wf_1: 4 agents\r?\n  haiku-worker: haiku medium 2\r?\n  reviewer: haiku\+sonnet low 1, no reply 1/);
+  assert.doesNotMatch(tool(['team', '--session', sid4, '--since', '2031-01-01T00:00:00Z']).stdout, /workflow/);
+});
+
 test('newest files skip node_modules, .git and folders deeper than 5 levels', () => {
   const logs = path.join(root, 'biglogs');
   const shallow = path.join(logs, 'a', 'run.log');

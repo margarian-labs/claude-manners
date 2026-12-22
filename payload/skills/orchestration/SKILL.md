@@ -1,12 +1,12 @@
 ---
 name: orchestration
-description: Use when the user types -o or accepts the suggestion to orchestrate a task, and before you cut a task into worker parts, write a worker brief, answer a worker's question or accept a worker result. Covers agent, model and effort, briefs, checks, reviews, and jobs with sub-orchestrators (4+ worker parts or 2+ independent streams).
+description: Use when the user types -o or accepts the suggestion to orchestrate a task, before any call of the Workflow tool, and before you cut a task into worker parts, write a worker brief, answer a worker's question or accept a worker result. Covers agent, model and effort, briefs, checks, reviews, and jobs with sub-orchestrators (4+ worker parts or 2+ independent streams).
 ---
 
 # Orchestration: MO, SOs and workers
 
 ## When it runs
-- Only when the user uses `-o` or accepts your suggestion. Never start orchestrating without one of them.
+- Only when the user uses `-o` or accepts your suggestion. Never start orchestrating without one of them. A workflow also needs the user's yes for each run.
 <!-- if part:skill-clarify -->
 - Run the `clarify` skill first (it also runs on `-p`, `-o` and plan mode), then plan.
 <!-- endif -->
@@ -14,11 +14,13 @@ description: Use when the user types -o or accepts the suggestion to orchestrate
 - Never enter plan mode yourself; only the user's `-p` allows it. Big, unclear or risky tasks go to the `planner` (section 6).
 <!-- endif -->
 - Suggest it once, after a quick look at the code (never before), whenever a task splits into parallel parts, touches several files or modules, or needs a careful review of a big diff. Give the concrete reason: "this touches about 15 files across 3 modules, want me to orchestrate it?" After a no, do not ask again for that task.
+- Orchestration or a workflow: different parts, or a next step that depends on what you read, fit orchestration. The same steps over about 10 or more items, a loop until a check passes, or many sources checked against each other fit a workflow. Read `references/workflows.md` before you suggest, write or start one.
 
 ## Which file to read
 This file is Part 1. Open the others with Read when their moment comes, and again after a compaction if you still need them:
 - `${CLAUDE_SKILL_DIR}/references/reviews.md` (section 9): MO or an SO, before counting, cutting or briefing any part of a review, judging its report, starting a fix round or posting a review. An SO finds the path in its task message.
 - `${CLAUDE_SKILL_DIR}/references/jobs.md` (Part 2): MO only, before the first questions to the user when the task may need 4+ worker parts or 2+ independent streams, at the latest before planning it. With 1-3 worker parts MO briefs the workers directly, without a job folder.
+- `${CLAUDE_SKILL_DIR}/references/workflows.md`: MO only, before suggesting, writing, starting or resuming a workflow.
 
 ## Part 1: workers (MO and SOs)
 "You" is the reader: MO (the main session) or an SO (a `sub-orchestrator` agent) for its stream. An SO follows Part 1 only and skips what is marked MO only.

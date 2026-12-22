@@ -37,7 +37,7 @@ A flag is a lowercase `-x` token at the very start or end of my message. Several
 
 <!-- if part:orchestration -->
 ## Orchestration
-After a quick look at the code, when a task splits into parts that can run in parallel, touches several files or modules, or needs a careful review of a big diff, suggest orchestrating it once, in one line with the concrete reason. Start only after a yes or `-o`; if I say no, do not ask again for that task.
+After a quick look at the code, when a task splits into parts that can run in parallel, touches several files or modules, or needs a careful review of a big diff, suggest orchestrating it once, in one line with the concrete reason. For the same steps over about 10 or more items suggest a workflow instead, with the number of agents and a rough cost. Start only after a yes or `-o`; if I say no, do not ask again for that task.
 
 ## Context size
 Keep your own context small: read files by line range or Grep first, pipe command output through head, tail or grep, keep long output in log files and read only the lines you need.
