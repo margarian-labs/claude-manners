@@ -379,14 +379,52 @@ function status(opts) {
 const ROLES = ['planner', 'second-opinion', 'plan-critic', 'sub-orchestrator', 'haiku-worker', 'sonnet-worker', 'mcp-worker', 'reviewer'];
 const shortModel = (m) => (/opus/i.test(m) ? 'opus' : /sonnet/i.test(m) ? 'sonnet' : /haiku/i.test(m) ? 'haiku' : /fable/i.test(m) ? 'fable' : m || '?');
 
+const tally = (kinds) => [...kinds].sort((a, b) => b[1] - a[1]).map(([k, c]) => `${k} ${c}`).join(', ');
+
+function usedByReplies(file) {
+  const seen = { model: new Set(), effort: new Set() };
+  for (const l of fs.readFileSync(file, 'utf8').split('\n')) {
+    if (!l.includes('"type":"assistant"')) continue;
+    try {
+      const j = JSON.parse(l);
+      if (j.type !== 'assistant' || !/^claude-/.test(j.message?.model)) continue;
+      seen.model.add(shortModel(j.message.model));
+      if (j.effort) seen.effort.add(j.effort);
+    } catch {}
+  }
+  return { model: [...seen.model].join('+'), effort: [...seen.effort].join('+') };
+}
+
+function workflowRuns(sub, since) {
+  const runs = [];
+  for (const dir of dirs(path.join(sub, 'workflows'))) {
+    const types = new Map();
+    let total = 0;
+    for (const n of fs.readdirSync(dir).filter((x) => /^agent-.+\.jsonl$/.test(x))) {
+      const file = path.join(dir, n);
+      const start = startedAt(file);
+      if (since !== null && start !== null && start < since) continue;
+      let meta = {};
+      try {
+        meta = JSON.parse(fs.readFileSync(file.replace(/\.jsonl$/, '.meta.json'), 'utf8'));
+      } catch {}
+      const { model, effort } = usedByReplies(file);
+      const kind = model ? `${model} ${effort || 'effort not recorded'}` : 'no reply';
+      const type = meta.agentType || '?';
+      if (!types.has(type)) types.set(type, new Map());
+      types.get(type).set(kind, (types.get(type).get(kind) || 0) + 1);
+      total++;
+    }
+    if (total) runs.push({ id: path.basename(dir), total, types });
+  }
+  return runs;
+}
+
 function startedAt(file) {
   try {
-    const fd = fs.openSync(file, 'r');
-    const buf = Buffer.alloc(8192);
-    const n = fs.readSync(fd, buf, 0, buf.length, 0);
-    fs.closeSync(fd);
-    const m = /"timestamp":"([^"]+)"/.exec(buf.toString('utf8', 0, n));
-    const ms = m ? Date.parse(m[1]) : NaN;
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    const own = lines.find((l) => l.includes('"type":"user"')) || lines.find((l) => l.includes('"timestamp":"'));
+    const ms = own ? Date.parse(JSON.parse(own).timestamp) : NaN;
     return Number.isFinite(ms) ? ms : mtime(file);
   } catch {
     return null;
@@ -433,8 +471,12 @@ function team(opts) {
   console.log(`team: ${total} agents${since !== null ? ` since ${stamp(new Date(since))}` : ' in this session'}`);
   for (const [role, kinds] of roles) {
     const count = [...kinds.values()].reduce((a, b) => a + b, 0);
-    const detail = [...kinds].sort((a, b) => b[1] - a[1]).map(([k, c]) => `${k} ${c}`).join(', ');
+    const detail = tally(kinds);
     console.log(`  ${role}: ${count}${detail ? ` (${detail})` : ''}`);
+  }
+  for (const run of sub ? workflowRuns(sub, since) : []) {
+    console.log(`workflow ${run.id}: ${run.total} agents`);
+    for (const [type, kinds] of run.types) console.log(`  ${type}: ${tally(kinds)}`);
   }
 }
 
@@ -450,6 +492,7 @@ function newestChange(id, opts, found) {
       const sub = path.join(found.folder, 'subagents');
       try {
         for (const n of fs.readdirSync(sub)) if (n.endsWith('.jsonl')) add(path.join(sub, n));
+        for (const run of dirs(path.join(sub, 'workflows'))) for (const n of fs.readdirSync(run)) if (n.endsWith('.jsonl')) add(path.join(run, n));
       } catch {}
     }
   }

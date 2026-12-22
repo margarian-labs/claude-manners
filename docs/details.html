@@ -546,7 +546,7 @@ html:not(.js) .card__chev { display: none; }
 <ul class="pack__list">
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#always-on">Core rules</a><span class="pack__pitch">Honest answers, small changes, proof before done.</span></div>
-<div class="pack__meta"><span>Adds: text in your rule file, skill verification-before-completion, 3 files</span><span>~1,699 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, skill verification-before-completion, 3 files</span><span>~1,745 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#always-on">Compaction window</a><span class="pack__pitch">Asks once if a saved setting delays compaction past 400K.</span></div>
@@ -569,7 +569,7 @@ html:not(.js) .card__chev { display: none; }
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks cut into briefed parts, each on the right model, checked.</span></div>
-<div class="pack__meta"><span>Adds: skill orchestration, 8 agents, 1 setting, 3 files</span><span>~850 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: skill orchestration, 8 agents, 1 hook, 1 setting, 5 files</span><span>~865 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-compact-recovery">Compaction recovery</a><span class="pack__pitch">Claude keeps your exact words after a compaction.</span></div>
@@ -647,7 +647,7 @@ html:not(.js) .card__chev { display: none; }
 <div class="pack__meta"><span>Adds: 1 hook, 2 files</span><span>nothing in every session</span></div>
 </li>
 </ul>
-<p class="pack__total">Together: about 4,749 tokens in every session (estimated).</p>
+<p class="pack__total">Together: about 4,810 tokens in every session (estimated).</p>
 <p class="pack__more">Everything else is optional: see the <a href="#choices">11 choices</a> below.</p>
 </div>
   </div>
@@ -810,10 +810,10 @@ html:not(.js) .card__chev { display: none; }
 <div class="pb__head"><h4 class="pb__t" id="pt-orchestration">Orchestration</h4><span class="rec">Recommended</span></div>
 <p class="pb__pitch">Big tasks cut into briefed parts, each on the right model, checked.</p>
 <dl class="facts">
-<div><dt>What it is</dt><dd>A skill, eight agents and a watchdog: the lead writes detailed briefs, workers run them on the model that fits, and a stalled job wakes the lead.</dd></div>
+<div><dt>What it is</dt><dd>The lead writes briefs, workers run them on the model that fits, and a watchdog wakes a stalled job. Wide, uniform work can run as a guarded workflow.</dd></div>
 <div><dt>When you need it</dt><dd>When you use <code>-o</code>, or say yes when Claude suggests it for a task that fits. The planner and the second opinion also run for big tasks.</dd></div>
 <div><dt>What you gain</dt><dd>Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 50 KB. Installs: Node.js, for the reviewer’s read-only hook.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 65 KB. Installs: Node.js, for the reviewer hook and the workflow check.</dd></div>
 </dl>
 </section>
 </div>
@@ -1349,6 +1349,7 @@ html:not(.js) .card__chev { display: none; }
           <div class="faq">
             <details><summary>What does orchestration cost?</summary><p>Each step runs on the model that fits it, so most of the work goes to smaller models that cost far less per token, and the lead&rsquo;s own context stays small. In total it reads more, because each worker reads its own context.</p></details>
             <details><summary>Do I have to type <code>-o</code>?</summary><p>No. When a task fits, Claude offers it once with the reason, and starts only after your yes. <code>-o</code> starts it straight away.</p></details>
+            <details><summary>What about workflows?</summary><p>A workflow runs the same steps over many items with many agents. Claude suggests one when it fits, shows the stages, models and a rough cost, and starts only after your yes. A script that does not name a model and an effort for every agent is stopped.</p></details>
             <details><summary>Will it change my CLAUDE.md or my project files?</summary><p>It never edits your CLAUDE.md. A few parts write into a project, and only when you ask, for example Clarify&rsquo;s written design. Each card says so.</p></details>
             <details><summary>What if my project has its own rules?</summary><p>Your project&rsquo;s rules win.</p></details>
             <details><summary>Can I add a part later?</summary><p>Yes. Say &ldquo;sync my setup, add&rdquo; and the part&rsquo;s name.</p></details>

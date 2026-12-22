@@ -6,28 +6,28 @@
   "level": "recommended",
   "default_ticked": true,
   "card": {
-    "what": "A skill, eight agents and a watchdog: the lead writes detailed briefs, workers run them on the model that fits, and a stalled job wakes the lead.",
+    "what": "The lead writes briefs, workers run them on the model that fits, and a watchdog wakes a stalled job. Wide, uniform work can run as a guarded workflow.",
     "when": "When you use -o, or say yes when Claude suggests it for a task that fits. The planner and the second opinion also run for big tasks.",
     "gain": "Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.",
     "cost": {
       "tokens_always_on": {
-        "value": 850,
+        "value": 865,
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 20320,
+        "value": 20596,
         "how": "estimated chars/2.6"
       },
-      "disk": "About 50 KB",
+      "disk": "About 65 KB",
       "installs": [
-        "Node.js, for the reviewer's read-only hook"
+        "Node.js, for the reviewer hook and the workflow check"
       ],
       "network": "None",
       "writes_to_projects": []
     },
     "example": null
   },
-  "use_when": "A task fits orchestration (suggest it once) or the user uses -o or says yes to it; Claude cuts a task into worker parts, writes a brief or accepts a result; the user says check progress in a job.",
+  "use_when": "A task fits orchestration or a workflow (suggest it once), or the user uses -o or says yes; Claude cuts a task into worker parts, writes a brief or accepts a result; the user says check progress.",
   "always_on": null,
   "needs": [
     "claude>=2.1.339",
@@ -90,13 +90,24 @@
       "mode": "managed"
     },
     {
+      "src": "payload/hooks/workflow-guard.sh",
+      "dest": "claude-manners/hooks/workflow-guard.sh",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/hooks/workflow-guard.js",
+      "dest": "claude-manners/hooks/workflow-guard.js",
+      "mode": "managed"
+    },
+    {
       "src": "payload/tools/orch-watch.mjs",
       "dest": "claude-manners/tools/orch-watch.mjs",
       "mode": "managed"
     }
   ],
   "settings": [
-    "payload/settings/fragments/deny-general-purpose.json"
+    "payload/settings/fragments/deny-general-purpose.json",
+    "payload/settings/fragments/hooks-workflow-guard.json"
   ],
   "mcp": [],
   "plugins": [],
@@ -148,7 +159,9 @@
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/mcp-worker.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/orch-watch.mjs\"",
     "printf '%s' '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git stash list\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/reviewer-readonly.sh\" | grep -q '\"permissionDecision\":\"deny\"'",
-    "out=$(printf '%s' '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git log --oneline -1\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/reviewer-readonly.sh\") && test -z \"$out\""
+    "out=$(printf '%s' '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git log --oneline -1\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/reviewer-readonly.sh\") && test -z \"$out\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/orchestration/references/workflows.md\"",
+    "printf '%s' '{\"tool_name\":\"Workflow\",\"tool_input\":{\"script\":\"agent(1)\"}}' | bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/hooks/workflow-guard.sh\" | grep -q '\"permissionDecision\":\"deny\"'"
   ],
   "license": null
 }

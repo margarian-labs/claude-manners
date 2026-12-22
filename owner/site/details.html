@@ -194,6 +194,7 @@
           <div class="faq">
             <details><summary>What does orchestration cost?</summary><p>Each step runs on the model that fits it, so most of the work goes to smaller models that cost far less per token, and the lead&rsquo;s own context stays small. In total it reads more, because each worker reads its own context.</p></details>
             <details><summary>Do I have to type <code>-o</code>?</summary><p>No. When a task fits, Claude offers it once with the reason, and starts only after your yes. <code>-o</code> starts it straight away.</p></details>
+            <details><summary>What about workflows?</summary><p>A workflow runs the same steps over many items with many agents. Claude suggests one when it fits, shows the stages, models and a rough cost, and starts only after your yes. A script that does not name a model and an effort for every agent is stopped.</p></details>
             <details><summary>Will it change my CLAUDE.md or my project files?</summary><p>It never edits your CLAUDE.md. A few parts write into a project, and only when you ask, for example Clarify&rsquo;s written design. Each card says so.</p></details>
             <details><summary>What if my project has its own rules?</summary><p>Your project&rsquo;s rules win.</p></details>
             <details><summary>Can I add a part later?</summary><p>Yes. Say &ldquo;sync my setup, add&rdquo; and the part&rsquo;s name.</p></details>
