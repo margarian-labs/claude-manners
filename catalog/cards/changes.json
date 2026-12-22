@@ -10,7 +10,7 @@
     },
     "away-mode": {
       "before": "A workflow could start while you were away.",
-      "after": "It starts only when your -away message asks for one."
+      "after": "It starts only if you said yes to it in the questions before you left."
     }
   },
   "v2026.12.22.4": {

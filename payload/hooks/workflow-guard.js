@@ -10,6 +10,8 @@ const KEPT_KEY = /^(["'])(?:model|effort)\1\s*:/;
 const TEXT = /^\s*(["'`])([^"'`$]*)\1/;
 const BEFORE_REGEX = /(?:^|[(,=:[!&|?{};+*%~^<>-]|\b(?:return|typeof|case|in|of))\s*$/;
 const UNKNOWN = { model: null, effort: null };
+const HARMLESS = { model: true, effort: true };
+const MAX_MS = 5000;
 const FORM = 'Write both in the options of the call: agent(prompt, { model: "haiku", effort: "medium", ... }), or spread one row of a map declared in the script, with a fallback row for an unknown level: agent(prompt, { ...(LEVEL[item.level] ?? LEVEL.hard), ... }) with const LEVEL = { easy: { model: "haiku", effort: "medium" }, hard: { ... } }. Call agent() directly, not through another name';
 
 // Two copies of the source with the same offsets: one without strings, comments and regexes, one without comments only.
@@ -20,7 +22,7 @@ function mask(src) {
   const blank = (copy, from, to) => { for (let k = from; k < to && k < src.length; k++) if (src[k] !== '\n') copy[k] = ' '; };
   const stringEnd = (from) => {
     let k = from + 1;
-    while (k < src.length && src[k] !== src[from]) k += src[k] === '\\' ? 2 : 1;
+    while (k < src.length && src[k] !== src[from] && src[k] !== '\n') k += src[k] === '\\' ? 2 : 1;
     return k + 1;
   };
   const commentEnd = (mark, from) => {
@@ -89,6 +91,9 @@ function inspect(source) {
   const [code, src] = mask(source);
   const ends = pairs(code);
   const closing = (open) => ends.get(open) ?? code.length;
+  const parameters = [...ends].filter(([open, end]) => code[open] === '(' && /^\s*(?:=>|\{)/.test(code.slice(end + 1, end + 40))
+    && !/\b(?:if|for|while|switch|await)\s*$/.test(code.slice(Math.max(0, open - 12), open)));
+  const deadline = Date.now() + MAX_MS;
   const used = { model: new Set(), effort: new Set() };
 
   function split(from, to) {
@@ -112,11 +117,14 @@ function inspect(source) {
     if (code[start] === '(' && closing(start) === end - 1) return branches(start + 1, end - 1);
     const found = [];
     let at = from;
+    let condition = 0;
     for (let k = from; k < to; k++) {
       if ('([{'.includes(code[k])) { k = closing(k); continue; }
       const op = /^(?:\?\?|\|\||\?(?!\.)|:)/.exec(code.slice(k, k + 2));
       if (!op) continue;
-      if (op[0] !== '?') found.push(...branches(at, k).map((b) => ({ ...b, soft: op[0] !== ':' })));
+      if (op[0] === '?') found.length = condition;
+      else found.push(...branches(at, k).map((b) => ({ ...b, soft: op[0] !== ':' })));
+      if (op[0] === '?' || op[0] === ':') condition = found.length;
       k += op[0].length - 1;
       at = k + 1;
     }
@@ -155,11 +163,17 @@ function inspect(source) {
 
   function search(name, withDefault) {
     const id = `(?<![.\\w$])${name.replace(/\$/g, '\\$&')}(?![\\w$])`;
-    const parameter = `${id}${withDefault ? '(?!\\s*=[^>])' : ''}(?:[^()]*\\)\\s*(?:=>|\\{)|\\s*=>)`;
+    if (Date.now() > deadline) throw new Error('too slow');
+    const parameter = [...code.matchAll(new RegExp(id, 'g'))].some(({ index }) => {
+      const next = code.slice(index + name.length, index + name.length + 40);
+      if (/^\s*=>/.test(next)) return true;
+      return !(withDefault && /^\s*=[^>=]/.test(next)) && parameters.some(([open, end]) => open < index && index < end);
+    });
     const member = '(?:\\s*(?:\\?\\.)?\\[[^\\]]*\\]|\\s*\\.[\\w$]+)+';
-    const changed = `${id}${member}\\s*[-+*/%&|?]*=(?![=>])|\\bdelete\\s+${id}|\\bObject\\.assign\\(\\s*${id}`;
-    if (new RegExp(`${parameter}|${changed}`).test(code)) return [];
-    return [...code.matchAll(new RegExp(`${id}\\s*=(?![=>])`, 'g'))].map((m) => {
+    const changed = `${id}${member}(?<!\\.(?:label|phase|schema|agentType|isolation))\\s*[-+*/%&|?]*=(?![=>])|\\bdelete\\s+${id}|\\bObject\\.assign\\(\\s*${id}`;
+    if (parameter || new RegExp(changed).test(code)) return [];
+    const empty = new RegExp(`\\b(?:let|var)\\b[^;=\\n]*${id}[^\\S\\n]*(?:[,;\\n]|$)`).test(code) ? [[0, 0]] : [];
+    return [...empty, ...[...code.matchAll(new RegExp(`${id}\\s*=(?![=>])`, 'g'))].map((m) => {
       const from = m.index + m[0].length;
       let k = from;
       for (; k < code.length && !';,)}'.includes(code[k]); k++) {
@@ -167,7 +181,7 @@ function inspect(source) {
         else if (code[k] === '\n' && src.slice(from, k).trim() && !/[?:|]\s*$/.test(src.slice(from, k)) && !/^\s*[?:|&.]/.test(code.slice(k, k + 200))) break;
       }
       return [from, k];
-    });
+    })];
   }
 
   function value(key, from, to, seen) {
@@ -185,7 +199,8 @@ function inspect(source) {
       if (!ref.steps.length) return constant(key, ref.name, seen);
       const last = ref.steps.pop();
       if (!last.keys || !['model', 'effort'].includes(last.keys[0])) return null;
-      return declared(ref.name, seen, ref.steps, !last.optional)[last.keys[0]] ?? false;
+      const has = declared(ref.name, seen, ref.steps, !last.optional)[last.keys[0]];
+      return has === undefined ? false : has;
     }));
   }
 
@@ -220,7 +235,7 @@ function inspect(source) {
       own.set(code.slice(from, colon).trim() || (quoted && quoted[2]), row);
     }
     if (!keys) return merge([...all, ...[...own.values()].map((row) => row()), ...(soft ? [] : [UNKNOWN])]);
-    return merge(keys.map((key) => (own.has(key) ? own.get(key)() : all.length ? merge(all) : { model: undefined, effort: undefined })));
+    return merge(keys.map((key) => (own.has(key) ? own.get(key)() : all.length ? merge(all) : soft ? HARMLESS : {})));
   }
 
   function literal(open, seen) {
@@ -273,6 +288,18 @@ function awayState(sid) {
   try { return require('./away-mode.js').liveState(sid); } catch { return null; }
 }
 
+// The yes is the answer to the question with the header "Workflow" that the user gave after the -away message.
+function approvedBeforeLeaving(transcript, since) {
+  let lines = [];
+  try { lines = fs.readFileSync(transcript, 'utf8').split('\n').filter((l) => l.includes('"toolUseResult"') && l.includes('"header":"Workflow"')); } catch {}
+  return lines.some((l) => {
+    try {
+      const { timestamp, toolUseResult: { questions, answers } } = JSON.parse(l);
+      return Date.parse(timestamp) >= Date.parse(since) && questions.some((q) => q.header === 'Workflow' && /^Run the workflow\b/.test(answers[q.question]));
+    } catch { return false; }
+  });
+}
+
 // A saved workflow runs by its name: the project folder closest to the working directory wins, then the personal one.
 function savedWorkflow(cwd, name) {
   const folders = [];
@@ -287,7 +314,7 @@ function savedWorkflow(cwd, name) {
     for (const file of files) {
       try {
         const script = fs.readFileSync(path.join(folder, file), 'utf8');
-        const meta = /\bname\s*:\s*(["'`])(.*?)\1/.exec(script);
+        const meta = /\bexport\s+const\s+meta\s*=\s*\{[\s\S]*?\bname["']?\s*:\s*(["'`])(.*?)\1/.exec(script);
         if (meta && meta[2] === name) return script;
       } catch {}
     }
@@ -300,8 +327,8 @@ function readScript(cwd, t) {
   try { return fs.readFileSync(path.resolve(cwd, t.scriptPath), 'utf8'); } catch { return null; }
 }
 
-function decide(permissionDecision, permissionDecisionReason) {
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision, permissionDecisionReason } }) + '\n');
+function decide(permissionDecision, permissionDecisionReason, systemMessage) {
+  process.stdout.write(JSON.stringify({ systemMessage, hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision, permissionDecisionReason } }) + '\n');
 }
 
 const where = (calls) => calls.map((c) => `line ${c.line} (${['model', 'effort'].filter((k) => !c[k]).join(' and ')})`).join(', ');
@@ -312,8 +339,8 @@ function run(data) {
   if (i.tool_name !== 'Workflow' || !(t.script || t.scriptPath || t.name)) return;
   const cwd = i.cwd || '.';
   const away = awayState(i.session_id || process.env.CLAUDE_CODE_SESSION_ID);
-  if (away && !away.workflow) {
-    decide('deny', "Away mode: a workflow needs the user's yes, and the -away message did not ask for one. Do not retry. Do the work with sub-agents by the orchestration skill, and name the workflow as an option in the final report.");
+  if (away && !approvedBeforeLeaving(i.transcript_path, away.since)) {
+    decide('deny', 'Away mode: no workflow starts without the answer "Run the workflow" in the question round before the user left. Do not retry and do not ask now. Do the work with sub-agents by the orchestration skill, and name the workflow as an option in the final report.');
     return;
   }
 
@@ -324,7 +351,7 @@ function run(data) {
   const found = script && check(script);
   const open = found ? found.calls.filter((c) => !c.model || !c.effort) : [];
   const missing = open.filter((c) => c.model === false || c.effort === false);
-  const blocked = (name || t.resumeFromRunId) && !quiet ? [] : name || t.scriptPath ? missing : open;
+  const blocked = t.resumeFromRunId && !quiet ? [] : name || t.scriptPath ? missing : open;
   if (blocked.length) {
     decide('deny', `Workflow not started: every agent() call must name its model and its effort, also with agentType. Missing or not readable: ${where(blocked)}. ${FORM}. Choose them per stage from the stage table (references/workflows.md of the orchestration skill), not one pair for all. Then call Workflow again.`);
     return;
@@ -333,11 +360,13 @@ function run(data) {
   if (quiet) return;
   const fallback = process.env.CLAUDE_CODE_SUBAGENT_MODEL || "this session's model";
   const what = found
-    ? `Start ${name ? `the workflow "${name}"` : 'this workflow'}? Its script has ${found.calls.length} agent() call(s); one call can start many agents. Models: ${found.models.join(', ') || 'not readable'}. Efforts: ${found.efforts.join(', ') || 'not readable'}.`
-    : `Start the workflow ${name ? `"${name}"` : 'from this file'}? Its models and efforts could not be checked. Agents that name no model run on ${fallback}.`;
+    ? `Workflow check: ${name ? `"${name}"` : 'the script'} has ${found.calls.length} agent() call(s); one call can start many agents. Models: ${found.models.join(', ') || 'not readable'}. Efforts: ${found.efforts.join(', ') || 'not readable'}.`
+    : `Workflow check: the models and efforts of ${name ? `"${name}"` : 'this file'} could not be checked. Agents that name no model run on ${fallback}.`;
   const warn = open.length ? ` Missing or not readable: ${where(open)}. Such an agent can run on ${fallback} or on the default effort.` : '';
   const child = found && found.child ? ' It also starts another workflow, whose agents were not checked.' : '';
-  decide('ask', `${what}${warn}${child}${weekly()}`);
+  // Claude Code's workflow question does not show the reason of a hook. It shows the message right after the answer.
+  const text = `${what}${warn}${child}${weekly()}${warn || child || !found ? ' To stop it: /workflows, then x.' : ''}`;
+  decide('ask', text, text);
 }
 
 let data = '';

@@ -4,10 +4,10 @@
 
 - Orchestration now covers Claude Code workflows. Claude says when a normal session, orchestration or a workflow fits, and suggests a workflow once, with the number of agents, the models and a rough cost.
 - Every stage of a workflow gets its own model and effort. Simple steps run on Haiku, checks on Sonnet, and the hard judgment stays with the main session.
-- New check: a workflow script that leaves out a model or an effort does not start. Claude is told what to add.
-- Before each run you are asked, with the models, the efforts and your weekly usage when the status line is installed. Your own "always allow" rule for workflows still counts.
-- Named workflows such as /deep-research choose their own models. The question says so.
-- Away mode starts a workflow only when your -away message asks for one.
+- New check: a workflow script that leaves out a model or an effort does not start. Claude is told what to add. Your own saved workflows are checked too.
+- Before each run Claude shows the stages with their models, efforts and a rough cost, and you are asked, also in bypass mode. Your own "always allow" rule for workflows still counts.
+- Ready-made workflows such as /deep-research choose their own models. Claude says so.
+- No workflow starts while you are away, unless you said yes to it in the questions before you left.
 - If you turned workflows off, they stay off.
 - After a run, Claude can list which model and effort each workflow agent really used.
 

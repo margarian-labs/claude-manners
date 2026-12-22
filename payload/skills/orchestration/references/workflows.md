@@ -12,7 +12,8 @@ A workflow is a script that Claude Code runs in the background: it starts the ag
 
 ## Suggest it, get the yes
 1. Suggest once, in one line: the reason, number of agents, models, rough cost, and a pilot. "The same check over 60 files fits a workflow: about 90 agents, two thirds Haiku, about $15 to $25 at API prices. Pilot on 5 files first?" Wait for a yes. If the user asked for a workflow (own words, `ultracode`, a workflow command), go to step 2.
-2. Show the stage table, the most agents it can start and the cost range. Then call Workflow: the permission prompt is the yes for this run, so do not ask again in chat. In a voice session no prompt appears: ask in chat first.
+2. Show the stage table, the most agents it can start and the cost range. Then call Workflow: the permission prompt is the yes for this run, so do not ask again in chat. It shows only the description and the phases, so give every phase a `detail` with its agents, model and effort. In a voice session no prompt appears: ask in chat first.
+- `-away`: ask it as the last question of the round before the user leaves (see the `away-mode` skill). That yes covers only the workflow in the question and its pilot. Without it, orchestrate; no workflow starts later.
 - Cost of one full-size agent at API prices: Haiku about $0.04, Sonnet $0.50, Opus $1.60. Small items cost less. Low end: nothing steps up. High end: everything does. It counts toward the plan's limits.
 - Named workflows (`/deep-research`, a plugin's scan) pick their own models. Say so. For a narrow question a few Haiku lookups are cheaper.
 - `ultracode` removes Claude Code's own large-run warning. The table and the yes still apply; suggest `/effort ultracode off` when the task is done.
@@ -38,6 +39,7 @@ Before you write the script, cut the work into stages, rate each one (SKILL.md s
 
 - One model and effort for stages of different kinds is a mistake: it wastes usage on the easy ones or loses quality on the hard ones.
 - Name both on every `agent()` call, also with `agentType`: the call wins over the agent's file. A hook stops a script that does not.
+- Name an `agentType` too. An agent without one starts with 35,000 tokens or more before it does anything; `haiku-worker` and `sonnet-worker` start with about 12,000, `reviewer` with about 7,000.
 - Items differ too: let the first stage rate them, and pick from one map (`LEVEL` below) with a fallback row, because an unknown level would run on the session's model. A failed or unsure item goes up one step, once, never in a loop.
 - Plan for fewer than 5 agents unless the table shows why more are needed, and put the limit in the script.
 
@@ -61,7 +63,11 @@ Pass `args: { root, maxFiles }`. Most agents: 1 + 3 x maxFiles.
 export const meta = {
   name: 'missing-timeouts',
   description: 'Find network calls without a timeout and check each finding',
-  phases: [{ title: 'List' }, { title: 'Read' }, { title: 'Check' }],
+  phases: [
+    { title: 'List', detail: '1 agent, haiku low' },
+    { title: 'Read', detail: '1 per file, haiku medium or high, risky files sonnet high; one step up if unsure' },
+    { title: 'Check', detail: '1 per file with findings, sonnet medium, risky files high' },
+  ],
 }
 const LEVEL = {
   easy: { agentType: 'haiku-worker', model: 'haiku', effort: 'medium' },

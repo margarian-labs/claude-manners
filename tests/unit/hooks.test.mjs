@@ -313,7 +313,7 @@ function workflowGuard(home, tool_input, extra = {}, cwd = home) {
   });
   assert.equal(r.status, 0, r.stderr);
   const out = r.stdout.trim() ? JSON.parse(r.stdout).hookSpecificOutput : {};
-  return { decision: out.permissionDecision ?? null, reason: out.permissionDecisionReason ?? '' };
+  return { decision: out.permissionDecision ?? null, reason: out.permissionDecisionReason ?? '', message: r.stdout.trim() ? JSON.parse(r.stdout).systemMessage : undefined };
 }
 const BOTH = "{ model: 'haiku', effort: 'low' }";
 
@@ -335,6 +335,9 @@ t('workflow-guard denies a script that leaves out a model or an effort', () => {
     'inherit in a ternary': ["agent('x', { model: a ? 'sonnet' : 'inherit', effort: 'low' })", 'line 1 (model)'],
     'value from outside': ["agent('x', { model: args.model, effort: 'low' })", 'line 1 (model)'],
     'one of two same names': [`const f = () => { const o = ${BOTH}; return agent('a', o) }\nconst g = () => { const o = { label: 'b' }; return agent('b', o) }`, 'line 1 (model and effort)'],
+    'set only under a condition': ["let effort\nif (args.deep) effort = 'high'\nagent('x', { model: 'haiku', effort })", 'line 3 (effort)'],
+    'options set only under a condition': [`let o\nif (args.deep) o = ${BOTH}\nagent('x', o)`, 'line 3 (model and effort)'],
+    'quote inside a regex before the call': ["if (ok) /'/.test(s)\nawait agent('x')", 'line 2 (model and effort)'],
     'changed later': [`const o = ${BOTH}\no.model = undefined\nagent('x', o)`, 'line 3 (model and effort)'],
     'key deleted later': [`const o = ${BOTH}\ndelete o.effort\nagent('x', o)`, 'line 3 (model and effort)'],
     'replaced later': [`let o = ${BOTH}\no = { label: 'y' }\nagent('x', o)`, 'line 3 (model and effort)'],
@@ -362,6 +365,10 @@ t('workflow-guard asks for a script that names both, and lists them', () => {
     'quoted row by fixed key': `const L = { 'a b': ${BOTH}, /* c */ 'd': { model: 'sonnet' } }\nagent(p, L['a b'])`,
     'map row by name': `const CHEAP = ${BOTH}; const L = { a: CHEAP, b: { model: 'sonnet', effort: 'high' } }; agent(p, L[x] || L.b)`,
     'ternary as the map key': `const L = { a: ${BOTH}, b: { model: 'sonnet', effort: 'high' } }; agent(p, { ...L[r ? 'b' : 'a'] })`,
+    'or inside the condition': `const L = { a: ${BOTH}, b: { model: 'sonnet', effort: 'high' } }; agent(p, { ...(i.risky || i.big ? L.b : L.a) })`,
+    'map checked in an if and a loop': `const L = { a: ${BOTH}, b: { model: 'sonnet', effort: 'high' } }\nfor (const k in L) { log(k) }\nif (!L[i.level]) { log('?') }\nagent(p, { ...(L[i.level] ?? L.b) })`,
+    'schema added later': `const o = ${BOTH}\no.schema = S\nagent(p, o)`,
+    'fallback for a fixed key': `const L = { hard: ${BOTH} }; agent(p, L.easy ?? L.hard)`,
     'declared after a comma': `const A = ${BOTH}, B = { model: 'sonnet', effort: 'high' }; agent(p, r ? A : B)`,
     'map row with a fallback': `const L = { a: ${BOTH}, b: { model: 'sonnet', effort: 'high' } }; agent(p, { ...(L[x] ?? L.a), label: 'y' })`,
     'helper with extra options': `const ask = (p, more = {}) => agent(p, { model: 'haiku', effort: 'low', ...more })`,
@@ -388,6 +395,7 @@ t('workflow-guard accepts the example of the orchestration skill', () => {
   assert.equal(r.decision, 'ask', r.reason);
   assert.match(r.reason, /has 3 agent\(\) call/);
   assert.doesNotMatch(r.reason, /not readable/);
+  assert.equal(r.message, r.reason);
 });
 
 t('workflow-guard says when a script starts another workflow', () => {
@@ -402,7 +410,9 @@ t('workflow-guard reads a script file and only warns where it cannot tell', () =
   const resumed = workflowGuard(home, { scriptPath: 'bad.js', resumeFromRunId: 'r1' });
   assert.equal(resumed.decision, 'ask');
   assert.match(resumed.reason, /not readable: line 1/);
-  assert.match(workflowGuard(home, { scriptPath: 'wrap.js' }).reason, /not readable: line 1/);
+  const wrapped = workflowGuard(home, { scriptPath: 'wrap.js' });
+  assert.equal(wrapped.decision, 'ask');
+  assert.match(wrapped.reason, /not readable: line 1.*To stop it/);
   assert.match(workflowGuard(home, { scriptPath: 'gone.js' }).reason, /could not be checked/);
 });
 
@@ -424,8 +434,9 @@ t('workflow-guard reads a saved workflow that is started by name', () => {
   save(home, 'audit.js', named('audit', `agent('x', ${BOTH})`));
   save(home, 'other-file.js', named('by-meta', "agent('x', { model: 'sonnet' })"));
   const from = (name, cwd) => workflowGuard(home, { name }, {}, cwd).reason;
-  assert.match(from('audit', deep), /1 agent\(\) call.*Models: haiku/);
+  assert.match(from('audit', deep), /^Workflow check: "audit" has 1 agent\(\) call.*Models: haiku/);
   assert.match(from('by-meta', deep), /line 2 \(effort\)/);
+  assert.equal(workflowGuard(home, { name: 'by-meta' }, {}, deep).decision, 'deny');
   save(repo, 'audit.js', named('audit', "\nagent('x')"));
   assert.match(from('audit', deep), /line 3 \(model and effort\)/);
   assert.match(from('other-file', deep), /could not be checked/);
@@ -461,16 +472,29 @@ t('workflow-guard never asks where nobody can answer', () => {
     assert.equal(workflowGuard(home, { script: "agent('x')" }, extra).decision, 'deny');
     assert.equal(workflowGuard(home, { script: "agent('x')", resumeFromRunId: 'r1' }, extra).decision, 'deny');
   }
-  const away = (prompt) => run('bash', [guestHook(home, 'away-mode.sh')], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ session_id: 'w1', prompt }) });
-  assert.equal(away('-away fix the approval workflow screen').status, 0);
-  assert.match(workflowGuard(home, { name: 'x' }).reason, /^Away mode/);
-  assert.equal(away("-away audit the routes, don't use a workflow").status, 0);
-  assert.match(workflowGuard(home, { name: 'x' }).reason, /^Away mode/);
-  assert.equal(away('-away audit every route using a workflow').status, 0);
-  assert.equal(workflowGuard(home, { name: 'x' }).decision, null);
-  assert.equal(away('-away use a workflow to audit the routes').status, 0);
-  assert.equal(workflowGuard(home, { script: `agent('x', ${BOTH})` }).decision, null);
-  assert.equal(workflowGuard(home, { script: "agent('x')" }).decision, 'deny');
+});
+
+t('workflow-guard starts nothing in away mode without a yes from the questions before the user left', () => {
+  const home = makeHome('wf-away');
+  const log = path.join(home, 'session.jsonl');
+  const start = (script) => {
+    const r = run('bash', [guestHook(home, 'workflow-guard.sh')], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ session_id: 'w1', tool_name: 'Workflow', cwd: home, transcript_path: log, tool_input: { script } }) });
+    return r.stdout.trim() ? JSON.parse(r.stdout).hookSpecificOutput : null;
+  };
+  const answered = (header, answer, minutes) => fs.writeFileSync(log, ['{"type":"user","message":{"content":"x"}}', '{broken "header":"Workflow" "toolUseResult"', JSON.stringify({
+    type: 'user', timestamp: new Date(Date.now() + minutes * 60000).toISOString(),
+    toolUseResult: { questions: [{ question: 'Which tests?', header: 'Tests' }, { question: 'Run it?', header }], answers: { 'Which tests?': 'Run all', 'Run it?': answer } },
+  })].join('\n'));
+  const good = `agent('x', ${BOTH})`;
+  assert.equal(run('bash', [guestHook(home, 'away-mode.sh')], { env: cleanEnv(home), cwd: home, input: JSON.stringify({ session_id: 'w1', prompt: '-away use a workflow to audit the routes' }) }).status, 0);
+  assert.match(start(good).permissionDecisionReason, /^Away mode/);
+  for (const [header, answer, minutes] of [['Workflow', 'No workflow', 1], ['Workflow', 'Run the workflow', -60], ['Other', 'Run the workflow', 1]]) {
+    answered(header, answer, minutes);
+    assert.match(start(good)?.permissionDecisionReason ?? '', /^Away mode/, `${header}: ${answer}`);
+  }
+  answered('Workflow', 'Run the workflow (Recommended)', 1);
+  assert.equal(start(good), null);
+  assert.equal(start("agent('x')").permissionDecision, 'deny');
 });
 
 t('workflow-guard stays silent on broken input and other tools', () => {

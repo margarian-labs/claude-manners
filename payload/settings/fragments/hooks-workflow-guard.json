@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "~/.claude/claude-manners/hooks/workflow-guard.sh",
-            "timeout": 5
+            "timeout": 10
           }
         ]
       }
