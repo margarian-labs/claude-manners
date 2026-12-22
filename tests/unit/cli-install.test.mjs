@@ -92,8 +92,8 @@ test('catalog lists the questions, choices, availability and first run', () => {
   assert.deepEqual(j.outside.map((p) => p.id), ['update-check']);
   assert.deepEqual(j.choices['core-only'], ['core', 'sync-engine', 'compact-window', 'update-check']);
   assert.deepEqual(j.choices['core-recommended'], ['core', 'sync-engine', 'compact-window', 'update-check', 'skill-clarify', 'setting-utf8']);
-  assert.equal(j.questions.length, 13);
-  assert.deepEqual(j.questions.map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  assert.equal(j.questions.length, 14);
+  assert.deepEqual(j.questions.map((q) => q.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
   const planning = j.questions.find((q) => q.id === 'planning');
   assert.deepEqual(planning.parts.map((p) => p.id), ['skill-clarify', 'orchestration']);
   const row = planning.parts[0];

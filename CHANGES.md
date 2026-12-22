@@ -1,5 +1,14 @@
 # Changes
 
+## v2026.12.22.2 - 2026-12-22
+
+- New: a security pack for the apps you build. Setup asks how much you want, like it does for UI/UX: none, Minimum or Full. Nothing is added without an answer.
+- Minimum adds the skill App security: 13 checks for the worst holes, from login and leaked keys to payments, uploads and outdated packages. Claude follows them when it writes such code, and offers the full check once before a launch. It reports first, worst first, and fixes only what you approve. It never shows any part of a found key.
+- Full adds 10 more checks, a deeper check of a whole app, and a check of skills, plugins and MCP servers before you install them.
+- Full also offers two outside tools, each installed only after its own yes. Anthropic's Claude Security scanner adds up to about 2,300 tokens to every session, and its scan needs Claude Code workflows turned on. NVIDIA's SkillSpector is a download of about 58 MB and needs uv.
+- The check finds common holes. It is no guarantee that an app is safe.
+- Setup no longer promises parts that cannot be installed on your PC: the Full option names them and says what is missing.
+
 ## v2026.12.22.1 - 2026-12-22
 
 - UI craft full pack: the final review's script now also reads SCSS files. What comes from mixins, other files, maps or functions is skipped, not guessed. The focus ring, reduced motion and wrapping buttons still need a look by eye in SCSS projects, and styles inside `.ts` files are not read.

@@ -1,0 +1,55 @@
+{
+  "id": "tool-skillspector",
+  "title": "SkillSpector",
+  "question": "security",
+  "parent": "skill-security",
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "NVIDIA's scanner for skills. Claude runs it on your PC, besides reading the files, before you install a skill or plugin.",
+    "when": "You are about to install a skill or plugin from the internet.",
+    "gain": "A second check for hidden instructions and risky code. It is a filter, not a guarantee.",
+    "cost": {
+      "tokens_always_on": {
+        "value": 0,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": 0,
+        "how": "estimated chars/2.6"
+      },
+      "disk": "About 58 MB to download, 77 packages",
+      "installs": [
+        "uv",
+        "skillspector command, with its own Python 3.13"
+      ],
+      "network": "Package names go to OSV.dev; file contents stay on your PC",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "A scan of a skill before it is installed.",
+  "always_on": null,
+  "needs": [
+    "cmd:uv",
+    "part:skill-security-full"
+  ],
+  "files": [],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [
+    {
+      "run": "uv tool install --python 3.13 skillspector==2.14.0",
+      "undo": "uv tool uninstall skillspector",
+      "ask": "Install SkillSpector with uv? It downloads about 58 MB.",
+      "skip_if": "cmd:skillspector"
+    }
+  ],
+  "verify": [
+    "command -v skillspector"
+  ],
+  "license": null
+}

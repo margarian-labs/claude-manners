@@ -10,9 +10,9 @@ import { loadCatalog, loadPitches, loadQuestions, validateCatalog, validateEntry
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const fragment = (s) => JSON.parse(fs.readFileSync(path.join(repo, s), 'utf8'));
 
-test('the real catalog holds exactly the 43 part ids and validates', () => {
+test('the real catalog holds exactly the 47 part ids and validates', () => {
   const cat = loadCatalog(repo);
-  assert.equal(PART_IDS.size, 43);
+  assert.equal(PART_IDS.size, 47);
   assert.deepEqual([...cat.keys()].sort(), [...PART_IDS].sort());
   assert.deepEqual(missingParts(cat), []);
   assert.deepEqual(validateCatalog(cat, loadQuestions(repo)), []);

@@ -94,6 +94,19 @@ test('--all prints every part and --write updates each file', () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('--write keeps an always-on value set by hand only for a part with a plugin', () => {
+  const dir = makeRepo();
+  const file = path.join(dir, 'catalog/tidy.json');
+  const e = JSON.parse(fs.readFileSync(file, 'utf8'));
+  e.card.cost.tokens_always_on = { value: 2300, how: 'estimated chars/2.6' };
+  for (const [plugins, expected] of [[[{ name: 'x' }], 2300], [[], 0]]) {
+    fs.writeFileSync(file, JSON.stringify({ ...e, plugins }, null, 2));
+    assert.equal(spawnSync(process.execPath, [SCRIPT, '--all', '--write', '--repo', dir], { encoding: 'utf8' }).status, 0);
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).card.cost.tokens_always_on.value, expected);
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('usage error exits 2', () => {
   const r = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8' });
   assert.equal(r.status, 2);

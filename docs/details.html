@@ -607,7 +607,7 @@ html:not(.js) .card__chev { display: none; }
 </li>
 </ul>
 <p class="pack__total">Together: about 4,440 tokens in every session (estimated).</p>
-<p class="pack__more">Everything else is optional: see the <a href="#choices">13 choices</a> below.</p>
+<p class="pack__more">Everything else is optional: see the <a href="#choices">14 choices</a> below.</p>
 </div>
   </div>
 </section>
@@ -619,7 +619,7 @@ html:not(.js) .card__chev { display: none; }
       <ul role="list">
         <li><a href="#install">Install</a></li>
         <li><a href="#always-on">Always on</a></li>
-        <li><a href="#choices">The 13 choices</a></li>
+        <li><a href="#choices">The 14 choices</a></li>
         <li><a href="#guest">It stays a guest</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
@@ -630,7 +630,7 @@ html:not(.js) .card__chev { display: none; }
         <ul role="list">
           <li><a href="#install">Install</a></li>
           <li><a href="#always-on">Always on</a></li>
-          <li><a href="#choices">The 13 choices</a></li>
+          <li><a href="#choices">The 14 choices</a></li>
           <li><a href="#guest">It stays a guest</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ul>
@@ -727,7 +727,7 @@ html:not(.js) .card__chev { display: none; }
         </section>
 
         <section class="sec" id="choices" aria-labelledby="choices-h">
-          <h2 id="choices-h">The 13 choices</h2>
+          <h2 id="choices-h">The 14 choices</h2>
           <p>Recommended parts are marked; everything else is optional. Add any of them now or later. Token costs are estimates (characters divided by 2.6), not exact counts.</p>
           <div class="choices__bar"><button class="btn btn--secondary btn--sm" type="button" data-toggle-all hidden>Open all</button></div>
           <div class="cards">
@@ -1229,6 +1229,56 @@ html:not(.js) .card__chev { display: none; }
 <div><dt>What you gain</dt><dd>Decisions and facts can be recalled later. The author of this setup is connected to memohopper.</dd></div>
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB. Network: What Claude saves and recalls goes to the memohopper service (mcp.memohopper.com).</dd></div>
 </dl>
+</section>
+</div>
+</article>
+<article class="card" id="card-security" data-card>
+<div class="card__head">
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-security"><span class="card__title">Security</span></button></h3></div>
+<p class="card__intro">Checks for the apps you build, and for skills before you install them. Say yes to choose which ones.</p>
+<span class="card__chev" aria-hidden="true"></span>
+</div>
+<div class="card__panel" id="panel-security">
+<section class="pb" id="part-skill-security" aria-labelledby="pt-skill-security">
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-security">App security</h4></div>
+<p class="pb__pitch">13 checks that find the worst holes before you launch.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>A skill with 13 checks for the worst security holes, from login and leaked keys to payments, uploads and outdated packages.</dd></div>
+<div><dt>When you need it</dt><dd>You write code for login, user data, payments or uploads, or want to know if an app is ready to launch.</dd></div>
+<div><dt>What you gain</dt><dd>Holes are found before strangers find them. You get a list, worst first, and Claude fixes only what you approve.</dd></div>
+<div><dt>Example</dt><dd>You say: is this app ready to launch? Claude goes through the 13 checks, proves each hole with the line that allows it, lists them worst first and asks which ones to fix.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 7 KB.</dd></div>
+</dl>
+<section class="pb pb--child" id="part-skill-security-full" aria-labelledby="pt-skill-security-full">
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-security-full">App security: full pack</h4></div>
+<p class="pb__pitch">10 more checks, a deeper app check, and skills read before install.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>Three extra guides for App security: 10 more checks, a deeper check of a whole app, and a check of skills and plugins before you install them.</dd></div>
+<div><dt>When you need it</dt><dd>You check a bigger app, or are about to install a skill, plugin or MCP server from the internet.</dd></div>
+<div><dt>What you gain</dt><dd>Also covers what most apps forget, such as login attempt limits and security headers, and reads a skill before it can run.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 7 KB.</dd></div>
+</dl>
+</section>
+<section class="pb pb--child" id="part-plugin-claude-security" aria-labelledby="pt-plugin-claude-security">
+<div class="pb__head"><h4 class="pb__t" id="pt-plugin-claude-security">Claude Security scanner</h4></div>
+<p class="pb__pitch">A team of agents scans your whole codebase for holes.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>Anthropic’s plugin: a team of agents searches the whole codebase, and other agents check each finding. Its scan needs Claude Code workflows turned on.</dd></div>
+<div><dt>When you need it</dt><dd>You want a deep scan of a whole codebase. It takes long and uses many tokens, so it asks first.</dd></div>
+<div><dt>What you gain</dt><dd>The deepest check of the pack. With the full pack, Claude can also do a smaller check without it.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Not measured (the plugin is stored by Claude Code, nothing is copied by this setup). Installs: Python 3.9 or newer, git, Claude Code workflows turned on. Network: Usage counts go to Anthropic, unless DISABLE_TELEMETRY=1 is set. Writes to projects: CLAUDE-SECURITY-&lt;date&gt;/ report folder after a scan, ignored by git.</dd></div>
+</dl>
+</section>
+<section class="pb pb--child" id="part-tool-skillspector" aria-labelledby="pt-tool-skillspector">
+<div class="pb__head"><h4 class="pb__t" id="pt-tool-skillspector">SkillSpector</h4></div>
+<p class="pb__pitch">A second look at a skill before you install it.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>NVIDIA’s scanner for skills. Claude runs it on your PC, besides reading the files, before you install a skill or plugin.</dd></div>
+<div><dt>When you need it</dt><dd>You are about to install a skill or plugin from the internet.</dd></div>
+<div><dt>What you gain</dt><dd>A second check for hidden instructions and risky code. It is a filter, not a guarantee.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 58 MB to download, 77 packages. Installs: uv, skillspector command, with its own Python 3.13. Network: Package names go to OSV.dev; file contents stay on your PC.</dd></div>
+</dl>
+</section>
 </section>
 </div>
 </article>

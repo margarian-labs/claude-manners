@@ -1,4 +1,10 @@
 {
+  "v2026.12.22.2": {
+    "sync-engine": {
+      "before": "Setup asks only how much UI/UX help you want.",
+      "after": "Setup also asks: no security pack, Minimum or Full."
+    }
+  },
   "v2026.12.22.1": {
     "skill-ui-craft-full": {
       "before": "The final review skipped SCSS files.",

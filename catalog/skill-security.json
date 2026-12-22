@@ -1,0 +1,48 @@
+{
+  "id": "skill-security",
+  "title": "App security",
+  "question": "security",
+  "parent": null,
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "A skill with 13 checks for the worst security holes, from login and leaked keys to payments, uploads and outdated packages.",
+    "when": "You write code for login, user data, payments or uploads, or want to know if an app is ready to launch.",
+    "gain": "Holes are found before strangers find them. You get a list, worst first, and Claude fixes only what you approve.",
+    "cost": {
+      "tokens_always_on": {
+        "value": 258,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": 2730,
+        "how": "estimated chars/2.6"
+      },
+      "disk": "About 7 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": "You say: is this app ready to launch? Claude goes through the 13 checks, proves each hole with the line that allows it, lists them worst first and asks which ones to fix."
+  },
+  "use_when": "Code for login, data, payments or uploads, or a check before launch.",
+  "always_on": "payload/always-on/skill-security.md",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/app-security",
+      "dest": "skills/app-security",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/app-security/SKILL.md\""
+  ],
+  "license": null
+}

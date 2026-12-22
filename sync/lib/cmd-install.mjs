@@ -24,44 +24,63 @@ const TRY_LINE_ORCH = 'Try it first: ask Claude to explain a change before it is
 
 const isIn = (b, id) => b.state.parts[id]?.installed === true;
 const ASK_ALONE = ['bypass-mode', 'skill-real-design', 'skill-design-md'];
-const UI_FULL = 'skill-ui-craft-full';
-const UI_CHOICES = {
-  none: [],
-  minimum: ['skill-ui-craft'],
-  full: ['skill-ui-craft', UI_FULL, 'skill-readable-pages', 'skill-real-design', 'skill-design-md'],
+const PACKS = {
+  ui: {
+    question: 'design', header: 'UI/UX', none: 'No UI/UX', base: 'skill-ui-craft', full: 'skill-ui-craft-full',
+    extras: ['skill-readable-pages', 'skill-real-design', 'skill-design-md'],
+    minimum: 'Adds UI craft: the core design rules.',
+    text: 'How much UI/UX help do you want? Minimum is one skill with the core design rules. Full adds guides for each kind of screen, Readable pages, Real Design and Design MD.',
+  },
+  security: {
+    question: 'security', header: 'Security', none: 'No security pack', base: 'skill-security', full: 'skill-security-full',
+    extras: ['plugin-claude-security', 'tool-skillspector'],
+    minimum: 'Adds App security: 13 checks for the worst holes.',
+    text: 'How much security help do you want for the apps you build? Minimum is one skill with 13 checks for the worst holes. Full adds 10 more checks, a deeper check of a whole app, a check of skills before you install them, and two outside tools, each installed only after its own yes.',
+  },
 };
+const PACK_KEYS = Object.keys(PACKS);
+const packChoices = (p) => ({ none: [], minimum: [p.base], full: [p.base, p.full, ...p.extras] });
 
-function uiParts(a, cat) {
-  const v = one(a, 'ui');
-  if (v === undefined) return [];
-  if (!Object.hasOwn(UI_CHOICES, v)) throw new Error('--ui needs none, minimum or full');
-  return UI_CHOICES[v].filter((id) => cat.has(id));
+function packParts(a, cat) {
+  return PACK_KEYS.flatMap((key) => {
+    const v = one(a, key);
+    if (v === undefined) return [];
+    const choices = packChoices(PACKS[key]);
+    if (!Object.hasOwn(choices, v)) throw new Error(`--${key} needs none, minimum or full`);
+    return choices[v].filter((id) => cat.has(id));
+  });
 }
 
-function uiQuestion(b, cat, pitches, unmet, read, withNever) {
-  if (!cat.has(UI_FULL) || isIn(b, UI_FULL) || b.state.never_ask.includes(UI_FULL)) return null;
-  const ids = PART_QUESTIONS.design.filter((id) => cat.has(id));
+function packQuestion(key, b, cat, pitches, unmet, read, withNever) {
+  const pack = PACKS[key];
+  if (!cat.has(pack.full) || isIn(b, pack.full) || b.state.never_ask.includes(pack.full)) return null;
+  const ids = PART_QUESTIONS[pack.question].filter((id) => cat.has(id));
   const row = (id) => partRow(b, cat.get(id), unmet, pitches);
   const missing = (list) => list.filter((id) => cat.has(id) && !isIn(b, id));
   const titles = (list) => list.map((id) => cat.get(id).title).join(', ');
   const preview = (label, parts, empty) => (parts.length ? choicePreview(label, parts.map(row)) : `**${label}**\n${empty}`);
   const have = ids.some((id) => isIn(b, id));
-  const fullParts = missing(UI_CHOICES.full);
+  const wantedParts = missing(packChoices(pack).full);
+  const taken = new Map(collide(b, cat, new Map(wantedParts.map((id) => [id]))).map((s) => [s.part, s.reason === 'needs-skipped-part' ? `needs ${cat.get(s.dest).title}` : `you already have your own ${s.dest}`]));
+  const why = (id) => (unmet(id).length ? `needs ${unmet(id).map((n) => n.replace(/^cmd:/, '')).join(', ')}` : taken.get(id));
+  const fullParts = wantedParts.filter((id) => !why(id));
+  const blocked = wantedParts.filter(why).map((id) => `${cat.get(id).title} (${why(id)})`);
   const marked = fullParts.filter((id) => b.state.never_ask.includes(id));
-  const options = [{ choice: 'none', label: have ? 'Keep what I have' : 'No UI/UX', description: 'Nothing is added. Asked again at the next sync.', preview: preview(have ? 'Keep what I have' : 'No UI/UX', [], 'Nothing is added.'), parts: [] }];
-  if (!isIn(b, 'skill-ui-craft')) options.push({ choice: 'minimum', label: 'Minimum', description: `Adds UI craft: the core design rules.${b.state.never_ask.includes('skill-ui-craft') ? ' Removes your never mark on it.' : ''}`, preview: preview('Minimum', ['skill-ui-craft'], ''), parts: ['skill-ui-craft'] });
-  options.push({ choice: 'full', label: 'Full', description: `Adds ${titles(fullParts)}.${marked.length ? ` Removes your never mark on ${titles(marked)}.` : ''}`, preview: preview('Full', fullParts, ''), parts: fullParts });
+  const none = have ? 'Keep what I have' : pack.none;
+  const options = [{ choice: 'none', label: none, description: 'Nothing is added. Asked again at the next sync.', preview: preview(none, [], 'Nothing is added.'), parts: [] }];
+  if (!isIn(b, pack.base) && !why(pack.base)) options.push({ choice: 'minimum', label: 'Minimum', description: `${pack.minimum}${b.state.never_ask.includes(pack.base) ? ' Removes your never mark on it.' : ''}`, preview: preview('Minimum', [pack.base], ''), parts: [pack.base] });
+  options.push({ choice: 'full', label: 'Full', description: `${fullParts.length ? `Adds ${titles(fullParts)}.` : 'Nothing can be added on this PC.'}${marked.length ? ` Removes your never mark on ${titles(marked)}.` : ''}${blocked.length ? ` Not available here: ${blocked.join(', ')}.` : ''}`, preview: preview('Full', fullParts, 'Nothing can be added on this PC.'), parts: fullParts });
   if (withNever) {
     const rest = missing(ids);
     options.push({ choice: 'never', label: 'Never ask again', description: 'None of these is suggested again.', preview: preview('Never ask again', [], 'None of these is suggested again.'), parts: rest });
   }
   return {
-    kind: 'ui',
-    flag: '--ui',
-    header: 'UI/UX',
-    text: 'How much UI/UX help do you want? Minimum is one skill with the core design rules. Full adds guides for each kind of screen, Readable pages, Real Design and Design MD.',
-    how: 'Ask the person to pick one option. Then run this command again with --ui <choice> added. For the choice never, do not pass --ui: run offers --never with the parts of that option instead.',
-    cards: cardList('UI/UX parts', ids.map((id) => cardOf(row(id), addsOf(cat.get(id), read), cat.get(id).level === 'recommended')), ''),
+    kind: key,
+    flag: `--${key}`,
+    header: pack.header,
+    text: pack.text,
+    how: `Ask the person to pick one option (while they are away, take none). Then run this command again with --${key} <choice> added, first with --plan and then without it, and keep the flag on every later run of this task. For the choice never, do not pass --${key}: run offers --never with the parts of that option instead.`,
+    cards: cardList(`${pack.header} parts`, ids.map((id) => cardOf(row(id), addsOf(cat.get(id), read), cat.get(id).level === 'recommended')), ''),
     options,
   };
 }
@@ -365,6 +384,7 @@ function addsOf(e, read) {
   if (guest) bits.push(plural(guest, 'file'));
   const mcp = e.mcp.map((m) => m.name);
   if (mcp.length) bits.push(`MCP server ${mcp.join(', ')}`);
+  if (e.plugins.length) bits.push(`plugin ${e.plugins.map((p) => p.name).join(', ')}, after its own yes`);
   return bits.join(', ') || 'rule text in the rule file';
 }
 
@@ -441,7 +461,7 @@ export function cmdInstall(b) {
   const { to: head } = fetchHead(b);
   const { cat, questions: qs, warnings } = loadCat(b, head);
   for (const id of ALWAYS) if (!cat.has(id)) throw new Error(`this clone has no ${id} part`);
-  const parts = uniq([...list(a, 'parts'), ...uiParts(a, cat)]);
+  const parts = uniq([...list(a, 'parts'), ...packParts(a, cat)]);
   const without = new Set(list(a, 'without'));
   const unknown = [...parts, ...without].filter((id) => !cat.has(id));
   if (unknown.length) throw new Error(`unknown part(s): ${unknown.join(', ')}`);
@@ -544,7 +564,7 @@ export function cmdCatalog(b) {
   const outside = rows(PART_QUESTIONS.outside);
   if (outside.length) lines.push('Outside the questions:', ...outside.map((p) => `  [${mark(p)}] ${p.id} - ${p.title}`));
   return ok({
-    command: 'catalog', head, tag: tagAt(b, head), first_run: !installedIds(b.state).some((id) => id !== ENGINE), core: ALWAYS.filter((id) => cat.has(id)), outside, choices, choice_previews, install_cards, install_options, ui_question: uiQuestion(b, cat, pitches, unmet, read, false), questions: qs, unavailable, warnings: [...warnings, ...more],
+    command: 'catalog', head, tag: tagAt(b, head), first_run: !installedIds(b.state).some((id) => id !== ENGINE), core: ALWAYS.filter((id) => cat.has(id)), outside, choices, choice_previews, install_cards, install_options, ui_question: packQuestion('ui', b, cat, pitches, unmet, read, false), security_question: packQuestion('security', b, cat, pitches, unmet, read, false), questions: qs, unavailable, warnings: [...warnings, ...more],
   }, lines);
 }
 
@@ -580,14 +600,19 @@ export function cmdUpdate(b) {
   if (!cat.has(CORE)) throw new Error(`this clone has no ${CORE} part`);
   const live = installedIds(b.state).filter((id) => cat.has(id));
   const retired = installedIds(b.state).filter((id) => !cat.has(id));
-  const picked = uniq([...list(a, 'parts'), ...uiParts(a, cat)]);
+  const picked = uniq([...list(a, 'parts'), ...packParts(a, cat)]);
   const only = list(a, 'only');
   const unknown = picked.filter((id) => !cat.has(id));
   if (unknown.length) throw new Error(`unknown part(s): ${unknown.join(', ')}`);
   const set = resolve(b, cat, live.map((id) => [id, 'installed']), new Map(picked.filter((id) => !isIn(b, id)).map((id) => [id, 'picked'])));
-  const uiAsk = uiQuestion(b, cat, pitches, set.unmet, (p) => readAt(b, head, p), true);
-  const uiQ = has(a, 'ui') || picked.some((id) => PART_QUESTIONS.design.includes(id)) ? null : uiAsk;
-  const uiHide = new Set(uiAsk || has(a, 'ui') ? PART_QUESTIONS.design : []);
+  const packQs = {};
+  const packHide = new Set();
+  for (const key of PACK_KEYS) {
+    const own = PART_QUESTIONS[PACKS[key].question];
+    const q = packQuestion(key, b, cat, pitches, set.unmet, (p) => readAt(b, head, p), true);
+    packQs[key] = has(a, key) || picked.some((id) => own.includes(id)) ? null : q;
+    if (q || has(a, key)) for (const id of own) packHide.add(id);
+  }
   const skipped = [...collide(b, cat, set.ids), ...kept(b, cat)];
   const fresh = new Set([...set.ids.keys()].filter((id) => !isIn(b, id) && (!only.length || only.includes(id))));
   const chosen = new Set([...set.ids.keys()].filter((id) => isIn(b, id) || fresh.has(id)));
@@ -620,11 +645,11 @@ export function cmdUpdate(b) {
   const never = new Set(b.state.never_ask);
   const nowRec = sorted(cat).filter((id) => cat.get(id).level === 'recommended' && !offered.has(id) && !never.has(id) && open(id));
   const parentIn = (e) => e.parent === null || isIn(b, e.parent) || fresh.has(e.parent);
-  const newParts = sorted(cat).filter((id) => open(id) && !uiHide.has(id) && !never.has(id) && cat.get(id).level !== 'core' && parentIn(cat.get(id)) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
+  const newParts = sorted(cat).filter((id) => open(id) && !packHide.has(id) && !never.has(id) && cat.get(id).level !== 'core' && parentIn(cat.get(id)) && (!seen.has(id) || nowRec.includes(id))).map((id) => ({ ...partRow(b, cat.get(id), set.unmet, pitches), selected: fresh.has(id), now_recommended: nowRec.includes(id) }));
   const newIds = new Set(newParts.map((p) => p.id));
   const withAsk = (row) => ({ ...row, ask_separately: askSeparately(qs, cat.get(row.id)) });
   for (const p of newParts) p.ask_separately = askSeparately(qs, cat.get(p.id));
-  const notAdded = sorted(cat).filter((id) => open(id) && !uiHide.has(id) && seen.has(id) && !never.has(id) && !newIds.has(id) && !fresh.has(id) && cat.get(id).level !== 'core' && parentIn(cat.get(id))).map((id) => withAsk(partRow(b, cat.get(id), set.unmet, pitches)));
+  const notAdded = sorted(cat).filter((id) => open(id) && !packHide.has(id) && seen.has(id) && !never.has(id) && !newIds.has(id) && !fresh.has(id) && cat.get(id).level !== 'core' && parentIn(cat.get(id))).map((id) => withAsk(partRow(b, cat.get(id), set.unmet, pitches)));
   const listOf = (rows) => recommendedFirst(rows.map((r) => ({ ...r, recommended: r.level === 'recommended' || !!r.now_recommended }))).map((r) => offerLine(cat.get(r.id), pitches, r.recommended));
   const addLine = (id) => `- ${cat.get(id).title}: ${pitches[id]?.trim?.() || cat.get(id).card.what}`;
   const idle = items.every((it) => it.noop) && b.state.repo.commit === head && !fresh.size && !legacy && !(compact && (compactAnswer || dry));
@@ -638,7 +663,7 @@ export function cmdUpdate(b) {
   const common = {
     command: 'update', head, tag, from_tag: b.state.repo.tag, engine_update: false, changes, new_parts: newParts, retired, skipped, unavailable: set.unavailable, added_needed: set.added,
     ask_separately: newParts.filter((p) => p.ask_separately).map((p) => p.id), install_all: newParts.filter((p) => !p.ask_separately).map((p) => p.id), new_list: listOf(newParts),
-    not_added: notAdded, not_added_list: listOf(notAdded), never_ask: [...b.state.never_ask], ui_question: uiQ, confirm,
+    not_added: notAdded, not_added_list: listOf(notAdded), never_ask: [...b.state.never_ask], ui_question: packQs.ui, security_question: packQs.security, confirm,
   };
 
   const lines = [];
@@ -662,7 +687,8 @@ export function cmdUpdate(b) {
   }
   if (compact && !compactAnswer) return ask([...openQuestions(targets, x, answers), compactQuestion(compact)], lines);
   if (idle) return ok({ ...common, mode: 'applied', nothing_to_do: true, run: null, applied: [], steps, warnings: warns }, lines);
-  if (uiQ && !only.length) return ask([uiQ], lines);
+  const packAsks = Object.values(packQs).filter(Boolean);
+  if (packAsks.length && !only.length) return ask(packAsks, lines);
   const questions = openQuestions(targets, x, answers);
   if (questions.length) return ask(questions, lines);
   const { run, res } = execute(b, head, targets, x, { answers });
