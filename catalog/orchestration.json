@@ -11,11 +11,11 @@
     "gain": "Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.",
     "cost": {
       "tokens_always_on": {
-        "value": 1182,
+        "value": 850,
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 26367,
+        "value": 20320,
         "how": "estimated chars/2.6"
       },
       "disk": "About 50 KB",
@@ -136,6 +136,8 @@
   "machine_steps": [],
   "verify": [
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/orchestration/SKILL.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/orchestration/references/reviews.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/orchestration/references/jobs.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/sub-orchestrator.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/sonnet-worker.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/haiku-worker.md\"",

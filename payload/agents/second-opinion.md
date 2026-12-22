@@ -1,6 +1,6 @@
 ---
 name: second-opinion
-description: Leads an independent check of a plan, decision or approach, from a brief only. With a `Critics: N` line it opens N fresh plan-critic agents, each with its own angle, checks their claims and returns one verdict; without that line it answers alone. Read-only. Use before the plan of a hard or critical task is final, or when stuck. Not for confirming that work is done.
+description: Independent check of a plan, decision or approach, from a brief only. Use before the plan of a hard or critical task is final, or when stuck, not to confirm finished work. A `Critics` line in the brief (3 or 4) adds that many fresh plan-critic agents. Read-only.
 tools: Agent, Read, Grep, Glob, Bash, WebSearch
 model: opus
 effort: medium
