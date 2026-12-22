@@ -308,7 +308,7 @@ export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSett
         const used = Object.values(state.files).some((f) => f.part === id && f.mode !== 'seed') || Object.values(state.settings).some((s) => s.part === id);
         if (!used) delete state.parts[id];
       }
-      forgetPacks(state, plan.parts.remove.filter((id) => !state.parts[id]));
+      if (!partial) forgetPacks(state, plan.parts.remove.filter((id) => !state.parts[id]));
       for (const id of plan.parts.update) if (state.parts[id]) state.parts[id] = { installed: true, at_commit: plan.target };
       if (!partial) {
         for (const id of plan.runs) finishRun(state, id, 'rolled-back');

@@ -53,9 +53,8 @@ function checkPartial(b, ids) {
   throw new Error(`${extra.join(', ')} ${many ? 'need' : 'needs'} ${needed.join(', ')}: remove ${many ? 'them' : 'it'} too (--parts ${[...all].join(',')}) or leave ${all.size > 2 ? 'all of them' : 'both'}`);
 }
 
-function dropParts(b, ids) {
+function dropParts(b, ids, decided) {
   const { state } = b;
-  const decided = packsWith(ids).filter((key) => decidedLevel(state, key) !== null);
   for (const k of ['files', 'settings', 'mcp', 'mcp_kept']) for (const [key, v] of Object.entries(state[k] ?? {})) if (ids.has(v.part)) delete state[k][key];
   for (const id of ids) delete state.parts[id];
   recordHeld(state, decided);
@@ -247,6 +246,7 @@ export function cmdUninstall(b) {
   }
   plan.settings.entries = reverts;
   const entryOps = rest ? rest.plan.ops.map((o) => entryTailOp(o, state, cfg)) : [];
+  const decided = only ? packsWith(only).filter((key) => decidedLevel(state, key) !== null) : [];
   const res = applyRollback(plan, { repo: null, configDir: cfg, state, home: b.home, merge }, answers, { tailOps: [...tail, ...entryOps], partial: !!only, ...(only && { kind: 'remove' }) });
   const out = newRes({ id: res.run });
   Object.assign(out, { removed: res.removed, restored: res.restored, kept: res.kept, settings_reverted: res.settings.reverted, settings_conflicts: res.settings.conflicts.map((c) => c.pointer).concat(conflicts.filter((c) => verdict(c.pointer) === 'keep').map((c) => c.pointer)) });
@@ -254,7 +254,7 @@ export function cmdUninstall(b) {
   for (const p of res.problems) out.warnings.push(`${p.dest} could not be put back: ${p.reason === 'backup-missing' ? 'its backup is missing' : p.reason}. The file stays as it is now.`);
   if (only) {
     state.repo = { ...state.repo, path: b.repo };
-    dropParts(b, only);
+    dropParts(b, only, decided);
   } else cleanup(cfg, delBackups, state.dirs ?? []);
   const left = stays(out.kept);
   let cat = new Map();
