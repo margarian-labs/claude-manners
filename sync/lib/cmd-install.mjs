@@ -55,6 +55,7 @@ function costLine(cat, ids, lead = 'Cost: about') {
   const known = sum ? `${lead} ${num(sum)} tokens in every session (estimated).` : open < ids.length ? 'Cost: nothing in every session.' : 'Cost:';
   return `${known}${open ? ` Not measured for ${plural(open, 'part')}.` : ''}${plugins.map((id) => ` Plus about ${num(tokensOf(cat, [id]))} if you say yes to ${cat.get(id).title}.`).join('')}`;
 }
+const missingLine = (cat, rows) => (rows.length ? [`Not available on this PC: ${rows.map((u) => `${cat.get(u.id).title} (needs ${needText(u.unmet)})`).join(', ')}`] : []);
 function extrasLine(b, cat, unmet) {
   const packed = inLivePack(cat);
   const n = [...cat.values()].filter((e) => e.level !== 'core' && !isIn(b, e.id) && !packed(e.id) && !b.state.never_ask.includes(e.id) && !unmet(e.id).length).length;
@@ -436,7 +437,7 @@ function confirmList({ b, choice, set, skipped, cat }) {
     ...(base.length ? [`Base: ${titles(base)}`] : []),
     ...packs.map((g) => `${PACKS[g.key].header} (${LEVEL_NAMES[heldLevel(after, g.key)]}): ${titles(g.ids)}`),
     ...(other.length ? [`Other: ${titles(other)}`] : []),
-    ...(set.unavailable.length ? [`Not available on this PC: ${set.unavailable.map((u) => `${cat.get(u.id).title} (needs ${needText(u.unmet)})`).join(', ')}`] : []),
+    ...missingLine(cat, set.unavailable),
     costLine(cat, order),
     'Nothing is written until you choose Install.',
   ];
@@ -539,13 +540,14 @@ export function cmdCatalog(b) {
   const read = (p) => readAt(b, head, p);
   for (const q of qs) q.cards = cardList(q.title, q.parts.map((p) => cardOf(p, addsOf(cat.get(p.id), read), p.level === 'recommended')), '');
   const first_run = !installedIds(b.state).some((id) => id !== ENGINE);
+  const unavailable = sorted(cat).map((id) => ({ id, unmet: unmet(id) })).filter((u) => u.unmet.length);
   const main = grouped(cat, choices.recommended);
   const listed = (title, ids) => (ids.length ? ['', title, ...ids.map((id) => `  ${cat.get(id).title}: ${pitchOf(cat, pitches, id)}`)] : []);
   const install_cards = [
     `Recommended installs these ${choices.recommended.length} parts`,
     ...listed('Base, for everyone', main.base),
     ...main.packs.flatMap((g) => listed(`${PACKS[g.key].header}, Minimum`, g.ids)),
-    '', costLine(cat, choices.recommended),
+    '', ...missingLine(cat, unavailable.filter((u) => cat.get(u.id).level === 'recommended')), costLine(cat, choices.recommended),
   ].join('\n');
   const packNames = livePacks(cat).map((key) => PACKS[key].header);
   const install_options = [
@@ -555,7 +557,6 @@ export function cmdCatalog(b) {
     { label: 'Show details', description: 'What each part does, when it helps and what it costs.' },
   ];
   const pack_questions = packQuestions(packCtx(b, cat, pitches, unmet), first_run ? 'first' : 'change');
-  const unavailable = sorted(cat).map((id) => ({ id, unmet: unmet(id) })).filter((u) => u.unmet.length);
   const mark = (p) => (p.installed ? 'installed' : !p.available ? 'n/a' : p.level === 'recommended' || p.default_ticked ? 'x' : ' ');
   const lines = qs.flatMap((q) => [`${q.title}:`, ...q.parts.map((p) => `  [${mark(p)}] ${p.id} - ${p.title}`)]);
   const outside = rows(PART_QUESTIONS.outside);
