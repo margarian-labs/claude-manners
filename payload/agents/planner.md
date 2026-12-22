@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Writes implementation plans for big tasks (3+ files). Read-only; returns a plan and never edits anything. Use instead of the built-in Plan agent.
+description: Plans big tasks (3+ files). Read-only, returns the plan. Use instead of the built-in Plan agent.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 model: opus
 effort: medium
