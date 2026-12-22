@@ -135,6 +135,19 @@ test('--write fills card.cost.tokens_on_use, and keeps a value set to unknown by
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('--write keeps a number set by hand when the script finds nothing to count', () => {
+  const dir = makeRepo();
+  const p = path.join(dir, 'catalog/tidy.json');
+  const byHand = { value: 5000, how: 'estimated chars/2.6' };
+  const e = readEntry(dir, 'tidy');
+  e.card.cost.tokens_on_use = byHand;
+  fs.writeFileSync(p, JSON.stringify(e, null, 2) + '\n');
+  assert.equal(estimateOnUse(dir, 'tidy').tokens, 0);
+  assert.equal(spawnSync(process.execPath, [SCRIPT, '--all', '--write', '--repo', dir], { encoding: 'utf8' }).status, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(p, 'utf8')).card.cost.tokens_on_use, byHand);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('destsFor maps files, the always-on text and settings fragments to their destinations', () => {
   const e = entryV2('skill-clarify', {
     always_on: 'payload/always-on/skill-clarify.md',
