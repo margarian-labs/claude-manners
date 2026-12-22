@@ -11,11 +11,11 @@
     "gain": "New code fits your project, other users of the changed code keep working, and Claude says what it tested and what it did not.",
     "cost": {
       "tokens_always_on": {
-        "value": 165,
+        "value": 169,
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 1210,
+        "value": 1214,
         "how": "estimated chars/2.6"
       },
       "disk": "About 4 KB",

@@ -7,7 +7,7 @@ import { git, headCommit, isAfter, listTags, showFileAt } from './repo.mjs';
 import { entryStatus, renderEntry } from './entry.mjs';
 import { mergedValues, revertEntry } from './install.mjs';
 import { compactRestoreLine, isCompactRestore } from './compact.mjs';
-import { packsWith, recordHeld } from './packs.mjs';
+import { decidedLevel, packsLine, packsWith, recordHeld } from './packs.mjs';
 import { applyRollback, catalogAt, planRollback } from './rollback.mjs';
 import { findCrashedRun, installedIds, save } from './state.mjs';
 import { CORE, ENGINE, ask, baseX, crashGuard, enabledPlugins, execMcpRollback, execute, fill, finalize, has, installedEngineVersion, isEngineDest, list, loadCat, merge, newRes, ok, one, pairs, planPartItem, pointerList, resLines } from './cli.mjs';
@@ -55,9 +55,10 @@ function checkPartial(b, ids) {
 
 function dropParts(b, ids) {
   const { state } = b;
+  const decided = packsWith(ids).filter((key) => decidedLevel(state, key) !== null);
   for (const k of ['files', 'settings', 'mcp', 'mcp_kept']) for (const [key, v] of Object.entries(state[k] ?? {})) if (ids.has(v.part)) delete state[k][key];
   for (const id of ids) delete state.parts[id];
-  recordHeld(state, packsWith(ids));
+  recordHeld(state, decided);
   state.steps = state.steps.filter((s) => !ids.has(s.part));
   save(state, b.cfg);
 }
@@ -259,7 +260,7 @@ export function cmdUninstall(b) {
   let cat = new Map();
   try { if (only && b.repo) cat = loadCat(b, headCommit(b.repo)).cat; } catch {}
   const before_after = only ? beforeAfter(b, snap, cat) : FULL;
-  return ok({ command: 'uninstall', mode: 'applied', ...partial, run: res.run, parts, removed: out.removed, restored: out.restored, kept: out.kept, settings_reverted: out.settings_reverted, settings_conflicts: out.settings_conflicts, mcp: out.mcp, outside, stays: left, warnings: [...warnings, ...out.warnings], before_after },
+  return ok({ command: 'uninstall', mode: 'applied', ...partial, run: res.run, parts, removed: out.removed, restored: out.restored, kept: out.kept, settings_reverted: out.settings_reverted, settings_conflicts: out.settings_conflicts, mcp: out.mcp, outside, stays: left, warnings: [...warnings, ...out.warnings], before_after, ...(only && { packs_line: packsLine(state, cat) }) },
     [only ? `Removed ${partIds.join(', ')} (the rest of claude-manners stays).` : 'Removed everything claude-manners installed.', ...resLines(out),
       ...outside.map((o) => `Outside the Claude folder, not removed (offered one by one afterwards): [${o.part}] ${o.text}${o.undo ? ` To undo: ${o.undo}` : ''}`),
       `Stays: the clone ${left.clone ?? '(unknown)'}${left.backups ? `, the backups ${left.backups}` : ''}${left.files.length ? `, kept files ${left.files.join(', ')}` : ''}.`, ...(before_after ? before_after.split('\n') : [])]);

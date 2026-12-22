@@ -75,7 +75,7 @@ Skipping a step means the result is not verified.
 
 **Tests:**
 ```
-✅ [Run test command] [See: 34/34 pass] "All tests pass"
+✅ [Run test command] [See: 34/34 pass] "The affected tests pass (34 of 34)"
 ❌ "Should pass now" / "Looks correct"
 ```
 

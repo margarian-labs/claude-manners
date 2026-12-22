@@ -8,7 +8,7 @@
 - In our small trials with three languages, all 12 runs with Code craft wrote useful tests for the new code, against 2 of 6 without it. It made no clear difference in finding existing helpers.
 - Orchestration costs about 850 tokens in every session instead of about 1,180. No rule was dropped: some of its text moved to files that Claude opens when a job needs them.
 - Already set up? You keep everything you have. The next sync asks only about the packs you have not decided on. Later, say "sync my setup, change my packs" to change a level, or "sync my setup, show extras" to see what is not installed.
-- The debugging and test-first skills no longer use examples for one language only.
+- The debugging and test-first skills no longer use examples for one language only. They now ask for the affected tests instead of the whole suite, and for a second check only where it is needed.
 - The guide page shows the base, the four packs and the extras.
 
 ## v2026.12.22.3 - 2026-12-22

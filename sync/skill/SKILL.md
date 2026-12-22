@@ -85,13 +85,15 @@ Ask it when `compact_check` is set in an `install` or `update` plan. Text: "Your
 
 For "change my packs". Run `catalog --json` and ask `pack_questions` as above. When it is empty, say that there is nothing to change.
 1. Every answer `keep`: say that nothing changed and stop.
-2. Answers whose option has `remove`: put all those ids into one `uninstall --parts <ids>` and follow Remove one part. The tool records the new level.
-3. Answers whose option has `parts`, and every `decline`: follow Add a part from its plan step, with `<flag> <choice>` for those packs, `<flag> none` for the others, and no `--parts`.
-4. One report for all of it, with `packs_line`.
+2. Answers `never`: `offers --never <the parts of that option>`, no flag for that pack.
+3. Answers whose option has `remove`: put all those ids into one `uninstall --parts <ids>` and follow Remove one part.
+4. Answers `minimum` or `full` whose option has `parts`: follow Add a part from its plan step, with `<flag> <choice>` for those packs, `<flag> decline` for each answer `none` or `decline`, `<flag> none` for the others, and no `--parts`. When only `none` or `decline` is left to record and the plan says `nothing_to_do`, run it once without a question.
+5. One report for all of it, with the last `packs_line`.
+Under away mode change nothing here and say so.
 
 ## Show extras
 
-For "show extras" (the parts in no pack). Run `update --plan --json` with `none` for all four pack flags. When `engine_update` is true, do that first as in Update. Then run the never-added review (step 4b of Update) and add what was picked as in Add a part. When `not_added` is empty, say that nothing is left.
+For "show extras" (the parts in no pack). Run `update --plan --json` with `none` for all four pack flags. When `engine_update` is true, do that first as in Update. Then ask about `new_parts` and `not_added` (steps 4, 4b and 4c of Update) and add what was picked as in Add a part. When both are empty, say that nothing is left.
 
 ## Start of every run
 
@@ -170,7 +172,7 @@ For "remove claude-manners" and "uninstall my setup". Do only steps 1 to 3 of "S
 
 ## Other commands
 
-- "sync my setup, ask me again about parts": run `offers --ask-again --plan --json`, say which parts lose their never mark, ask yes, then run it without `--plan`. One-screen report. With a part named, pass its id: `offers --ask-again <id>`.
+- "sync my setup, ask me again about parts": run `offers --ask-again --plan --json`, say which parts lose their never mark and which packs (`packs_asked_again`) are asked about again, ask yes when there is either, then run it without `--plan`. One-screen report. With a part named, pass its id: `offers --ask-again <id>`.
 - `values --json` lists fill-ins; `values set key=value` stores one. It takes effect on the next update of that part.
 - `verify --json` runs each installed part's checks; report passes and failures. `notes` names hooks that are not in settings.json: say it; it is fine when the person removed them.
 - `versions --json` shows tags and the person's runs.

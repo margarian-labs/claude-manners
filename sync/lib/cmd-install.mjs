@@ -9,7 +9,7 @@ import { AUTO_TOKENS, COMPACT, applyCompactChoice, compactForPlan, isLarge, lega
 import { renderEntry } from './entry.mjs';
 import { findCollisions, revertEntry } from './install.mjs';
 import { ENTRY_POINT, GUEST } from './layout.mjs';
-import { PACK_KEYS, flagParts, heldLevel, hiddenParts, livePacks, num, packFlags, packOf, packQuestion, packsLine, packsWith, recordHeld, recordPacks, tokensOf } from './packs.mjs';
+import { PACK_KEYS, flagParts, heldLevel, hiddenParts, livePacks, num, packFlags, packOf, packQuestion, packsLine, packsWith, recordPacks, recordPicked, tokensOf } from './packs.mjs';
 import { headCommit, showFileAt } from './repo.mjs';
 import { catalogAt } from './rollback.mjs';
 import { installedIds, runDirOf, save } from './state.mjs';
@@ -58,7 +58,7 @@ function costLine(cat, ids, lead = 'Cost: about') {
 const missingLine = (cat, rows) => (rows.length ? [`Not available on this PC: ${rows.map((u) => `${cat.get(u.id).title} (needs ${needText(u.unmet)})`).join(', ')}`] : []);
 function extrasLine(b, cat, unmet) {
   const packed = inLivePack(cat);
-  const n = [...cat.values()].filter((e) => e.level !== 'core' && !isIn(b, e.id) && !packed(e.id) && !b.state.never_ask.includes(e.id) && !unmet(e.id).length).length;
+  const n = [...cat.values()].filter((e) => e.level !== 'core' && !isIn(b, e.id) && (e.parent === null || isIn(b, e.parent)) && !packed(e.id) && !b.state.never_ask.includes(e.id) && !unmet(e.id).length).length;
   return n ? `${n} more ${n === 1 ? 'part is' : 'parts are'} not installed. Say "sync my setup, show extras" to see ${n === 1 ? 'it' : 'them'}.` : null;
 }
 const askSeparately = (qs, e) => ASK_ALONE.includes(e.id) || e.condition != null || [...qs.values()].some((q) => q.kind === 'one-of' && (PART_QUESTIONS[q.id] ?? []).includes(e.id));
@@ -500,7 +500,7 @@ export function cmdInstall(b) {
   b.state.seen = [...cat.keys()];
   b.state.seen_recommended = recommendedIds(cat);
   b.state.never_ask = b.state.never_ask.filter((id) => !isIn(b, id));
-  if (choice === 'pick') recordHeld(b.state, livePacks(cat));
+  if (choice === 'pick') recordPicked(b.state, livePacks(cat));
   recordPacks(b.state, cat, choice === 'recommended' ? { ...Object.fromEntries(PACK_KEYS.map((key) => [key, 'minimum'])), ...flags } : flags);
   finalize(b, head, run);
   res.steps = res.steps.filter((s) => !recorded(b, s));

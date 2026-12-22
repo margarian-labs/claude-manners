@@ -38,6 +38,12 @@ const snap = (dir) => Object.fromEntries(fs.readdirSync(dir, { recursive: true, 
 const installed = (dir) => Object.entries(env.stateOf(dir).parts).filter(([, p]) => p.installed).map(([id]) => id);
 const has = (dir, ids) => ids.filter((id) => installed(dir).includes(id));
 const recorded = (dir) => env.stateOf(dir).packs;
+const patchState = (dir, fn) => {
+  const file = path.join(dir, 'claude-manners', 'state', 'state.json');
+  const st = JSON.parse(fs.readFileSync(file, 'utf8'));
+  fn(st);
+  fs.writeFileSync(file, JSON.stringify(st));
+};
 const idsOf = (rows) => rows.map((r) => (typeof r === 'string' ? r : r.id));
 const question = (j, kind) => j.pack_questions.find((q) => q.kind === kind);
 const kinds = (list) => list.map((q) => q.kind);
@@ -250,7 +256,32 @@ test('going back to a release without the packs and forward again asks again', (
   ok(cli(dir, ['rollback', '--to', 'v2026.12.16.1']));
   assert.deepEqual(has(dir, ['skill-code', 'skill-security', 'skill-ui-craft-full']), []);
   env.cloneAt(packs);
+  assert.deepEqual(kinds(ok(cli(dir, ['update', '--plan'])).pack_questions), ['code', 'ui', 'security']);
+});
+
+test('removing a part leaves an open pack open, and a decided one takes the level that is left', () => {
+  const dir = oldInstall();
+  ok(cli(dir, ['update', '--code', 'none', '--ui', 'full', '--security', 'none', '--parts', 'skill-test-driven-development']));
+  ok(cli(dir, ['uninstall', '--parts', 'skill-test-driven-development']));
   assert.ok(kinds(ok(cli(dir, ['update', '--plan'])).pack_questions).includes('code'));
+  const lowered = ok(cli(dir, ['uninstall', '--parts', 'skill-real-design']));
+  assert.match(lowered.packs_line, /UI\/UX Minimum/);
+  assert.equal(recorded(dir).ui, 'minimum');
+});
+
+test('Minimum never lowers a recorded Full', () => {
+  const [dir] = install('--choice', 'packs', '--code', 'decline', '--ui', 'full', '--security', 'decline');
+  patchState(dir, (st) => { delete st.parts['skill-design-md']; });
+  ok(cli(dir, ['update', '--ui', 'minimum']));
+  assert.equal(recorded(dir).ui, 'full');
+});
+
+test('a reopened pack that is complete offers no empty never option', () => {
+  const [dir] = install('--choice', 'packs', '--code', 'decline', '--ui', 'full', '--security', 'decline');
+  ok(cli(dir, ['offers', '--ask-again', 'skill-ui-craft']));
+  const q = ok(cli(dir, ['update', '--plan'])).pack_questions.find((x) => x.kind === 'ui');
+  assert.deepEqual(q.options.map((o) => o.choice), ['decline', 'full']);
+  assert.match(q.options[1].description, /You already have all of it/);
 });
 
 test('one part of a pack can go; a part others need is refused with a list that works', () => {

@@ -10,6 +10,7 @@ const uniq = (ids) => [...new Set(ids)];
 const isIn = (state, id) => state.parts[id]?.installed === true;
 const levelParts = (key) => [...PACKS[key].minimum, ...PACKS[key].full];
 const higher = (a, b) => (LEVELS.indexOf(a) > LEVELS.indexOf(b) ? a : b);
+const recordedLevel = (state, key) => (LEVELS.includes(state.packs?.[key]) ? state.packs[key] : 'none');
 export const packParts = (key) => packChoices(PACKS[key]).full;
 export const packOf = (id) => PACK_KEYS.find((key) => packParts(key).includes(id)) ?? null;
 export const livePacks = (cat) => PACK_KEYS.filter((key) => levelParts(key).every((id) => cat.has(id)));
@@ -46,8 +47,9 @@ export function recordPacks(state, cat, flags) {
   const packs = { ...state.packs };
   for (const key of livePacks(cat)) {
     const v = flags[key];
-    if (v === 'decline') packs[key] = heldLevel(state, key);
-    else if (v === 'minimum' || v === 'full') packs[key] = higher(v, heldLevel(state, key));
+    const now = higher(recordedLevel(state, key), heldLevel(state, key));
+    if (v === 'decline') packs[key] = now;
+    else if (v === 'minimum' || v === 'full') packs[key] = higher(v, now);
     else if (packs[key] === undefined && heldLevel(state, key) !== 'none') packs[key] = heldLevel(state, key);
   }
   const changed = PACK_KEYS.some((key) => packs[key] !== state.packs?.[key]);
@@ -59,11 +61,18 @@ export function recordHeld(state, keys) {
   state.packs = { ...state.packs, ...Object.fromEntries(keys.map((key) => [key, heldLevel(state, key)])) };
 }
 
+export function recordPicked(state, keys) {
+  state.packs = { ...state.packs, ...Object.fromEntries(keys.map((key) => [key, higher(recordedLevel(state, key), heldLevel(state, key))])) };
+}
+
 export const packsWith = (ids) => uniq([...ids].map(packOf).filter(Boolean));
 
 export function forgetPacks(state, ids) {
   const gone = packsWith(ids);
-  state.packs = Object.fromEntries(Object.entries(state.packs ?? {}).filter(([key]) => !gone.includes(key)));
+  state.packs = Object.fromEntries(Object.entries(state.packs ?? {}).flatMap(([key, v]) => {
+    if (!gone.includes(key)) return [[key, v]];
+    return heldLevel(state, key) === 'none' ? [] : [[key, 'ask']];
+  }));
 }
 
 export function packsAfterAskAgain(state, cat, ids) {
@@ -125,7 +134,7 @@ function cardsText(cat, key, pitchOf) {
   return [pack.header, ...rows('Minimum', pack.minimum), ...rows('Full adds', pack.full), ...rows('Outside tools in Full, each after its own yes', pack.tools)].join('\n');
 }
 
-const HOW = (key) => `Pick one option (while the person is away, take none and ask nothing). Then run this command again with --${key} <choice> added, first with --plan and then without it, and keep the flag on every later run of this task. For the choice never, do not pass --${key}: run offers --never with the parts of that option instead.`;
+const HOW = (key) => `Ask all the pack questions of this answer together, in one AskUserQuestion call. Pick one option (while the person is away, take none and ask nothing). Then run this command again with --${key} <choice> added, first with --plan and then without it, and keep the flag on every later run of this task. For the choice never, do not pass --${key}: run offers --never with the parts of that option instead.`;
 
 // ctx: { state, cat, pitchOf(id), blockedBy(ids) -> Map of id to reason }; mode: first | update | change
 export function packQuestion(ctx, key, mode) {
@@ -187,8 +196,8 @@ export function packQuestion(ctx, key, mode) {
       : { choice: 'decline', label: 'None', description: `Nothing is added. ${CHANGE}`, parts: [], remove: [] });
     if (addable('minimum').length) options.push({ choice: 'minimum', label: 'Minimum', description: text(['Recommended.', ...addTexts(addable('minimum'), wantedIn('minimum')), cost(addable('minimum'), [])]), parts: addable('minimum'), remove: [] });
     const full = addable('full');
-    options.push({ choice: 'full', label: 'Full', description: text([full.length ? null : 'Nothing can be added on this PC.', ...addTexts(full, wantedIn('full')), cost(full, [])]), parts: full, remove: [] });
-    if (mode === 'update') options.push(never());
+    options.push({ choice: 'full', label: 'Full', description: text([full.length ? null : missing.length ? 'Nothing can be added on this PC.' : 'You already have all of it.', ...addTexts(full, wantedIn('full')), cost(full, [])]), parts: full, remove: [] });
+    if (mode === 'update' && never().parts.length) options.push(never());
   }
   if (options.length < 2) return null;
   return { kind: key, flag: `--${key}`, header: pack.header, current: heldLevel(state, key), text: pack.text, how: HOW(key), cards: cardsText(cat, key, ctx.pitchOf), options };

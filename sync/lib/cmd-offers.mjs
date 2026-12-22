@@ -40,7 +40,7 @@ export function cmdOffers(b) {
   data.packs_asked_again = reopened;
   const packLine = reopened.length ? [`Asked about again at the next sync: ${reopened.map((key) => PACKS[key].header).join(', ')}.`] : [];
   if (before.join() === after.join()) {
-    if (reopened.length && !has(a, 'plan')) {
+    if (JSON.stringify(packs) !== JSON.stringify(b.state.packs ?? {}) && !has(a, 'plan')) {
       b.state.packs = packs;
       save(b.state, b.cfg);
     }

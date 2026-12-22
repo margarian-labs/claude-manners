@@ -1,6 +1,6 @@
 ---
 name: code-craft
-description: Use when writing, changing, fixing or refactoring code in a project, or when adding or repairing tests: which tests to write and run, and a last check of the change. Not for questions about code, one-line edits, finding the unknown cause of a bug, or a security check.
+description: Use when writing, changing, fixing or refactoring code in a project, or when adding or repairing tests. Says which tests to write and run, and gives a last check of the change. Not for questions about code, one-line edits, finding the unknown cause of a bug, or a security check.
 ---
 
 # Code craft
