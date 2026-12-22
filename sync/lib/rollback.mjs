@@ -3,6 +3,7 @@ import path from 'node:path';
 import { assertAllowed, backupFile, configDir, hashBuffer, hashFile, journal, readJournal, readJson, relInside, removeFile, writeFileAtomic } from './fsx.mjs';
 import { ENTRY_POINT } from './layout.mjs';
 import { renderEntry } from './entry.mjs';
+import { forgetPacks } from './packs.mjs';
 import { isAfter, listTags, lsTree, showFileAt } from './repo.mjs';
 import { absOf, bytesFor, defaultMerge, expandFiles, mergedValues, revertEntry } from './install.mjs';
 import { finishRun, installedIds, newRun, runDirOf, save } from './state.mjs';
@@ -290,6 +291,7 @@ export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSett
       state.settings = structuredClone(snap.settings);
       state.mcp_kept = structuredClone(snap.mcp_kept ?? {});
       state.never_ask = structuredClone(snap.never_ask ?? []);
+      state.packs = structuredClone(snap.packs ?? {});
       for (const dest of res.kept) if (state.files[dest]) state.files[dest].held = true;
       const inSuffix = new Set(plan.suffix);
       for (const id of plan.suffix) {
@@ -306,6 +308,7 @@ export function applyRollback(plan, ctx, answers = {}, { tailOps = [], afterSett
         const used = Object.values(state.files).some((f) => f.part === id && f.mode !== 'seed') || Object.values(state.settings).some((s) => s.part === id);
         if (!used) delete state.parts[id];
       }
+      if (!partial) forgetPacks(state, plan.parts.remove.filter((id) => !state.parts[id]));
       for (const id of plan.parts.update) if (state.parts[id]) state.parts[id] = { installed: true, at_commit: plan.target };
       if (!partial) {
         for (const id of plan.runs) finishRun(state, id, 'rolled-back');

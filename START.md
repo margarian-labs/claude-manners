@@ -22,7 +22,7 @@ Run each check with Bash and tell the person what is missing. If anything is mis
 | Access to this repo | `git fetch --tags` inside this clone finishes without an error | Check your internet connection and that this clone came from https://github.com/margarian-labs/claude-manners.git |
 
 - On macOS, tell the person that macOS support is beta: it is tested by automatic checks but not yet on a real Mac, so they should report anything that breaks.
-- Optional: `jq --version`. The status line works without jq but cannot show the token count. Do not install it here: the jq part in Core Recommendations offers the install command after the person says yes.
+- Optional: `jq --version`. The status line works without jq but cannot show the token count. Do not install it here: the jq part in Recommended offers the install command after the person says yes.
 - Hooks run with the `node` that is on the PATH Claude Code starts with. If `node --version` works in a terminal but not inside Claude Code, say so and stop: the PATH needs fixing first.
 - WSL: tell the person to start Claude Code from a Linux folder (for example after `cd ~`), not from `/mnt/c/Users/<name>`. There Claude Code also reads their Windows `.claude/settings.json` as project settings, and its hooks fail inside Linux.
 
@@ -50,13 +50,13 @@ Then invoke the `claude-manners-sync` skill. If it is not listed yet (it was ins
 
 1. **Everyone, about 20 seconds.**
    - A short intro: what claude-manners is, that it is a guest in their Claude Code folder, that nothing is written without approval, and that it all comes off cleanly.
-   - A list of everything Core Recommendations adds, then one question that asks you to read it first, with four options: "Core Recommendations", "Core Recommendations + optionals", "Let me pick everything" or "Show details". The core is installed for everyone and is not a question; it includes the Compaction window check, which asks only when a saved setting makes Claude Code compact later than about 400K. Core Recommendations adds Orchestration, Clarify, Away mode, Tidy, Short and direct answers, Planner for big tasks, Notify sessions on this PC, Compaction recovery, Compaction summary template, Handoff, Systematic debugging, Status line and jq (so the status line shows exact token counts). The Update notice is on in every choice, and on Windows Core Recommendations also adds Readable text in any language; the confirm question lists them all. "Core Recommendations + optionals" installs the same, then asks about the optional parts.
-   - For Core Recommendations and Core Recommendations + optionals, one more question: how much UI/UX help you want. None, Minimum (UI craft, the core design rules) or Full (UI craft with nine extra guides, Readable pages, Real Design and Design MD).
-   - Then the same for security: None, Minimum (13 checks for the worst holes in the apps you build) or Full (10 more checks, a deeper check, a check of skills before you install them, and two outside tools, each with its own yes).
-   - One confirm question that lists every part it will add, one line each, inside the question itself. Every file and setting it will touch is one click away. One yes applies everything.
+   - A list of everything Recommended installs, with its token cost, then one question with four options: "Recommended", "Choose my packs", "Pick every part" or "Show details".
+   - Recommended is the base plus the Minimum of all four packs. The base: the core rules (with the Compaction window check, which asks only when a saved setting makes Claude Code compact later than about 400K), open questions first, a planner, orchestration, handoff and compaction help, systematic debugging, the status line (with jq), one line when a new version is out, messages between sessions on this PC, and on Windows readable text in any language.
+   - "Choose my packs" installs the base and asks one screen with four questions: None, Minimum or Full for Behavior (how Claude talks and works), Code (writing, testing and reviewing code), UI/UX and Security. The two outside security tools each need their own yes. Afterwards it shows the extras once, with Skip.
+   - One confirm question that lists every part it will add, by pack, and the token cost. Every file and setting it will touch is one click away. One yes applies everything.
    - A short "try first" note: `-d` for discussion only, `-p` for a plan with questions first, `-o` to orchestrate a big task (with Planning).
-2. **Optional details.** "Show details" opens the card of each part. "Let me pick everything" walks through the 14 questions, each part a short card with the recommended ones ticked. The Design and Security questions start with the same None, Minimum or Full choice, and a fourth option to pick single parts.
-3. **Later.** The index in the always-on core may suggest a part the person did not install, once, at the moment it would help.
+2. **Optional details.** "Show details" opens the card of each part. "Pick every part" walks through 11 short questions, each part a short card with the recommended ones ticked.
+3. **Later.** "sync my setup, change my packs" opens the pack screen again, and "sync my setup, show extras" lists what is not installed. The index in the always-on core may suggest a part the person did not install, once, at the moment it would help.
 
 When the install is done, the skill gives a short report.
 

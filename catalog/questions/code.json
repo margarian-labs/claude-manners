@@ -1,0 +1,8 @@
+{
+  "id": "code",
+  "title": "Code",
+  "order": 4,
+  "kind": "multi",
+  "intro": "How Claude writes, tests, debugs and reviews code, in any language.",
+  "condition": null
+}

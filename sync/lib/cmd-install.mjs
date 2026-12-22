@@ -1,21 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { PACKS, PART_IDS, PART_QUESTIONS, packChoices, pitchesAt } from './catalog.mjs';
+import { PACKS, PART_IDS, PART_QUESTIONS, pitchesAt } from './catalog.mjs';
 import { beforeAfter, snapshot } from './before-after.mjs';
 import { changesSummary, entriesBetween } from './changes.mjs';
 import { check } from './conditions.mjs';
-import { cardBlock, cardList, choicePreview, previewCard, tokenText, unifiedDiff } from './display.mjs';
+import { cardBlock, cardList, previewCard, tokenText, unifiedDiff } from './display.mjs';
 import { AUTO_TOKENS, COMPACT, applyCompactChoice, compactForPlan, isLarge, legacyWindow, sizeText } from './compact.mjs';
 import { renderEntry } from './entry.mjs';
 import { findCollisions, revertEntry } from './install.mjs';
 import { ENTRY_POINT, GUEST } from './layout.mjs';
+import { PACK_KEYS, flagParts, heldLevel, hiddenParts, livePacks, num, packFlags, packOf, packQuestion, packsLine, packsWith, recordPacks, recordPicked, tokensOf } from './packs.mjs';
 import { headCommit, showFileAt } from './repo.mjs';
 import { catalogAt } from './rollback.mjs';
-import { installedIds, runDirOf } from './state.mjs';
+import { installedIds, runDirOf, save } from './state.mjs';
 import { mergedValues } from './values.mjs';
 import { CORE, ENGINE, ask, baseX, condCtx, crashGuard, engineItem, execute, fetchHead, finalize, has, list, loadCat, ok, one, order, pairs, planPartItem, resLines, revertSettings, riskQuestion, stepsOf, tagAt, uniq, updateEngine, withEntries } from './cli.mjs';
 
-const CHOICES = ['core-recommended', 'core-only', 'pick'];
+const CHOICES = ['recommended', 'packs', 'pick', 'core-only'];
+const OLD_CHOICES = { 'core-recommended': 'recommended' };
 const ALWAYS = [CORE, ENGINE, COMPACT];
 const CORE_ONLY = ['update-check'];
 const UNDO_LINE = 'To remove everything: say "remove claude-manners". Anything it replaced is restored from backup.';
@@ -24,50 +26,40 @@ const TRY_LINE_ORCH = 'Try it first: ask Claude to explain a change before it is
 
 const isIn = (b, id) => b.state.parts[id]?.installed === true;
 const ASK_ALONE = ['bypass-mode', 'skill-real-design', 'skill-design-md'];
-const PACK_KEYS = Object.keys(PACKS);
-
-function packParts(a, cat) {
-  return PACK_KEYS.flatMap((key) => {
-    const v = one(a, key);
-    if (v === undefined) return [];
-    const choices = packChoices(PACKS[key]);
-    if (!Object.hasOwn(choices, v)) throw new Error(`--${key} needs none, minimum or full`);
-    return choices[v].filter((id) => cat.has(id));
-  });
+const flagsOf = (a) => packFlags((key) => one(a, key));
+const pitchOf = (cat, pitches, id) => {
+  const given = pitches[id];
+  return (typeof given === 'string' && given.trim()) || cat.get(id).card?.what || cat.get(id).title;
+};
+const needText = (needs) => needs.map((n) => n.replace(/^(cmd|part):/, '')).join(', ');
+const packCtx = (b, cat, pitches, unmet) => ({
+  state: b.state,
+  cat,
+  pitchOf: (id) => pitchOf(cat, pitches, id),
+  blockedBy: (ids) => {
+    const out = new Map(collide(b, cat, new Map(ids.map((id) => [id]))).map((s) => [s.part, s.reason === 'needs-skipped-part' ? `needs ${cat.get(s.dest).title}` : `you already have your own ${s.dest}`]));
+    for (const id of ids) if (unmet(id).length) out.set(id, `needs ${needText(unmet(id))}`);
+    return out;
+  },
+});
+const packQuestions = (ctx, mode, skip = []) => PACK_KEYS.filter((key) => !skip.includes(key)).map((key) => packQuestion(ctx, key, mode)).filter(Boolean);
+const inLivePack = (cat) => {
+  const live = new Set(livePacks(cat));
+  return (id) => live.has(packOf(id));
+};
+const LEVEL_NAMES = { none: 'single parts', minimum: 'Minimum', full: 'Full' };
+function costLine(cat, ids, lead = 'Cost: about') {
+  const plugins = ids.filter((id) => cat.get(id).plugins.length && tokensOf(cat, [id]));
+  const sum = tokensOf(cat, ids.filter((id) => !plugins.includes(id)));
+  const open = ids.filter((id) => cat.get(id).card.cost.tokens_always_on?.value == null).length;
+  const known = sum ? `${lead} ${num(sum)} tokens in every session (estimated).` : open < ids.length ? 'Cost: nothing in every session.' : 'Cost:';
+  return `${known}${open ? ` Not measured for ${plural(open, 'part')}.` : ''}${plugins.map((id) => ` Plus about ${num(tokensOf(cat, [id]))} if you say yes to ${cat.get(id).title}.`).join('')}`;
 }
-
-function packQuestion(key, b, cat, pitches, unmet, read, withNever) {
-  const pack = PACKS[key];
-  if (!cat.has(pack.full) || isIn(b, pack.full) || b.state.never_ask.includes(pack.full)) return null;
-  const ids = PART_QUESTIONS[pack.question].filter((id) => cat.has(id));
-  const row = (id) => partRow(b, cat.get(id), unmet, pitches);
-  const missing = (list) => list.filter((id) => cat.has(id) && !isIn(b, id));
-  const titles = (list) => list.map((id) => cat.get(id).title).join(', ');
-  const preview = (label, parts, empty) => (parts.length ? choicePreview(label, parts.map(row)) : `**${label}**\n${empty}`);
-  const have = ids.some((id) => isIn(b, id));
-  const wantedParts = missing(packChoices(pack).full);
-  const taken = new Map(collide(b, cat, new Map(wantedParts.map((id) => [id]))).map((s) => [s.part, s.reason === 'needs-skipped-part' ? `needs ${cat.get(s.dest).title}` : `you already have your own ${s.dest}`]));
-  const why = (id) => (unmet(id).length ? `needs ${unmet(id).map((n) => n.replace(/^cmd:/, '')).join(', ')}` : taken.get(id));
-  const fullParts = wantedParts.filter((id) => !why(id));
-  const blocked = wantedParts.filter(why).map((id) => `${cat.get(id).title} (${why(id)})`);
-  const marked = fullParts.filter((id) => b.state.never_ask.includes(id));
-  const none = have ? 'Keep what I have' : pack.none;
-  const options = [{ choice: 'none', label: none, description: 'Nothing is added. Asked again at the next sync.', preview: preview(none, [], 'Nothing is added.'), parts: [] }];
-  if (!isIn(b, pack.base) && !why(pack.base)) options.push({ choice: 'minimum', label: 'Minimum', description: `${pack.minimum}${b.state.never_ask.includes(pack.base) ? ' Removes your never mark on it.' : ''}`, preview: preview('Minimum', [pack.base], ''), parts: [pack.base] });
-  options.push({ choice: 'full', label: 'Full', description: `${fullParts.length ? `Adds ${titles(fullParts)}.` : 'Nothing can be added on this PC.'}${marked.length ? ` Removes your never mark on ${titles(marked)}.` : ''}${blocked.length ? ` Not available here: ${blocked.join(', ')}.` : ''}`, preview: preview('Full', fullParts, 'Nothing can be added on this PC.'), parts: fullParts });
-  if (withNever) {
-    const rest = missing(ids);
-    options.push({ choice: 'never', label: 'Never ask again', description: 'None of these is suggested again.', preview: preview('Never ask again', [], 'None of these is suggested again.'), parts: rest });
-  }
-  return {
-    kind: key,
-    flag: `--${key}`,
-    header: pack.header,
-    text: pack.text,
-    how: `Ask the person to pick one option (while they are away, take none). Then run this command again with --${key} <choice> added, first with --plan and then without it, and keep the flag on every later run of this task. For the choice never, do not pass --${key}: run offers --never with the parts of that option instead.`,
-    cards: cardList(`${pack.header} parts`, ids.map((id) => cardOf(row(id), addsOf(cat.get(id), read), cat.get(id).level === 'recommended')), ''),
-    options,
-  };
+const missingLine = (cat, rows) => (rows.length ? [`Not available on this PC: ${rows.map((u) => `${cat.get(u.id).title} (needs ${needText(u.unmet)})`).join(', ')}`] : []);
+function extrasLine(b, cat, unmet) {
+  const packed = inLivePack(cat);
+  const n = [...cat.values()].filter((e) => e.level !== 'core' && !isIn(b, e.id) && (e.parent === null || isIn(b, e.parent)) && !packed(e.id) && !b.state.never_ask.includes(e.id) && !unmet(e.id).length).length;
+  return n ? `${n} more ${n === 1 ? 'part is' : 'parts are'} not installed. Say "sync my setup, show extras" to see ${n === 1 ? 'it' : 'them'}.` : null;
 }
 const askSeparately = (qs, e) => ASK_ALONE.includes(e.id) || e.condition != null || [...qs.values()].some((q) => q.kind === 'one-of' && (PART_QUESTIONS[q.id] ?? []).includes(e.id));
 const dotted = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
@@ -102,13 +94,15 @@ const readAt = (b, head, file) => {
   }
 };
 
-function wanted(choice, cat, parts) {
+function wanted(choice, cat, parts, flags = {}) {
   const w = new Map();
   if (choice === 'core-only') {
     for (const id of CORE_ONLY) if (cat.has(id)) w.set(id, 'default');
-  } else if (choice === 'core-recommended') {
+  } else if (choice === 'recommended' || choice === 'packs') {
+    const packed = inLivePack(cat);
     for (const e of cat.values()) {
       if (e.level === 'core') continue;
+      if (packed(e.id) && (choice === 'packs' || flags[packOf(e.id)] !== undefined)) continue;
       if (e.level === 'recommended') w.set(e.id, 'recommended');
       else if (e.default_ticked) w.set(e.id, 'default');
     }
@@ -422,37 +416,52 @@ function shortSummary({ b, head, items, set, skipped, steps, cat, pitches }) {
   return lines;
 }
 
-const CHOICE_LABELS = { 'core-recommended': 'Core Recommendations', 'core-only': 'Core only', pick: 'Your pick' };
+const CHOICE_LABELS = { recommended: 'Recommended', packs: 'Your packs', 'core-only': 'Core only', pick: 'Your pick' };
 
-function confirmList({ choice, set, skipped, cat, pitches }) {
+function grouped(cat, ids) {
+  const packed = inLivePack(cat);
+  const base = ids.filter((id) => !packed(id) && (cat.get(id).level !== 'optional' || cat.get(id).default_ticked));
+  const packs = livePacks(cat).map((key) => ({ key, ids: ids.filter((id) => packOf(id) === key) })).filter((g) => g.ids.length);
+  return { base, packs, other: ids.filter((id) => !packed(id) && !base.includes(id)) };
+}
+
+function confirmList({ b, choice, set, skipped, cat }) {
   const gone = new Set(skipped.filter((s) => !s.kept).map((s) => s.part));
   const ids = new Set([...set.ids.keys()].filter((id) => !gone.has(id)));
   const order = [...ALWAYS.filter((id) => ids.has(id)), ...sorted(ids).filter((id) => !ALWAYS.includes(id))];
-  const line = (id) => {
-    const e = cat.get(id);
-    const given = pitches[id];
-    const pitch = typeof given === 'string' && given.trim() ? given : e.card?.what ?? e.title;
-    return `- ${e.title}: ${pitch}`;
-  };
-  return [`${CHOICE_LABELS[choice]} installs these ${order.length} parts:`, ...order.map(line), 'Nothing is written until you choose Install.'];
+  const { base, packs, other } = grouped(cat, order);
+  const titles = (list) => list.map((id) => cat.get(id).title).join(', ');
+  const after = { parts: { ...b.state.parts, ...Object.fromEntries(order.map((id) => [id, { installed: true }])) } };
+  return [
+    `${CHOICE_LABELS[choice]} installs ${order.length === 1 ? 'this 1 part' : `these ${order.length} parts`}:`,
+    ...(base.length ? [`Base: ${titles(base)}`] : []),
+    ...packs.map((g) => `${PACKS[g.key].header} (${LEVEL_NAMES[heldLevel(after, g.key)]}): ${titles(g.ids)}`),
+    ...(other.length ? [`Other: ${titles(other)}`] : []),
+    ...missingLine(cat, set.unavailable),
+    costLine(cat, order),
+    'Nothing is written until you choose Install.',
+  ];
 }
 
 export function cmdInstall(b) {
   const a = b.a;
   crashGuard(b);
   const snap = snapshot(b.state);
-  const choice = one(a, 'choice');
+  const given = one(a, 'choice');
+  const choice = OLD_CHOICES[given] ?? given;
   if (!CHOICES.includes(choice)) throw new Error(`install needs --choice ${CHOICES.join('|')}`);
   const { to: head } = fetchHead(b);
   const { cat, questions: qs, warnings } = loadCat(b, head);
   for (const id of ALWAYS) if (!cat.has(id)) throw new Error(`this clone has no ${id} part`);
-  const parts = uniq([...list(a, 'parts'), ...packParts(a, cat)]);
+  const flags = flagsOf(a);
+  if (choice === 'packs' && livePacks(cat).some((key) => flags[key] === undefined)) throw new Error(`--choice packs needs ${PACK_KEYS.map((key) => `--${key}`).join(', ')}`);
+  const parts = uniq([...list(a, 'parts'), ...flagParts(flags, cat)]);
   const without = new Set(list(a, 'without'));
   const unknown = [...parts, ...without].filter((id) => !cat.has(id));
   if (unknown.length) throw new Error(`unknown part(s): ${unknown.join(', ')}`);
   const fixed = ALWAYS.filter((id) => without.has(id));
   if (fixed.length) throw new Error(`${fixed.join(', ')} cannot be left out`);
-  const set = resolve(b, cat, ALWAYS.map((id) => [id, 'always']), wanted(choice, cat, parts), without);
+  const set = resolve(b, cat, ALWAYS.map((id) => [id, 'always']), wanted(choice, cat, parts, flags), without);
   for (const id of ALWAYS) {
     const u = set.unmet(id);
     if (u.length) throw new Error(`cannot install: ${id} needs ${u.join(', ')}`);
@@ -482,7 +491,7 @@ export function cmdInstall(b) {
     const shadowSkipped = [];
     undeclined(b, head, cat, new Set(chosen), shadowSet, shadowSkipped, x, items);
     const short_summary = shortSummary({ b, head, items, set, skipped, steps, cat, pitches });
-    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, confirm: confirmList({ choice, set: shadowSet, skipped: [...skipped, ...shadowSkipped], cat, pitches }), ...(compact && { compact_check: compact }), files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
+    return ok({ ...base, mode: 'plan', parts: rows.map((e) => ({ id: e.id, title: e.title, question: e.question, level: e.level, reason: set.ids.get(e.id) })), summary, short_summary, confirm: confirmList({ b, choice, set: shadowSet, skipped: [...skipped, ...shadowSkipped], cat }), ...(compact && { compact_check: compact }), files: filesOf(items), settings, mcp: mcpOf(items), steps, questions, warnings: warns }, summary);
   }
   if (compact && !compactAnswer) questions.push(compactQuestion(compact));
   if (questions.length) return ask(questions);
@@ -491,10 +500,12 @@ export function cmdInstall(b) {
   b.state.seen = [...cat.keys()];
   b.state.seen_recommended = recommendedIds(cat);
   b.state.never_ask = b.state.never_ask.filter((id) => !isIn(b, id));
+  if (choice === 'pick') recordPicked(b.state, livePacks(cat));
+  recordPacks(b.state, cat, choice === 'recommended' ? { ...Object.fromEntries(PACK_KEYS.map((key) => [key, 'minimum'])), ...flags } : flags);
   finalize(b, head, run);
   res.steps = res.steps.filter((s) => !recorded(b, s));
   const before_after = beforeAfter(b, snap, cat);
-  return ok({ ...base, mode: 'applied', run: run.id, parts: rows.map((e) => e.id), steps: res.steps, result: res, warnings: warns, before_after },
+  return ok({ ...base, mode: 'applied', run: run.id, parts: rows.map((e) => e.id), steps: res.steps, result: res, warnings: warns, before_after, packs_line: packsLine(b.state, cat), extras_line: extrasLine(b, cat, set.unmet) },
     [`Installed ${rows.length} part${rows.length === 1 ? '' : 's'}: ${rows.map((e) => e.id).join(', ')}.`, ...skippedLines(skipped, cat), ...resLines(res), ...(before_after ? before_after.split('\n') : [])]);
 }
 
@@ -523,33 +534,35 @@ export function cmdCatalog(b) {
   const base = ALWAYS.map((id) => [id, 'always']);
   const { unmet, warnings: more } = resolve(b, cat, [], new Map());
   const rows = (ids) => ids.filter((id) => cat.has(id)).map((id) => partRow(b, cat.get(id), unmet, pitches));
-  const choices = Object.fromEntries(['core-recommended', 'core-only'].map((c) => [c, sorted(resolve(b, cat, base, wanted(c, cat, [])).ids)]));
+  const idsFor = (c) => sorted(resolve(b, cat, base, wanted(c, cat, [])).ids);
+  const choices = { recommended: idsFor('recommended'), base: sorted(resolve(b, cat, base, wanted('packs', cat, [])).ids), 'core-only': idsFor('core-only') };
   const qs = [...questions.values()].map((q) => ({ id: q.id, title: q.title, order: q.order, kind: q.kind, intro: q.intro, parts: rows(PART_QUESTIONS[q.id] ?? []) }));
-  const withoutAlways = (c) => rows(choices[c].filter((id) => !ALWAYS.includes(id)));
-  const choice_previews = { 'core-recommended': choicePreview('Core Recommendations', withoutAlways('core-recommended')) };
   const read = (p) => readAt(b, head, p);
-  const addsFor = (p) => addsOf(cat.get(p.id), read);
-  const mainRows = withoutAlways('core-recommended');
-  const inMain = new Set(choices['core-recommended']);
-  const rest = sorted(cat).filter((id) => cat.get(id).level !== 'core' && !inMain.has(id) && !unmet(id).length).length;
-  const install_cards = cardList(`Core Recommendations adds these ${mainRows.length} parts`, mainRows.map((p) => cardOf(p, addsFor(p), false)), `Everything else (${rest} ${rest === 1 ? 'part' : 'parts'}) is optional. Choose "Core Recommendations + optionals" to add Core Recommendations and then pick from the rest, or "Let me pick everything" to choose each part yourself.`);
-  for (const q of qs) q.cards = cardList(q.title, q.parts.map((p) => cardOf(p, addsFor(p), p.level === 'recommended')), '');
-  const pickText = `${qs.length} short questions about every part. Recommended parts come ticked.`;
-  const optText = 'Installs the parts listed above, then asks about the optional parts.';
-  const detailsText = 'The full card of every part: what, when, gain, cost and an example.';
-  const install_options = [
-    { label: 'Core Recommendations', description: 'Installs the parts listed above, after one confirm.', preview: choice_previews['core-recommended'] },
-    { label: 'Core Recommendations + optionals', description: optText, preview: `**Core Recommendations + optionals**\n${optText}` },
-    { label: 'Let me pick everything', description: pickText, preview: `**Let me pick everything**\n${pickText}` },
-    { label: 'Show details', description: detailsText, preview: `**Show details**\n${detailsText}` },
-  ];
+  for (const q of qs) q.cards = cardList(q.title, q.parts.map((p) => cardOf(p, addsOf(cat.get(p.id), read), p.level === 'recommended')), '');
+  const first_run = !installedIds(b.state).some((id) => id !== ENGINE);
   const unavailable = sorted(cat).map((id) => ({ id, unmet: unmet(id) })).filter((u) => u.unmet.length);
+  const main = grouped(cat, choices.recommended);
+  const listed = (title, ids) => (ids.length ? ['', title, ...ids.map((id) => `  ${cat.get(id).title}: ${pitchOf(cat, pitches, id)}`)] : []);
+  const install_cards = [
+    `Recommended installs these ${choices.recommended.length} parts`,
+    ...listed('Base, for everyone', main.base),
+    ...main.packs.flatMap((g) => listed(`${PACKS[g.key].header}, Minimum`, g.ids)),
+    '', ...missingLine(cat, unavailable.filter((u) => cat.get(u.id).level === 'recommended')), costLine(cat, choices.recommended),
+  ].join('\n');
+  const packNames = livePacks(cat).map((key) => PACKS[key].header);
+  const install_options = [
+    { label: 'Recommended', description: `The list above: the base and the Minimum of ${packNames.length === 4 ? 'all four packs' : 'each pack'}. One confirm.` },
+    { label: 'Choose my packs', description: `The base, then None, Minimum or Full for ${packNames.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` },
+    { label: 'Pick every part', description: `${qs.length} short questions, one part at a time. Recommended parts come ticked.` },
+    { label: 'Show details', description: 'What each part does, when it helps and what it costs.' },
+  ];
+  const pack_questions = packQuestions(packCtx(b, cat, pitches, unmet), first_run ? 'first' : 'change');
   const mark = (p) => (p.installed ? 'installed' : !p.available ? 'n/a' : p.level === 'recommended' || p.default_ticked ? 'x' : ' ');
   const lines = qs.flatMap((q) => [`${q.title}:`, ...q.parts.map((p) => `  [${mark(p)}] ${p.id} - ${p.title}`)]);
   const outside = rows(PART_QUESTIONS.outside);
   if (outside.length) lines.push('Outside the questions:', ...outside.map((p) => `  [${mark(p)}] ${p.id} - ${p.title}`));
   return ok({
-    command: 'catalog', head, tag: tagAt(b, head), first_run: !installedIds(b.state).some((id) => id !== ENGINE), core: ALWAYS.filter((id) => cat.has(id)), outside, choices, choice_previews, install_cards, install_options, ui_question: packQuestion('ui', b, cat, pitches, unmet, read, false), security_question: packQuestion('security', b, cat, pitches, unmet, read, false), questions: qs, unavailable, warnings: [...warnings, ...more],
+    command: 'catalog', head, tag: tagAt(b, head), first_run, core: ALWAYS.filter((id) => cat.has(id)), outside, choices, install_cards, install_options, pack_questions, packs_line: packsLine(b.state, cat), extras_line: extrasLine(b, cat, unmet), questions: qs, unavailable, warnings: [...warnings, ...more],
   }, lines);
 }
 
@@ -585,19 +598,14 @@ export function cmdUpdate(b) {
   if (!cat.has(CORE)) throw new Error(`this clone has no ${CORE} part`);
   const live = installedIds(b.state).filter((id) => cat.has(id));
   const retired = installedIds(b.state).filter((id) => !cat.has(id));
-  const picked = uniq([...list(a, 'parts'), ...packParts(a, cat)]);
+  const flags = flagsOf(a);
+  const picked = uniq([...list(a, 'parts'), ...flagParts(flags, cat)]);
   const only = list(a, 'only');
   const unknown = picked.filter((id) => !cat.has(id));
   if (unknown.length) throw new Error(`unknown part(s): ${unknown.join(', ')}`);
   const set = resolve(b, cat, live.map((id) => [id, 'installed']), new Map(picked.filter((id) => !isIn(b, id)).map((id) => [id, 'picked'])));
-  const packQs = {};
-  const packHide = new Set();
-  for (const key of PACK_KEYS) {
-    const own = PART_QUESTIONS[PACKS[key].question];
-    const q = packQuestion(key, b, cat, pitches, set.unmet, (p) => readAt(b, head, p), true);
-    packQs[key] = has(a, key) || picked.some((id) => own.includes(id)) ? null : q;
-    if (q || has(a, key)) for (const id of own) packHide.add(id);
-  }
+  const packAsks = packQuestions(packCtx(b, cat, pitches, set.unmet), 'update', [...Object.keys(flags), ...packsWith(picked)]);
+  const packHide = hiddenParts(b.state, cat, flags);
   const skipped = [...collide(b, cat, set.ids), ...kept(b, cat)];
   const fresh = new Set([...set.ids.keys()].filter((id) => !isIn(b, id) && (!only.length || only.includes(id))));
   const chosen = new Set([...set.ids.keys()].filter((id) => isIn(b, id) || fresh.has(id)));
@@ -642,13 +650,13 @@ export function cmdUpdate(b) {
   const warns = [...warnings, ...set.warnings, ...items.flatMap((it) => it.plan.warnings)];
   const confirm = [
     ...(changes.length ? ['What is new in this release:', ...changesSummary(changes)] : []),
-    ...(fresh.size ? [`Adds ${plural(fresh.size, 'part')}:`, ...sorted(fresh).map(addLine)] : []),
+    ...(fresh.size ? [`Adds ${plural(fresh.size, 'part')}:`, ...sorted(fresh).map(addLine), costLine(cat, sorted(fresh), 'Adds about')] : []),
     ...settingLines(settings), ...confirmLines(items), 'Nothing is written until you choose Update.',
   ];
   const common = {
     command: 'update', head, tag, from_tag: b.state.repo.tag, engine_update: false, changes, new_parts: newParts, retired, skipped, unavailable: set.unavailable, added_needed: set.added,
     ask_separately: newParts.filter((p) => p.ask_separately).map((p) => p.id), install_all: newParts.filter((p) => !p.ask_separately).map((p) => p.id), new_list: listOf(newParts),
-    not_added: notAdded, not_added_list: listOf(notAdded), never_ask: [...b.state.never_ask], ui_question: packQs.ui, security_question: packQs.security, confirm,
+    not_added: notAdded, not_added_list: listOf(notAdded), never_ask: [...b.state.never_ask], pack_questions: packAsks, extras_line: extrasLine(b, cat, set.unmet), confirm,
   };
 
   const lines = [];
@@ -671,8 +679,10 @@ export function cmdUpdate(b) {
     return ok(rest, lines);
   }
   if (compact && !compactAnswer) return ask([...openQuestions(targets, x, answers), compactQuestion(compact)], lines);
-  if (idle) return ok({ ...common, mode: 'applied', nothing_to_do: true, run: null, applied: [], steps, warnings: warns }, lines);
-  const packAsks = Object.values(packQs).filter(Boolean);
+  if (idle) {
+    if (recordPacks(b.state, cat, flags)) save(b.state, b.cfg);
+    return ok({ ...common, mode: 'applied', nothing_to_do: true, run: null, applied: [], steps, warnings: warns, packs_line: packsLine(b.state, cat) }, lines);
+  }
   if (packAsks.length && !only.length) return ask(packAsks, lines);
   const questions = openQuestions(targets, x, answers);
   if (questions.length) return ask(questions, lines);
@@ -689,10 +699,11 @@ export function cmdUpdate(b) {
     b.state.seen_recommended = recommendedIds(cat);
   }
   b.state.never_ask = b.state.never_ask.filter((id) => !isIn(b, id));
+  recordPacks(b.state, cat, flags);
   finalize(b, head, run, { setCommit: advance });
   res.steps = res.steps.filter((s) => !recorded(b, s) && !(s.kind === 'user' && !fresh.has(s.part)));
   const done = targets.map((it) => it.entry.id);
   const before_after = beforeAfter(b, snap, cat);
-  return ok({ ...common, never_ask: [...b.state.never_ask], mode: 'applied', nothing_to_do: false, run: run.id, repo_advanced: advance, applied: done, pending, steps: res.steps, result: res, warnings: warns, before_after },
+  return ok({ ...common, never_ask: [...b.state.never_ask], mode: 'applied', nothing_to_do: false, run: run.id, repo_advanced: advance, applied: done, pending, steps: res.steps, result: res, warnings: warns, before_after, packs_line: packsLine(b.state, cat), extras_line: extrasLine(b, cat, set.unmet) },
     [`Updated ${done.length} part${done.length === 1 ? '' : 's'}: ${done.join(', ')}.`, advance ? `claude-manners is now at ${tag ?? head.slice(0, 8)}.` : `${pending.length ? `Still to apply: ${pending.join(', ')}.` : 'A kept file of yours was left as it is.'} The recorded version stays the same until everything is applied.`, ...resLines(res), ...(before_after ? before_after.split('\n') : [])]);
 }

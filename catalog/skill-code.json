@@ -1,0 +1,48 @@
+{
+  "id": "skill-code",
+  "title": "Code craft",
+  "question": "code",
+  "parent": null,
+  "level": "recommended",
+  "default_ticked": false,
+  "card": {
+    "what": "A skill for writing and changing code in any language: reuse what the project has, test what changed, check your own work.",
+    "when": "Claude writes, changes or fixes code in one of your projects.",
+    "gain": "New code fits your project, other users of the changed code keep working, and Claude says what it tested and what it did not.",
+    "cost": {
+      "tokens_always_on": {
+        "value": 169,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": 1214,
+        "how": "estimated chars/2.6"
+      },
+      "disk": "About 4 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": "You say: add a discount to the cart. Claude finds the rounding your project already has and uses it, tests the edges, runs the affected tests and reports what it did not check."
+  },
+  "use_when": "Code is written, changed or fixed in a project, or tests are added or repaired.",
+  "always_on": "payload/always-on/skill-code.md",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/code-craft",
+      "dest": "skills/code-craft",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/code-craft/SKILL.md\""
+  ],
+  "license": null
+}

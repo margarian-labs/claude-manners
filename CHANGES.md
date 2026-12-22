@@ -1,5 +1,16 @@
 # Changes
 
+## v2026.12.22.4 - 2026-12-22
+
+- New setup screens. "Recommended" installs the base and the Minimum of every pack in one go. "Choose my packs" asks on one screen how much you want of each: None, Minimum or Full. "Pick every part" walks through 11 questions instead of 14. The last screen lists every part by pack with the token cost, and nothing is written before your yes.
+- Four packs: Behavior (how Claude talks and works), Code, UI/UX and Security. Orchestration, planning, handoffs and the status line are the base that every Recommended setup gets.
+- New pack: Code, for any language. Minimum adds the skill Code craft: it tests what changed, runs the affected tests and checks its own change before it says done. Full adds guides for refactoring, for what to test and for unreliable tests, test-first work, pull request texts, and a deep review that Claude offers once and runs only after your yes.
+- In our small trials with three languages, all 12 runs with Code craft wrote useful tests for the new code, against 2 of 6 without it. It made no clear difference in finding existing helpers.
+- Orchestration costs about 850 tokens in every session instead of about 1,180. No rule was dropped: some of its text moved to files that Claude opens when a job needs them.
+- Already set up? You keep everything you have. The next sync asks only about the packs you have not decided on. Later, say "sync my setup, change my packs" to change a level, or "sync my setup, show extras" to see what is not installed.
+- The debugging and test-first skills no longer use examples for one language only. They now ask for the affected tests instead of the whole suite, and for a second check only where it is needed.
+- The guide page shows the base, the four packs and the extras.
+
 ## v2026.12.22.3 - 2026-12-22
 
 - Fixed: with a Claude config folder other than `~/.claude`, nine hooks looked for their script in `~/.claude` and did not run. They now use the script next to them. In the usual folder nothing changes.

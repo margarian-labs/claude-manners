@@ -40,7 +40,7 @@ const snap = (dir) => {
 const setup = () => {
   const dir = path.join(env.root, `cfg-${++n}`);
   fs.mkdirSync(dir, { recursive: true });
-  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  ok(cli(dir, ['install', '--choice', 'recommended']));
   return dir;
 };
 
@@ -120,7 +120,7 @@ test('offers --ask-again removes the named ids, or all when it has no value', ()
   assert.match(read(dir, ENTRY), ASK('away-mode'));
   const mid = path.join(env.root, `cfg-${++n}`);
   fs.mkdirSync(mid, { recursive: true });
-  ok(cli(mid, ['install', '--choice', 'core-recommended']));
+  ok(cli(mid, ['install', '--choice', 'recommended']));
   ok(cli(mid, ['offers', '--never', 'away-mode']));
   assert.deepEqual(ok(runCli(env, ['offers', '--ask-again', '--repo', clone, '--no-fetch'], { dir: mid })).never_ask_after, []);
 });
@@ -209,6 +209,26 @@ test('offers --never accepts a part that is new in the clone and not yet install
     e2.write('catalog/broken.json', '{');
     e2.cloneAt(e2.release('broken catalog', 'v2026.12.15.3'));
     assert.match(bad(run(['offers', '--never', 'nope'])), /newest catalog could not be read.*nope/);
+  } finally {
+    e2.cleanup();
+  }
+});
+
+test('a part whose question in the clone is an old one is still installed, and its rule stays in the rule file', () => {
+  const e2 = createEnv({ questions: true });
+  try {
+    e2.putPart(entryV2('core', { always_on: 'payload/core/core.md' }), { 'payload/core/core.md': 'Core rule line.\n' });
+    e2.putPart(entryV2('tidy', { level: 'recommended', question: 'behavior', always_on: 'payload/rules/tidy.md' }), { 'payload/rules/tidy.md': 'Tidy rule line.\n' });
+    e2.putPart(entryV2('away-mode'));
+    e2.cloneAt(e2.release('base', 'v2026.12.15.4'));
+    const dir = path.join(e2.root, 'cfg-old-question');
+    fs.mkdirSync(dir, { recursive: true });
+    const run = (args) => runCli(e2, [...args, '--repo', e2.user, '--no-fetch'], { dir });
+    ok(run(['install', '--choice', 'recommended']));
+    assert.match(read(dir, ENTRY), /Tidy rule line\./);
+    ok(run(['offers', '--never', 'away-mode']));
+    assert.match(read(dir, ENTRY), /Tidy rule line\./);
+    assert.match(read(dir, ENTRY), NEVER('away-mode'));
   } finally {
     e2.cleanup();
   }

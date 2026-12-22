@@ -3,7 +3,7 @@
   "title": "UI craft",
   "question": "design",
   "parent": null,
-  "level": "optional",
+  "level": "recommended",
   "default_ticked": false,
   "card": {
     "what": "A skill with ten ranked design rules, steps that make an existing screen visibly better, sample layouts and a final checklist.",

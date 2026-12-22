@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { footprint, addsText, validateStory, model, render, renderAll, problems, choicesHtml, packHtml, packsHtml, flagsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
+import { footprint, addsText, validateStory, model, render, renderAll, problems, choicesHtml, packHtml, packsHtml, baseHtml, extrasHtml, flagsHtml, hiddenFromSite } from '../../owner/build-site.mjs';
 import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -30,9 +30,9 @@ const cpart = (over = {}) => ({ id: 'p1', title: 'T <b> & "c"', group: 'q1', lev
 const mdl = (parts, questions) => ({ parts, questions: questions ?? [{ id: 'q1', title: 'Q <t> & "u', intro: 'Intro <i> & "v' }], flags: [], stats: {}, groups: ['q1'] });
 
 const SITE_IDS = ['core', 'sync-engine', 'update-check', 'orchestration', 'skill-clarify', 'away-mode'];
-const QUESTIONS = [['planning', 'Planning', 1], ['away-mode', 'Away mode', 3]];
+const QUESTIONS = [['planning', 'Planning', 1], ['behavior', 'Behavior', 3]];
 const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<section id="always-on"></section>\n<section id="choices"></section>\n<!-- site:choices -->\n<!-- site:pack -->\n<!-- site:flags -->\n<!-- site:js -->\n</body></html>\n';
-const PAGE_TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<a href="details.html#part-skill-clarify">x</a>\n<section id="packs"><!-- site:packs --></section>\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
+const PAGE_TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<a href="details.html#part-skill-clarify">x</a>\n<section id="packs"><!-- site:base --><!-- site:packs --><!-- site:extras --></section>\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
 
 function siteRepo() {
   const dir = makeRepo({});
@@ -135,10 +135,10 @@ test('model from v2 entries: card fields, pitches, question order, sync-engine h
   try {
     const m = await model(dir);
     assert.deepEqual(m.parts.map((p) => p.id), ['core', 'update-check', 'skill-clarify', 'orchestration', 'away-mode']);
-    assert.deepEqual(m.groups, ['core', 'outside', 'planning', 'away-mode']);
-    assert.deepEqual(m.questions.map((q) => q.id), ['planning', 'away-mode']);
+    assert.deepEqual(m.groups, ['core', 'outside', 'planning', 'behavior']);
+    assert.deepEqual(m.questions.map((q) => q.id), ['planning', 'behavior']);
     const p = m.parts.find((x) => x.id === 'away-mode');
-    assert.equal(p.group, 'away-mode');
+    assert.equal(p.group, 'behavior');
     assert.equal(p.parent, null);
     assert.equal(p.summary, 'Does one small thing for the person.');
     assert.equal(p.when, 'Used when the person asks for it.');
@@ -363,9 +363,9 @@ test('packHtml groups the parts: always installed, recommended, on by default', 
     ]),
     hidden: [ppart({ id: 'eng', title: 'Engine', level: 'core' })],
   });
-  assert.ok(html.includes('<h2 id="pack-h">What Core Recommendations installs</h2>'));
+  assert.ok(html.includes('<h2 id="pack-h">What Recommended installs</h2>'));
   const at = (s) => html.indexOf(s);
-  assert.ok(at('>Always installed<') < at('>Recommended<') && at('>Recommended<') < at('>On by default<'));
+  assert.ok(at('>Always installed<') < at('>Base<') && at('>Base<') < at('>On by default<'));
   assert.ok(html.includes('href="#always-on">Core &lt;b&gt;</a>'));
   assert.ok(html.includes('href="#part-a1">A &lt;b&gt; &amp; &quot;x&quot;</a>'));
   assert.ok(html.includes('Pitch &lt;i&gt;'));
@@ -461,7 +461,7 @@ test('render fills the pack marker with the install set of the catalog', async (
   const dir = siteRepo();
   try {
     const html = await render(dir, 'details.html');
-    assert.ok(html.includes('class="pack"') && html.includes('What Core Recommendations installs'));
+    assert.ok(html.includes('class="pack"') && html.includes('What Recommended installs'));
     assert.ok(html.includes('href="#part-orchestration">Title of orchestration</a>'));
     assert.ok(html.includes('href="#part-skill-clarify">Title of skill-clarify</a>'));
     assert.ok(html.includes('href="#always-on">Title of core</a>'));
@@ -475,7 +475,7 @@ const packParts = () => {
   const tool = cardOf();
   tool.cost.disk = 'About 58 MB.';
   return [
-    p('skill-ui-craft', 'design', 100), p('skill-ui-craft-full', 'design', 0, { parent: 'skill-ui-craft' }), p('skill-readable-pages', 'design', 20), p('skill-plain-writing', 'design', 7000),
+    p('skill-ui-craft', 'design', 100), p('skill-ui-craft-full', 'design', 0, { parent: 'skill-ui-craft' }), p('skill-readable-pages', 'design', 20), p('skill-liteparse', 'design', 7000),
     p('skill-security', 'security', 200), p('skill-security-full', 'security', 50, { parent: 'skill-security' }),
     p('plugin-claude-security', 'security', 2300, { parent: 'skill-security' }), p('tool-skillspector', 'security', 0, { parent: 'skill-security', card: tool }),
   ];
@@ -488,7 +488,7 @@ test('packsHtml shows both packs with links, sums per level and the outside tool
   assert.ok(ui.startsWith('<h3>UI/UX</h3>') && security.startsWith('<h3>Security</h3>'));
   assert.ok(ui.includes('<a href="details.html#part-skill-readable-pages">T skill-readable-pages</a><span>P skill-readable-pages</span>'));
   assert.ok(ui.includes('About 100 tokens') && ui.includes('All of Full: about 120 tokens'));
-  assert.ok(!ui.includes('Outside tools') && !html.includes('skill-plain-writing'));
+  assert.ok(!ui.includes('Outside tools') && !html.includes('skill-liteparse'));
   assert.ok(security.includes('About 200 tokens') && security.includes('All of Full: about 250 tokens') && !security.includes('2,550'));
   const tools = security.slice(security.indexOf('Outside tools'));
   assert.ok(tools.includes('#part-plugin-claude-security') && tools.includes('About 2,300 tokens'));
@@ -496,10 +496,18 @@ test('packsHtml shows both packs with links, sums per level and the outside tool
   assert.equal(packsHtml(mdl([cpart()])), '');
 });
 
+test('the base and the extras hold what is in no pack', () => {
+  const m = mdl([...packParts(), cpart({ id: 'core', group: 'core', level: 'core', title: 'Core', tokens_always_on: 1000 }), cpart({ id: 'handoff', group: 'design', level: 'recommended', title: 'Handoff', tokens_always_on: 50 })], packQuestions);
+  const base = baseHtml(m);
+  assert.ok(base.includes('details.html#always-on">Core</a>') && base.includes('details.html#part-handoff">Handoff</a>') && base.includes('About 1,050 tokens'));
+  assert.ok(!base.includes('skill-ui-craft') && !base.includes('skill-liteparse'));
+  assert.deepEqual([...extrasHtml(m).matchAll(/#part-([\w-]+)"/g)].map((x) => x[1]), ['skill-liteparse']);
+});
+
 test('choicesHtml tags the parts of a pack with their level', () => {
   const html = choicesHtml(mdl(packParts(), packQuestions));
   const level = (id) => new RegExp(`id="pt-${id}">[^<]*</h4>(?:<span class="pb__level">(\\w+)</span>)?`).exec(html)[1];
-  assert.deepEqual(['skill-security', 'skill-security-full', 'tool-skillspector', 'skill-plain-writing'].map(level), ['Minimum', 'Full', 'Full', undefined]);
+  assert.deepEqual(['skill-security', 'skill-security-full', 'tool-skillspector', 'skill-liteparse'].map(level), ['Minimum', 'Full', 'Full', undefined]);
 });
 
 test('problems requires the packs marker in page.html', async () => {

@@ -1,0 +1,66 @@
+{
+  "id": "skill-code-full",
+  "title": "Code craft: full pack",
+  "question": "code",
+  "parent": "skill-code",
+  "level": "optional",
+  "default_ticked": false,
+  "card": {
+    "what": "Four extra guides for Code craft: safe refactoring of shared code, what to test, unreliable tests, and a deep review with proof.",
+    "when": "You refactor, change code that many places use, have a test that fails now and then, or are about to open a pull request.",
+    "gain": "Bigger changes stay safe, and a second look finds bugs before other people do.",
+    "cost": {
+      "tokens_always_on": {
+        "value": 64,
+        "how": "estimated chars/2.6"
+      },
+      "tokens_on_use": {
+        "value": 2454,
+        "how": "estimated chars/2.6"
+      },
+      "disk": "About 7 KB",
+      "installs": [],
+      "network": "None",
+      "writes_to_projects": []
+    },
+    "example": null
+  },
+  "use_when": "Refactoring, code with many users, a test that fails now and then, or a deep review of a change.",
+  "always_on": "payload/always-on/skill-code-full.md",
+  "needs": [],
+  "files": [
+    {
+      "src": "payload/skills/code-craft-full/shared-code.md",
+      "dest": "skills/code-craft/references/shared-code.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/code-craft-full/what-to-test.md",
+      "dest": "skills/code-craft/references/what-to-test.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/code-craft-full/unreliable-tests.md",
+      "dest": "skills/code-craft/references/unreliable-tests.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/skills/code-craft-full/deep-review.md",
+      "dest": "skills/code-craft/references/deep-review.md",
+      "mode": "managed"
+    }
+  ],
+  "settings": [],
+  "mcp": [],
+  "plugins": [],
+  "values": [],
+  "user_steps": [],
+  "machine_steps": [],
+  "verify": [
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/code-craft/references/shared-code.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/code-craft/references/what-to-test.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/code-craft/references/unreliable-tests.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/code-craft/references/deep-review.md\""
+  ],
+  "license": null
+}

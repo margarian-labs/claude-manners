@@ -42,7 +42,7 @@ const plain = (f, dir, args) => runCli(f.e, [...args, '--repo', f.clone, '--no-f
 const seed = (dir, obj) => fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify(obj, null, 2) + '\n');
 const settings = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'));
 const stateOf = (f, dir) => f.e.stateOf(dir);
-const INSTALL = ['install', '--choice', 'core-recommended'];
+const INSTALL = ['install', '--choice', 'recommended'];
 
 const F = build({});
 
@@ -80,7 +80,7 @@ test('compact-window is core: it is always part of an install and sits in the co
   assert.deepEqual(cat.core, ['core', 'sync-engine', 'compact-window']);
   assert.equal(cat.questions.some((q) => q.parts.some((p) => p.id === 'compact-window')), false);
   assert.ok(cat.choices['core-only'].includes('compact-window'));
-  const r = cli(F, dir, ['install', '--choice', 'core-recommended', '--without', 'compact-window']);
+  const r = cli(F, dir, ['install', '--choice', 'recommended', '--without', 'compact-window']);
   assert.match(r.json.error, /compact-window cannot be left out/);
 });
 

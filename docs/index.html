@@ -497,10 +497,15 @@ html:not(.js) .card__chev { display: none; }
 .packs__list li { padding: var(--space-xs) 0; border-top: 1px solid var(--color-wash); }
 .packs__list a { font-weight: 700; }
 .packs__list span { display: block; }
+.packs__base { margin-top: var(--space-lg); }
+.packs__extras { max-width: var(--measure); margin-top: var(--space-lg); }
 .packs__cost, .pb__level { color: var(--color-muted); font-size: var(--text-sm); }
 .packs__lead { max-width: var(--measure); margin-top: var(--space-xs); color: var(--color-muted); }
 .packs__more { margin-top: var(--space-md); }
-@media (min-width: 60rem) { .packs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); } }
+@media (min-width: 60rem) {
+  .packs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
+  .packs__list--cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+}
 </style>
 </head>
 <body>
@@ -778,9 +783,21 @@ html:not(.js) .card__chev { display: none; }
 
 <section class="band" id="packs" aria-labelledby="packs-h">
   <div class="container">
-    <h2 id="packs-h">Two packs, as much as you want</h2>
-    <p class="packs__lead">One for better-looking screens, one for safer apps. Setup asks how much of each you want: none, Minimum or Full. Nothing is added without an answer.</p>
+    <h2 id="packs-h">Four packs, as much as you want</h2>
+    <p class="packs__lead">Everyone gets the base: planning, orchestration, handoffs and a status line. Then you choose how much of each pack you want: None, Minimum or Full.</p>
+    <div class="packs__base"><h3>The base, for everyone</h3>
+<ul class="packs__list packs__list--cols" role="list"><li><a href="details.html#always-on">Core rules</a><span>Honest answers, small changes, proof before done.</span></li><li><a href="details.html#always-on">Compaction window</a><span>Asks once if a saved setting delays compaction past 400K.</span></li><li><a href="details.html#part-skill-clarify">Clarify</a><span>Every open choice settled before work starts.</span></li><li><a href="details.html#part-habit-plan-mode">Planner for big tasks</a><span>Big tasks get a plan first. Nothing to type, nothing to approve.</span></li><li><a href="details.html#part-orchestration">Orchestration</a><span>Big tasks cut into briefed parts, each on the right model, checked.</span></li><li><a href="details.html#part-compact-recovery">Compaction recovery</a><span>Claude keeps your exact words after a compaction.</span></li><li><a href="details.html#part-compact-summary">Compaction summary template</a><span>Compactions keep your instructions and next steps.</span></li><li><a href="details.html#part-handoff">Handoff</a><span>Move a big session into a fresh one, nothing lost.</span></li><li><a href="details.html#part-skill-systematic-debugging">Systematic debugging</a><span>Finds a bug’s cause before trying any fix.</span></li><li><a href="details.html#part-status-line">Status line</a><span>Context size and usage limits under every prompt.</span></li><li><a href="details.html#part-jq">jq</a><span>The status line shows exact token counts.</span></li><li><a href="details.html#part-inbound-sessions">Notify sessions on this PC</a><span>Sessions on this PC can message each other.</span></li></ul>
+<p class="packs__cost">About 3,506 tokens in every session (estimated).</p>
+</div>
     <div class="packs">
+<article class="packs__card"><h3>Behavior</h3>
+<h4>Minimum</h4><ul class="packs__list" role="list"><li><a href="details.html#part-style-short">Short and direct answers</a><span>Short answers, the answer first.</span></li><li><a href="details.html#part-tidy">Tidy</a><span>No stray files, worktrees or containers left behind.</span></li><li><a href="details.html#part-away-mode">Away mode</a><span>Add <code>-away</code>, leave, and come back to finished work.</span></li></ul><p class="packs__cost">About 473 tokens in every session (estimated).</p>
+<h4>Full: everything in Minimum, plus</h4><ul class="packs__list" role="list"><li><a href="details.html#part-skill-plain-writing">Plain writing</a><span>Text that reads like a careful person wrote it.</span></li><li><a href="details.html#part-style-no-dashes">No em dash or en dash</a><span>No long dashes that give away AI text.</span></li><li><a href="details.html#part-habit-use-skills">Use my skills</a><span>Your installed skills get used without asking.</span></li><li><a href="details.html#part-skill-research">Research</a><span>Answers from primary sources, each with its source.</span></li></ul><p class="packs__cost">All of Full: about 926 tokens in every session (estimated).</p>
+</article>
+<article class="packs__card"><h3>Code</h3>
+<h4>Minimum</h4><ul class="packs__list" role="list"><li><a href="details.html#part-skill-code">Code craft</a><span>Code that fits your project, tested and checked before done.</span></li></ul><p class="packs__cost">About 169 tokens in every session (estimated).</p>
+<h4>Full: everything in Minimum, plus</h4><ul class="packs__list" role="list"><li><a href="details.html#part-skill-code-full">Code craft: full pack</a><span>Safe refactoring, what to test, and a deep review offered once.</span></li><li><a href="details.html#part-skill-test-driven-development">Test-driven development</a><span>A failing test first, then the code.</span></li><li><a href="details.html#part-skill-pr-description">Pull request descriptions</a><span>Pull requests anyone can follow.</span></li></ul><p class="packs__cost">All of Full: about 349 tokens in every session (estimated).</p>
+</article>
 <article class="packs__card"><h3>UI/UX</h3>
 <h4>Minimum</h4><ul class="packs__list" role="list"><li><a href="details.html#part-skill-ui-craft">UI craft</a><span>Screens that don’t look AI-generated.</span></li></ul><p class="packs__cost">About 192 tokens in every session (estimated).</p>
 <h4>Full: everything in Minimum, plus</h4><ul class="packs__list" role="list"><li><a href="details.html#part-skill-ui-craft-full">UI craft: full pack</a><span>Guides for phones, sites, dashboards and a final design check.</span></li><li><a href="details.html#part-skill-readable-pages">Readable pages</a><span>Reports and pages that lead with the answer.</span></li><li><a href="details.html#part-skill-real-design">Real Design</a><span>Websites that look made, not generated.</span></li><li><a href="details.html#part-skill-design-md">Design MD</a><span>A <code>DESIGN.md</code> in the style of a known brand.</span></li></ul><p class="packs__cost">All of Full: about 604 tokens in every session (estimated).</p>
@@ -791,7 +808,8 @@ html:not(.js) .card__chev { display: none; }
 <h4>Outside tools in Full, each only after its own yes</h4><ul class="packs__list" role="list"><li><a href="details.html#part-plugin-claude-security">Claude Security scanner</a><span>A team of agents scans your whole codebase for holes.</span><span class="packs__cost">About 2,300 tokens in every session (estimated).</span></li><li><a href="details.html#part-tool-skillspector">SkillSpector</a><span>A second look at a skill before you install it.</span><span class="packs__cost">Nothing in every session. About 58 MB to download, 77 packages.</span></li></ul><p class="packs__cost">Not counted in the number for Full.</p>
 </article>
 </div>
-    <p class="packs__more">Already set up? Say &ldquo;sync my setup&rdquo;.</p>
+    <p class="packs__extras"><strong>Extras, each its own choice:</strong> <a href="details.html#part-bypass-mode">Bypass mode</a>, <a href="details.html#part-plugin-playwright">Playwright browser</a>, <a href="details.html#part-skill-video-analysis">Video analysis</a>, <a href="details.html#part-skill-liteparse">OCR with LiteParse</a>, <a href="details.html#part-fullscreen">Fullscreen</a>, <a href="details.html#part-session-names">Session names</a>, <a href="details.html#part-remote-control">Notify sessions on all my machines</a>, <a href="details.html#part-setting-utf8">Readable text in any language</a>, <a href="details.html#part-setting-no-cron">No background schedules</a>, <a href="details.html#part-setting-transcript-days">Transcript retention</a>, <a href="details.html#part-setting-worktree-fresh">Fresh worktree base</a>, <a href="details.html#part-skill-overrides">Quiet skills</a>, <a href="details.html#part-two-accounts">Two accounts</a>, <a href="details.html#part-memohopper">Memohopper memory</a>.</p>
+    <p class="packs__more">Already set up? Say &ldquo;sync my setup&rdquo;. To change a level later, say &ldquo;sync my setup, change my packs&rdquo;.</p>
   </div>
 </section>
 
@@ -863,7 +881,7 @@ html:not(.js) .card__chev { display: none; }
       <li>Open Claude Code in the clone and say:
         <div class="copy"><pre class="code"><code>Follow START.md</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the prompt">Copy</button></div>
       </li>
-      <li>Pick &ldquo;Core Recommendations&rdquo;, &ldquo;Core Recommendations + optionals&rdquo; to add the rest after it, or &ldquo;Let me pick everything&rdquo;.</li>
+      <li>Pick &ldquo;Recommended&rdquo; for the base and the Minimum of every pack, &ldquo;Choose my packs&rdquo; or &ldquo;Pick every part&rdquo;.</li>
     </ol>
     <p class="install__note">Update, roll back or remove any time by asking Claude.</p>
   </div>

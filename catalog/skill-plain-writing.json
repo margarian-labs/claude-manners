@@ -1,7 +1,7 @@
 {
   "id": "skill-plain-writing",
   "title": "Plain writing",
-  "question": "writing",
+  "question": "behavior",
   "parent": null,
   "level": "optional",
   "default_ticked": false,

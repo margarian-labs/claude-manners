@@ -100,7 +100,11 @@ A sub-agent never sees the conversation, and `haiku-worker`, `mcp-worker`, `sonn
 1. Goal and why it matters.
 2. What you know: absolute paths, code quoted with `file:line`, findings, decisions and why, what was tried.
 3. Scope: the exact files and paths it may touch, and what not to touch.
-4. Hard rules: the project's conventions, the allowed paths, the scratch path (throwaway files only there) and the commit rule. The standard rules are in the files of those four agents. For any other agent type (Explore, claude-code-guide) also write: no em or en dash, no interpreter without a script, no git commit or push unless the brief says so, never call an advisor or `second-opinion` or spawn sub-agents, no messages to other agents, no `sleep` polling loops, long command output to a log or through `tail` or `grep`, stop every background shell before reporting, stop and report when the brief does not match.
+4. Hard rules: the project's conventions, the allowed paths, the scratch path (throwaway files only there) and the commit rule.
+<!-- if part:skill-code -->
+   A part that changes code also gets the rules of the `code-craft` skill that fit it: which tests to write and run, and the last check of the diff.
+<!-- endif -->
+   The standard rules are in the files of those four agents. For any other agent type (Explore, claude-code-guide) also write: no em or en dash, no interpreter without a script, no git commit or push unless the brief says so, never call an advisor or `second-opinion` or spawn sub-agents, no messages to other agents, no `sleep` polling loops, long command output to a log or through `tail` or `grep`, stop every background shell before reporting, stop and report when the brief does not match.
 5. Steps: numbered, in order, each concrete: which file and where, what to change (exact code or text when it matters), which command to run and what output to expect. No step leaves a decision to the worker.
 6. Stop rule: if anything does not match the brief or a step fails, stop and report; if a choice is needed, stop and ask before starting that step (section 10); never guess or work around it.
 7. Done criteria: the exact checks to run before reporting (build, tests, lint, screenshot) and the expected results.

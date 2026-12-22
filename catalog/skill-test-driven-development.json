@@ -1,7 +1,7 @@
 {
   "id": "skill-test-driven-development",
   "title": "Test-driven development",
-  "question": "coding-skills",
+  "question": "code",
   "parent": null,
   "level": "optional",
   "default_ticked": false,
@@ -15,7 +15,7 @@
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 3678,
+        "value": 3433,
         "how": "estimated chars/2.6"
       },
       "disk": "About 10 KB",

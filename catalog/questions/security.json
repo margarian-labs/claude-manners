@@ -1,8 +1,8 @@
 {
   "id": "security",
   "title": "Security",
-  "order": 14,
-  "kind": "yes-no",
-  "intro": "Checks for the apps you build, and for skills before you install them. Say yes to choose which ones.",
+  "order": 6,
+  "kind": "multi",
+  "intro": "Checks for the apps you build, and for skills before you install them.",
   "condition": null
 }

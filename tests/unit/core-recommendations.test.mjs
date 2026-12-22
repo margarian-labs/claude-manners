@@ -33,29 +33,16 @@ const cfgOf = (f) => {
 };
 const cli = (f, dir, args) => runCli(f.e, [...args, '--repo', f.clone, '--no-fetch'], { dir });
 
-test('install_cards header and footer count the parts outside Core Recommendations, singular for one', () => {
+test('extras_line counts the parts that can be added, singular for one', () => {
   const f = build([
     entryV2('skill-clarify', { level: 'recommended' }),
     entryV2('tidy'),
     entryV2('setting-no-cron', { needs: ['cmd:no-such-tool-xyz'] }),
   ]);
-  const j = ok(cli(f, cfgOf(f), ['catalog']));
-  const lines = j.install_cards.split('\n');
-  assert.equal(lines[0], 'Core Recommendations adds these 1 parts');
-  assert.equal(lines.at(-1), 'Everything else (1 part) is optional. Choose "Core Recommendations + optionals" to add Core Recommendations and then pick from the rest, or "Let me pick everything" to choose each part yourself.');
+  const dir = cfgOf(f);
+  assert.match(ok(cli(f, dir, ['install', '--choice', 'recommended'])).extras_line, /^1 more part is not installed\. Say "sync my setup, show extras" to see it\.$/);
   const more = build([entryV2('skill-clarify', { level: 'recommended' }), entryV2('tidy'), entryV2('away-mode'), entryV2('style-short')]);
-  const k = ok(cli(more, cfgOf(more), ['catalog']));
-  assert.match(k.install_cards.split('\n').at(-1), /^Everything else \(3 parts\) is optional\. /);
-  assert.deepEqual(k.install_options.map((o) => o.label), ['Core Recommendations', 'Core Recommendations + optionals', 'Let me pick everything', 'Show details']);
-  assert.deepEqual(k.install_options.map((o) => o.description), [
-    'Installs the parts listed above, after one confirm.',
-    'Installs the parts listed above, then asks about the optional parts.',
-    `${k.questions.length} short questions about every part. Recommended parts come ticked.`,
-    'The full card of every part: what, when, gain, cost and an example.',
-  ]);
-  assert.equal(k.install_options[0].preview, k.choice_previews['core-recommended']);
-  assert.equal(k.install_options[1].preview, '**Core Recommendations + optionals**\nInstalls the parts listed above, then asks about the optional parts.');
-  assert.equal('core-only' in k.choice_previews, false);
+  assert.match(ok(cli(more, cfgOf(more), ['install', '--choice', 'recommended'])).extras_line, /^3 more parts are not installed\. /);
 });
 
 test('--choice core-only is still accepted and compact-window is part of every install', () => {

@@ -11,11 +11,11 @@
     "gain": "One place to add parts, review updates, go back to an earlier version and remove everything cleanly.",
     "cost": {
       "tokens_always_on": {
-        "value": 129,
+        "value": 151,
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 7510,
+        "value": 11220,
         "how": "estimated chars/2.6"
       },
       "disk": "Not measured",

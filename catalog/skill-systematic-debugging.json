@@ -1,7 +1,7 @@
 {
   "id": "skill-systematic-debugging",
   "title": "Systematic debugging",
-  "question": "coding-skills",
+  "question": "code",
   "parent": null,
   "level": "recommended",
   "default_ticked": false,
@@ -15,7 +15,7 @@
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 3810,
+        "value": 3693,
         "how": "estimated chars/2.6"
       },
       "disk": "About 29 KB",

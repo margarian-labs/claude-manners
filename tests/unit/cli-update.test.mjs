@@ -49,7 +49,7 @@ const setup = () => {
   const dir = path.join(env.root, `cfg-${++n}`);
   fs.mkdirSync(dir, { recursive: true });
   env.cloneAt(c1);
-  ok(cli(dir, ['install', '--choice', 'core-recommended', '--parts', 'orchestration,skill-liteparse']));
+  ok(cli(dir, ['install', '--choice', 'recommended', '--parts', 'orchestration,skill-liteparse']));
   return dir;
 };
 const to = (sha) => env.cloneAt(sha);
@@ -57,7 +57,7 @@ const setupAt = (sha) => {
   const dir = path.join(env.root, `cfg-${++n}`);
   fs.mkdirSync(dir, { recursive: true });
   env.cloneAt(sha);
-  ok(cli(dir, ['install', '--choice', 'core-recommended']));
+  ok(cli(dir, ['install', '--choice', 'recommended']));
   return dir;
 };
 
@@ -472,14 +472,14 @@ test('install_all and ask_separately split the new parts; the lists put recommen
   const dir = setupAt(c5);
   to(c6);
   const plan = ok(cli(dir, ['update', '--plan']));
-  assert.deepEqual(plan.new_parts.map((p) => p.id), ['bypass-mode', 'skill-research', 'tidy', 'skill-ui-craft', 'inbound-sessions']);
+  assert.deepEqual(plan.new_parts.map((p) => p.id), ['tidy', 'bypass-mode', 'skill-research', 'skill-ui-craft', 'inbound-sessions']);
   assert.deepEqual(plan.ask_separately, ['bypass-mode', 'skill-ui-craft', 'inbound-sessions']);
-  assert.deepEqual(plan.install_all, ['skill-research', 'tidy']);
-  assert.deepEqual(plan.new_parts.map((p) => p.ask_separately), [true, false, false, true, true]);
+  assert.deepEqual(plan.install_all, ['tidy', 'skill-research']);
+  assert.deepEqual(plan.new_parts.map((p) => p.ask_separately), [false, true, false, true, true]);
   assert.deepEqual(plan.new_list, [
     '- Part skill-research: Does one small thing for the person. Recommended. About 300 tokens in every session (estimated).',
-    '- Part bypass-mode: Does one small thing for the person. Session cost not measured.',
     '- Part tidy: Does one small thing for the person. Session cost not measured.',
+    '- Part bypass-mode: Does one small thing for the person. Session cost not measured.',
     '- Part skill-ui-craft: Does one small thing for the person. Session cost not measured.',
     '- Part inbound-sessions: Does one small thing for the person. Session cost not measured.',
   ]);
@@ -487,7 +487,7 @@ test('install_all and ask_separately split the new parts; the lists put recommen
   assert.equal(plan.not_added_list.length, 2);
   assert.ok(plan.not_added_list.every((l) => !l.includes('\n')));
   const j = ok(cli(dir, ['update']));
-  assert.deepEqual(j.install_all, ['skill-research', 'tidy']);
+  assert.deepEqual(j.install_all, ['tidy', 'skill-research']);
   assert.deepEqual(j.ask_separately, plan.ask_separately);
 });
 
@@ -496,9 +496,9 @@ test('confirm lists the release changes, the added parts and ends with the nothi
   to(c6);
   assert.deepEqual(ok(cli(dir, ['update', '--plan'])).confirm, ['Nothing is written until you choose Update.']);
   const one = ok(cli(dir, ['update', '--plan', '--parts', 'tidy']));
-  assert.deepEqual(one.confirm, ['Adds 1 part:', '- Part tidy: Does one small thing for the person.', 'Nothing is written until you choose Update.']);
+  assert.deepEqual(one.confirm, ['Adds 1 part:', '- Part tidy: Does one small thing for the person.', 'Cost: Not measured for 1 part.', 'Nothing is written until you choose Update.']);
   const two = ok(cli(dir, ['update', '--plan', '--parts', 'tidy,skill-research']));
-  assert.deepEqual(two.confirm.slice(0, 3), ['Adds 2 parts:', '- Part skill-research: Does one small thing for the person.', '- Part tidy: Does one small thing for the person.']);
+  assert.deepEqual(two.confirm.slice(0, 3), ['Adds 2 parts:', '- Part tidy: Does one small thing for the person.', '- Part skill-research: Does one small thing for the person.']);
   const d2 = setup();
   to(c3);
   const withChanges = ok(cli(d2, ['update', '--plan'])).confirm;

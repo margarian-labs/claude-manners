@@ -23,6 +23,8 @@
   "setting-utf8": "Python on Windows can garble non-English text.",
   "setting-worktree-fresh": "Same as After: Claude Code's default is already fresh.",
   "skill-clarify": "Claude fills open choices with its own guesses.",
+  "skill-code": "Claude picks its own style and may skip the tests.",
+  "skill-code-full": "One pass over the change, and no second look.",
   "skill-design-md": "No ready brand style to start a DESIGN.md from.",
   "skill-liteparse": "Claude reads scans as page images, using many tokens.",
   "skill-overrides": "Every built-in skill can trigger by itself.",

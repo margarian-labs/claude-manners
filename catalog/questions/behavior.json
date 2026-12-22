@@ -1,0 +1,8 @@
+{
+  "id": "behavior",
+  "title": "Behavior",
+  "order": 3,
+  "kind": "multi",
+  "intro": "How Claude answers, works and finishes: short replies, cleanup, work while you are away, writing and research.",
+  "condition": null
+}
