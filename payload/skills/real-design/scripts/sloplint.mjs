@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, realpathSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, extname, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scssToCss, UNKNOWN, OPEN } from './scss.mjs';
 
 const GENRES = ['editorial', 'modern-minimal', 'atmospheric', 'playful'];
 const args = process.argv.slice(2);
@@ -26,7 +27,7 @@ for (let i = 0; i < args.length; i++) {
 function usage() {
   console.error('usage: node sloplint.mjs <file-or-dir ...> [--genre editorial|modern-minimal|atmospheric|playful] [--scope page|component|app] [--stage hero|page] [--json] [--render] [--url http://localhost:3000] [--tier floor] [--before | --kept]');
   console.error('--before records what the target says and does (.real-design/before.json, screenshots in .real-design/before); --kept checks a redesign against that record');
-  console.error('reads .html and .css, plus .jsx .tsx .vue .svelte .astro (Tailwind class strings, cn/clsx/cva calls); skips node_modules, dist, build, coverage and dot folders');
+  console.error('reads .html, .css and .scss (limited: what comes from mixins, other files, maps and functions is skipped), plus .jsx .tsx .vue .svelte .astro (Tailwind class strings, cn/clsx/cva calls); skips node_modules, dist, build, coverage and dot folders');
 }
 if (!opts.paths.length && !opts.urls.length) { usage(); process.exit(2); }
 if (!['hero', 'page'].includes(opts.stage)) { console.error('--stage must be hero or page'); process.exit(2); }
@@ -41,6 +42,7 @@ if (opts.before && opts.kept) { console.error('--before records and --kept compa
 
 const DOC_EXT = new Set(['.html', '.jsx', '.tsx', '.vue', '.svelte', '.astro']);
 const BUILD_DIRS = new Set(['dist', 'build', 'coverage']);
+const isScss = (f) => extname(f).toLowerCase() === '.scss';
 function collectFiles(paths) {
   const files = [];
   const seen = new Set();
@@ -59,7 +61,7 @@ function collectFiles(paths) {
       for (const e of readdirSync(abs)) visit(join(abs, e), false);
     } else {
       const ext = extname(abs).toLowerCase();
-      if (ext === '.css' || DOC_EXT.has(ext)) files.push(abs);
+      if (ext === '.css' || ext === '.scss' || DOC_EXT.has(ext)) files.push(abs);
     }
   };
   for (const p of paths) visit(p, true);
@@ -84,7 +86,7 @@ function stripComments(src) {
   return out;
 }
 
-function parseCss(source, file, lineOffset = 0) {
+function parseCss(source, file, lineOffset = 0, scss = false) {
   const src = stripComments(source);
   const nl = [];
   for (let i = 0; i < src.length; i++) if (src[i] === '\n') nl.push(i);
@@ -112,7 +114,7 @@ function parseCss(source, file, lineOffset = 0) {
   };
   const nestSel = (sel, parent) => {
     const p = parent.includes(',') ? `:is(${parent})` : parent;
-    return sel.split(/,(?![^(]*\))/).map((part) => part.includes('&') ? part.trim().replace(/&/g, p) : `${p} ${part.trim()}`).join(', ');
+    return sel.split(/,(?![^(]*\))/).map((part) => scss && /&[\w-]/.test(part) ? parent.split(/,(?![^(]*\))/).slice(0, 100).map((x) => part.trim().replace(/&/g, () => x.trim())).join(', ') : part.includes('&') ? part.trim().replace(/&/g, p) : `${p} ${part.trim()}`).join(', ');
   };
   const makeRule = (selector, s, e, media, keyframes) => {
     const body = flatBody(s, e);
@@ -917,7 +919,7 @@ function report(gate, grade, file, line, evidence, fix) {
   if (tier === 'finish' && grade !== 'FAIL' && ANSWERED.has(b)) grade = 'ANSWERED';
   if (grade === 'WARN' && (DISMISSED.has(b) || DISMISSED.has(gateNumber(b)))) grade = 'DISMISSED';
   if (grade === 'WARN' && tier === 'reflex' && waived) grade = 'WAIVED';
-  findings.push({ gate: g, grade, tier, file: rel(file), line: line || 1, evidence: trunc(String(evidence), g === 'kept' ? 400 : 120), fix });
+  findings.push({ gate: g, grade, tier, file: rel(file), line: line || 1, evidence: trunc(String(evidence).replaceAll(UNKNOWN, '$...'), g === 'kept' ? 400 : 120), fix });
 }
 
 function applyWaivers(ctx, dir) {
@@ -1033,6 +1035,7 @@ function selectorIsInteractive(sel) {
 const HEADING_SEL = /(^|[\s,>+~(])h[1-6]\b|__title|__display|__headline|hero__(title|display|headline|h\d)|wordmark|masthead|display/i;
 const GENERIC_FAMILIES = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-monospace', 'ui-serif', 'ui-sans-serif', 'ui-rounded', 'math', 'emoji', 'fangsong', 'inherit', 'initial', 'unset']);
 
+const unsure = (r, props) => r.decls.some((d) => d.prop === OPEN || (props.test(d.prop) && d.value.includes(UNKNOWN)));
 function mergedDeclsBySelector(ctx) {
   if (ctx._merged) return ctx._merged;
   const map = new Map();
@@ -1161,7 +1164,7 @@ function gradientTextRules(ctx) {
     if (!clip) continue;
     const grad = r.decls.find((d) => /^background(-image)?$/.test(d.prop) && /gradient\(/i.test(d.value));
     const transparent = r.decls.find((d) => (d.prop === 'color' || d.prop === '-webkit-text-fill-color') && /transparent/i.test(d.value));
-    if (grad || transparent) out.push({ r, clip, grad });
+    if (grad || (transparent && !unsure(r, /^background/))) out.push({ r, clip, grad });
   }
   return out;
 }
@@ -1257,7 +1260,7 @@ function check3Stripe(ctx) {
     for (const d of r.decls) {
       if (!/^border-(left|right|inline-start|inline-end)$/.test(d.prop)) continue;
       const m = /(\d+(?:\.\d+)?)px/.exec(d.value);
-      if (m && parseFloat(m[1]) >= 3 && !/transparent|none/i.test(d.value)) {
+      if (m && parseFloat(m[1]) >= 3 && !/transparent|none/i.test(d.value) && !d.value.includes(UNKNOWN)) {
         report(3, 'WARN', r.file, d.line, `side stripe ${d.prop}: ${trunc(d.value, 32)} on ${r.selector}`, 'Hairline all round, none, or an accent square');
       }
     }
@@ -1785,7 +1788,7 @@ function check34(ctx) {
   const both = clipped.has('html') && clipped.has('body');
   if (!both && hidden) {
     report(34, 'FAIL', hidden.file, hidden.line, `overflow-x: hidden on ${hidden.sel} (breaks sticky)`, 'Use overflow-x: clip on both html and body, never hidden');
-  } else if (!both && file && ctx.docs.length && pageish && !hiddenUtil.length) {
+  } else if (!both && file && ctx.docs.length && pageish && !hiddenUtil.length && !ctx.partial) {
     const where = clipped.size ? `overflow-x: clip on ${[...clipped][0]} only` : 'no overflow-x: clip on html and body';
     report(34, 'FAIL', file, 1, where, 'overflow-x: clip on both html and body');
   }
@@ -1831,7 +1834,7 @@ function check38a(ctx) {
   const normSel = ctx.rules.filter((r) => /(^|[\s,>+~])(em|i)\b/.test(r.selector)
     && r.decls.some((d) => d.prop === 'font-style' && /normal/.test(d.value))).flatMap((r) => r.selector.split(',').map((x) => x.trim()));
   const normalised = (level, classes) => normSel.some((sel) => /^(em|i)$/.test(sel) || new RegExp(`(^|[\\s,>+~])h${level}\\b`).test(sel) || classes.some((c) => sel.includes('.' + c)));
-  for (const doc of ctx.docs) {
+  for (const doc of ctx.partial ? [] : ctx.docs) {
     const re = /<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi;
     let m;
     while ((m = re.exec(doc.src))) {
@@ -1876,7 +1879,7 @@ function check39(ctx) {
     if (/:focus/.test(r.selector)) {
       const setsBorder = r.decls.some((d) => /^border(-color)?$/.test(d.prop));
       const setsOutline = r.decls.some((d) => /^outline/.test(d.prop));
-      if (setsBorder && !setsOutline) {
+      if (setsBorder && !setsOutline && !unsure(r, /^outline/)) {
         report('39a', 'FAIL', r.file, r.line, `focus state via border on ${r.selector}`, 'Focus ring via outline, not border');
       }
     }
@@ -1885,7 +1888,7 @@ function check39(ctx) {
     if (!/:disabled|\[disabled\]/.test(r.selector)) continue;
     const hasOpacity = r.decls.some((d) => d.prop === 'opacity');
     const hasCursor = r.decls.some((d) => d.prop === 'cursor' && /not-allowed/.test(d.value));
-    if (hasOpacity && !hasCursor) {
+    if (hasOpacity && !hasCursor && !unsure(r, /^cursor/)) {
       report('39a', 'FAIL', r.file, r.line, `disabled via opacity alone on ${r.selector}`, 'Three disabled channels: fill, ink and cursor, plus the disabled attribute');
     }
   }
@@ -1898,6 +1901,7 @@ function check40_41(ctx) {
     return parseColor(resolved);
   };
   for (const r of bySel) {
+    if (unsure(r, /^(color|background|font)/)) continue;
     const local = {};
     for (const d of r.decls) if (d.prop.startsWith('--')) local[d.prop] = d.value;
     const colorD = r.decls.find((d) => d.prop === 'color');
@@ -1937,7 +1941,7 @@ function check40_41(ctx) {
       }
     }
   }
-  if (ctx.tokens['--color-accent'] && !ctx.tokens['--color-accent-ink']) {
+  if (!ctx.scss && ctx.tokens['--color-accent'] && !ctx.tokens['--color-accent-ink']) {
     const used = ctx.rules.some((r) => !isTokenRule(r) && r.decls.some((d) =>
       /^background(-color)?$/.test(d.prop) && /var\(\s*--color-accent\s*[),]/.test(d.value)));
     if (used) {
@@ -1954,7 +1958,7 @@ function check40_41(ctx) {
   }
   const sectionish = /section|panel|hero|footer|band|block|col\b|__col|card|cta|dark|invert/i;
   for (const r of bySel) {
-    if (!sectionish.test(r.selector) || /:hover|:focus|:active|::|@font-face/.test(r.selector)) continue;
+    if (!sectionish.test(r.selector) || /:hover|:focus|:active|::|@font-face/.test(r.selector) || unsure(r, /^(color|background)/)) continue;
     const local = {};
     for (const d of r.decls) if (d.prop.startsWith('--')) local[d.prop] = d.value;
     const bgD = r.decls.find((d) => d.prop === 'background-color')
@@ -2811,7 +2815,7 @@ function check67(ctx) {
   const isUpper = (v) => v != null && /uppercase/.test(resolveVars(v, ctx.tokens));
   const seen = new Set();
   for (const r of bySel) {
-    if (isTokenRule(r) || exempt67(r.selector) || /::first-letter\s*(,|$)/.test(r.selector)) continue;
+    if (isTokenRule(r) || exempt67(r.selector) || /::first-letter\s*(,|$)/.test(r.selector) || unsure(r, /^(font|letter-spacing|text-transform)/)) continue;
     const ownTT = r.decls.filter((d) => d.prop === 'text-transform').pop();
     const ownUpper = ownTT ? isUpper(ownTT.value) : null;
     const ownSmallCaps = r.decls.some((d) => isSmallCaps67(d.prop, resolveVars(d.value, ctx.tokens)));
@@ -2841,6 +2845,7 @@ function check67(ctx) {
     if (seen.has(key)) continue;
     const small = px != null && px <= 15;
     if (control && !labelish) {
+      if (ctx.scss) continue;
       if (!upper && !smallCaps) { if (!(tracked && small)) continue; }
       else if (upperDisplay && (em == null || em <= 0.045)) continue;
       seen.add(key);
@@ -3973,12 +3978,18 @@ const CHECKS = [check1, check2, check3, check3Stripe, check4, check6a, check7, c
   check19Tells, check58Static, check68, check69, check70, check42TwoButton, check47Placeholders, check65Tailwind, check29Glow, check11Lift, check15Fade,
   checkF1, checkF2, checkF3, checkF4, checkF5, checkF6, checkF7, checkF7Pills, checkF8, checkF9, checkF15, checkF16, checkF21, checkF22, checkF23, checkF24, check76,
   checkTailwind, checkComponentText];
+// SCSS runs only the checks that judge one rule by itself; the rest need the page or every stylesheet
+const SCSS_CHECKS = new Set([check2, check3Stripe, check10, check10Motion, check11, check11Lift, check12, check15, check22, check24,
+  check29Glow, check34, check38a, check39, check40_41, check67, checkF9]);
+const NEEDS_ALL_CSS = new Set([check26, check27, check49, check50Wrap]);
 
 const files = opts.paths.length ? collectFiles(opts.paths) : [];
-if (!files.length && !opts.urls.length) { console.error('sloplint: no .html, .css, .jsx, .tsx, .vue, .svelte or .astro files found'); process.exit(2); }
+if (!files.length && !opts.urls.length) { console.error('sloplint: no .html, .css, .scss, .jsx, .tsx, .vue, .svelte or .astro files found'); process.exit(2); }
 
+const scssFiles = files.filter(isScss);
 const groups = new Map();
 for (const f of files) {
+  if (isScss(f)) continue;
   const dir = dirname(f);
   if (!groups.has(dir)) groups.set(dir, { css: [], html: [] });
   const g = groups.get(dir);
@@ -4068,6 +4079,12 @@ function buildContext(key, cssList, docList) {
   for (const f of cssList) {
     const raw = readFileSync(f, 'utf8');
     cssFiles.push({ file: f, raw });
+    if (isScss(f)) {
+      const css = scssToCss(raw);
+      if (css === null) console.error(`sloplint: skipped ${rel(f)}, its brackets do not match`);
+      else rules.push(...parseCss(css, f, 0, true));
+      continue;
+    }
     rules.push(...parseCss(raw, f));
     pending.push(...importsOf(raw, dirname(f)));
   }
@@ -4105,7 +4122,7 @@ function buildContext(key, cssList, docList) {
   const allCss = cssFiles.map((c) => c.raw).join('\n') + '\n'
     + docs.map((d) => d.styles.map((st) => st.css).join('\n')).join('\n');
   const tokensOnly = !docs.length && rules.length > 0 && rules.every(isTokenRule);
-  contexts.push([key, { rules, tokens: buildTokens(rules), docs, cssFiles, genre: opts.genre, stampText, allCss, posture, tokensOnly }]);
+  contexts.push([key, { rules, tokens: buildTokens(rules), docs, cssFiles, genre: opts.genre, stampText, allCss, posture, tokensOnly, scss: isScss(key), partial: scssFiles.length > 0 && !isScss(key) && !docList.some((d) => linksOf(d, dirname(d.file)).some((p) => existsSync(p))) }]);
   return reached;
 }
 for (const [dir, g] of groups) {
@@ -4132,10 +4149,12 @@ for (const [dir, g] of groups) {
   if (rest.length || parts.length) buildContext(dir, rest, parts);
 }
 shareProjects(contexts);
+for (const f of scssFiles) buildContext(f, [f], []);
 for (const [key, ctx] of contexts) {
   applyWaivers(ctx, key);
   waiversByKey.set(key, { WAIVED, ANSWERED, DISMISSED, VERBATIM, APPSCREEN, LAYOUT_KEPT });
   for (const check of CHECKS) {
+    if (ctx.scss ? !SCSS_CHECKS.has(check) : ctx.partial && NEEDS_ALL_CSS.has(check)) continue;
     try { check(ctx); } catch (e) {
       console.error(`sloplint: internal error in ${check.name} for ${rel(key)}: ${e.message}`);
     }
@@ -4384,10 +4403,11 @@ if (opts.kept && opts.render && !renderNotRun) {
   } catch {}
 }
 const scopeNote = `${files.length} file(s)${opts.urls.length ? ` and ${opts.urls.length} URL(s)` : ''}${opts.stage === 'hero' ? ' (hero stage)' : ''}`;
+const scssNote = scssFiles.length ? `${scssFiles.length} .scss file(s) read in a limited way: values from mixins, other files, maps and functions are skipped, and so are the checks that need every style: the focus ring (26), reduced motion (27) and wrapping (49, 50)` : null;
 const renderNote = opts.render ? (renderNotRun ? `render tier not run: ${renderNotRun}` : null) : null;
 if (opts.json) {
   console.log(JSON.stringify({
-    summary: { fails, reflex, warns, waived, rejected, answered, dismissed, notes, files: files.length, render: opts.render ? (renderNotRun ? `not run: ${renderNotRun}` : 'ran') : 'off', ...(keptNote ? { kept: keptNote } : {}), ...(beforeLine ? { before: beforeLine } : {}) },
+    summary: { fails, reflex, warns, waived, rejected, answered, dismissed, notes, files: files.length, render: opts.render ? (renderNotRun ? `not run: ${renderNotRun}` : 'ran') : 'off', ...(scssNote ? { scss: scssNote } : {}), ...(keptNote ? { kept: keptNote } : {}), ...(beforeLine ? { before: beforeLine } : {}) },
     findings: unique,
   }, null, 2));
 } else {
@@ -4417,6 +4437,7 @@ if (opts.json) {
     }
     console.log(`sloplint: ${tally.join(', ')} across ${scopeNote}.`);
   }
+  if (scssNote) console.log(scssNote);
   if (renderNote) console.log(renderNote);
   if (keptNote) console.log(keptNote);
   if (compareNote) console.log(compareNote);
