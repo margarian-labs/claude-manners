@@ -86,26 +86,12 @@ You MUST complete each phase before proceeding to the next.
    THEN investigate that specific component
    ```
 
-   **Example (multi-layer system):**
-   ```bash
-   # Layer 1: Workflow
-   echo "=== Secrets available in workflow: ==="
-   echo "IDENTITY: $([ -n "${IDENTITY:-}" ] && echo SET || echo UNSET)"
+   **Example (settings pass through four layers: pipeline, build script, sign step, tool):**
+   - At each layer print whether the setting is there: "set" or "not set", never its value
+   - Run once and compare the layers
+   - The first layer that says "not set" is where to look
 
-   # Layer 2: Build script
-   echo "=== Env vars in build script: ==="
-   printenv IDENTITY >/dev/null 2>&1 && echo "IDENTITY in environment" || echo "IDENTITY not in environment"
-
-   # Layer 3: Signing script
-   echo "=== Keychain state: ==="
-   security list-keychains
-   security find-identity -v
-
-   # Layer 4: Actual signing
-   codesign --sign "$IDENTITY" --verbose=4 "$APP"
-   ```
-
-   **This reveals:** Which layer fails (secrets → workflow ✓, workflow → build ✗)
+   **This reveals:** which layer loses it
 
 5. **Trace Data Flow**
 
@@ -188,7 +174,7 @@ You MUST complete each phase before proceeding to the next.
 
 3. **Verify Fix**
    - Test passes now?
-   - No other tests broken?
+   - Tests of the changed code and its callers still pass?
    - Issue actually resolved?
    - Use the `verification-before-completion` skill (if installed) before claiming success
 

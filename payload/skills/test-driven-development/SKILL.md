@@ -67,34 +67,28 @@ digraph tdd_cycle {
 Write one minimal test showing what should happen.
 
 <Good>
-```typescript
-test('retries failed operations 3 times', async () => {
-  let attempts = 0;
-  const operation = () => {
-    attempts++;
-    if (attempts < 3) throw new Error('fail');
-    return 'success';
-  };
+```
+test "retries a failed operation 3 times"
+  attempts = 0
+  operation = function
+    attempts = attempts + 1
+    if attempts < 3: fail with "temporary"
+    return "success"
 
-  const result = await retryOperation(operation);
+  result = retry_operation(operation)
 
-  expect(result).toBe('success');
-  expect(attempts).toBe(3);
-});
+  expect result to be "success"
+  expect attempts to be 3
 ```
 Clear name, tests real behavior, one thing
 </Good>
 
 <Bad>
-```typescript
-test('retry works', async () => {
-  const mock = jest.fn()
-    .mockRejectedValueOnce(new Error())
-    .mockRejectedValueOnce(new Error())
-    .mockResolvedValueOnce('success');
-  await retryOperation(mock);
-  expect(mock).toHaveBeenCalledTimes(3);
-});
+```
+test "retry works"
+  fake = fake function: fails, fails, then returns "success"
+  retry_operation(fake)
+  expect fake to have been called 3 times
 ```
 Vague name, tests mock not code
 </Bad>
@@ -108,8 +102,8 @@ Vague name, tests mock not code
 
 **MANDATORY. Never skip.**
 
-```bash
-npm test path/to/test.test.ts
+```
+<the project's test command> <this one test>
 ```
 
 Confirm:
@@ -126,33 +120,19 @@ Confirm:
 Write simplest code to pass the test.
 
 <Good>
-```typescript
-async function retryOperation<T>(fn: () => Promise<T>): Promise<T> {
-  for (let i = 0; i < 3; i++) {
-    try {
-      return await fn();
-    } catch (e) {
-      if (i === 2) throw e;
-    }
-  }
-  throw new Error('unreachable');
-}
+```
+function retry_operation(operation)
+  for attempt from 1 to 3
+    try: return operation()
+    on error: if attempt is 3, pass the error on
 ```
 Just enough to pass
 </Good>
 
 <Bad>
-```typescript
-async function retryOperation<T>(
-  fn: () => Promise<T>,
-  options?: {
-    maxRetries?: number;
-    backoff?: 'linear' | 'exponential';
-    onRetry?: (attempt: number) => void;
-  }
-): Promise<T> {
-  // YAGNI
-}
+```
+function retry_operation(operation, max_retries, backoff, on_retry)
+  options nobody asked for
 ```
 Over-engineered
 </Bad>
@@ -163,28 +143,20 @@ Don't add features, refactor other code, or "improve" beyond the test.
 
 **MANDATORY.**
 
-```bash
-npm test path/to/test.test.ts
+```
+<the project's test command> <this one test>
 ```
 
 Confirm:
 - Test passes
-- Other tests still pass
+- Tests of the callers still pass
 - Output pristine (no errors, warnings)
 
 **Test fails?** Fix code, not test.
 
-**Other tests fail?** Fix now.
+**Other tests fail?** Fix what you caused. Report the rest by name.
 
-**"Other tests" means the project's suite, not just your file.** A
-green run of the test you wrote is not a green suite. Before you call
-the change done, run the project's test command (bare `pytest`,
-`npm test`, `cargo test` - whatever the repo uses) even when your task
-named only one test file. A scope statement in your task bounds the
-deliverable, not your verification. Any failure that run shows -
-including one you didn't cause - goes in your report by name; a red
-test you watched scroll past and didn't mention is a report falsified
-by omission.
+**"Other tests" means the tests of the changed code and of everything that calls it, not just your file.** Run the whole suite only when the user or the project asks for it, and say when it did not run. Any failure you see goes in your report by name, also one you did not cause.
 
 ### REFACTOR - Clean Up
 
@@ -203,8 +175,8 @@ Next failing test for next feature.
 
 | Quality | Good | Bad |
 |---------|------|-----|
-| **Minimal** | One thing. "and" in name? Split it. | `test('validates email and domain and whitespace')` |
-| **Clear** | Name describes behavior | `test('test1')` |
+| **Minimal** | One thing. "and" in name? Split it. | `"validates email and domain and whitespace"` |
+| **Clear** | Name describes behavior | `"test1"` |
 | **Shows intent** | Demonstrates desired API | Obscures what code should do |
 
 When writing or changing any test, read ~/.claude/claude-manners/scripts/writing-good-tests.md for the rules that keep tests honest:
@@ -252,32 +224,29 @@ When writing or changing any test, read ~/.claude/claude-manners/scripts/writing
 **Bug:** Empty email accepted
 
 **RED**
-```typescript
-test('rejects empty email', async () => {
-  const result = await submitForm({ email: '' });
-  expect(result.error).toBe('Email required');
-});
+```
+test "rejects an empty email"
+  result = submit_form(email: "")
+  expect result.error to be "Email required"
 ```
 
 **Verify RED**
-```bash
-$ npm test
-FAIL: expected 'Email required', got undefined
+```
+<the project's test command>
+FAIL: expected "Email required", got nothing
 ```
 
 **GREEN**
-```typescript
-function submitForm(data: FormData) {
-  if (!data.email?.trim()) {
-    return { error: 'Email required' };
-  }
-  // ...
-}
+```
+function submit_form(data)
+  if data.email is missing or blank
+    return error "Email required"
+  continue as before
 ```
 
 **Verify GREEN**
-```bash
-$ npm test
+```
+<the project's test command>
 PASS
 ```
 
@@ -292,7 +261,7 @@ Before marking work complete:
 - [ ] Watched each test fail before implementing
 - [ ] Each test failed for expected reason (feature missing, not typo)
 - [ ] Wrote minimal code to pass each test
-- [ ] All tests pass
+- [ ] All affected tests pass
 - [ ] Output pristine (no errors, warnings)
 - [ ] Tests use real code (mocks only if unavoidable)
 - [ ] Edge cases and errors covered

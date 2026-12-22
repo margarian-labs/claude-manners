@@ -29,19 +29,19 @@ fixtures; table-driven tests with literal `want` values are the preferred
 shape. An expectation computed by the code under test - or its helpers -
 passes no matter what that code does:
 
-```typescript
+```
 // ❌ Mirror assertion: the same builder computes both sides - always true
-const expected = buildSearchQuery({ tag: 'urgent' });
-expect(buildSearchQuery({ tag: 'urgent' })).toBe(expected);
+expected = build_query(tag: "urgent")
+expect build_query(tag: "urgent") to be expected
 
 // ✅ Hand-derived literal
-expect(buildSearchQuery({ tag: 'urgent' })).toBe('tag:"urgent"');
+expect build_query(tag: "urgent") to be 'tag:"urgent"'
 ```
 
 **No change detectors.** If only intentional decisions can fail a test -
 a constant's value, exact message wording, private structure - it fires
 on redesign and sleeps through bugs. Test the behavior that depends on
-the decision: not `expect(MAX_RETRIES).toBe(5)` but "a failing call is
+the decision: not "MAX_RETRIES is 5" but "a failing call is
 retried 5 times and the 6th attempt never happens."
 
 **Behavior, not text.** Asserting that a script, skill, or config
@@ -85,12 +85,12 @@ is present and fails when it is absent - it says nothing about the
 component. Assert the real component's behavior; if the mock is what you
 are checking, unmock it or delete the assertion.
 
-```typescript
+```
 // ✅ Real behavior
-expect(screen.getByRole('navigation')).toBeInTheDocument();
+expect the page to show its navigation
 
 // ❌ Mock existence
-expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();
+expect the fake sidebar to be there
 ```
 
 **The user's correction:** "Are we testing the behavior of a
@@ -101,14 +101,12 @@ before replacing it; mock the slow or external operation and keep what
 the test depends on real. When unsure, run the test against the real
 implementation first and observe what actually needs to happen.
 
-```typescript
+```
 // ❌ The mock swallows the config write that duplicate detection reads
-vi.mock('ToolCatalog', () => ({
-  discoverAndCacheTools: vi.fn().mockResolvedValue(undefined)
-}));
+replace the whole tool catalog with a fake
 
-// ✅ Mock only the slow server startup; the config write stays real
-vi.mock('MCPServerManager');
+// ✅ The config write stays real
+replace only the slow server start
 ```
 
 **Make doubles specific.** When arguments, call counts, or ordering are

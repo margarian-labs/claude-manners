@@ -33,60 +33,49 @@ digraph when_to_use {
 
 ### 1. Observe the Symptom
 ```
-Error: git init failed in ~/project/packages/core
+Error: repository created in the source folder
 ```
 
 ### 2. Find Immediate Cause
 **What code directly causes this?**
-```typescript
-await execFileAsync('git', ['init'], { cwd: projectDir });
+```
+run "git init" in project_folder
 ```
 
 ### 3. Ask: What Called This?
-```typescript
-WorktreeManager.createSessionWorktree(projectDir, sessionId)
-  → called by Session.initializeWorkspace()
-  → called by Session.create()
-  → called by test at Project.create()
+```
+create_worktree(project_folder)
+  → called by start_workspace()
+  → called by create_session()
+  → called by the test of create_project()
 ```
 
 ### 4. Keep Tracing Up
 **What value was passed?**
-- `projectDir = ''` (empty string!)
-- Empty string as `cwd` resolves to `process.cwd()`
-- That's the source code directory!
+- `project_folder` is empty; an empty folder means the current folder; that is the source code
 
 ### 5. Find Original Trigger
 **Where did empty string come from?**
-```typescript
-const context = setupCoreTest(); // Returns { tempDir: '' }
-Project.create('name', context.tempDir); // Accessed before beforeEach!
+```
+context = test_setup()   gives temp_folder = ""
+create_project("name", context.temp_folder)   read before setup ran
 ```
 
 ## Adding Stack Traces
 
 When you can't trace manually, add instrumentation:
 
-```typescript
-// Before the problematic operation
-async function gitInit(directory: string) {
-  const stack = new Error().stack;
-  console.error('DEBUG git init:', {
-    directory,
-    cwd: process.cwd(),
-    nodeEnv: process.env.NODE_ENV,
-    stack,
-  });
-
-  await execFileAsync('git', ['init'], { cwd: directory });
-}
+```
+function git_init(folder)
+  write to the error stream: "DEBUG git init", folder, current folder, call stack
+  run "git init" in folder
 ```
 
-**Critical:** Use `console.error()` in tests (not logger - may not show)
+**Critical:** write to the error stream in tests. A logger may be silent there.
 
 **Run and capture:**
-```bash
-npm test 2>&1 | grep 'DEBUG git init'
+```
+<the project's test command>, then search its output for "DEBUG git init"
 ```
 
 **Analyze stack traces:**
@@ -100,31 +89,31 @@ If something appears during tests but you don't know which test:
 
 Use the bisection script `find-polluter.sh` in this directory:
 
-```bash
-bash ./find-polluter.sh '.git' 'src/**/*.test.ts'
+```
+bash ./find-polluter.sh '<unwanted file>' '<test file pattern>' '<command that runs one test file>'
 ```
 
 Runs tests one-by-one, stops at first polluter. See script for usage.
 
-## Real Example: Empty projectDir
+## Real Example: Empty project_folder
 
-**Symptom:** `.git` created in `packages/core/` (source code)
+**Symptom:** `.git` created in `project_folder` (source code)
 
 **Trace chain:**
-1. `git init` runs in `process.cwd()` ← empty cwd parameter
-2. WorktreeManager called with empty projectDir
-3. Session.create() passed empty string
-4. Test accessed `context.tempDir` before beforeEach
-5. setupCoreTest() returns `{ tempDir: '' }` initially
+1. `git init` runs in the current folder ← empty folder parameter
+2. create_worktree called with empty project_folder
+3. create_session() passed empty string
+4. Test accessed `context.temp_folder` before setup ran
+5. test_setup() returns `{ temp_folder: '' }` initially
 
 **Root cause:** Top-level variable initialization accessing empty value
 
-**Fix:** Made tempDir a getter that throws if accessed before beforeEach
+**Fix:** reading the folder before setup now fails with a clear error
 
 **Also added defense-in-depth:**
-- Layer 1: Project.create() validates directory
-- Layer 2: WorkspaceManager validates not empty
-- Layer 3: NODE_ENV guard refuses git init outside tmpdir
+- Layer 1: create_project() validates directory
+- Layer 2: start_workspace() validates not empty
+- Layer 3: in tests, refuse git init outside the temp folder
 - Layer 4: Stack trace logging before git init
 
 ## Key Principle
@@ -155,10 +144,10 @@ digraph principle {
 
 ## Stack Trace Tips
 
-**In tests:** Use `console.error()` not logger - logger may be suppressed
+**In tests:** write to the error stream, a logger may be off
 **Before operation:** Log before the dangerous operation, not after it fails
-**Include context:** Directory, cwd, environment variables, timestamps
-**Capture stack:** `new Error().stack` shows complete call chain
+**Include context:** Directory, current folder, environment variables, timestamps
+**Capture stack:** use the language's own way to print the current call stack
 
 ## Real-World Impact
 
