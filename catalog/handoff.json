@@ -11,7 +11,7 @@
     "gain": "A fresh session continues without asking again. Sending to another session needs Notify sessions; without it you paste the start line.",
     "cost": {
       "tokens_always_on": { "value": 243, "how": "estimated chars/2.6" },
-      "tokens_on_use": { "value": 4399, "how": "estimated chars/2.6" },
+      "tokens_on_use": { "value": 4737, "how": "estimated chars/2.6" },
       "disk": "About 12 KB",
       "installs": [],
       "network": "None",

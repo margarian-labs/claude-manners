@@ -1,4 +1,23 @@
 {
+  "v2026.12.22.4": {
+    "sync-engine": {
+      "before": "Setup asked about UI/UX and security, one after the other.",
+      "after": "One screen for four packs: Behavior, Code, UI/UX, Security."
+    },
+    "orchestration": {
+      "before": "About 1,180 tokens in every session.",
+      "after": "About 850 tokens, with the same rules."
+    },
+    "skill-systematic-debugging": {
+      "before": "Examples used TypeScript and npm.",
+      "after": "Examples fit any language."
+    },
+    "skill-test-driven-development": {
+      "before": "Examples used TypeScript and npm.",
+      "after": "Examples fit any language."
+    },
+    "core": "no visible change"
+  },
   "v2026.12.22.3": {
     "sync-engine": {
       "before": "Removing a part named only the first part that needs it.",

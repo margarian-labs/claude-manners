@@ -51,7 +51,9 @@ const LEVEL_NAMES = { none: 'single parts', minimum: 'Minimum', full: 'Full' };
 function costLine(cat, ids, lead = 'Cost: about') {
   const plugins = ids.filter((id) => cat.get(id).plugins.length && tokensOf(cat, [id]));
   const sum = tokensOf(cat, ids.filter((id) => !plugins.includes(id)));
-  return `${lead} ${num(sum)} tokens in every session (estimated).${plugins.map((id) => ` Plus about ${num(tokensOf(cat, [id]))} if you say yes to ${cat.get(id).title}.`).join('')}`;
+  const open = ids.filter((id) => cat.get(id).card.cost.tokens_always_on?.value == null).length;
+  const known = sum ? `${lead} ${num(sum)} tokens in every session (estimated).` : open < ids.length ? 'Cost: nothing in every session.' : 'Cost:';
+  return `${known}${open ? ` Not measured for ${plural(open, 'part')}.` : ''}${plugins.map((id) => ` Plus about ${num(tokensOf(cat, [id]))} if you say yes to ${cat.get(id).title}.`).join('')}`;
 }
 function extrasLine(b, cat, unmet) {
   const packed = inLivePack(cat);

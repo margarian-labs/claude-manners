@@ -497,10 +497,15 @@ html:not(.js) .card__chev { display: none; }
 .packs__list li { padding: var(--space-xs) 0; border-top: 1px solid var(--color-wash); }
 .packs__list a { font-weight: 700; }
 .packs__list span { display: block; }
+.packs__base { margin-top: var(--space-lg); }
+.packs__extras { max-width: var(--measure); margin-top: var(--space-lg); }
 .packs__cost, .pb__level { color: var(--color-muted); font-size: var(--text-sm); }
 .packs__lead { max-width: var(--measure); margin-top: var(--space-xs); color: var(--color-muted); }
 .packs__more { margin-top: var(--space-md); }
-@media (min-width: 60rem) { .packs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); } }
+@media (min-width: 60rem) {
+  .packs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
+  .packs__list--cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+}
 </style>
 </head>
 <body>
@@ -535,8 +540,8 @@ html:not(.js) .card__chev { display: none; }
 <section class="band" id="pack">
   <div class="container">
     <div class="pack" aria-labelledby="pack-h">
-<h2 id="pack-h">What Core Recommendations installs</h2>
-<p class="pack__lead">Pick &ldquo;Core Recommendations&rdquo; and you get these 17 parts (18 on Windows). Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>
+<h2 id="pack-h">What Recommended installs</h2>
+<p class="pack__lead">Pick &ldquo;Recommended&rdquo; and you get these 20 parts (21 on Windows). Each line says what it does, what it adds to your Claude Code folder, and its estimated cost in every session.</p>
 <h3 class="pack__group">Always installed</h3>
 <ul class="pack__list">
 <li class="pack__item">
@@ -549,14 +554,18 @@ html:not(.js) .card__chev { display: none; }
 </li>
 <li class="pack__item">
 <div class="pack__main"><span class="pack__name">Sync engine</span><span class="pack__pitch">Install, update, roll back or remove it all by asking.</span></div>
-<div class="pack__meta"><span>Adds: skill claude-manners-sync, 24 files</span><span>~129 tokens per session (estimated)</span></div>
+<div class="pack__meta"><span>Adds: skill claude-manners-sync, 25 files</span><span>~151 tokens per session (estimated)</span></div>
 </li>
 </ul>
-<h3 class="pack__group">Recommended</h3>
+<h3 class="pack__group">Base</h3>
 <ul class="pack__list">
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-skill-clarify">Clarify</a><span class="pack__pitch">Every open choice settled before work starts.</span></div>
 <div class="pack__meta"><span>Adds: skill clarify</span><span>~158 tokens per session (estimated)</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-habit-plan-mode">Planner for big tasks</a><span class="pack__pitch">Big tasks get a plan first. Nothing to type, nothing to approve.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, 3 hooks, 2 files</span><span>~458 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-orchestration">Orchestration</a><span class="pack__pitch">Big tasks cut into briefed parts, each on the right model, checked.</span></div>
@@ -575,24 +584,8 @@ html:not(.js) .card__chev { display: none; }
 <div class="pack__meta"><span>Adds: skill handoff</span><span>~243 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
-<div class="pack__main"><a class="pack__name" href="#part-away-mode">Away mode</a><span class="pack__pitch">Add <code>-away</code>, leave, and come back to finished work.</span></div>
-<div class="pack__meta"><span>Adds: skill away-mode, 3 hooks, 1 setting, 8 files</span><span>~71 tokens per session (estimated)</span></div>
-</li>
-<li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-skill-systematic-debugging">Systematic debugging</a><span class="pack__pitch">Finds a bug’s cause before trying any fix.</span></div>
 <div class="pack__meta"><span>Adds: skill systematic-debugging</span><span>~45 tokens per session (estimated)</span></div>
-</li>
-<li class="pack__item">
-<div class="pack__main"><a class="pack__name" href="#part-tidy">Tidy</a><span class="pack__pitch">No stray files, worktrees or containers left behind.</span></div>
-<div class="pack__meta"><span>Adds: text in your rule file, skill tidy, 1 file</span><span>~156 tokens per session (estimated)</span></div>
-</li>
-<li class="pack__item">
-<div class="pack__main"><a class="pack__name" href="#part-habit-plan-mode">Planner for big tasks</a><span class="pack__pitch">Big tasks get a plan first. Nothing to type, nothing to approve.</span></div>
-<div class="pack__meta"><span>Adds: text in your rule file, 3 hooks, 2 files</span><span>~458 tokens per session (estimated)</span></div>
-</li>
-<li class="pack__item">
-<div class="pack__main"><a class="pack__name" href="#part-style-short">Short and direct answers</a><span class="pack__pitch">Short answers, the answer first.</span></div>
-<div class="pack__meta"><span>Adds: text in your rule file</span><span>~246 tokens per session (estimated)</span></div>
 </li>
 <li class="pack__item">
 <div class="pack__main"><a class="pack__name" href="#part-status-line">Status line</a><span class="pack__pitch">Context size and usage limits under every prompt.</span></div>
@@ -607,6 +600,42 @@ html:not(.js) .card__chev { display: none; }
 <div class="pack__meta"><span>Adds: text in your rule file, 1 setting</span><span>~53 tokens per session (estimated)</span></div>
 </li>
 </ul>
+<h3 class="pack__group">Behavior: Minimum</h3>
+<ul class="pack__list">
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-style-short">Short and direct answers</a><span class="pack__pitch">Short answers, the answer first.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file</span><span>~246 tokens per session (estimated)</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-tidy">Tidy</a><span class="pack__pitch">No stray files, worktrees or containers left behind.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, skill tidy, 1 file</span><span>~156 tokens per session (estimated)</span></div>
+</li>
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-away-mode">Away mode</a><span class="pack__pitch">Add <code>-away</code>, leave, and come back to finished work.</span></div>
+<div class="pack__meta"><span>Adds: skill away-mode, 3 hooks, 1 setting, 8 files</span><span>~71 tokens per session (estimated)</span></div>
+</li>
+</ul>
+<h3 class="pack__group">Code: Minimum</h3>
+<ul class="pack__list">
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-skill-code">Code craft</a><span class="pack__pitch">Code that fits your project, tested and checked before done.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, skill code-craft</span><span>~165 tokens per session (estimated)</span></div>
+</li>
+</ul>
+<h3 class="pack__group">UI/UX: Minimum</h3>
+<ul class="pack__list">
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-skill-ui-craft">UI craft</a><span class="pack__pitch">Screens that don’t look AI-generated.</span></div>
+<div class="pack__meta"><span>Adds: skill ui-craft</span><span>~192 tokens per session (estimated)</span></div>
+</li>
+</ul>
+<h3 class="pack__group">Security: Minimum</h3>
+<ul class="pack__list">
+<li class="pack__item">
+<div class="pack__main"><a class="pack__name" href="#part-skill-security">App security</a><span class="pack__pitch">13 checks that find the worst holes before you launch.</span></div>
+<div class="pack__meta"><span>Adds: text in your rule file, skill app-security</span><span>~258 tokens per session (estimated)</span></div>
+</li>
+</ul>
 <h3 class="pack__group">On by default</h3>
 <ul class="pack__list">
 <li class="pack__item">
@@ -618,8 +647,8 @@ html:not(.js) .card__chev { display: none; }
 <div class="pack__meta"><span>Adds: 1 hook, 2 files</span><span>nothing in every session</span></div>
 </li>
 </ul>
-<p class="pack__total">Together: about 4,108 tokens in every session (estimated).</p>
-<p class="pack__more">Everything else is optional: see the <a href="#choices">14 choices</a> below.</p>
+<p class="pack__total">Together: about 4,745 tokens in every session (estimated).</p>
+<p class="pack__more">Everything else is optional: see the <a href="#choices">11 choices</a> below.</p>
 </div>
   </div>
 </section>
@@ -631,7 +660,7 @@ html:not(.js) .card__chev { display: none; }
       <ul role="list">
         <li><a href="#install">Install</a></li>
         <li><a href="#always-on">Always on</a></li>
-        <li><a href="#choices">The 14 choices</a></li>
+        <li><a href="#choices">The 11 choices</a></li>
         <li><a href="#guest">It stays a guest</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
@@ -642,7 +671,7 @@ html:not(.js) .card__chev { display: none; }
         <ul role="list">
           <li><a href="#install">Install</a></li>
           <li><a href="#always-on">Always on</a></li>
-          <li><a href="#choices">The 14 choices</a></li>
+          <li><a href="#choices">The 11 choices</a></li>
           <li><a href="#guest">It stays a guest</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ul>
@@ -704,7 +733,13 @@ html:not(.js) .card__chev { display: none; }
               <p>Then say:</p>
               <div class="copy"><pre class="code"><code>Follow START.md</code></pre><button class="copy__btn" type="button" data-copy hidden aria-label="Copy the prompt">Copy</button></div>
             </li>
-            <li>Pick &ldquo;Core Recommendations&rdquo;, &ldquo;Core Recommendations + optionals&rdquo; or &ldquo;Let me pick everything&rdquo;. Before anything is written, the question lists every part it will add, one line each, and you say Install once.</li>
+            <li>Answer at most three short screens:
+              <ol class="list-num">
+                <li>How to set up: &ldquo;Recommended&rdquo;, &ldquo;Choose my packs&rdquo; or &ldquo;Pick every part&rdquo;.</li>
+                <li>Only for &ldquo;Choose my packs&rdquo;: None, Minimum or Full for each of the four packs, on one screen.</li>
+                <li>The list of every part it will add, with the token cost. Nothing is written until you choose Install.</li>
+              </ol>
+            </li>
           </ol>
           <p>First it asks one small yes to add its sync tool.</p>
         </section>
@@ -739,14 +774,14 @@ html:not(.js) .card__chev { display: none; }
         </section>
 
         <section class="sec" id="choices" aria-labelledby="choices-h">
-          <h2 id="choices-h">The 14 choices</h2>
-          <p>UI/UX and Security come as packs: <a href="index.html#packs">see Minimum and Full</a>. Recommended parts are marked; everything else is optional. Add any of them now or later. Token costs are estimates (characters divided by 2.6), not exact counts.</p>
+          <h2 id="choices-h">The 11 choices</h2>
+          <p>Behavior, Code, UI/UX and Security come as packs: <a href="index.html#packs">see Minimum and Full</a>. Recommended parts are marked; everything else is optional. Add any of them now or later. Token costs are estimates (characters divided by 2.6), not exact counts.</p>
           <div class="choices__bar"><button class="btn btn--secondary btn--sm" type="button" data-toggle-all hidden>Open all</button></div>
           <div class="cards">
 <article class="card" id="card-planning" data-card>
 <div class="card__head">
 <div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-planning"><span class="card__title">Planning</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">Tools for big tasks. Clarify finds the questions you did not know were open. Orchestration splits a large task into parts that helpers work on.</p>
+<p class="card__intro">Tools for big tasks: open questions settled first, a plan before work starts, and large tasks split into parts that helpers work on.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
 <div class="card__panel" id="panel-planning">
@@ -759,6 +794,16 @@ html:not(.js) .card__chev { display: none; }
 <div><dt>What you gain</dt><dd>The open choices, even ones you never knew were open, are settled before any work is done.</dd></div>
 <div><dt>Example</dt><dd>You say: build a login page. Claude asks what you had not thought of: what happens after five wrong passwords, whether people can reset by email, and who may open the admin screen.</dd></div>
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 69 KB. Installs: Node.js, only for the optional browser mockups. Writes to projects: <code>docs/specs/&lt;date&gt;-&lt;topic&gt;-design.md</code>, only if you ask for a written design.</dd></div>
+</dl>
+</section>
+<section class="pb" id="part-habit-plan-mode" aria-labelledby="pt-habit-plan-mode">
+<div class="pb__head"><h4 class="pb__t" id="pt-habit-plan-mode">Planner for big tasks</h4><span class="rec">Recommended</span></div>
+<p class="pb__pitch">Big tasks get a plan first. Nothing to type, nothing to approve.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>A rule and a hook: Claude decides itself when to plan. Big, unclear or risky tasks run a planner agent first; small ones start right away.</dd></div>
+<div><dt>When you need it</dt><dd>Every session. The planner runs when a task touches 3 or more files, or is unclear or risky. Plan mode opens only with <code>-p</code>, Shift+Tab or <code>/plan</code>.</dd></div>
+<div><dt>What you gain</dt><dd>Big changes are planned before any file is edited. You see the plan in short and the work goes on; there is nothing to approve.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 8 KB. Installs: Node.js.</dd></div>
 </dl>
 </section>
 <section class="pb" id="part-orchestration" aria-labelledby="pt-orchestration">
@@ -813,15 +858,35 @@ html:not(.js) .card__chev { display: none; }
 </section>
 </div>
 </article>
-<article class="card" id="card-away-mode" data-card>
+<article class="card" id="card-behavior" data-card>
 <div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-away-mode"><span class="card__title">Away mode</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">Say <code>-away</code> and leave. Claude asks everything first, then finishes the task without you.</p>
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-behavior"><span class="card__title">Behavior</span></button></h3><span class="rec">Recommended</span></div>
+<p class="card__intro">How Claude answers, works and finishes: short replies, cleanup, work while you are away, writing and research.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
-<div class="card__panel" id="panel-away-mode">
+<div class="card__panel" id="panel-behavior">
+<section class="pb" id="part-style-short" aria-labelledby="pt-style-short">
+<div class="pb__head"><h4 class="pb__t" id="pt-style-short">Short and direct answers</h4><span class="rec">Recommended</span><span class="pb__level">Minimum</span></div>
+<p class="pb__pitch">Short answers, the answer first.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>One short rule in the always-on file: Claude answers in as few words as possible, answer first, with no preamble, summary or padding.</dd></div>
+<div><dt>When you need it</dt><dd>Every reply. Depth is added only when you ask or the task needs it.</dd></div>
+<div><dt>What you gain</dt><dd>Short plain answers you can read fast. Numbers, paths, code and error text stay exact, and warnings get full sentences.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
+</dl>
+</section>
+<section class="pb" id="part-tidy" aria-labelledby="pt-tidy">
+<div class="pb__head"><h4 class="pb__t" id="pt-tidy">Tidy</h4><span class="rec">Recommended</span><span class="pb__level">Minimum</span></div>
+<p class="pb__pitch">No stray files, worktrees or containers left behind.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>After a task Claude lists what the session left behind and removes only its own throwaway files, worktrees and containers.</dd></div>
+<div><dt>When you need it</dt><dd>After any task that created files, worktrees or containers, or when you say tidy, clean up or leftovers.</dd></div>
+<div><dt>What you gain</dt><dd>Tasks leave no stray helper files, worktrees or containers. The final reply says what was removed and what was kept.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 14 KB.</dd></div>
+</dl>
+</section>
 <section class="pb" id="part-away-mode" aria-labelledby="pt-away-mode">
-<div class="pb__head"><h4 class="pb__t" id="pt-away-mode">Away mode</h4><span class="rec">Recommended</span></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-away-mode">Away mode</h4><span class="rec">Recommended</span><span class="pb__level">Minimum</span></div>
 <p class="pb__pitch">Add <code>-away</code>, leave, and come back to finished work.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>Add <code>-away</code> to a message: Claude asks its questions once, then finishes the task alone. <code>-back</code> ends it. Optional links: Status line, Tidy.</dd></div>
@@ -841,15 +906,76 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 </section>
+<section class="pb" id="part-skill-plain-writing" aria-labelledby="pt-skill-plain-writing">
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-plain-writing">Plain writing</h4><span class="pb__level">Full</span></div>
+<p class="pb__pitch">Text that reads like a careful person wrote it.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>A skill that rewrites prose other people will read: it removes AI writing tells and checks that no fact, number or link was lost.</dd></div>
+<div><dt>When you need it</dt><dd>You write or edit docs, READMEs, reports, PR descriptions, posts, emails, website copy or code review comments.</dd></div>
+<div><dt>What you gain</dt><dd>Text reads like a careful person wrote it, with every fact kept.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 5 KB.</dd></div>
+</dl>
+</section>
+<section class="pb" id="part-style-no-dashes" aria-labelledby="pt-style-no-dashes">
+<div class="pb__head"><h4 class="pb__t" id="pt-style-no-dashes">No em dash or en dash</h4><span class="pb__level">Full</span></div>
+<p class="pb__pitch">No long dashes that give away AI text.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>One short rule in the always-on file: Claude never writes an em dash or an en dash in anything it writes for you. It uses a hyphen.</dd></div>
+<div><dt>When you need it</dt><dd>Every time Claude writes something for you: replies, files, code, commits or memory notes.</dd></div>
+<div><dt>What you gain</dt><dd>Text without the long dashes that mark AI-written prose. In code, Claude builds them from character codes when it must.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
+</dl>
+</section>
+<section class="pb" id="part-habit-use-skills" aria-labelledby="pt-habit-use-skills">
+<div class="pb__head"><h4 class="pb__t" id="pt-habit-use-skills">Use my skills</h4><span class="pb__level">Full</span></div>
+<p class="pb__pitch">Your installed skills get used without asking.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>One short rule in the always-on file: before its first action Claude checks the skill list and uses every skill that fits, even unasked.</dd></div>
+<div><dt>When you need it</dt><dd>Every session, before Claude starts work on a task.</dd></div>
+<div><dt>What you gain</dt><dd>Your installed skills get used without you naming them, and Claude names them in plans and worker briefs.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
+</dl>
+</section>
+<section class="pb" id="part-skill-research" aria-labelledby="pt-skill-research">
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-research">Research</h4><span class="pb__level">Full</span></div>
+<p class="pb__pitch">Answers from primary sources, each with its source.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>A skill that sends a background agent to read official docs and source code and report findings with sources.</dd></div>
+<div><dt>When you need it</dt><dd>You ask for a topic to be researched, or for docs or API facts to be gathered.</dd></div>
+<div><dt>What you gain</dt><dd>Answers rest on primary sources, each claim cites its source, and you keep working while it reads.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 2 KB. Network: Web pages and documentation the background agent reads. Writes to projects: A findings file, only if you ask or the repo has a notes folder.</dd></div>
+</dl>
+</section>
 </div>
 </article>
-<article class="card" id="card-coding-skills" data-card>
+<article class="card" id="card-code" data-card>
 <div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-coding-skills"><span class="card__title">Coding skills</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">Skills for finding bugs, writing tests first, researching and cleaning up after a task.</p>
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-code"><span class="card__title">Code</span></button></h3><span class="rec">Recommended</span></div>
+<p class="card__intro">How Claude writes, tests, debugs and reviews code, in any language.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
-<div class="card__panel" id="panel-coding-skills">
+<div class="card__panel" id="panel-code">
+<section class="pb" id="part-skill-code" aria-labelledby="pt-skill-code">
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-code">Code craft</h4><span class="rec">Recommended</span><span class="pb__level">Minimum</span></div>
+<p class="pb__pitch">Code that fits your project, tested and checked before done.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>A skill for writing and changing code in any language: reuse what the project has, test what changed, check your own work.</dd></div>
+<div><dt>When you need it</dt><dd>Claude writes, changes or fixes code in one of your projects.</dd></div>
+<div><dt>What you gain</dt><dd>New code fits your project, other users of the changed code keep working, and Claude says what it tested and what it did not.</dd></div>
+<div><dt>Example</dt><dd>You say: add a discount to the cart. Claude finds the rounding your project already has and uses it, tests the edges, runs the affected tests and reports what it did not check.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 4 KB.</dd></div>
+</dl>
+<section class="pb pb--child" id="part-skill-code-full" aria-labelledby="pt-skill-code-full">
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-code-full">Code craft: full pack</h4><span class="pb__level">Full</span></div>
+<p class="pb__pitch">Safe refactoring, what to test, and a deep review offered once.</p>
+<dl class="facts">
+<div><dt>What it is</dt><dd>Four extra guides for Code craft: safe refactoring of shared code, what to test, unreliable tests, and a deep review with proof.</dd></div>
+<div><dt>When you need it</dt><dd>You refactor, change code that many places use, have a test that fails now and then, or are about to open a pull request.</dd></div>
+<div><dt>What you gain</dt><dd>Bigger changes stay safe, and a second look finds bugs before other people do.</dd></div>
+<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 7 KB.</dd></div>
+</dl>
+</section>
+</section>
 <section class="pb" id="part-skill-systematic-debugging" aria-labelledby="pt-skill-systematic-debugging">
 <div class="pb__head"><h4 class="pb__t" id="pt-skill-systematic-debugging">Systematic debugging</h4><span class="rec">Recommended</span></div>
 <p class="pb__pitch">Finds a bug’s cause before trying any fix.</p>
@@ -861,7 +987,7 @@ html:not(.js) .card__chev { display: none; }
 </dl>
 </section>
 <section class="pb" id="part-skill-test-driven-development" aria-labelledby="pt-skill-test-driven-development">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-test-driven-development">Test-driven development</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-test-driven-development">Test-driven development</h4><span class="pb__level">Full</span></div>
 <p class="pb__pitch">A failing test first, then the code.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill that makes Claude write a failing test first, then the least code that passes, then clean up.</dd></div>
@@ -870,105 +996,8 @@ html:not(.js) .card__chev { display: none; }
 <div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 10 KB.</dd></div>
 </dl>
 </section>
-<section class="pb" id="part-skill-research" aria-labelledby="pt-skill-research">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-research">Research</h4></div>
-<p class="pb__pitch">Answers from primary sources, each with its source.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that sends a background agent to read official docs and source code and report findings with sources.</dd></div>
-<div><dt>When you need it</dt><dd>You ask for a topic to be researched, or for docs or API facts to be gathered.</dd></div>
-<div><dt>What you gain</dt><dd>Answers rest on primary sources, each claim cites its source, and you keep working while it reads.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 2 KB. Network: Web pages and documentation the background agent reads. Writes to projects: A findings file, only if you ask or the repo has a notes folder.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-tidy" aria-labelledby="pt-tidy">
-<div class="pb__head"><h4 class="pb__t" id="pt-tidy">Tidy</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">No stray files, worktrees or containers left behind.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>After a task Claude lists what the session left behind and removes only its own throwaway files, worktrees and containers.</dd></div>
-<div><dt>When you need it</dt><dd>After any task that created files, worktrees or containers, or when you say tidy, clean up or leftovers.</dd></div>
-<div><dt>What you gain</dt><dd>Tasks leave no stray helper files, worktrees or containers. The final reply says what was removed and what was kept.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 14 KB.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-work-habits" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-work-habits"><span class="card__title">Work habits</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">Habits Claude follows in every project. Each one is your choice.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-work-habits">
-<section class="pb" id="part-habit-plan-mode" aria-labelledby="pt-habit-plan-mode">
-<div class="pb__head"><h4 class="pb__t" id="pt-habit-plan-mode">Planner for big tasks</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Big tasks get a plan first. Nothing to type, nothing to approve.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A rule and a hook: Claude decides itself when to plan. Big, unclear or risky tasks run a planner agent first; small ones start right away.</dd></div>
-<div><dt>When you need it</dt><dd>Every session. The planner runs when a task touches 3 or more files, or is unclear or risky. Plan mode opens only with <code>-p</code>, Shift+Tab or <code>/plan</code>.</dd></div>
-<div><dt>What you gain</dt><dd>Big changes are planned before any file is edited. You see the plan in short and the work goes on; there is nothing to approve.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 8 KB. Installs: Node.js.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-habit-use-skills" aria-labelledby="pt-habit-use-skills">
-<div class="pb__head"><h4 class="pb__t" id="pt-habit-use-skills">Use my skills</h4></div>
-<p class="pb__pitch">Your installed skills get used without asking.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>One short rule in the always-on file: before its first action Claude checks the skill list and uses every skill that fits, even unasked.</dd></div>
-<div><dt>When you need it</dt><dd>Every session, before Claude starts work on a task.</dd></div>
-<div><dt>What you gain</dt><dd>Your installed skills get used without you naming them, and Claude names them in plans and worker briefs.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-answer-style" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-answer-style"><span class="card__title">Answer style</span></button></h3><span class="rec">Recommended</span></div>
-<p class="card__intro">How Claude words its answers.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-answer-style">
-<section class="pb" id="part-style-short" aria-labelledby="pt-style-short">
-<div class="pb__head"><h4 class="pb__t" id="pt-style-short">Short and direct answers</h4><span class="rec">Recommended</span></div>
-<p class="pb__pitch">Short answers, the answer first.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>One short rule in the always-on file: Claude answers in as few words as possible, answer first, with no preamble, summary or padding.</dd></div>
-<div><dt>When you need it</dt><dd>Every reply. Depth is added only when you ask or the task needs it.</dd></div>
-<div><dt>What you gain</dt><dd>Short plain answers you can read fast. Numbers, paths, code and error text stay exact, and warnings get full sentences.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-<section class="pb" id="part-style-no-dashes" aria-labelledby="pt-style-no-dashes">
-<div class="pb__head"><h4 class="pb__t" id="pt-style-no-dashes">No em dash or en dash</h4></div>
-<p class="pb__pitch">No long dashes that give away AI text.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>One short rule in the always-on file: Claude never writes an em dash or an en dash in anything it writes for you. It uses a hyphen.</dd></div>
-<div><dt>When you need it</dt><dd>Every time Claude writes something for you: replies, files, code, commits or memory notes.</dd></div>
-<div><dt>What you gain</dt><dd>Text without the long dashes that mark AI-written prose. In code, Claude builds them from character codes when it must.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: Under 1 KB.</dd></div>
-</dl>
-</section>
-</div>
-</article>
-<article class="card" id="card-writing" data-card>
-<div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-writing"><span class="card__title">Writing</span></button></h3></div>
-<p class="card__intro">Skills for text other people will read.</p>
-<span class="card__chev" aria-hidden="true"></span>
-</div>
-<div class="card__panel" id="panel-writing">
-<section class="pb" id="part-skill-plain-writing" aria-labelledby="pt-skill-plain-writing">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-plain-writing">Plain writing</h4></div>
-<p class="pb__pitch">Text that reads like a careful person wrote it.</p>
-<dl class="facts">
-<div><dt>What it is</dt><dd>A skill that rewrites prose other people will read: it removes AI writing tells and checks that no fact, number or link was lost.</dd></div>
-<div><dt>When you need it</dt><dd>You write or edit docs, READMEs, reports, PR descriptions, posts, emails, website copy or code review comments.</dd></div>
-<div><dt>What you gain</dt><dd>Text reads like a careful person wrote it, with every fact kept.</dd></div>
-<div class="facts__cost"><dt>What it costs</dt><dd>Disk: About 5 KB.</dd></div>
-</dl>
-</section>
 <section class="pb" id="part-skill-pr-description" aria-labelledby="pt-skill-pr-description">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-pr-description">Pull request descriptions</h4></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-pr-description">Pull request descriptions</h4><span class="pb__level">Full</span></div>
 <p class="pb__pitch">Pull requests anyone can follow.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill for pull request text: first a plain-words part anyone can read, then a short part for the reviewer.</dd></div>
@@ -981,13 +1010,13 @@ html:not(.js) .card__chev { display: none; }
 </article>
 <article class="card" id="card-design" data-card>
 <div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-design"><span class="card__title">Design</span></button></h3></div>
-<p class="card__intro">Skills for screens, pages and visual style. Say yes to choose which ones.</p>
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-design"><span class="card__title">Design</span></button></h3><span class="rec">Recommended</span></div>
+<p class="card__intro">Skills for screens, pages and visual style.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
 <div class="card__panel" id="panel-design">
 <section class="pb" id="part-skill-ui-craft" aria-labelledby="pt-skill-ui-craft">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-ui-craft">UI craft</h4><span class="pb__level">Minimum</span></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-ui-craft">UI craft</h4><span class="rec">Recommended</span><span class="pb__level">Minimum</span></div>
 <p class="pb__pitch">Screens that don’t look AI-generated.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill with ten ranked design rules, steps that make an existing screen visibly better, sample layouts and a final checklist.</dd></div>
@@ -1246,13 +1275,13 @@ html:not(.js) .card__chev { display: none; }
 </article>
 <article class="card" id="card-security" data-card>
 <div class="card__head">
-<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-security"><span class="card__title">Security</span></button></h3></div>
-<p class="card__intro">Checks for the apps you build, and for skills before you install them. Say yes to choose which ones.</p>
+<div class="card__top"><h3 class="card__h"><button class="card__btn" type="button" aria-expanded="true" aria-controls="panel-security"><span class="card__title">Security</span></button></h3><span class="rec">Recommended</span></div>
+<p class="card__intro">Checks for the apps you build, and for skills before you install them.</p>
 <span class="card__chev" aria-hidden="true"></span>
 </div>
 <div class="card__panel" id="panel-security">
 <section class="pb" id="part-skill-security" aria-labelledby="pt-skill-security">
-<div class="pb__head"><h4 class="pb__t" id="pt-skill-security">App security</h4><span class="pb__level">Minimum</span></div>
+<div class="pb__head"><h4 class="pb__t" id="pt-skill-security">App security</h4><span class="rec">Recommended</span><span class="pb__level">Minimum</span></div>
 <p class="pb__pitch">13 checks that find the worst holes before you launch.</p>
 <dl class="facts">
 <div><dt>What it is</dt><dd>A skill with 13 checks for the worst security holes, from login and leaked keys to payments, uploads and outdated packages.</dd></div>

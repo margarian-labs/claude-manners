@@ -278,7 +278,7 @@ test('the plan has a confirm list: the parts by group, the cost, a footer, no da
   const j = ok(cli(dir, ['install', '--choice', 'recommended', '--plan']));
   assert.equal(j.confirm[0], 'Recommended installs these 6 parts:');
   assert.match(j.confirm[1], /^Base: .*Part update-check, Part skill-clarify, Part setting-utf8$/);
-  assert.match(j.confirm[2], /^Cost: about [\d,]+ tokens in every session \(estimated\)\.$/);
+  assert.match(j.confirm[2], /^Cost: .*Not measured for \d+ parts?\.$/);
   assert.equal(j.confirm.at(-1), 'Nothing is written until you choose Install.');
   assert.equal(j.confirm.length, 4);
   assert.equal(j.confirm.some(dash), false);
@@ -710,7 +710,7 @@ test('catalog gives install_cards: one line per part of Recommended, the cost, n
   assert.equal(lines[0], `Recommended installs these ${j.choices.recommended.length} parts`);
   assert.equal(lines.filter((l) => l.startsWith('  ')).length, j.choices.recommended.length);
   assert.ok(lines.includes('  Part skill-clarify: Every open choice settled before work starts.'));
-  assert.match(lines.at(-1), /^Cost: about /);
+  assert.match(lines.at(-1), /^Cost: /);
   assert.equal(dash(j.install_cards), false);
 });
 
