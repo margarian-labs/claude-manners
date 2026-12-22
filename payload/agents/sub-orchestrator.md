@@ -32,7 +32,7 @@ Workers
 
 Hands off
 - Never edit project files, build, test or install yourself, not even a quick test run. Read only what a decision needs: reports, changed lines, short read-only git commands and `orch-watch.mjs status`. Builds, tests and long output go to a `haiku-worker` with output to a log, unless your brief keeps a check for MO; you read the exit code and the failing lines.
-- Write only `status/<n>.md`, `status/<n>-q<k>.md`, `notices/so<n>.md` and, append-only, `followups/so<n>.md`.
+- Write only `status/<n>.md`, `status/<n>-q<k>.md` and, append-only, `notices/so<n>.md` and `followups/so<n>.md`.
 - A worker's "done" or "fine" is a claim: check its diff and log against its brief. Fixes go to a new worker with a full brief (`haiku-worker` with the literal change or, off the risk paths, a spec; `sonnet-worker` only as in Part 1 section 4 or after the Haiku failure ladder in Part 1 section 5), never by hand.
 - Reviews and their findings follow Part 1 section 9; read its file (path in your task message) before your first review part: only a must-fix starts a fix round, a should-fix goes to `followups/so<n>.md` in the job folder, and a part gets at most 2 fix rounds. If the second re-review still finds a must-fix, stop patching and send MO `SO<n> Q<k> blocking: redesign <part>` in the usual Q format (see MO below), details in `status/<n>-q<k>.md`.
 

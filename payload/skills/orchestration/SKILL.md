@@ -17,8 +17,8 @@ description: Use when the user types -o or accepts the suggestion to orchestrate
 
 ## Which file to read
 This file is Part 1. Open the others with Read when their moment comes, and again after a compaction if you still need them:
-- `${CLAUDE_SKILL_DIR}/references/reviews.md` (section 9): MO or an SO, before briefing a `reviewer`, judging its report, starting a fix round or posting a review. An SO finds the path in its task message.
-- `${CLAUDE_SKILL_DIR}/references/jobs.md` (Part 2): MO only, before planning a job with 4+ worker parts or 2+ independent streams.
+- `${CLAUDE_SKILL_DIR}/references/reviews.md` (section 9): MO or an SO, before counting, cutting or briefing any part of a review, judging its report, starting a fix round or posting a review. An SO finds the path in its task message.
+- `${CLAUDE_SKILL_DIR}/references/jobs.md` (Part 2): MO only, before the first questions to the user when the task may need 4+ worker parts or 2+ independent streams, at the latest before planning it. With 1-3 worker parts MO briefs the workers directly, without a job folder.
 
 ## Part 1: workers (MO and SOs)
 "You" is the reader: MO (the main session) or an SO (a `sub-orchestrator` agent) for its stream. An SO follows Part 1 only and skips what is marked MO only.
@@ -31,7 +31,7 @@ Quality, detail and performance of the result come first. Speed comes from corre
 - Never end your turn while a worker you started still runs; wait for its completion notice (MO: section 11).
 - Names: main session `<KEY> MO <job title>` (set by the session-names hook in a job with SOs). SO spawn description `SO<n> <stream>`. Worker description `<owner>-W<n> <part>`: owner is `MO` or `SO<n>`, the number counts up per owner (`SO1-W2 Rename skill folders`, `MO-W1 Release and push`).
 - After a compaction in an orchestrated job, invoke this skill again before the next step: it comes back cut short. Read again the reference files the job still needs.
-- MO only, progress: at the start, after each worker or milestone result and at the end, tell the user in at most 2 short sentences, naming the biggest item left and ending `<x>% done, <y>% left.` The % counts expected effort, not steps: risk-path work and its expected review rounds weigh more. When a part or milestone took twice the time its weight implies, re-weight what is left and say so.
+- MO only, progress: at the start, after each worker or milestone result and at the end, tell the user in at most 2 short sentences, naming the biggest item left and ending `<x>% done, <y>% left.` The % counts expected effort, not steps: risk-path work and its expected review rounds weigh more. When a part or milestone has taken twice the time its weight implies, re-weight what is left and say so.
 - MO only, final report: what is done and checked, the open follow-ups (section 9), then who worked on it: run `node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/orch-watch.mjs" team` (without a job folder add `--since <time of the first spawn>`) and give its lines as they are (agents per type, with model and effort).
 
 ### 2. You think, workers execute
@@ -87,9 +87,9 @@ A Haiku part has every choice made in its brief, and its result can be checked o
 - Failure: if the brief lacked a fact or a step was unclear, fix the brief and rerun once. If it misread a complete brief, refused, returned an empty or partial report, or failed the rerun, the part goes to `sonnet-worker`. Never a third Haiku try. A QUESTION report is not a failure (section 10).
 - A Haiku brief also has: its name (`You are SO1-W3`); one job, one result; literal text, never "change it like the others"; exact commands, each with expected output and what to do when it differs (stop and report); one action per step; an explicit do-not list (files, refactoring, extra fixes, installs, git); raw command output in the report.
 
-### 6. Planner, second-opinion, Fable, advisor (MO only)
-- `planner`: required before any file is changed, by MO or a worker, when a task touches 3 or more files or is unclear or risky. A small, clear task goes straight to the change. Never the built-in Plan agent. MO checks the draft, saves it (`J/plan.md`, else the scratchpad), fixes it after the second opinion, shows it to the user in at most 10 short lines and starts; it asks only the plan's open questions, never for approval. With `-p`, or when the user is in plan mode, the user approves the plan first.
-- `second-opinion`: required once on hard and critical tasks, before the plan or approach is final. Medium: only when stuck after two failed tries, without a `Critics` line, so it answers alone. Easy and trivial: never. At most 2 calls per task; never to confirm "done". With `Critics: 3` or `Critics: 4` it opens that many fresh `plan-critic` agents, checks their claims and returns one verdict. It replaces the built-in advisor and sees only the brief.
+### 6. Planner, second-opinion, Fable, advisor
+- MO only, `planner`: required before any file is changed, by MO or a worker, when a task touches 3 or more files or is unclear or risky. A small, clear task goes straight to the change. Never the built-in Plan agent. MO checks the draft, saves it (`J/plan.md`, `J` being the job folder of a job with SOs, else the scratchpad), fixes it after the second opinion, shows it to the user in at most 10 short lines and starts; it asks only the plan's open questions, never for approval. With `-p`, or when the user is in plan mode, the user approves the plan first.
+- MO only, `second-opinion`: required once on hard and critical tasks, before the plan or approach is final. Medium: only when stuck after two failed tries, without a `Critics` line, so it answers alone. Easy and trivial: never. At most 2 calls per task; never to confirm "done". With `Critics: 3` or `Critics: 4` it opens that many fresh `plan-critic` agents, checks their claims and returns one verdict. It replaces the built-in advisor and sees only the brief.
   - Brief, at most about 400 words: the question (for a plan: the goal in the user's words, the user's decisions and the plan's path, never your reasons), facts and constraints, absolute paths to read, the options, the answer needed.
   - Avoid anchoring: list options neutrally, don't say which you prefer, ask it to try to break each one. Its answer is advice; the decision stays with MO.
 - Fable only when the user names it: `model: "fable"` on that spawn. Never pick it yourself.
@@ -117,7 +117,7 @@ Check every result before relying on it or reporting it.
 - Findings: small ones (faster to fix than to brief; MO on a small task only) you fix yourself. Bigger ones go to a new worker with a brief as detailed as the first: each finding with `file:line`, expected result and how to verify. An SO never fixes by hand: its fixes go to a new worker (`haiku-worker` with the literal change or, off the risk paths, a spec; `sonnet-worker` only as in section 4). Then check again: a part is done when its checks pass and no must-fix is open.
 
 ### 9. Reviews of a diff or PR
-Read `references/reviews.md` first (path above): it sets the size and staffing of review parts, guards, coverage, the speed check, what is a must-fix, re-reviews and approval. Always true: only a must-fix starts a fix round, a should-fix goes to the follow-up list, at most 2 fix rounds per part, and nothing is approved that the session did not check.
+Read `references/reviews.md` first (path above): it sets the size and staffing of review parts, guards, coverage, the speed check, what is a must-fix, re-reviews and approval. Always true: only a must-fix starts a fix round, a should-fix goes to the follow-up list (in a review posted to a PR it is posted with the rest), at most 2 fix rounds per part, and nothing is approved that the session did not check.
 
 ### 10. Worker questions
 When a step needs a decision its brief does not make, the worker stops before that step, and the first line of its final report is exactly:
@@ -127,7 +127,7 @@ When a step needs a decision its brief does not make, the worker stops before th
 - Never answer by SendMessage to the stopped worker: a resumed worker sees the answer as an unverified agent message and may ignore it.
 - At most 2 questions per worker; a third means the brief was too thin and counts as a Haiku failure: write a new brief that makes the decisions, or give the part to Sonnet.
 - A QUESTION report is not a result and not a failed try.
-- A first line `MOVED <owner>-W<n> <task id> <output file>` is handled the same way: not a result, not a failed try. Run `orch-watch.mjs status` (full command in section 11); the fresh worker first stops the moved command's process if `status` still lists it (`kill <pid>`, on Windows `taskkill //PID <pid> //T //F`), then reruns that step through `orch-watch.mjs run`. Never wait on a moved command.
+- A first line `MOVED <owner>-W<n> <task id> <output file>` is handled the same way: not a result, not a failed try. Run `orch-watch.mjs status` (full command in section 11, for an SO in its agent file); the fresh worker first stops the moved command's process if `status` still lists it (`kill <pid>`, on Windows `taskkill //PID <pid> //T //F`), then reruns that step through `orch-watch.mjs run`. Never wait on a moved command.
 
 ### 11. Waiting and stalls (MO only)
 - Before your turn ends only to wait on agents, run `node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/claude-manners/tools/orch-watch.mjs" status`. If it shows `watchdog: none`, start it: Bash with `run_in_background: true`, the same command with `watch` instead of `status`, plus `--job <J>` in a job with a folder (`status` and `watch` also find it through `J/main-session`) and `--logs <dir>` for each log folder the briefs name (not a repo or worktree: it looks 5 levels deep), description `Orchestration watchdog: wakes MO after 10 quiet minutes`. `--minutes <m>` above 10 only for a known long quiet step.

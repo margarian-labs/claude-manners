@@ -1,6 +1,6 @@
 ---
 name: haiku-worker
-description: Main worker for one fully specified job from MO or an SO (find and list, answer exact questions, write code, tests and docs from literal changes or a spec, run commands, fetch a page). Asks instead of deciding. Loads no CLAUDE.md, so the brief carries every rule and fact.
+description: Main worker for one fully specified job from MO or an SO (find and list, answer exact questions, write code, tests and docs from literal changes or a spec, run commands, copy, rename, reformat, fetch a page). Asks instead of deciding. Loads no CLAUDE.md, so the brief carries every rule and fact.
 tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, WebFetch, WebSearch
 omitClaudeMd: true
 ---

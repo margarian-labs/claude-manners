@@ -1,6 +1,6 @@
 ---
 name: mcp-worker
-description: A haiku-worker for steps that need MCP tools (for example Jira or GitLab). Uses only the MCP tools the brief names and asks instead of deciding. Loads no CLAUDE.md, so the brief carries every rule and fact.
+description: A haiku-worker for one fully specified job from MO or an SO that needs MCP tools (for example Jira, GitLab or memohopper). Uses only the MCP tools the brief names and asks instead of deciding. Loads no CLAUDE.md, so the brief carries every rule and fact.
 disallowedTools: Agent, Edit, Write, NotebookEdit
 omitClaudeMd: true
 ---
