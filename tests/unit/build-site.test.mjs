@@ -482,26 +482,38 @@ const packParts = () => {
 };
 const packQuestions = [{ id: 'design', title: 'Design', intro: '' }, { id: 'security', title: 'Security', intro: '' }];
 
-test('packsHtml shows both packs with links, sums per level and the outside tools apart', () => {
+test('packsHtml shows Minimum in full, and Full as one small block of names', () => {
   const html = packsHtml(mdl(packParts(), packQuestions));
-  const [, ui, security] = html.split('<article class="packs__card">');
-  assert.ok(ui.startsWith('<h3>UI/UX</h3>') && security.startsWith('<h3>Security</h3>'));
-  assert.ok(ui.includes('<a href="details.html#part-skill-readable-pages">T skill-readable-pages</a><span>P skill-readable-pages</span>'));
-  assert.ok(ui.includes('About 100 tokens') && ui.includes('All of Full: about 120 tokens'));
-  assert.ok(!ui.includes('Outside tools') && !html.includes('skill-liteparse'));
-  assert.ok(security.includes('About 200 tokens') && security.includes('All of Full: about 250 tokens') && !security.includes('2,550'));
-  const tools = security.slice(security.indexOf('Outside tools'));
-  assert.ok(tools.includes('#part-plugin-claude-security') && tools.includes('About 2,300 tokens'));
-  assert.ok(tools.includes('Nothing in every session. About 58 MB.'));
+  const [, ui, security] = html.split('<article class="packs__row">');
+  assert.ok(ui.includes('<h3>UI/UX</h3>') && security.includes('<h3>Security</h3>'));
+  const [uiMin, uiFull] = ui.split('<div class="packs__full">');
+  assert.ok(uiMin.includes('<a href="details.html#part-skill-ui-craft">T skill-ui-craft</a><span>P skill-ui-craft</span>'));
+  assert.ok(!uiMin.includes('skill-readable-pages'));
+  assert.ok(uiFull.includes('<a href="details.html#part-skill-readable-pages">T skill-readable-pages</a>') && !uiFull.includes('P skill-readable-pages'));
+  assert.ok(uiFull.includes('<a href="details.html#part-skill-ui-craft-full">P skill-ui-craft-full</a>. Also <a href='));
+  assert.ok(ui.includes('Minimum 100 tokens, Full 120'));
+  assert.ok(!ui.includes('its own yes') && !html.includes('skill-liteparse'));
+  assert.ok(security.includes('Minimum 200 tokens, Full 250') && !security.includes('2,550'));
+  const tools = security.slice(security.indexOf('its own yes'));
+  assert.ok(tools.includes('T plugin-claude-security</a> (about 2,300 tokens in every session)'));
+  assert.ok(tools.includes('T tool-skillspector</a> (about 58 MB)'));
   assert.equal(packsHtml(mdl([cpart()])), '');
 });
 
-test('the base and the extras hold what is in no pack', () => {
+test('packsHtml says when a cost is not measured', () => {
+  const parts = packParts().map((p) => (p.id === 'skill-security-full' ? { ...p, tokens_always_on: null } : p));
+  assert.ok(packsHtml(mdl(parts, packQuestions)).includes('Minimum 200 tokens, Full not measured yet'));
+});
+
+test('the base line names what no card shows, and the extras are one count', () => {
   const m = mdl([...packParts(), cpart({ id: 'core', group: 'core', level: 'core', title: 'Core', tokens_always_on: 1000 }), cpart({ id: 'handoff', group: 'design', level: 'recommended', title: 'Handoff', tokens_always_on: 50 })], packQuestions);
   const base = baseHtml(m);
-  assert.ok(base.includes('details.html#always-on">Core</a>') && base.includes('details.html#part-handoff">Handoff</a>') && base.includes('About 1,050 tokens'));
+  assert.ok(base.includes('details.html#always-on">Core</a>') && base.includes('details.html#part-handoff">Handoff</a>') && base.includes('about 1,050 tokens'));
   assert.ok(!base.includes('skill-ui-craft') && !base.includes('skill-liteparse'));
-  assert.deepEqual([...extrasHtml(m).matchAll(/#part-([\w-]+)"/g)].map((x) => x[1]), ['skill-liteparse']);
+  const rest = baseHtml(m, new Set(['handoff']));
+  assert.ok(!rest.includes('Handoff') && rest.includes('Core</a>') && rest.includes('about 1,050 tokens'));
+  assert.ok(extrasHtml(m).includes('1 extra ') && extrasHtml(m).includes('details.html#choices'));
+  assert.equal(extrasHtml(mdl(packParts().filter((p) => p.id !== 'skill-liteparse'), packQuestions)), '');
 });
 
 test('choicesHtml tags the parts of a pack with their level', () => {

@@ -279,43 +279,43 @@ export function packHtml(m) {
   ].filter(Boolean).join('\n');
 }
 
-export function baseHtml(m) {
+const partLink = (p) => `<a href="details.html#${p.level === 'core' ? 'always-on' : `part-${esc(p.id)}`}">${esc(p.title)}</a>`;
+const tokensOf = (list) => list.reduce((n, p) => n + (p.tokens_always_on ?? 0), 0);
+
+export function baseHtml(m, onCards = new Set()) {
   const list = m.parts.filter((p) => p.level === 'core' || (p.level === 'recommended' && !inPack(p)));
   if (!list.length) return '';
-  const known = list.filter((p) => p.tokens_always_on != null);
-  return [
-    '<div class="packs__base"><h3>The base, for everyone</h3>',
-    `<ul class="packs__list packs__list--cols" role="list">${list.map((p) => `<li><a href="details.html#${p.level === 'core' ? 'always-on' : `part-${esc(p.id)}`}">${esc(p.title)}</a><span>${rich(p.pitch || p.card.what)}</span></li>`).join('')}</ul>`,
-    known.length ? `<p class="packs__cost">About ${num(known.reduce((n, p) => n + p.tokens_always_on, 0))} tokens in every session (estimated).</p>` : '',
-    '</div>',
-  ].filter(Boolean).join('\n');
+  const rest = list.filter((p) => !onCards.has(p.id));
+  const also = rest.length ? `Also included: ${rest.map(partLink).join(', ')}. ` : '';
+  return `<p class="packs__also">${also}All of it is about ${num(tokensOf(list))} tokens in every session (estimated).</p>`;
 }
 
 export function extrasHtml(m) {
   const shown = new Set(m.questions.map((q) => q.id));
-  const list = m.parts.filter((p) => shown.has(p.group) && p.level === 'optional' && !inPack(p));
-  return list.length ? `<p class="packs__extras"><strong>Extras, each its own choice:</strong> ${list.map((p) => `<a href="details.html#part-${esc(p.id)}">${esc(p.title)}</a>`).join(', ')}.</p>` : '';
+  const n = m.parts.filter((p) => shown.has(p.group) && p.level === 'optional' && !inPack(p)).length;
+  return n ? `<p class="packs__also">${count(n, 'extra is', 'extras are')} up to you, one by one: <a href="details.html#choices">see what&rsquo;s inside</a>.</p>` : '';
 }
 
 export function packsHtml(m) {
   const shown = new Set(m.questions.map((q) => q.id));
   const byId = new Map(m.parts.filter((p) => shown.has(p.group)).map((p) => [p.id, p]));
   const pick = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
-  const cost = (list, lead = 'About') => {
-    const known = list.filter((p) => p.tokens_always_on != null);
-    return known.length ? `${lead} ${num(known.reduce((n, p) => n + p.tokens_always_on, 0))} tokens in every session (estimated).` : 'Token cost not measured yet.';
-  };
-  const toolCost = (p) => (p.tokens_always_on === 0 ? `Nothing in every session. ${rich(bare(p.card.cost.disk))}.` : cost([p]));
-  const items = (list, extra = () => '') => `<ul class="packs__list" role="list">${list.map((p) => `<li><a href="details.html#part-${esc(p.id)}">${esc(p.title)}</a><span>${rich(p.pitch || p.card.what)}</span>${extra(p)}</li>`).join('')}</ul>`;
+  const cost = (list) => (list.some((p) => p.tokens_always_on == null) ? null : num(tokensOf(list)));
+  const toolCost = (p) => (p.tokens_always_on ? `about ${num(p.tokens_always_on)} tokens in every session` : rich(bare(p.card.cost.disk).replace(/^About/, 'about')));
   const panels = Object.values(PACKS).filter((p) => p.minimum.every((id) => byId.has(id))).map((p) => {
     const min = pick(p.minimum);
     const more = pick(p.full);
     const tools = pick(p.tools);
+    const deeper = more.filter((t) => p.minimum.includes(t.parent)).map((t) => `<a href="details.html#part-${esc(t.id)}">${esc(bare(t.pitch || t.card.what))}</a>. `).join('');
+    const names = more.filter((t) => !p.minimum.includes(t.parent)).map(partLink).join(', ');
+    const low = cost(min);
+    const high = cost([...min, ...more]);
     return [
-      `<article class="packs__card"><h3>${esc(p.header)}</h3>`,
-      `<h4>Minimum</h4>${items(min)}<p class="packs__cost">${cost(min)}</p>`,
-      more.length ? `<h4>Full: everything in Minimum, plus</h4>${items(more)}<p class="packs__cost">${cost([...min, ...more], 'All of Full: about')}</p>` : '',
-      tools.length ? `<h4>Outside tools in Full, each only after its own yes</h4>${items(tools, (t) => `<span class="packs__cost">${toolCost(t)}</span>`)}<p class="packs__cost">Not counted in the number for Full.</p>` : '',
+      `<article class="packs__row"><div class="packs__name"><h3>${esc(p.header)}</h3><p class="packs__cost">Minimum ${low ? `${low} tokens` : 'not measured yet'}${more.length ? `, Full ${high ?? 'not measured yet'}` : ''}</p></div>`,
+      `<div><h4 class="packs__level">Minimum</h4><ul class="packs__list" role="list">${min.map((t) => `<li>${partLink(t)}<span>${rich(t.pitch || t.card.what)}</span></li>`).join('')}</ul></div>`,
+      more.length ? `<div class="packs__full"><h4 class="packs__level">Full adds</h4><p>${deeper}${deeper && names ? 'Also ' : ''}${names}${names ? '.' : ''}</p>` : '',
+      more.length && tools.length ? `<p>Outside tools, each only after its own yes: ${tools.map((t) => `${partLink(t)} (${toolCost(t)})`).join(', ')}.</p>` : '',
+      more.length ? '</div>' : '',
       '</article>',
     ].filter(Boolean).join('\n');
   });
@@ -355,7 +355,7 @@ function renderPage(m, repoDir, template) {
     'site:js': js ? `<script>\n${js}\n</script>` : '',
     'site:choices': choicesHtml(m),
     'site:pack': packHtml(m),
-    'site:base': baseHtml(m),
+    'site:base': baseHtml(m, new Set([...html.matchAll(/href="details\.html#part-([\w-]+)"/g)].map((x) => x[1]))),
     'site:packs': packsHtml(m),
     'site:extras': extrasHtml(m),
     'site:flags': flagsHtml(m.flags),
