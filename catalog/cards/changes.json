@@ -1,5 +1,17 @@
 {
   "v2026.12.25.1": {
+    "core": {
+      "before": "You keep checking whether a long task is done.",
+      "after": "`-pn`, or a yes when Claude plans, sends a push at the end."
+    },
+    "habit-plan-mode": {
+      "before": "With a plan, Claude asks only the plan's open questions.",
+      "after": "It also asks once whether you want a push when the work is done."
+    },
+    "away-mode": {
+      "before": "Before you leave, Claude asks only what the task leaves open.",
+      "after": "For a planned task it also asks whether you want a push."
+    },
     "contribute": {
       "before": "A sent suggestion cannot be changed, only closed and sent again.",
       "after": "Edit the suggestion's issue and its pull request follows."

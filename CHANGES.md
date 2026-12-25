@@ -2,6 +2,7 @@
 
 ## v2026.12.25.1 - 2026-12-25
 
+- New flag `-pn`: Claude sends one push notification when the task is done, or when it stops because it is blocked, failed or needs you. When a task gets a plan, Claude asks once whether you want that push. A push on your phone needs Remote Control, otherwise it is a desktop notification. Suggested by @GorNazaryan.
 - You can change a suggestion you already sent. Edit its issue, or ask your Claude to do it: the bot adds the new code to the same pull request, updates the title and description, and asks the owner to review it again. If the new version cannot be used, the pull request stays as it was and the bot says why.
 
 ## v2026.12.22.5 - 2026-12-22

@@ -6,7 +6,7 @@ You decide when to plan; I type nothing for it. 1-2 files and clear: make the ch
 <!-- if !part:orchestration -->
 - Plan with the built-in `Plan` agent before any file is changed.
 <!-- endif -->
-- Show the plan in at most 10 short lines and start. Ask me only its open questions, never for approval.
+- Show the plan in at most 10 short lines and start. Ask me only its open questions and the `-pn` one, never for approval.
 - Never enter plan mode yourself; only my `-p` allows it. With `-p`, or when I am in plan mode, wait for my approval as plan mode does.
 - A hook blocks your 3rd file until a planner has finished. Never get around it with shell edits or a worker. "no plan" from me skips it.
 <!-- if part:skill-clarify -->

@@ -6,7 +6,7 @@ description: Use when the user's message carries the `-away` flag, when a hook p
 # Away mode (`-away`)
 
 I'm leaving my desk. Finish the whole task without me.
-- **Ask now, once.** Read just enough to find every open question, then ask them all in one AskUserQuestion round, recommended option first. A hook allows one dialog (up to 4 questions) in the first 30 minutes and denies later ones. With `-p`, get the plan approved before I go. Nothing unclear: say so in one line and start.
+- **Ask now, once.** Read just enough to find every open question, then ask them all in one AskUserQuestion round, recommended option first. If the task will get a plan and I did not type `-pn`, the push question is one of them. A hook allows one dialog (up to 4 questions) in the first 30 minutes and denies later ones. With `-p`, get the plan approved before I go. Nothing unclear: say so in one line and start.
 <!-- if part:orchestration -->
 - **Workflows:** none starts while I'm away without my yes from that round. When one fits (`orchestration` skill, `references/workflows.md`), ask it as the last question: header `Workflow`, the number of agents, models, efforts and cost in the text, first option `Run the workflow (Recommended)`, second `No workflow`. A hook checks for that answer.
 <!-- endif -->

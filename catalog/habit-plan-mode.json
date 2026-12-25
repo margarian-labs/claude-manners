@@ -11,7 +11,7 @@
     "gain": "Big changes are planned before any file is edited. You see the plan in short and the work goes on; there is nothing to approve.",
     "cost": {
       "tokens_always_on": {
-        "value": 458,
+        "value": 465,
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {

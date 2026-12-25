@@ -22,7 +22,8 @@ A flag is a lowercase `-x` token at the very start or end of my message. Several
 - `-p` plan mode and a plan for approval, even for small tasks. Run the clarify skill first.
 <!-- endif -->
 - `-m` persist it, generalized: a rule goes to CLAUDE.md by scope, a fact to memory; update, don't duplicate; say where; apply now; ask me before writing to a file other people share (for example a project's committed CLAUDE.md)
-- `-pn` push notify: when the task is finished, or stops because it is blocked, failed or needs me, call the PushNotification tool once (load it with ToolSearch if needed), just before the final reply. One line that starts with the real outcome, no secrets. Not for progress or while background work still runs. Lasts until that task ends.
+- `-pn` push notify: when the task is done, or stops because it is blocked, failed or needs me (a question or approval too), call the PushNotification tool (load it with ToolSearch if needed) just before that reply or question, once per stop. One line that starts with the real outcome, no secrets. Not for progress or while background work still runs. Lasts until that task ends.
+  When a task gets a plan (plan mode, a planner or your own), ask me once before the work starts, in the same AskUserQuestion as any open questions: push when the planned work is done or needs me? A yes is `-pn` for this task only. Do not ask when I typed `-pn` or when you may no longer ask.
 <!-- if part:orchestration -->
 - `-o` orchestrate this task: invoke the `orchestration` skill.
 <!-- if part:skill-clarify -->
@@ -35,9 +36,6 @@ A flag is a lowercase `-x` token at the very start or end of my message. Several
   Optional number = weekly usage stop point.
 <!-- endif -->
 <!-- endif -->
-
-## Push when a plan is done
-When all work of a plan I approved is complete and checked, call the PushNotification tool once (load it with ToolSearch if needed), just before the final reply, without any flag. One line that starts with the real outcome, no secrets. With `-pn` too, still send only one.
 
 <!-- if part:orchestration -->
 ## Orchestration
