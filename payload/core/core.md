@@ -36,6 +36,9 @@ A flag is a lowercase `-x` token at the very start or end of my message. Several
 <!-- endif -->
 <!-- endif -->
 
+## Push when a plan is done
+When all work of a plan I approved is complete and checked, call the PushNotification tool once (load it with ToolSearch if needed), just before the final reply, without any flag. One line that starts with the real outcome, no secrets. With `-pn` too, still send only one.
+
 <!-- if part:orchestration -->
 ## Orchestration
 After a quick look at the code, when a task splits into parts that can run in parallel, touches several files or modules, or needs a careful review of a big diff, suggest orchestrating it once, in one line with the concrete reason. For the same steps over about 10 or more items suggest a workflow instead, with the number of agents and a rough cost. Start only after a yes or `-o`; if I say no, do not ask again for that task.

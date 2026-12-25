@@ -10,7 +10,7 @@
     "when": "Always. It is part of every setup and loads into every session. A project's own rules win where they differ.",
     "gain": "Honest answers, small code changes, proof before done, and one short flag to steer a single message.",
     "cost": {
-      "tokens_always_on": { "value": 1876, "how": "estimated chars/2.6" },
+      "tokens_always_on": { "value": 1992, "how": "estimated chars/2.6" },
       "tokens_on_use": { "value": 1409, "how": "estimated chars/2.6" },
       "disk": "About 20 KB, plus the core text in the rules file (loaded into every session)",
       "installs": [],
