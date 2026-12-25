@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   parse, pathProblem, parseRaw, binaryPaths, inspect, applyAndCheck, regenerateSite, catalogProblems,
-  subject, commitMessage, fenced, prBody, authArgs, handleOpened, handleClosed,
+  subject, commitMessage, fenced, prBody, authArgs, handleOpened, handleEdited, handleClosed,
   MARKER, DIFF_START, DIFF_END, MAX_BODY,
 } from '../../owner/suggestion.mjs';
 
@@ -437,7 +437,6 @@ test('an accepted suggestion becomes a branch, a commit by the author and a pull
   assert.equal(handleClosed({ event: { ...issue(bodyOf(diff)), action: 'closed' }, repoDir: work }).outcome, 'branch deleted');
   assert.equal(git(bare, 'for-each-ref', '--format=%(refname)', 'refs/heads').trim(), 'refs/heads/main');
   assert.equal(handleClosed({ event: { ...issue(bodyOf(diff)), action: 'closed' }, repoDir: work }).outcome, 'no branch to delete');
-  assert.equal(handleClosed({ event: { ...issue('plain bug report'), action: 'closed' }, repoDir: work }).outcome, 'not a suggestion issue');
 });
 
 test('a refused suggestion gets one comment with the reason and leaves no branch', () => {
@@ -502,6 +501,106 @@ test('a failed pull request creation removes the pushed branch and an existing b
   assert.match(find(calls, 'issue', 'comment').file, /branch for this issue already exists/);
 });
 
+const BRANCH = 'suggest/issue-7';
+const MY_PR = { number: 12, url: 'https://github.com/margarian-labs/claude-manners/pull/12', headRefName: BRANCH, isCrossRepository: false, body: `Suggested by @${LOGIN} in #7` };
+
+function openedPr() {
+  const { bare, work } = makeOrigin();
+  const rule = (text) => diffOf(work, () => write(work, 'payload/rules/a.md', text));
+  const first = rule('first\n');
+  const second = rule('second\n');
+  const clone = () => {
+    const dir = tmp('suggestion-clone-');
+    git(dir, 'clone', '-q', '-c', 'core.autocrlf=false', '-c', 'user.name=Test', '-c', 'user.email=t@example.com', bare, '.');
+    return dir;
+  };
+  assert.equal(handleOpened({ event: issue(bodyOf(first)), repoDir: clone(), gh: fakeGh().gh, buildScript: STUB.file }).outcome, 'opened');
+  const tip = () => git(bare, 'rev-parse', BRANCH).trim();
+  const edit = (body, { prs = [MY_PR], state = 'open', fail } = {}) => {
+    const { gh, calls } = fakeGh({ prs });
+    const live = { ...issue(body).issue, state };
+    const run = (args) => {
+      if (args[0] === 'api') return JSON.stringify(live);
+      if (fail === args[1]) throw new Error('gh failed');
+      return gh(args);
+    };
+    const event = { ...issue(bodyOf(first)), action: 'edited' };
+    return { calls, run: () => handleEdited({ event, repoDir: clone(), gh: run, buildScript: STUB.file }) };
+  };
+  return { bare, work, clone, first, second, tip, edit };
+}
+
+test('an edited diff adds one commit to the pull request, after a comment that asks for a new review', () => {
+  const { bare, second, tip, edit } = openedPr();
+  const old = tip();
+  const { calls, run } = edit(bodyOf(second, { what: 'New text.' }));
+  assert.equal(run().outcome, 'updated');
+  assert.equal(git(bare, 'log', '-1', '--format=%P|%an|%ae|%ce', BRANCH).trim(), `${old}|${LOGIN}|${NOREPLY}|t@example.com`);
+  assert.equal(git(bare, 'show', `${BRANCH}:payload/rules/a.md`), 'second\n');
+  assert.deepEqual(calls.map((c) => c.args.slice(0, 3).join(' ')), ['pr list --repo', 'pr comment 12', 'pr edit 12']);
+  assert.ok(calls[1].file.includes(tip()) && calls[1].file.includes(old));
+  assert.ok(calls[2].file.includes('New text.') && calls[2].file.includes('Closes #7'));
+});
+
+test('an edit of the text alone changes only the description, also when main moved on', () => {
+  const { work, first, tip, edit } = openedPr();
+  write(work, 'payload/rules/a.md', 'main moved\n');
+  git(work, 'commit', '-q', '-am', 'main moves');
+  git(work, 'push', '-q', 'origin', 'main');
+  const old = tip();
+  const { calls, run } = edit(bodyOf(first, { why: 'A better reason.' }));
+  assert.equal(run().outcome, 'description updated');
+  assert.equal(tip(), old);
+  assert.equal(find(calls, 'pr', 'comment'), undefined);
+  assert.ok(find(calls, 'pr', 'edit').file.includes('A better reason.'));
+});
+
+test('a refused edit leaves the pull request alone and says why on the issue', () => {
+  const { work, clone, second, tip, edit } = openedPr();
+  const bad = diffOf(work, () => write(work, 'sync/sync.mjs', 'export const x = 1;\n'));
+  const refused = (body, reason) => {
+    const old = tip();
+    const { calls, run } = edit(body);
+    assert.equal(run().outcome, 'refused');
+    assert.equal(tip(), old);
+    assert.deepEqual(calls.map((c) => c.args.slice(0, 2).join(' ')), ['pr list', 'issue comment']);
+    assert.match(calls[1].file, reason);
+  };
+  refused(bodyOf(bad), /sync\/sync\.mjs: not an allowed path[^]*edit this issue again/);
+  refused('no marker', /marker line is missing/);
+  refused(bodyOf(second.replace('-one', '-other')), new RegExp(`could not be applied to commit ${git(work, 'rev-parse', 'main').trim()}`));
+
+  const person = clone();
+  git(person, 'checkout', '-q', BRANCH);
+  write(person, 'payload/rules/a.md', 'by hand\n');
+  git(person, '-c', 'user.email=owner@example.com', 'commit', '-q', '-am', 'by hand');
+  git(person, 'push', '-q', 'origin', BRANCH);
+  refused(bodyOf(second), /by hand[^]*comment on pull request #12/);
+});
+
+test('an edit without an open pull request of the bot does nothing, and a closed issue is cleaned up', () => {
+  const { bare, second, tip, edit } = openedPr();
+  const old = tip();
+  const fork = edit(bodyOf(second), { prs: [{ ...MY_PR, isCrossRepository: true }] });
+  assert.equal(fork.run().outcome, 'no open pull request to update');
+  assert.equal(fork.calls.length, 1);
+  assert.equal(tip(), old);
+  assert.equal(edit('marker removed', { state: 'closed' }).run().outcome, 'branch deleted');
+  assert.equal(git(bare, 'for-each-ref', '--format=%(refname)', 'refs/heads').trim(), 'refs/heads/main');
+});
+
+test('no code is pushed without the comment, and a second run repairs a failed description', () => {
+  const { second, tip, edit } = openedPr();
+  const old = tip();
+  assert.throws(edit(bodyOf(second), { fail: 'comment' }).run, /gh failed/);
+  assert.equal(tip(), old);
+  assert.throws(edit(bodyOf(second), { fail: 'edit' }).run, /gh failed/);
+  const pushed = tip();
+  assert.notEqual(pushed, old);
+  assert.equal(edit(bodyOf(second)).run().outcome, 'description updated');
+  assert.equal(tip(), pushed);
+});
+
 test('the command line reads the event from the file and ignores other actions', () => {
   const run = (event, env = {}) => {
     const file = path.join(tmp('suggestion-event-'), 'event.json');
@@ -512,9 +611,9 @@ test('the command line reads the event from the file and ignores other actions',
   };
   assert.equal(run(undefined).status, 2);
   assert.equal(run('{ nope').status, 2);
-  const ignored = run({ action: 'edited' });
+  const ignored = run({ action: 'labeled' });
   assert.equal(ignored.status, 0);
-  assert.match(ignored.stdout, /ignored action edited/);
+  assert.match(ignored.stdout, /ignored action labeled/);
   const bad = run({ action: 'opened', issue: { number: 'x' } });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /no valid issue number/);
