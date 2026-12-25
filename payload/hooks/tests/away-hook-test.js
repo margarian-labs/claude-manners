@@ -103,7 +103,7 @@ check('under cap: allowed', tool('g1', 'Bash') === '' && !state('g1').stopped);
 usage(85);
 check('at cap: sub-agent allowed', tool('g1', 'Bash', {}, { agent_id: 'a1' }) === '' && !state('g1').stopped);
 check('at cap: denied and latched', denied(tool('g1', 'Bash')) && !!state('g1').stopped);
-for (const t of ['Read', 'Grep', 'Glob', 'ToolSearch', 'ListAgents'])
+for (const t of ['Read', 'Grep', 'Glob', 'ToolSearch', 'ListAgents', 'PushNotification'])
   check(`wrap-up ${t} allowed`, tool('g1', t) === '');
 const note = path.join(home, '.claude', 'handoffs', 'x', 'progress.md');
 check('Write under handoffs allowed', tool('g1', 'Write', { file_path: note }) === '');

@@ -5,7 +5,7 @@ const { liveState, save, weekly } = require('./away-mode.js');
 const HANDOFFS = (path.join(os.homedir(), '.claude', 'handoffs') + path.sep).toLowerCase();
 const ASK_MS = 30 * 60 * 1000;
 const EXTRA_WRAP_UP = [];
-const WRAP_UP = new RegExp('^(?:' + ['Read', 'Grep', 'Glob', 'ToolSearch', 'ListAgents', ...EXTRA_WRAP_UP].join('|') + ')$');
+const WRAP_UP = new RegExp('^(?:' + ['Read', 'Grep', 'Glob', 'ToolSearch', 'ListAgents', 'PushNotification', ...EXTRA_WRAP_UP].join('|') + ')$');
 
 function allowed(i) {
   if (WRAP_UP.test(i.tool_name)) return true;
@@ -36,7 +36,7 @@ process.stdin.on('end', () => {
     }
     if (state.stopped) {
       if (allowed(i)) return;
-      deny(`Away mode stop point reached: weekly usage is ${w ? `${w.pct}%` : 'unknown'}, the user's stop point is ${state.cap}%. Start nothing new and do not retry this call. Let running sub-agents and background commands finish. Then update the progress note under ~/.claude/handoffs/ (done, half done, next step), give the final report and end the turn. Still allowed: Read, Grep, Glob, Write and Edit under ~/.claude/handoffs/${EXTRA_WRAP_UP.length ? ', ' + EXTRA_WRAP_UP.join(', ') : ''}. This holds until the user writes -back or a new -away.`);
+      deny(`Away mode stop point reached: weekly usage is ${w ? `${w.pct}%` : 'unknown'}, the user's stop point is ${state.cap}%. Start nothing new and do not retry this call. Let running sub-agents and background commands finish. Then update the progress note under ~/.claude/handoffs/ (done, half done, next step), give the final report and end the turn. Still allowed: PushNotification, Read, Grep, Glob, Write and Edit under ~/.claude/handoffs/${EXTRA_WRAP_UP.length ? ', ' + EXTRA_WRAP_UP.join(', ') : ''}. This holds until the user writes -back or a new -away.`);
       return;
     }
     if (i.tool_name === 'EnterPlanMode' && !state.plan) {
