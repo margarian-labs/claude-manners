@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.25.1 - 2026-12-25
+
+- You can change a suggestion you already sent. Edit its issue, or ask your Claude to do it: the bot adds the new code to the same pull request, updates the title and description, and asks the owner to review it again. If the new version cannot be used, the pull request stays as it was and the bot says why.
+
 ## v2026.12.22.5 - 2026-12-22
 
 - Orchestration now covers Claude Code workflows. Claude says when a normal session, orchestration or a workflow fits, and suggests a workflow once, with the number of agents, the models and a rough cost.

@@ -135,7 +135,7 @@ export function resetTree(repoDir) {
  * because only the resulting index tells the real paths, modes and file types (renames,
  * mode lines and a/ b/ headers can disagree with what the diff text suggests).
  */
-export function applyAndCheck(repoDir, diff) {
+export function applyAndCheck(repoDir, diff, base = 'the current main branch') {
   if (gitOut(repoDir, ['status', '--porcelain']).trim()) return refuse('The working tree is not clean.');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suggestion-diff-'));
   try {
@@ -144,7 +144,7 @@ export function applyAndCheck(repoDir, diff) {
     const applied = git(repoDir, ['apply', '--3way', '--index', file]);
     if (!applied.ok) {
       resetTree(repoDir);
-      return refuse('The diff could not be applied to the current main branch (a conflict, changed context, a bad path, or text that is not a diff). Make the change again on the latest main and send it again.', firstLines(applied.err));
+      return refuse(`The diff could not be applied to ${base} (a conflict, changed context, a bad path, or text that is not a diff). Make the change again on ${base} and send it again.`, firstLines(applied.err));
     }
     const entries = parseRaw(gitOut(repoDir, ['diff', '--cached', '--raw', '-M', '-z', '--no-abbrev']));
     const binary = binaryPaths(gitOut(repoDir, ['diff', '--cached', '--numstat', '--no-renames', '-z']));
@@ -264,6 +264,40 @@ function openSuggestionBy(gh, repo, login) {
   return null;
 }
 
+function openPullRequest(gh, repo, branch) {
+  const prs = JSON.parse(gh(['pr', 'list', '--repo', repo, '--state', 'open', '--head', branch, '--limit', '1000', '--json', 'number,url,headRefName,isCrossRepository']));
+  return prs.find((pr) => pr.headRefName === branch && !pr.isCrossRepository);
+}
+
+function readSuggestion(f) {
+  const parsed = parse(f.body);
+  if (parsed.ok && (!LOGIN.test(f.login ?? '') || !Number.isSafeInteger(f.id) || f.id < 1)) return refuse('Only GitHub user accounts can send suggestions.');
+  return parsed;
+}
+
+function postRefusal(gh, f, tmp, { reason, details }, intro, next) {
+  const file = path.join(tmp, 'comment.md');
+  fs.writeFileSync(file, [intro, '', `Reason: ${reason}`, '', ...(details ? [fenced(details, 1500), ''] : []), next, ''].join('\n'));
+  gh(['issue', 'comment', String(f.number), '--repo', f.repo, '--body-file', file]);
+  return { outcome: 'refused', reason };
+}
+
+function committer(repoDir) {
+  const get = (key, fallback) => git(repoDir, ['config', '--get', key]).out.trim() || fallback;
+  return { name: get('user.name', BOT_NAME), email: get('user.email', `${BOT_NAME}@users.noreply.github.com`) };
+}
+
+function commitEnv(repoDir, f) {
+  const { name, email } = committer(repoDir);
+  return {
+    ...process.env,
+    GIT_AUTHOR_NAME: f.login,
+    GIT_AUTHOR_EMAIL: `${f.id}+${f.login}@users.noreply.github.com`,
+    GIT_COMMITTER_NAME: name,
+    GIT_COMMITTER_EMAIL: email,
+  };
+}
+
 export function handleOpened({ event, repoDir, gh = realGh, auth = [], buildScript = BUILD_SITE }) {
   const f = facts(event);
   const branch = branchFor(f.number);
@@ -273,29 +307,20 @@ export function handleOpened({ event, repoDir, gh = realGh, auth = [], buildScri
   const prevRef = git(repoDir, ['symbolic-ref', '-q', '--short', 'HEAD']).out.trim() || git(repoDir, ['rev-parse', 'HEAD']).out.trim();
   let onBranch = false;
 
-  const decline = ({ reason, details }) => {
+  const decline = (refusal) => {
     if (onBranch) {
       resetTree(repoDir);
       git(repoDir, ['checkout', '-q', prevRef]);
       git(repoDir, ['branch', '-D', branch]);
     }
-    const file = path.join(tmp, 'comment.md');
-    fs.writeFileSync(file, [
-      'Thanks for the suggestion. The bot could not turn it into a pull request.', '',
-      `Reason: ${reason}`, '',
-      ...(details ? [fenced(details, 1500), ''] : []),
-      'This issue stays open so the owner can still read it. To try again, fix the problem and open a new suggestion issue.', '',
-    ].join('\n'));
-    gh(['issue', 'comment', String(f.number), '--repo', f.repo, '--body-file', file]);
-    return { outcome: 'refused', reason };
+    return postRefusal(gh, f, tmp, refusal, 'Thanks for the suggestion. The bot could not turn it into a pull request.', 'This issue stays open so the owner can still read it. To try again, fix the problem and open a new suggestion issue.');
   };
 
   try {
-    const parsed = parse(f.body);
+    const parsed = readSuggestion(f);
     if (!parsed.ok) return decline(parsed);
-    if (!LOGIN.test(f.login ?? '') || !Number.isSafeInteger(f.id) || f.id < 1) return decline(refuse('Only GitHub user accounts can send suggestions.'));
     const open = openSuggestionBy(gh, f.repo, f.login);
-    if (open && open.issue !== f.number) return decline(refuse(`You already have an open suggestion pull request (#${open.pr}). Wait until the owner merges or closes it, then send the next one.`));
+    if (open && open.issue !== f.number) return decline(refuse(`You already have an open suggestion pull request (#${open.pr}). To change it, edit issue #${open.issue}. To send another one, wait until the owner merges or closes it.`));
 
     remoteOut(['fetch', '--no-tags', 'origin', f.base]);
     if (remoteOut(['ls-remote', '--heads', 'origin', `refs/heads/${branch}`]).trim()) return decline(refuse('A branch for this issue already exists.'));
@@ -309,16 +334,7 @@ export function handleOpened({ event, repoDir, gh = realGh, auth = [], buildScri
 
     const messageFile = path.join(tmp, 'commit.txt');
     fs.writeFileSync(messageFile, commitMessage(f.title, f.number, f.login));
-    const committer = (key, fallback) => git(repoDir, ['config', '--get', key]).out.trim() || fallback;
-    gitOut(repoDir, ['commit', '-q', '-F', messageFile], {
-      env: {
-        ...process.env,
-        GIT_AUTHOR_NAME: f.login,
-        GIT_AUTHOR_EMAIL: `${f.id}+${f.login}@users.noreply.github.com`,
-        GIT_COMMITTER_NAME: committer('user.name', BOT_NAME),
-        GIT_COMMITTER_EMAIL: committer('user.email', `${BOT_NAME}@users.noreply.github.com`),
-      },
-    });
+    gitOut(repoDir, ['commit', '-q', '-F', messageFile], { env: commitEnv(repoDir, f) });
     remoteOut(['push', 'origin', `refs/heads/${branch}:refs/heads/${branch}`]);
 
     const bodyFile = path.join(tmp, 'pr.md');
@@ -343,9 +359,56 @@ export function handleOpened({ event, repoDir, gh = realGh, auth = [], buildScri
   }
 }
 
+export function handleEdited({ event, repoDir, gh = realGh, auth = [], buildScript = BUILD_SITE }) {
+  const { number, repo } = facts(event);
+  const live = { ...event, issue: { ...JSON.parse(gh(['api', `repos/${repo}/issues/${number}`])), number } };
+  if (live.issue.state !== 'open') return handleClosed({ event: live, repoDir, auth });
+  const f = facts(live);
+  const branch = branchFor(number);
+  const pr = openPullRequest(gh, repo, branch);
+  if (!pr) return { outcome: 'no open pull request to update' };
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'suggestion-run-'));
+  const decline = (refusal, next = 'To try again, fix the problem and edit this issue again.') =>
+    postRefusal(gh, f, tmp, refusal, `The bot could not update pull request #${pr.number} from this edit. The pull request stays as it was.`, next);
+
+  try {
+    const refs = [f.base, branch].map((b) => `+refs/heads/${b}:refs/remotes/origin/${b}`);
+    gitOut(repoDir, [...auth, 'fetch', '--no-tags', 'origin', ...refs]);
+    const tip = gitOut(repoDir, ['rev-parse', `refs/remotes/origin/${branch}`]).trim();
+    const start = gitOut(repoDir, ['merge-base', `refs/remotes/origin/${f.base}`, tip]).trim();
+    const committers = gitOut(repoDir, ['log', '--format=%ce', `${start}..${tip}`]).trim().split('\n');
+    if (committers.some((email) => email !== committer(repoDir).email)) return decline(refuse('Someone else already changed the pull request by hand, so the bot no longer updates it.'), `Write what you want to change as a comment on pull request #${pr.number}.`);
+
+    const parsed = readSuggestion(f);
+    if (!parsed.ok) return decline(parsed);
+    gitOut(repoDir, ['checkout', '-q', '--detach', start]);
+    const applied = applyAndCheck(repoDir, parsed.diff, `commit ${start}, where this pull request starts`);
+    if (!applied.ok) return decline(applied);
+    const site = regenerateSite(repoDir, buildScript);
+    if (!site.ok) return decline(site);
+
+    const tree = gitOut(repoDir, ['write-tree']).trim();
+    const codeChanged = tree !== gitOut(repoDir, ['rev-parse', `${tip}^{tree}`]).trim();
+    if (codeChanged) {
+      const commit = gitOut(repoDir, ['commit-tree', tree, '-p', tip], { input: commitMessage(f.title, number, f.login), env: commitEnv(repoDir, f) }).trim();
+      const noteFile = path.join(tmp, 'note.md');
+      fs.writeFileSync(noteFile, `Issue #${number} was edited, so the bot adds commit ${commit} on top of ${tip}. A review done before this commit no longer counts: read the whole diff again before you merge.\n`);
+      gh(['pr', 'comment', String(pr.number), '--repo', repo, '--body-file', noteFile]);
+      gitOut(repoDir, [...auth, 'push', 'origin', `${commit}:refs/heads/${branch}`]);
+    }
+
+    const bodyFile = path.join(tmp, 'pr.md');
+    fs.writeFileSync(bodyFile, prBody({ whatChanges: parsed.whatChanges, why: parsed.why, number, login: f.login, files: site.files }));
+    gh(['pr', 'edit', String(pr.number), '--repo', repo, '--title', subject(f.title, number), '--body-file', bodyFile]);
+    return { outcome: codeChanged ? 'updated' : 'description updated', branch, url: pr.url, files: site.files };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 export function handleClosed({ event, repoDir, auth = [] }) {
   const f = facts(event);
-  if (!f.body.includes(MARKER)) return { outcome: 'not a suggestion issue' };
   const branch = branchFor(f.number);
   const heads = gitOut(repoDir, [...auth, 'ls-remote', '--heads', 'origin', `refs/heads/${branch}`]);
   if (!heads.trim()) return { outcome: 'no branch to delete' };
@@ -367,8 +430,9 @@ async function main(argv) {
   const auth = authArgs();
   try {
     const result = event.action === 'opened' ? handleOpened({ event, repoDir, auth })
-      : event.action === 'closed' ? handleClosed({ event, repoDir, auth })
-        : { outcome: `ignored action ${String(event.action).slice(0, 40)}` };
+      : event.action === 'edited' ? handleEdited({ event, repoDir, auth })
+        : event.action === 'closed' ? handleClosed({ event, repoDir, auth })
+          : { outcome: `ignored action ${String(event.action).slice(0, 40)}` };
     console.log(result.outcome + (result.url ? `: ${result.url}` : '') + (result.reason ? `: ${result.reason}` : ''));
     return 0;
   } catch (e) {
