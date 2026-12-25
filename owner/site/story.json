@@ -33,6 +33,10 @@
       "does": "keep it for good: a rule goes to CLAUDE.md, a fact to memory."
     },
     {
+      "flag": "-pn",
+      "does": "get one push notification when the task is done or needs you."
+    },
+    {
       "flag": "-away",
       "does": "leave and let Claude finish alone; “-back” ends it. Both come with the Away mode part."
     }

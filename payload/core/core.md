@@ -22,6 +22,7 @@ A flag is a lowercase `-x` token at the very start or end of my message. Several
 - `-p` plan mode and a plan for approval, even for small tasks. Run the clarify skill first.
 <!-- endif -->
 - `-m` persist it, generalized: a rule goes to CLAUDE.md by scope, a fact to memory; update, don't duplicate; say where; apply now; ask me before writing to a file other people share (for example a project's committed CLAUDE.md)
+- `-pn` push notify: when the task is finished, or stops because it is blocked, failed or needs me, call the PushNotification tool once (load it with ToolSearch if needed), just before the final reply. One line that starts with the real outcome, no secrets. Not for progress or while background work still runs. Lasts until that task ends.
 <!-- if part:orchestration -->
 - `-o` orchestrate this task: invoke the `orchestration` skill.
 <!-- if part:skill-clarify -->
