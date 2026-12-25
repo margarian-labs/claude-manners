@@ -23,7 +23,7 @@ Say **suggest this to claude-manners** and choose to send a fix.
 3. It files a "Suggestion:" issue with the change. Within a minute a bot opens a pull request from it, with you as the author.
 4. The owner reviews it, and may edit, combine or decline it. A merged change ships in the next version and reaches everyone through "sync my setup".
 
-A suggestion may change only `payload/`, `catalog/*.json` and `owner/site/story.json`. For anything else, describe the change in an idea issue. You can have one open suggestion at a time. You can also fill in the [Suggestion](https://github.com/margarian-labs/claude-manners/issues/new?template=suggestion.yml) form yourself with a diff.
+A suggestion may change only `payload/`, `catalog/*.json` and `owner/site/story.json`. For anything else, describe the change in an idea issue. You can have one open suggestion at a time. To change it, edit its issue (your Claude can do it): the bot updates the pull request, and the owner reviews it again. You can also fill in the [Suggestion](https://github.com/margarian-labs/claude-manners/issues/new?template=suggestion.yml) form yourself with a diff.
 
 Forks and normal pull requests work too.
 

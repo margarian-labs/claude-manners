@@ -1,4 +1,10 @@
 {
+  "v2026.12.25.1": {
+    "contribute": {
+      "before": "A sent suggestion cannot be changed, only closed and sent again.",
+      "after": "Edit the suggestion's issue and its pull request follows."
+    }
+  },
   "v2026.12.22.5": {
     "orchestration": {
       "before": "A workflow could start many agents on the most expensive model.",

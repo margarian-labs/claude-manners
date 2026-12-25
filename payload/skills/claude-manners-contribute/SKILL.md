@@ -11,7 +11,7 @@ You help the person send an idea, a bug report or a fix to the public repo `marg
 
 1. Find the person's clone of the repo (call it `<clone>`): `node ~/.claude/claude-manners/sync/sync.mjs status --json` prints `repo.path`, `repo.tag` and `repo.commit` (the version). If there is no `repo.path`, tell them to follow START.md and stop.
 2. Run `git --version`. If Git is missing, tell them to install it from https://git-scm.com and stop. GitHub CLI is not needed.
-3. Ask one AskUserQuestion: just report it (an idea or a bug, as a plain issue), or also send a fix (a change to the repo that becomes a pull request). Ask every time, even when the person already changed files.
+3. Ask one AskUserQuestion: just report it (an idea or a bug, as a plain issue), also send a fix (a change to the repo that becomes a pull request), or change a suggestion they already sent. Ask every time, even when the person already changed files.
 
 ## Ways to send
 
@@ -73,6 +73,16 @@ Rules for the diff:
 Build the body in a temp file: write the text parts with a heredoc and append the diff with `>>`, so the diff never passes through you retyped. The whole body must be at most 60,000 characters (`wc -m <file>`); if it is longer, ask the person to split the change.
 
 Show the person the issue text and the full diff. Ask one yes. Send it: `gh issue create -R margarian-labs/claude-manners -t "Suggestion: <title>" -F <file>`, or the script's `issue --title "Suggestion: <title>" --body-file <file>`, or the MCP issue tool as the last resort. Tell the person the bot opens the pull request within a minute, it names them as the author, and the owner reviews it before anything is merged. One open suggestion per person at a time: the bot refuses a second one until the first is merged or closed. Give them the issue link and delete the temp file.
+
+## Change a suggestion they sent
+
+Editing the issue updates its pull request: new code, title and description. This works only while the bot's pull request is open. If the bot refused the suggestion and there is no pull request, send a new issue.
+
+1. Get the issue number `<n>` and check that its pull request (branch `suggest/issue-<n>`) is still open. Make the worktree from the suggestion, not from main: `git -C "<clone>" fetch origin`, then `git -C "<clone>" worktree add "<clone>-suggest-<slug>" -b suggest/<slug> origin/suggest/issue-<n>`.
+2. Make the change and run the checks as for a new fix.
+3. Build the full body again, with the whole diff and not only the new part. Follow the rules for the diff above, but take it against `$(git merge-base origin/main HEAD)` instead of `origin/main`.
+4. Show the person the new text and the full diff. Ask one yes. Send it: `gh issue edit <n> -R margarian-labs/claude-manners -t "Suggestion: <title>" -F <file>`, or an MCP tool that updates issues. With neither, give them the file so they can paste it into the issue on GitHub.
+5. Tell them the bot updates the pull request within a minute, or says on the issue why it could not. Remove the worktree and its branch.
 
 ## Never
 

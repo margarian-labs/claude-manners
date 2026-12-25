@@ -2,7 +2,7 @@ name: suggestion
 
 on:
   issues:
-    types: [opened, closed]
+    types: [opened, edited, closed]
 
 permissions:
   contents: write
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   suggestion:
-    if: ${{ contains(github.event.issue.body, '<!-- claude-manners-suggestion v1 -->') }}
+    if: ${{ contains(github.event.issue.body, '<!-- claude-manners-suggestion v1 -->') || contains(github.event.issue.labels.*.name, 'suggestion') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -31,7 +31,7 @@ jobs:
           bot=claude-manners-bot
           git config user.name "${bot}"
           git config user.email "${bot}@users.noreply.github.com"
-      - name: Open or clean up the suggestion pull request
+      - name: Open, update or clean up the suggestion pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node owner/suggestion.mjs
