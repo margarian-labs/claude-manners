@@ -59,7 +59,7 @@ function runLine(home, input, pathValue) {
 function expectLine(r) {
   assert.equal(r.status, 0, r.stderr);
   const out = r.stdout.replace(/\x1b\[[0-9;]*m/g, '');
-  assert.match(out, /Opus 5\.5/);
+  assert.match(out, /Opus/);
   assert.match(out, /2 compacts/);
   assert.match(out, /\d(B|KB|MB)\b/);
   assert.match(out, /away 85%/);

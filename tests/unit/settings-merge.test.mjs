@@ -61,7 +61,7 @@ const base = () => ({
   },
   skillOverrides: { foo: 'off' },
   statusLine: { type: 'command', command: 'powershell -File C:\\x.ps1' },
-  modelSettings: { 'claude-opus-5-5': { effortLevel: 'low' } },
+  modelSettings: { 'claude-opus': { effortLevel: 'low' } },
 });
 
 test('add into a missing file', () => {

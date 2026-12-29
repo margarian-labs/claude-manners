@@ -65,7 +65,7 @@ export function makeFableAccess({ state, run = defaultRun, now = () => Date.now(
       const age = now() - Date.parse(f.checked_at);
       if (age >= 0 && age < WEEK_MS) return f.fable_access;
     }
-    const r = run('claude', ['-p', '--model', 'claude-fable-5-2', '--max-turns', '1', 'Reply ok'], { timeout: 120000 });
+    const r = run('claude', ['-p', '--model', 'fable', '--max-turns', '1', 'Reply ok'], { timeout: 120000 });
     let result = 'unknown';
     if (!r.error && r.status === 0) result = true;
     else if (/unrecognized_model/.test(`${r.stdout}\n${r.stderr}`)) result = false;

@@ -1,4 +1,10 @@
 {
+  "v2026.12.29.1": {
+    "away-mode": "no visible change",
+    "skill-design-md": "no visible change",
+    "status-line": "no visible change",
+    "sync-engine": "no visible change"
+  },
   "v2026.12.25.1": {
     "core": {
       "before": "You keep checking whether a long task is done.",

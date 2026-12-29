@@ -416,7 +416,7 @@ There is no photography. Visual elements are limited to:
 
 **`tui-prompt-row`** - the inset command line inside the TUI mockup
 - Background `{colors.surface-dark-elevated}` (`#302c2c`), text `{colors.on-dark}` in `{typography.body-md}`, padding `8px 12px`, rounded `{rounded.sm}`.
-- Renders an inline command (`Build  Claude Opus 4.5  OpenCode Zen`) with a leading vertical pipe and the model name styled as a bracketed token.
+- Renders an inline command (`Build  Claude Opus  OpenCode Zen`) with a leading vertical pipe and the model name styled as a bracketed token.
 
 **`list-row`** - feature/benefit row with ASCII bracket bullet
 - Background `{colors.canvas}`, text `{colors.body}` in `{typography.body-md}`, padding `8px 0`.

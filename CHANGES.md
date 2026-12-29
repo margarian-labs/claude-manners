@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.29.1 - 2026-12-29
+
+- claude-manners no longer names a model version anywhere. It uses only the model name, such as Opus or Fable, so a new version needs no update here.
+
 ## v2026.12.25.1 - 2026-12-25
 
 - New flag `-pn`: Claude sends one push notification when the task is done, or when it stops because it is blocked, failed or needs you. When a task gets a plan, Claude asks once whether you want that push. A push on your phone needs Remote Control, otherwise it is a desktop notification. Suggested by @GorNazaryan.

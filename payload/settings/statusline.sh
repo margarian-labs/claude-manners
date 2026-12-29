@@ -173,7 +173,7 @@ CALM=$'\e[38;5;110m'
 level_color() {  # 1 calm .. 4 aggressive
   case $1 in 1) printf '%s' "$CALM" ;; 2) printf '%s' "$GREEN" ;; 3) printf '%s' "$ORANGE" ;; 4) printf '%s' "$RED" ;; *) printf '%s' "$GRAY" ;; esac
 }
-model="${model%% (*}"   # drop context-size suffix, e.g. "Opus 5 (1M context)"
+model="${model%% (*}"   # drop context-size suffix, e.g. "Opus (1M context)"
 lc model_lc "$model"
 case "$model_lc" in *haiku*) mlvl=1 ;; *sonnet*) mlvl=2 ;; *opus*) mlvl=3 ;; *fable*) mlvl=4 ;; *) mlvl=0 ;; esac
 lc effort_lc "$effort"
