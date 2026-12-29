@@ -48,7 +48,7 @@ test('fableAccess: exit 0 true and cached', () => {
   const run = (cmd, args, opts) => { calls.push([cmd, args, opts]); return { status: 0, stdout: 'ok', stderr: '' }; };
   const f = makeFableAccess({ state, run, now: () => NOW });
   assert.equal(f(), true);
-  assert.deepEqual(calls[0][1], ['-p', '--model', 'claude-fable-5-2', '--max-turns', '1', 'Reply ok']);
+  assert.deepEqual(calls[0][1], ['-p', '--model', 'fable', '--max-turns', '1', 'Reply ok']);
   assert.equal(calls[0][2].timeout, 120000);
   assert.deepEqual(state.facts, { fable_access: true, checked_at: new Date(NOW).toISOString() });
   assert.equal(f(), true);
@@ -58,7 +58,7 @@ test('fableAccess: exit 0 true and cached', () => {
 test('fableAccess: cache expires after 7 days', () => {
   const state = { facts: { fable_access: true, checked_at: new Date(NOW - 8 * 24 * 3600 * 1000).toISOString() } };
   let n = 0;
-  const run = () => { n++; return { status: 1, stdout: '', stderr: 'error: unrecognized_model claude-fable-5-2' }; };
+  const run = () => { n++; return { status: 1, stdout: '', stderr: 'error: unrecognized_model fable' }; };
   assert.equal(makeFableAccess({ state, run, now: () => NOW })(), false);
   assert.equal(n, 1);
   assert.equal(state.facts.fable_access, false);

@@ -221,10 +221,10 @@ test('team counts the agents by role, model and effort', () => {
   const agents = {
     t1: { agentType: 'haiku-worker', model: 'haiku', effort: 'medium' },
     t2: { agentType: 'haiku-worker', model: 'haiku', effort: 'high' },
-    t3: { agentType: 'reviewer', model: 'claude-sonnet-5-5', effort: 'high' },
-    t4: { agentType: 'reviewer', model: 'claude-opus-5-5', effort: 'high' },
+    t3: { agentType: 'reviewer', model: 'claude-sonnet', effort: 'high' },
+    t4: { agentType: 'reviewer', model: 'claude-opus', effort: 'high' },
     t5: { agentType: 'Explore', model: 'haiku' },
-    t6: { agentType: 'plan-critic', model: 'claude-sonnet-5-5', effort: 'high' },
+    t6: { agentType: 'plan-critic', model: 'claude-sonnet', effort: 'high' },
   };
   for (const [id, meta] of Object.entries(agents)) {
     const ts = id === 't5' ? '2020-01-01T00:00:00Z' : '2030-01-01T00:00:00Z';
@@ -260,13 +260,13 @@ test('team lists workflow agents with the model and effort of their replies', ()
   fs.mkdirSync(run, { recursive: true });
   const reply = (model, effort) => ({ type: 'assistant', effort, message: { model, content: [] } });
   const agents = {
-    a: ['haiku-worker', reply('claude-haiku-5-5', 'medium')],
-    b: ['haiku-worker', reply('claude-haiku-5-5', 'medium')],
-    c: ['reviewer', reply('claude-haiku-5-5', 'low'), reply('claude-sonnet-5-6', 'low')],
+    a: ['haiku-worker', reply('claude-haiku', 'medium')],
+    b: ['haiku-worker', reply('claude-haiku', 'medium')],
+    c: ['reviewer', reply('claude-haiku', 'low'), reply('claude-sonnet', 'low')],
     d: ['reviewer'],
   };
   for (const [id, [agentType, ...replies]] of Object.entries(agents)) {
-    const lines = [{ type: 'user', timestamp: '2030-01-01T00:00:00Z' }, { type: 'api-request-shape', model: 'claude-opus-5-6', effort: 'max' }, ...replies];
+    const lines = [{ type: 'user', timestamp: '2030-01-01T00:00:00Z' }, { type: 'api-request-shape', model: 'claude-opus', effort: 'max' }, ...replies];
     fs.writeFileSync(path.join(run, `agent-${id}.jsonl`), lines.map((l) => JSON.stringify(l)).join('\n'));
     fs.writeFileSync(path.join(run, `agent-${id}.meta.json`), JSON.stringify({ agentType, model: 'opus' }));
   }

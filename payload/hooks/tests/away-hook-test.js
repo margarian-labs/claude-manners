@@ -206,7 +206,7 @@ if (hasStatusline) {
   check('statusline: 5h file written', five[0] === '42.5' && Number(five[1]) === sec + 3600 && Number(five[2]) >= sec);
   check('statusline: weekly file still written', fs.existsSync(usageFile) && fs.readFileSync(usageFile, 'utf8').startsWith('35 '));
 
-  const badge = (sid) => sl({ session_id: sid, model: { display_name: 'Opus 5.5' } }).stdout.replace(/\x1b\[[0-9;]*m/g, '');
+  const badge = (sid) => sl({ session_id: sid, model: { display_name: 'Opus' } }).stdout.replace(/\x1b\[[0-9;]*m/g, '');
   usage(11); prompt('b1', '-away go'); prompt('b2', '-away 85 go'); prompt('b3', '-away go'); prompt('b3', '-back');
   fs.writeFileSync(path.join(dir, 'b4.json'), JSON.stringify({ since: new Date(Date.now() - 73 * 3600e3).toISOString(), cwd: '', cap: 85 }));
   check('badge: away without a stop point', /rc  \|  away  \|  Opus/.test(badge('b1')));
