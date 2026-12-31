@@ -1,4 +1,10 @@
 {
+  "v2026.12.31.4": {
+    "status-line": {
+      "before": "Each refresh starts about 30 small programs, slow on Windows.",
+      "after": "Each refresh starts a few, about twice as fast. Same look."
+    }
+  },
   "v2026.12.31.3": {
     "orchestration": {
       "before": "A worker with a third question could move to a stronger model.",

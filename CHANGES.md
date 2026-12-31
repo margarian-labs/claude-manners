@@ -1,5 +1,9 @@
 # Changes
 
+## v2026.12.31.4 - 2026-12-31
+
+- The status line refreshes about twice as fast on Windows and looks the same. It starts jq once instead of 12 times and uses far fewer helper programs.
+
 ## v2026.12.31.3 - 2026-12-31
 
 - A small part that fails on Opus at low effort now gets one try at medium effort before it is redesigned.
