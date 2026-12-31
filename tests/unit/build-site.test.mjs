@@ -653,3 +653,8 @@ test('the find data takes the FAQ as plain text with straight quotes, and a temp
     assert.ok(findData(await render(dir)).every((e) => e.k !== 'Question'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('every flag of the story is shown as code in card text', () => {
+  const missing = STORY_FLAGS.map((f) => f.flag).filter((flag) => !choicesHtml(mdl([cpart({ card: cardOf({ gain: `Type ${flag} first` }) })])).includes(`Type <code>${flag}</code> first`));
+  assert.deepEqual(missing, []);
+});
