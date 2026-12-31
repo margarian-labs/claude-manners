@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beforeProblems, changeRowProblems, doubleShipped, modelNumberProblems, pitchProblems } from '../../owner/check.mjs';
+import { beforeProblems, changeRowProblems, doubleShipped, modelNumberProblems, pitchProblems, readmeProblems } from '../../owner/check.mjs';
+import { bannerSvg } from '../../owner/build-banner.mjs';
 
 const part = (id, question, dests, settings = []) => ({ id, question, files: dests.map((dest) => ({ dest })), settings });
 const qs = (kind) => new Map([['sessions', { id: 'sessions', kind }]]);
@@ -141,4 +142,91 @@ test('modelNumberProblems: the vendor and brand folders are skipped', () => {
 test('modelNumberProblems: the repo is clean', () => {
   const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   assert.deepEqual(modelNumberProblems(project), []);
+});
+
+const GUIDE = 'https://margarian-labs.github.io/claude-manners/';
+const withGuide = async (files, fn) => {
+  const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-check-'));
+  const all = {
+    'catalog/.keep': '',
+    'owner/site/page.html': '<section id="film"></section>',
+    'owner/site/details.html': '<section id="faq"></section>',
+    ...files,
+  };
+  try {
+    fs.cpSync(path.join(project, 'sync', 'lib'), path.join(dir, 'sync', 'lib'), { recursive: true });
+    for (const [rel, text] of Object.entries(all)) {
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      fs.writeFileSync(path.join(dir, rel), text);
+    }
+    await fn(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+test('readmeProblems: a dead anchor is reported, also one that only the other page has', async () => {
+  const readme = `[a](${GUIDE}#film) [b](${GUIDE}#faq)\n<a href="${GUIDE}details.html#nope">c</a>`;
+  await withGuide({ 'README.md': readme }, async (dir) => {
+    assert.deepEqual(await readmeProblems(dir), [
+      `README.md: no such place in the guide: ${GUIDE}#faq`,
+      `README.md: no such place in the guide: ${GUIDE}details.html#nope`,
+    ]);
+  });
+});
+
+test('readmeProblems: a page the guide does not build is reported', async () => {
+  const readme = `[a](${GUIDE}gone.html) <a href="${GUIDE}old.html#film">b</a>`;
+  await withGuide({ 'README.md': readme }, async (dir) => {
+    assert.deepEqual(await readmeProblems(dir), [
+      `README.md: no such place in the guide: ${GUIDE}gone.html`,
+      `README.md: no such place in the guide: ${GUIDE}old.html#film`,
+    ]);
+  });
+});
+
+test('readmeProblems: a missing relative file is reported for href, src, srcset and markdown links', async () => {
+  const readme = '<a href="NOPE.md#top"><picture><source srcset="docs/no-dark.svg"><img src="docs/no.svg"></picture></a>\n[l](LICENSE) [g](docs/gone.md)';
+  await withGuide({ 'README.md': readme, LICENSE: 'MIT' }, async (dir) => {
+    assert.deepEqual(await readmeProblems(dir), [
+      'README.md: missing file NOPE.md',
+      'README.md: missing file docs/gone.md',
+      'README.md: missing file docs/no-dark.svg',
+      'README.md: missing file docs/no.svg',
+    ]);
+  });
+});
+
+test('readmeProblems: a clean README passes', async () => {
+  const readme = [
+    `[a](${GUIDE}) [b](${GUIDE}#film) [c](${GUIDE}index.html#film) [d](${GUIDE}details.html#faq)`,
+    '<a href="LICENSE"><img src="docs/a.svg"></a> <img src="https://example.com/badge.svg">',
+    '[e](https://example.com/x) [f](#install)',
+  ].join('\n');
+  await withGuide({ 'README.md': readme, LICENSE: 'MIT', 'docs/a.svg': '<svg/>' }, async (dir) => {
+    assert.deepEqual(await readmeProblems(dir), []);
+  });
+});
+
+test('readmeProblems: no README or no guide page sources means nothing to check', async () => {
+  await withGuide({}, async (dir) => {
+    assert.deepEqual(await readmeProblems(dir), []);
+    fs.writeFileSync(path.join(dir, 'README.md'), '[a](gone.md)');
+    fs.rmSync(path.join(dir, 'owner', 'site', 'page.html'));
+    assert.deepEqual(await readmeProblems(dir), []);
+  });
+});
+
+test('bannerSvg: the committed banners match', () => {
+  const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  for (const theme of ['light', 'dark']) {
+    const committed = fs.readFileSync(path.join(project, 'docs', `banner-${theme}.svg`), 'utf8').replace(/\r\n/g, '\n');
+    assert.equal(committed, bannerSvg(theme), `docs/banner-${theme}.svg is out of date (run: node owner/build-banner.mjs)`);
+  }
+});
+
+test('readmeProblems: the repo README is clean', async () => {
+  const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  assert.deepEqual(await readmeProblems(project), []);
 });

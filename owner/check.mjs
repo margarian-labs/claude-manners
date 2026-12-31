@@ -72,6 +72,30 @@ export async function checkSite(repoDir, fix) {
   return { ok: true, details: ['guide page regenerated'] };
 }
 
+const GUIDE_URL = 'https://margarian-labs.github.io/claude-manners/';
+
+export async function readmeProblems(repoDir) {
+  const readme = path.join(repoDir, 'README.md');
+  if (!fs.existsSync(readme) || !fs.existsSync(path.join(repoDir, 'owner', 'site', 'page.html'))) return [];
+  const text = fs.readFileSync(readme, 'utf8');
+  const links = [...text.matchAll(/\]\(([^)\s]+)|\bhref="([^"]*)"/g)].map((m) => m[1] ?? m[2]);
+  const sources = [...text.matchAll(/\bsrc(?:set)?="([^"]*)"/g)].flatMap((m) => m[1].split(',').map((s) => s.trim().split(/\s+/)[0]));
+  const pages = await renderAll(repoDir);
+  const idsOf = (html) => new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]));
+  const out = [];
+  for (const link of links.filter((l) => l.startsWith(GUIDE_URL))) {
+    const [page, id] = link.slice(GUIDE_URL.length).split('#');
+    const html = pages[page.split('?')[0] || 'index.html'];
+    if (html === undefined || (id && !idsOf(html).has(id))) out.push(`README.md: no such place in the guide: ${link}`);
+  }
+  for (const target of [...links, ...sources]) {
+    if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(target)) continue;
+    const file = target.split(/[?#]/)[0];
+    if (file && !fs.existsSync(path.join(repoDir, file))) out.push(`README.md: missing file ${file}`);
+  }
+  return [...new Set(out)];
+}
+
 export function missingSrc(entries, repoDir) {
   const out = [];
   for (const e of entries) {
@@ -164,6 +188,7 @@ async function steps(repoDir, fixSite) {
   await run('CHANGES.md valid', () => changesProblems(repoDir));
   const site = await checkSite(repoDir, fixSite).catch((e) => ({ ok: false, details: [String(e.message || e)] }));
   results.push({ name: 'guide page up to date', ok: site.ok, details: site.details });
+  await run('README links work', () => readmeProblems(repoDir));
   await run('no em or en dash', () => scanFiles(repoDir, listFiles(repoDir)).map((h) => `${h.file}:${h.line}: ${h.char}`));
   await run('no model version numbers', () => modelNumberProblems(repoDir));
   await run('privacy scan', () => {

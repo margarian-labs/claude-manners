@@ -9,6 +9,9 @@ import { entryV2 } from '../fixtures/catalog-v2/entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EM = String.fromCharCode(0x2014);
+const STORY_FLAGS = JSON.parse(fs.readFileSync(path.join(ROOT, 'owner/site/story.json'), 'utf8')).flags;
+const findData = (html) => JSON.parse(/<script type="application\/json" id="find-data">([\s\S]*?)<\/script>/.exec(html)[1]);
+const coreMd = (flags) => `# Core\n\n## Flags\nA flag is a \`-x\` token.\n${flags.map((f) => `<!-- if part:x -->\n- \`${f}\` does it.\n<!-- endif -->\n`).join('')}- \`${flags[0]}\` again.\n\n## Other\n- \`-zz\` not a flag line of this section.\n`;
 
 function makeRepo(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'build-site-'));
@@ -31,8 +34,8 @@ const mdl = (parts, questions) => ({ parts, questions: questions ?? [{ id: 'q1',
 
 const SITE_IDS = ['core', 'sync-engine', 'update-check', 'orchestration', 'skill-clarify', 'away-mode'];
 const QUESTIONS = [['planning', 'Planning', 1], ['behavior', 'Behavior', 3]];
-const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<section id="always-on"></section>\n<section id="choices"></section>\n<!-- site:choices -->\n<!-- site:pack -->\n<!-- site:flags -->\n<!-- site:js -->\n</body></html>\n';
-const PAGE_TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<a href="details.html#part-skill-clarify">x</a>\n<section id="packs"><!-- site:base --><!-- site:packs --><!-- site:extras --></section>\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
+const TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<p><!-- site:stat:parts --> / <!-- site:stat:recommended --></p>\n<section id="always-on"></section>\n<section id="choices"></section>\n<!-- site:choices -->\n<section id="pack"><!-- site:pack --></section>\n<h3 id="flags">Flags</h3>\n<!-- site:flags -->\n<section id="faq"><details><summary>Do I type <code>-o</code>?</summary><p>No. The lead&rsquo;s own\n  <a href="https://example.com">context</a> stays &ldquo;small&rdquo; &amp;amp; safe.</p></details></section>\n<!-- site:js -->\n</body></html>\n';
+const PAGE_TEMPLATE = '<!doctype html>\n<html><head><!-- site:css --></head><body>\n<a href="details.html#part-skill-clarify">x</a>\n<section id="packs"><!-- site:base --><!-- site:packs --><!-- site:extras --></section>\n<h3 id="flags">Flags</h3>\n<!-- site:flags -->\n<!-- site:find -->\n<script src="vendor/gsap.min.js"></script>\n<script src="vendor/MotionPathPlugin.min.js"></script>\n<!-- site:js -->\n</body></html>\n';
 
 function siteRepo() {
   const dir = makeRepo({});
@@ -573,4 +576,80 @@ test('the install section has a panel per system, the official commands and no s
   assert.ok(html.includes('cd claude-manners &amp;&amp; claude'));
   assert.ok(!html.includes('install-summary.png') && !html.includes('class="shot"'));
   assert.ok(html.includes('Token costs are estimates (characters divided by 2.6), not exact counts.'));
+});
+
+function writeCore(dir, flags) {
+  fs.mkdirSync(path.join(dir, 'payload/core'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'payload/core/core.md'), coreMd(flags));
+}
+
+test('problems reports a flag that core.md has and story.json lacks, and the reverse', async () => {
+  const dir = siteRepo();
+  try {
+    const flags = STORY_FLAGS.map((f) => f.flag);
+    writeCore(dir, flags);
+    assert.deepEqual(await problems(dir), []);
+    writeCore(dir, [...flags, '-new']);
+    assert.deepEqual(await problems(dir), ['flag -new is in core.md but not in story.json']);
+    writeCore(dir, flags.filter((f) => f !== '-w'));
+    assert.deepEqual(await problems(dir), ['flag -w is in story.json but not in core.md']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('problems has no flag problem without core.md', async () => {
+  const dir = siteRepo();
+  try {
+    fs.writeFileSync(path.join(dir, 'owner/site/story.json'), JSON.stringify({ flags: [...STORY_FLAGS, { flag: '-new', does: 'x' }] }));
+    assert.deepEqual(await problems(dir), []);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('problems reports a dead search link', async () => {
+  const dir = siteRepo();
+  try {
+    fs.writeFileSync(path.join(dir, 'owner/site/details.html'), TEMPLATE.replace('<section id="pack">', '<section>'));
+    assert.ok((await problems(dir)).includes('broken link details.html#pack'));
+    fs.writeFileSync(path.join(dir, 'owner/site/details.html'), TEMPLATE);
+    fs.writeFileSync(path.join(dir, 'owner/site/page.html'), PAGE_TEMPLATE.replace('<h3 id="flags">', '<h3>'));
+    assert.deepEqual(await problems(dir), ['broken link #flags']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the find data lists questions, flags and every part, and sends a part without a shown group to where the page describes it', async () => {
+  const dir = siteRepo();
+  try {
+    const data = findData(await render(dir));
+    assert.deepEqual(data.map((e) => e.k), ['Question', ...STORY_FLAGS.map(() => 'Flag'), 'Always installed', 'Optional', 'Planning', 'Planning', 'Behavior', 'Always installed']);
+    assert.deepEqual(data[1], { k: 'Flag', t: '-d', d: STORY_FLAGS[0].does, u: '#flags' });
+    const part = (id) => data.find((e) => e.t === `Title of ${id}`);
+    assert.deepEqual(part('skill-clarify'), { k: 'Planning', t: 'Title of skill-clarify', d: 'Every open choice settled first.', u: 'details.html#part-skill-clarify', x: 'Used when the person asks for it.' });
+    assert.equal(part('away-mode').d, 'Does one small thing for the person.');
+    for (const id of ['core', 'sync-engine']) assert.equal(part(id).u, 'details.html#pack', id);
+    assert.equal(part('update-check').u, 'details.html#always-on');
+    const file = path.join(dir, 'catalog/update-check.json');
+    fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), default_ticked: true }));
+    const ticked = findData(await render(dir)).find((e) => e.t === 'Title of update-check');
+    assert.deepEqual([ticked.k, ticked.u], ['On by default', 'details.html#always-on']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the find data escapes < and parses back to the text', async () => {
+  const dir = siteRepo();
+  try {
+    const does = 'a </script><b> <!-- site:x --> c';
+    fs.writeFileSync(path.join(dir, 'owner/site/story.json'), JSON.stringify({ flags: [{ flag: '-d', does }] }));
+    const html = await render(dir);
+    const raw = html.split('id="find-data">')[1].split('</script>')[0];
+    assert.ok(!raw.includes('<') && raw.includes('\\u003c/script>'));
+    assert.equal(findData(html).find((e) => e.k === 'Flag').d, does);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the find data takes the FAQ as plain text with straight quotes, and a template without a FAQ gives none', async () => {
+  const dir = siteRepo();
+  try {
+    assert.deepEqual(findData(await render(dir))[0], { k: 'Question', t: 'Do I type -o?', d: 'No. The lead\'s own context stays "small" &amp; safe.', u: 'details.html#faq' });
+    fs.writeFileSync(path.join(dir, 'owner/site/details.html'), TEMPLATE.replace(/<section id="faq">.*?<\/section>/s, ''));
+    assert.ok(findData(await render(dir)).every((e) => e.k !== 'Question'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

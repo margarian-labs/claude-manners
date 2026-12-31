@@ -132,6 +132,18 @@ function readQuestions(repoDir) {
   return GROUPS.map((id) => all.find((q) => q.id === id)).filter(Boolean).map((q) => ({ id: q.id, title: q.title, intro: q.intro }));
 }
 
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
+const plain = (h) => h.replace(/<\/p>/g, ' ').replace(/<[^>]*>/g, '')
+  .replace(/&(#\d+|\w+);/g, (all, e) => (e[0] === '#' ? String.fromCodePoint(Number(e.slice(1))) : ENTITIES[e] ?? all))
+  .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+
+function readFaq(repoDir) {
+  const html = readIf(path.join(repoDir, SITE, 'details.html')) ?? '';
+  const section = /<section\b[^>]*\sid="faq"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+  return [...section.matchAll(/<details\b[^>]*>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
+    .map((x) => ({ k: 'Question', t: plain(x[1]), d: plain(x[2]), u: 'details.html#faq' }));
+}
+
 export async function model(repoDir) {
   const { partCard } = await import(pathToFileURL(path.join(repoDir, 'sync', 'lib', 'display.mjs')).href);
   const entries = readCatalog(repoDir);
@@ -156,11 +168,27 @@ export async function model(repoDir) {
   const sum = (list) => (list.some((p) => p.tokens_always_on != null) ? list.reduce((n, p) => n + (p.tokens_always_on ?? 0), 0) : null);
   const rec = parts.filter((p) => p.level === 'recommended');
   const stats = { parts: parts.length, recommended: rec.length, 'tokens-recommended': sum(rec), 'tokens-all': sum(parts), questions: readQuestions(repoDir).length };
-  return { parts, hidden, flags, questions: readQuestions(repoDir), stats, groups: GROUPS.filter((g) => parts.some((p) => p.group === g)) };
+  return { parts, hidden, flags, faq: readFaq(repoDir), questions: readQuestions(repoDir), stats, groups: GROUPS.filter((g) => parts.some((p) => p.group === g)) };
 }
 
 export function flagsHtml(flags) {
-  return ['<ul class="flags" id="flags">', ...(Array.isArray(flags) ? flags : []).map((f) => `<li class="flag" data-flag="${esc(f.flag)}"><code class="flag__name measured">${esc(f.flag)}</code><span class="flag__does">${esc(f.does)}</span></li>`), '</ul>'].join('\n');
+  return ['<ul class="flags">', ...(Array.isArray(flags) ? flags : []).map((f) => `<li class="flag" data-flag="${esc(f.flag)}"><code class="flag__name measured">${esc(f.flag)}</code><span class="flag__does">${esc(f.does)}</span></li>`), '</ul>'].join('\n');
+}
+
+function placeOf(p, titles) {
+  if (titles.has(p.group)) return { k: titles.get(p.group), u: `details.html#part-${p.id}` };
+  if (p.level === 'core') return { k: 'Always installed', u: 'details.html#pack' };
+  return { k: p.default_ticked ? 'On by default' : 'Optional', u: 'details.html#always-on' };
+}
+
+function findHtml(m) {
+  const titles = new Map(m.questions.map((q) => [q.id, q.title]));
+  const list = [
+    ...m.faq,
+    ...(Array.isArray(m.flags) ? m.flags : []).map((f) => ({ k: 'Flag', t: f.flag, d: f.does, u: '#flags' })),
+    ...[...m.parts, ...m.hidden].map((p) => ({ ...placeOf(p, titles), t: p.title, d: p.pitch || p.summary, x: p.when })),
+  ];
+  return `<script type="application/json" id="find-data">${JSON.stringify(list).replace(/</g, '\\u003c')}</script>`;
 }
 
 const CODE = new RegExp([
@@ -359,6 +387,7 @@ function renderPage(m, repoDir, template) {
     'site:packs': packsHtml(m),
     'site:extras': extrasHtml(m),
     'site:flags': flagsHtml(m.flags),
+    'site:find': findHtml(m),
   };
   for (const [k, v] of Object.entries(m.stats)) fill[`site:stat:${k}`] = v === null ? 'not measured' : num(v).replace(/,/g, '<span class="num-sep">,</span>');
   html = html.replace(/<!-- (site:[a-z:-]+) -->/g, (all, key) => (key in fill ? fill[key] : all));
@@ -376,8 +405,15 @@ export async function renderAll(repoDir) {
 
 const REQUIRED = ['page.html', 'details.html', 'tokens.css', 'base.css', 'page.css', 'guide.js', 'film.js', 'story.json'];
 const VENDOR = ['gsap.min.js', 'MotionPathPlugin.min.js'];
-const MARKERS = { 'page.html': ['css', 'js', 'base', 'packs', 'extras'], 'details.html': ['css', 'js', 'choices', 'pack', 'flags'] };
+const MARKERS = { 'page.html': ['css', 'js', 'base', 'packs', 'extras', 'flags', 'find'], 'details.html': ['css', 'js', 'choices', 'pack', 'flags'] };
 const DASH = new RegExp(`[${String.fromCharCode(0x2014)}${String.fromCharCode(0x2013)}]`);
+
+function coreFlags(repoDir) {
+  const raw = readIf(path.join(repoDir, 'payload', 'core', 'core.md'));
+  if (raw === null) return null;
+  const section = raw.split(/^## /m).find((s) => s.startsWith('Flags\n')) ?? '';
+  return uniq([...section.matchAll(/^- `(-[a-z]+)`/gm)].map((x) => x[1]));
+}
 
 export async function problems(repoDir) {
   const dir = path.join(repoDir, SITE);
@@ -397,13 +433,19 @@ export async function problems(repoDir) {
   const m = await model(repoDir);
   const nFlags = Array.isArray(m.flags) ? m.flags.length : 0;
   if (nFlags < 8) out.push(`only ${nFlags} flags parsed from the flags part (need 8 or more)`);
+  const core = coreFlags(repoDir);
+  if (core) {
+    const told = (Array.isArray(m.flags) ? m.flags : []).map((f) => f?.flag);
+    for (const f of core) if (!told.includes(f)) out.push(`flag ${f} is in core.md but not in story.json`);
+    for (const f of told) if (!core.includes(f)) out.push(`flag ${f} is in story.json but not in core.md`);
+  }
   for (const f of VENDOR) if (!fs.existsSync(path.join(repoDir, 'docs', 'vendor', f))) out.push(`missing docs/vendor/${f}`);
   const pages = await renderAll(repoDir);
   for (const k of uniq(Object.values(pages).flatMap((h) => h.match(/<!-- (?:site|include):[\s\S]*?-->/g) ?? []))) out.push(`marker left in the page: ${k}`);
   const idsOf = (h) => new Set([...h.matchAll(/\sid="([^"]*)"/g)].map((x) => x[1]));
   const ids = { 'index.html': idsOf(pages['index.html']), 'details.html': idsOf(pages['details.html']) };
   for (const [file, h] of Object.entries(pages)) {
-    for (const link of uniq([...h.matchAll(/href="(?:\.\/)?(index\.html|details\.html)?(?:\?[^"#]*)?#([^"]+)"/g)].map((x) => `${x[1] ?? ''}#${x[2]}`))) {
+    for (const link of uniq([...h.matchAll(/(?:href=|"u":)"(?:\.\/)?(index\.html|details\.html)?(?:\?[^"#]*)?#([^"]+)"/g)].map((x) => `${x[1] ?? ''}#${x[2]}`))) {
       const [page, id] = link.split('#');
       if (!ids[page || file].has(id)) out.push(`broken link ${link}`);
     }

@@ -12,7 +12,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   const key = (n) => q(`[data-k="${n}"]`);
   const cam = key('cam');
   const el = Object.fromEntries(['narr', 'chat', 'msg', 'typed', 'caret', 'reply', 'yes1', 'ask', 'yes2', 'slot', 'or',
-    'planner', 'lead', 'ring', 'second', 'parea', 'plan', 'mag', 'task', 'st1', 'st2', 'bubA', 'bubB', 'report', 'so1', 'so2']
+    'planner', 'lead', 'ring', 'second', 'parea', 'plan', 'mag', 'task', 'st1', 'st2', 'bubA', 'bubB', 'report', 'so1', 'so2', 'rev1', 'rev2', 'find', 'mag1', 'mag2', 'clar', 'cok']
     .map((n) => [n, key(n)]));
   const part = (w) => ({
     el: w,
@@ -44,9 +44,9 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     && wk[1].x && wk[1].xPath && wk[1].stamp
     && sos.length === 2 && sos.every((s) => s.ok && s.okPath)
     && planLines.length === 5 && planCovers.every(Boolean)
-    && wires.length === 10 && packets.length === 9 && narr.length === 14;
+    && wires.length === 10 && packets.length === 9 && narr.length === 17 && [2, 4].every((i) => wk[i].x && wk[i].xPath && wk[i].stamp);
 
-  const B = [0, 2.5, 5, 7.5, 10.5, 14.5, 19, 21.5, 25, 28, 30.5, 34, 37.5, 41, 45.5];
+  const B = [0, 2.5, 5, 8.4, 11.4, 15.4, 19.9, 22.4, 25.9, 28.9, 31.4, 34.9, 38.4, 41.9, 46.4, 50.4, 55.9, 61.4];
   const HOLD = 3;
   const DIM = 0.35;
   const RUN = [6.4, 5.6, 4.6, 6.8, 5, 6.2];
@@ -152,7 +152,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const card = H(el.plan);
       const slot = box(el.slot);
       const msg = box(el.msg);
-      [el.task, el.st1, el.st2, el.bubA, el.bubB, el.report, ...packets].forEach(H);
+      [el.task, el.st1, el.st2, el.bubA, el.bubB, el.report, el.rev1, el.rev2, el.find, el.mag1, el.mag2, el.clar, ...packets].forEach(H);
 
       const wp = [];
       wp[0] = straight(P(lead.l - 8, lead.y), P(plr.r + 2, plr.y));
@@ -199,6 +199,16 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         return { x: pl.offsetLeft + Math.max(20, Math.min(pl.offsetWidth * 0.55, 80)) - 12, y: pl.offsetTop + pl.offsetHeight / 2 - 12 };
       });
       const leadC = P(lead.x, lead.y);
+      const clarAt = P(lead.x, lead.b + 34 + H(el.clar).h / 2);
+      const clarTick = el.cok.querySelector('path');
+      const squadRows = Array.from(el.report.querySelectorAll('.fs__sq'));
+      const revs = [el.rev1, el.rev2];
+      const mags = [el.mag1, el.mag2];
+      const tight = area.w < 420;
+      const revAt = [-1, 1].map((d) => P(lead.x + d * (tight ? area.w / 2 - 36 : 185), area.y));
+      const findAt = P(lead.x, area.y);
+      const findLines = Array.from(el.find.querySelectorAll('.fs__cover'));
+      const findTicks = Array.from(el.find.querySelectorAll('.fs__ftick path'));
 
       const t = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: 'power2.out' } });
       const chrome = [cam, el.narr];
@@ -208,7 +218,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const say = (n) => {
         const k = n - 1;
         t.fromTo(narr[k], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power1.out', immediateRender: false }, n === 1 ? 0.3 : at(n) + 0.05);
-        if (n < 14) t.to(narr[k], { opacity: 0, y: -6, duration: 0.3, ease: 'power1.in' }, at(n + 1));
+        if (n < 17) t.to(narr[k], { opacity: 0, y: -6, duration: 0.3, ease: 'power1.in' }, at(n + 1));
       };
       const press = (chip, start) => {
         const fill = chip.querySelector('.fs__fill');
@@ -226,17 +236,17 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const flash = (start) => t.fromTo(el.ring, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: 'power1.out', immediateRender: false }, start);
 
       const items = [
-        { n: [el.chat], from: 1, on: [1, 2, 3] },
-        { n: [el.lead], from: 1, on: [4, 7, 9, 14] },
+        { n: [el.chat], from: 1, on: [1, 2] },
+        { n: [el.lead], from: 1, on: [3, 4, 7, 9, 17] },
         { n: [el.planner, wires[0]], from: 4, on: [4, 5] },
         { n: [el.second, wires[1]], from: 6, on: [6] },
         { n: [el.plan], from: 5, last: 9, on: [5, 6, 7, 8, 9] },
-        { n: [el.so1], from: 9, on: [9, 10, 12, 13, 14] },
-        { n: [el.so2], from: 9, on: [9, 10, 12, 14] },
-        { n: [wires[2], wires[3]], from: 9, on: [9, 14] },
+        { n: [el.so1], from: 9, on: [9, 10, 12, 13, 16, 17] },
+        { n: [el.so2], from: 9, on: [9, 10, 12, 16, 17] },
+        { n: [wires[2], wires[3]], from: 9, on: [9, 17] },
         { n: [dash], from: 12, on: [12] },
-        ...wk.map((w, i) => ({ n: [w.el], from: 10, on: i === 1 ? [10, 11, 13, 14] : [10, 11, 14] })),
-        ...wk.map((_, i) => ({ n: [wires[4 + i]], from: 10, on: i === 1 ? [10, 13, 14] : [10, 14] })),
+        ...wk.map((w, i) => ({ n: [w.el], from: 10, on: i === 1 ? [10, 11, 13, 14, 17] : i === 2 || i === 4 ? [10, 11, 14, 15, 16, 17] : [10, 11, 14, 17] })),
+        ...wk.map((_, i) => ({ n: [wires[4 + i]], from: 10, on: i === 1 ? [10, 13, 17] : i === 2 || i === 4 ? [10, 16, 17] : [10, 17] })),
       ];
 
       t.set(chrome, { opacity: 0 }, 0)
@@ -270,21 +280,29 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set(wk.map((w) => w.rail), { scaleX: 0, transformOrigin: '0% 50%' }, 0)
         .set(allBadges, { opacity: 0, scale: 0.6 }, 0)
         .set(allMarks, { strokeDashoffset: 1 }, 0)
-        .set(wk[1].stamp, { opacity: 0 }, 0);
+        .set(wk.map((w) => w.stamp).filter(Boolean), { opacity: 0 }, 0)
+        .set(el.find, { opacity: 0, scale: 1, ...off(el.find, findAt) }, 0)
+        .set(el.clar, { opacity: 0, scale: 1, ...off(el.clar, clarAt) }, 0)
+        .set(el.cok, { opacity: 0, scale: 0.6 }, 0)
+        .set(clarTick, { strokeDashoffset: 1 }, 0)
+        .set(squadRows, { opacity: 0 }, 0)
+        .set(findLines, { scaleX: 1, transformOrigin: '100% 50%' }, 0)
+        .set(findTicks, { opacity: 0, strokeDashoffset: 1 }, 0);
+      revs.forEach((r, i) => t.set(r, { opacity: 0, scale: 1, ...off(r, revAt[i]) }, 0).set(mags[i], { opacity: 0, ...off(mags[i], revAt[i]) }, 0));
       items.forEach((it) => {
         if (it.from === 1) t.set(it.n, { opacity: it.on.includes(1) ? 1 : DIM }, 0);
         else t.set(it.n, { opacity: 0 }, 0);
       });
       t.to(chrome, { opacity: 1, duration: 0.3, ease: 'none' }, 0);
-      for (let b = 2; b <= 14; b++) {
+      for (let b = 2; b <= 17; b++) {
         const state = (it, n) => (it.on.includes(n) ? 1 : DIM);
-        const moving = items.filter((it) => it.from < b && b <= (it.last || 14) && state(it, b - 1) !== state(it, b));
+        const moving = items.filter((it) => it.from < b && b <= (it.last || 17) && state(it, b - 1) !== state(it, b));
         const hit = moving.filter((it) => state(it, b) === 1).flatMap((it) => it.n);
         const dim = moving.filter((it) => state(it, b) !== 1).flatMap((it) => it.n);
         if (hit.length) t.to(hit, { opacity: 1, duration: 0.4 }, at(b));
         if (dim.length) t.to(dim, { opacity: DIM, duration: 0.4 }, at(b));
       }
-      for (let n = 1; n <= 14; n++) say(n);
+      for (let n = 1; n <= 17; n++) say(n);
 
       const typeAt = 0.5;
       const step = 1.4 / chars.length;
@@ -299,10 +317,16 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .to(el.yes1, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at(2) + 1.1);
       press(el.yes1, at(2) + 1.6);
 
-      t.to(el.ask, { opacity: 1, x: 0, duration: 0.45 }, at(3) + 0.1)
-        .to(el.yes2, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at(3) + 0.8)
-        .set(el.caret, { opacity: 0 }, at(3) + 0.05);
-      press(el.yes2, at(3) + 1.3);
+      const b3 = at(3);
+      t.set(el.caret, { opacity: 0 }, b3 + 0.05);
+      pulse(el.lead, b3);
+      pop(el.clar, b3 + 0.2);
+      t.to(el.ask, { opacity: 1, x: 0, duration: 0.4 }, b3 + 0.6)
+        .to(el.yes2, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, b3 + 1.3);
+      press(el.yes2, b3 + 2);
+      t.to(el.cok, { opacity: 1, scale: 1, duration: 0.15, ease: 'none' }, b3 + 2.4)
+        .to(clarTick, { strokeDashoffset: 0, duration: 0.3, ease: 'power1.inOut' }, b3 + 2.4)
+        .to(el.clar, { opacity: 0, scale: 0.6, duration: 0.35, ease: 'power2.in' }, at(4) + 1.1);
 
       const b4 = at(4);
       t.to(el.task, { opacity: 1, scale: 1.04, y: off(el.task, P(msg.x, msg.y - 10)).y, duration: 0.3 }, b4)
@@ -409,29 +433,87 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .to([bill.x, bill.stamp], { opacity: 0, duration: 0.25 }, b13 + 2.45);
       tickOn(bill, b13 + 2.55);
 
-      const b14 = at(14);
+      const magTo = (i, p, start, dur = 0.45) => t.to(mags[i], { ...off(mags[i], P(p.x, p.y + 4)), duration: dur, ease: EIO }, start);
+      const redo = (w, start) => {
+        const text = w.el.querySelectorAll('.fs__lt');
+        t.to(text, { opacity: 0, duration: 0.2 }, start)
+          .set(w.covers, { scaleX: 1 }, start + 0.2)
+          .set(text, { opacity: 1 }, start + 0.2)
+          .set(w.rail, { scaleX: 0 }, start + 0.2)
+          .to(w.covers[0], { scaleX: 0, duration: 0.45, ease: 'none' }, start + 0.25)
+          .to(w.covers[1], { scaleX: 0, duration: 0.45, ease: 'none' }, start + 0.7)
+          .to(w.rail, { scaleX: 1, duration: 0.95, ease: 'none' }, start + 0.25);
+      };
+
+      const bRead = at(14);
+      revs.forEach((r, i) => {
+        pop(r, bRead + 0.1 + i * 0.15);
+        t.to(mags[i], { opacity: 1, duration: 0.2 }, bRead + 0.65);
+        [0, 1, 2].forEach((k) => {
+          magTo(i, wb[i * 3 + k], bRead + 0.8 + k * 0.95, 0.5);
+          pulse(wk[i * 3 + k].el, bRead + 1.35 + k * 0.95);
+        });
+        magTo(i, revAt[i], bRead + 3.7, 0.5);
+        t.to(mags[i], { opacity: 0, duration: 0.2 }, bRead + 4.15);
+      });
+
+      const bFind = at(15);
+      if (tight) t.to(revs, { opacity: 0, duration: 0.25 }, bFind);
+      t.fromTo(el.find, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.6)', immediateRender: false }, bFind + 0.1);
+      [[0, 0.5, 0.2], [1, 0.8, 0.6], [2, 1.6, 0.6], [3, 2.5, 0.5]].forEach(([k, s, d]) => t.to(findLines[k], { scaleX: 0, duration: d, ease: 'none' }, bFind + s));
+      const must = [wk[4], wk[2]];
+      must.forEach((w, i) => {
+        const s = bFind + 1.4 + i * 0.8;
+        t.to(w.x, { opacity: 1, scale: 1, duration: 0.15, ease: 'none' }, s)
+          .to(w.xPath, { strokeDashoffset: 0, duration: 0.25, ease: 'power1.inOut' }, s)
+          .fromTo(w.stamp, { opacity: 0, scale: 1.4, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.25, ease: 'power3.in', immediateRender: false }, s + 0.1);
+      });
+
+      const bFix = at(16);
+      [[1, 4, 7], [0, 2, 8]].forEach(([i, k, pk], j) => {
+        const w = wk[k];
+        pulse(sos[i].el, bFix + 0.1);
+        t.set(packets[pk], { opacity: 1 }, bFix + 0.2)
+          .to(packets[pk], { motionPath: flight(packets[pk], wp[4 + k]), duration: 0.55, ease: 'power1.inOut' }, bFix + 0.2)
+          .set(packets[pk], { opacity: 0 }, bFix + 0.75)
+          .to(w.stamp, { opacity: 0, duration: 0.2 }, bFix + 0.75);
+        redo(w, bFix + 0.85);
+        if (tight) t.set(mags[i], off(mags[i], P(wb[k].x, wb[k].t - 14)), bFix + 2.1);
+        t.to(mags[i], { opacity: 1, duration: 0.2 }, bFix + 2.15);
+        magTo(i, wb[k], bFix + 2.25, 0.5);
+        t.to(w.x, { opacity: 0, duration: 0.2 }, bFix + 3.05);
+        tickOn(w, bFix + 3.15);
+        t.set(findTicks[j], { opacity: 1 }, bFix + 3.3 + j * 0.3)
+          .to(findTicks[j], { strokeDashoffset: 0, duration: 0.35, ease: 'power1.inOut' }, bFix + 3.3 + j * 0.3)
+          .to(mags[i], { opacity: 0, duration: 0.25 }, bFix + 3.9);
+      });
+
+      const bEnd = at(17);
+      t.to([...revs, el.find], { opacity: 0, duration: 0.3 }, bEnd);
       wk.forEach((w, i) => {
-        const go = b14 + 0.15 + i * 0.12;
-        if (i !== 1) tickOn(w, go - 0.05);
+        const go = bEnd + 0.15 + i * 0.12;
+        if (![1, 2, 4].includes(i)) tickOn(w, go - 0.05);
         t.set(packets[i], { opacity: 1 }, go)
           .to(packets[i], { motionPath: flight(packets[i], reverse(wp[4 + i])), duration: 0.55, ease: 'power1.inOut' }, go)
           .set(packets[i], { opacity: 0 }, go + 0.55);
       });
       [0, 1].forEach((i) => {
-        const arrive = b14 + 0.15 + (i * 3 + 2) * 0.12 + 0.55;
+        const arrive = bEnd + 0.15 + (i * 3 + 2) * 0.12 + 0.55;
         tickOn(sos[i], arrive);
         const go = arrive + 0.15;
         t.set(packets[6 + i], { opacity: 1 }, go)
           .to(packets[6 + i], { motionPath: flight(packets[6 + i], reverse(wp[2 + i])), duration: 0.6, ease: 'power1.inOut' }, go)
           .set(packets[6 + i], { opacity: 0 }, go + 0.6);
       });
-      const reportAt = b14 + 2.15;
+      const reportAt = bEnd + 2.15;
       pulse(el.lead, reportAt - 0.05);
       t.to(el.report, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, reportAt)
         .to(el.report, { motionPath: arc(el.report, planAt.lead, slotC, 0.5), duration: 1.0, ease: EIO }, reportAt + 0.4)
-        .to(el.or, { opacity: 1, y: 0, duration: 0.4 }, reportAt + 1.5);
+        .to(el.or, { opacity: 1, y: 0, duration: 0.4 }, reportAt + 1.5)
+        .to(squadRows, { opacity: 1, duration: 0.2, ease: 'none', stagger: 0.22 }, reportAt + 1.35);
+      squadRows.forEach((r, i) => t.fromTo(r.querySelectorAll('.fs__sqi'), { scale: 0 }, { scale: 1, duration: 0.2, ease: 'back.out(2)', stagger: 0.04, immediateRender: false }, reportAt + 1.4 + i * 0.22));
 
-      const end = at(14) + (B[14] - B[13]) + HOLD;
+      const end = at(17) + (B[17] - B[16]) + HOLD;
       t.to(chrome, { opacity: 0, duration: 0.5, ease: 'none' }, end)
         .to([el.report, el.or], { opacity: 0, duration: 0.5, ease: 'none' }, end);
 
@@ -527,6 +609,26 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       film.classList.add('film--live');
       return run();
     };
+    const ask = film.querySelector('[data-film-play]');
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      let chosen = null;
+      const play = () => {
+        ask.hidden = true;
+        carry.paused = false;
+        chosen = gsap.matchMedia();
+        chosen.add('(min-width: 721px)', start);
+        chosen.add('(max-width: 720px)', start);
+        live.scrollIntoView({ block: 'nearest' });
+        film.querySelector('[data-film-pause]').focus({ preventScroll: true });
+      };
+      ask.hidden = false;
+      ask.addEventListener('click', play);
+      return () => {
+        ask.hidden = true;
+        ask.removeEventListener('click', play);
+        if (chosen) chosen.revert();
+      };
+    });
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 721px)', start);
     mm.add('(prefers-reduced-motion: no-preference) and (max-width: 720px)', start);
   }

@@ -29,6 +29,10 @@
       "does": "plan mode and a plan for approval, even for a small task."
     },
     {
+      "flag": "-o",
+      "does": "orchestrate this task: clarify first, then plan, split and check. Comes with the Orchestration part."
+    },
+    {
       "flag": "-m",
       "does": "keep it for good: a rule goes to CLAUDE.md, a fact to memory."
     },
