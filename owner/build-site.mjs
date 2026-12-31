@@ -192,7 +192,7 @@ function findHtml(m) {
 }
 
 const CODE = new RegExp([
-  '(?<![\\w-])-(?:away|back|nc|rc|d|w|q|a|p|m|o)(?![\\w-])',
+  '(?<![\\w-])-(?:away|back|nc|rc|pn|d|w|q|a|p|m|o)(?![\\w-])',
   '(?<![\\w/.<@-])(?:~/|[\\w.-]+/)(?:[^\\s,;()]*[\\w>/])?',
   '(?<![\\w.-])[\\w-]+\\.(?:json|md)(?![\\w])',
   '(?<![\\w/])/[a-z][\\w-]*(?![\\w/])',
