@@ -110,3 +110,26 @@ test('the compaction count follows lines added to the transcript', { skip: BASH 
   assert.match(plain(runLine(home, input)), /3 compacts/);
   assert.match(plain(runLine(home, input)), /3 compacts/);
 });
+
+test('one refresh starts jq once', { skip: BASH ? false : 'no bash' }, () => {
+  const { home, input } = setup();
+  const dir = fs.mkdtempSync(path.join(root, 'jq-'));
+  const log = path.join(dir, 'calls.txt');
+  fs.writeFileSync(path.join(dir, 'jq'), `#!/usr/bin/env bash\necho x >> "${fwd(log)}"\n`, { mode: 0o755 });
+  const r = runLine(home, input, `${dir}${path.delimiter}${process.env.PATH}`);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(fs.readFileSync(log, 'utf8'), 'x\n');
+});
+
+test('usage limits show the percent, the time left and the usage files', { skip: BASH ? false : 'no bash' }, () => {
+  const { home, input } = setup();
+  const now = Math.floor(Date.now() / 1000);
+  const limits = { five_hour: { used_percentage: 81.5, resets_at: now + 2 * 3600 + 5 * 60 + 50 }, seven_day: { used_percentage: 12, resets_at: now - 5 } };
+  const r = runLine(home, JSON.stringify({ ...JSON.parse(input), rate_limits: limits }));
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /5h \x1b\[31m81%\x1b\[0m · ↻ 2h0[45]m/);
+  assert.match(r.stdout, /7d \x1b\[32m12%\x1b\[0m · ↻ resetting/);
+  const state = path.join(home, '.claude', 'claude-manners', 'state');
+  assert.match(fs.readFileSync(path.join(state, 'usage-5h.txt'), 'utf8'), new RegExp(`^81\\.5 ${limits.five_hour.resets_at} \\d+\\n$`));
+  assert.match(fs.readFileSync(path.join(state, 'usage-weekly.txt'), 'utf8'), new RegExp(`^12 ${limits.seven_day.resets_at} \\d+\\n$`));
+});
