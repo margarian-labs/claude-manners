@@ -12,19 +12,22 @@ export function listFiles(repoDir) {
   return [...new Set(out.split('\0').filter(Boolean))];
 }
 
+export function textLines(repoDir, rel) {
+  const abs = path.resolve(repoDir, rel);
+  if (BINARY_EXT.has(path.extname(rel).toLowerCase())) return null;
+  let buf;
+  try {
+    if (!fs.statSync(abs).isFile()) return null;
+    buf = fs.readFileSync(abs);
+  } catch { return null; }
+  if (buf.includes(0)) return null;
+  return buf.toString('utf8').split('\n');
+}
+
 export function scanFiles(repoDir, files) {
   const hits = [];
   for (const rel of files) {
-    const abs = path.resolve(repoDir, rel);
-    if (BINARY_EXT.has(path.extname(rel).toLowerCase())) continue;
-    let buf;
-    try {
-      if (!fs.statSync(abs).isFile()) continue;
-      buf = fs.readFileSync(abs);
-    } catch { continue; }
-    if (buf.includes(0)) continue;
-    const lines = buf.toString('utf8').split('\n');
-    lines.forEach((line, i) => {
+    textLines(repoDir, rel)?.forEach((line, i) => {
       if (line.includes(EM)) hits.push({ file: rel, line: i + 1, char: 'U+2014' });
       if (line.includes(EN)) hits.push({ file: rel, line: i + 1, char: 'U+2013' });
     });

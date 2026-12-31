@@ -11,7 +11,7 @@ A workflow is a script that Claude Code runs in the background: it starts the ag
 - No Workflow tool in your list: workflows are off, so orchestrate. If one clearly fits, say once that Dynamic workflows in `/config` turns them on for the next session.
 
 ## Suggest it, get the yes
-1. Suggest once, in one line: the reason, number of agents, models, rough cost, and a pilot. "The same check over 60 files fits a workflow: about 90 agents, two thirds Haiku, about $15 to $25 at API prices. Pilot on 5 files first?" Wait for a yes. If the user asked for a workflow (own words, `ultracode`, a workflow command), go to step 2.
+1. Suggest once, in one line: the reason, number of agents, models, rough cost, and a pilot. "The same check over 60 files fits a workflow: about 90 to 120 agents, Haiku and Sonnet, about $31 to $46 at API prices. Pilot on 5 files first?" Wait for a yes. If the user asked for a workflow (own words, `ultracode`, a workflow command), go to step 2.
 2. Show the stage table, the most agents it can start and the cost range. Then call Workflow: the permission prompt is the yes for this run, so do not ask again in chat. It shows only the description and the phases, so give every phase a `detail` with its agents, model and effort. In a voice session no prompt appears: ask in chat first.
 - `-away`: ask it as the last question of the round before the user leaves (see the `away-mode` skill). That yes covers only the workflow in the question and its pilot. Without it, orchestrate; no workflow starts later.
 - Cost of one full-size agent at API prices: Haiku about $0.04, Sonnet $0.50, Opus $1.60. Small items cost less. Low end: nothing steps up. High end: everything does. It counts toward the plan's limits.
@@ -24,7 +24,8 @@ Before you write the script, cut the work into stages, rate each one (SKILL.md s
 | Stage | Agents | Agent type | Model | Effort | Why |
 |---|---|---|---|---|---|
 | List and rate | 1 | `haiku-worker` | haiku | low | Names and a fixed rule |
-| Read: easy, normal | 1 per file | `haiku-worker` | haiku | medium, high | Exact quotes, a clear question |
+| Read: easy | 1 per file | `haiku-worker` | haiku | medium | Exact quotes, a clear question |
+| Read: normal | 1 per file | `sonnet-worker` | sonnet | medium | Several places to judge |
 | Read: risky | 1 per file | `sonnet-worker` | sonnet | high | Risk path |
 | Check | 1 per file with findings | `reviewer` | sonnet | medium, risky high | Judges a claim |
 | Conclude | 0 | you | | | The hard judgment |
@@ -32,19 +33,22 @@ Before you write the script, cut the work into stages, rate each one (SKILL.md s
 | Kind of stage | Model, effort |
 |---|---|
 | List, extract, sort by a given rule | haiku low |
-| Look up with quotes, a literal change | haiku medium |
-| Code from a spec, long or error-prone reading | haiku high |
+| Look up with quotes, a written-out change | haiku medium |
+| Long mechanical extraction | haiku high |
+| Error-prone reading | sonnet high |
+| Code from a spec | sonnet medium; high for several linked files |
+| Small but tricky code; risk-path code | `opus-worker`: opus low; medium |
 | Find bugs, check findings, compare sources | sonnet medium; high on risk paths |
-| A judgment too hard for that | you; opus high only for a few named items |
+| A judgment too hard for that | you; a `reviewer` on opus high only for a few named items |
 
 - One model and effort for stages of different kinds is a mistake: it wastes usage on the easy ones or loses quality on the hard ones.
 - Name both on every `agent()` call, also with `agentType`: the call wins over the agent's file. A hook stops a script that does not.
 - Name an `agentType` too. An agent without one starts with 35,000 tokens or more before it does anything; `haiku-worker` and `sonnet-worker` start with about 12,000, `reviewer` with about 7,000.
-- Items differ too: let the first stage rate them, and pick from one map (`LEVEL` below) with a fallback row, because an unknown level would run on the session's model. A failed or unsure item goes up one step, once, never in a loop.
+- Items differ too: let the first stage rate them, and pick from one map (`LEVEL` below) with a fallback row, because an unknown level would run on the session's model. A failed or unsure item goes up one step (Haiku to Sonnet, Sonnet to Opus), once, never in a loop. The example stops at Sonnet and returns the rest as failed.
 - Plan for fewer than 5 agents unless the table shows why more are needed, and put the limit in the script.
 
 ## Prompts and quality
-- Each prompt is a full brief (SKILL.md section 7, for Haiku also section 5): one job, exact path, what to report, what not to touch, and "say unsure instead of guessing". The agent cannot ask, so leave no choice open.
+- Each prompt is a full brief (SKILL.md section 7, for Haiku also section 5): one job, exact path, what to report, what not to touch, and "say unsure instead of guessing". The agent cannot ask, so leave no choice of design, scope or behavior open.
 - Give every result that the script uses a `schema`, with a field for "unsure".
 - A fresh agent checks findings and tries to prove them wrong. It gets the claim in full words and the path, not the first agent's reasoning.
 - Agents that edit: one owner per file, or `isolation: 'worktree'`.
@@ -65,16 +69,16 @@ export const meta = {
   description: 'Find network calls without a timeout and check each finding',
   phases: [
     { title: 'List', detail: '1 agent, haiku low' },
-    { title: 'Read', detail: '1 per file, haiku medium or high, risky files sonnet high; one step up if unsure' },
+    { title: 'Read', detail: '1 per file, easy files haiku medium, normal sonnet medium, risky sonnet high; an unsure easy file goes to sonnet medium' },
     { title: 'Check', detail: '1 per file with findings, sonnet medium, risky files high' },
   ],
 }
 const LEVEL = {
   easy: { agentType: 'haiku-worker', model: 'haiku', effort: 'medium' },
-  normal: { agentType: 'haiku-worker', model: 'haiku', effort: 'high' },
+  normal: { agentType: 'sonnet-worker', model: 'sonnet', effort: 'medium' },
   risky: { agentType: 'sonnet-worker', model: 'sonnet', effort: 'high' },
 }
-const STEP_UP = { easy: 'normal', normal: 'risky' }
+const STEP_UP = { easy: 'normal' }
 const obj = (properties) => ({ type: 'object', required: Object.keys(properties), properties })
 const arr = (items) => ({ type: 'array', items })
 const text = { type: 'string' }, flag = { type: 'boolean' }, line = { type: 'integer' }

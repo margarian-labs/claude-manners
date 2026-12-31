@@ -30,6 +30,7 @@ Forks and normal pull requests work too.
 ## Rules for a change
 
 - No em dash and no en dash, anywhere.
+- Name Claude models without a version number.
 - No personal data: names, paths with your user name, emails, keys or tokens.
 - Text files only. No images, archives or other binary files, and no symlinks.
 - The checks pass: `node owner/check.mjs` and `node --test tests/unit/*.test.mjs`.

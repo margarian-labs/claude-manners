@@ -1,5 +1,14 @@
 # Changes
 
+## v2026.12.31.1 - 2026-12-31
+
+- Orchestration gives work to other models than before. Sonnet is now the main worker: it writes the code, normal tests and docs, and does the research. Haiku does only mechanical jobs: finding, copying, running commands, git steps, written-out edits, and simple tests or small docs by a pattern.
+- New agent `opus-worker` for small parts only: tricky code, merges with conflicts, risky code such as login, money or deletion, and parts Sonnet failed. It runs at low or medium effort, never higher.
+- Sonnet and Opus workers now make small choices themselves, such as helper names. They still stop and ask about design, scope, public interfaces and behavior.
+- A part that fails moves one step up: Haiku, Sonnet, Opus. If Opus fails too, the lead redesigns the part.
+- A stream of mostly risky work can get a lead on Opus at medium effort. Workflows follow the same split.
+- The check of this repo now fails when a text names a model with a version number.
+
 ## v2026.12.29.1 - 2026-12-29
 
 - claude-manners no longer names a model version anywhere. It uses only the model name, such as Opus or Fable, so a new version needs no update here.

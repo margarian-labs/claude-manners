@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { versionTags } from './tag-release.mjs';
 import { parseChanges, compareTags } from '../sync/lib/changes.mjs';
-import { listFiles, scanFiles } from './dash-scan.mjs';
+import { listFiles, scanFiles, textLines } from './dash-scan.mjs';
 import { renderAll, problems } from './build-site.mjs';
 
 async function loadLib(repoDir, file) {
@@ -111,6 +111,21 @@ export function changesProblems(repoDir) {
   return out;
 }
 
+const MODEL_NUMBER = /(?<![a-z])(?:haiku|sonnet|opus|fable)[\s_-]?v?\d|(?<![a-z])claude[\s_-]?\d[\d.-]*[\s_-]?(?:haiku|sonnet|opus|fable)(?![a-z])|(?<![a-z])claude \d/i;
+const MODEL_NUMBER_SKIP = ['docs/vendor/', 'payload/skills/design-md/brands/'];
+
+export function modelNumberProblems(repoDir, files = listFiles(repoDir)) {
+  const out = [];
+  for (const rel of files) {
+    if (MODEL_NUMBER_SKIP.some((dir) => rel.startsWith(dir))) continue;
+    textLines(repoDir, rel)?.forEach((line, i) => {
+      const m = line.match(MODEL_NUMBER);
+      if (m) out.push(`${rel}:${i + 1}: model name with a number (${m[0]}), use the name only`);
+    });
+  }
+  return out;
+}
+
 async function steps(repoDir, fixSite) {
   const results = [];
   const run = async (name, fn) => {
@@ -143,6 +158,7 @@ async function steps(repoDir, fixSite) {
   const site = await checkSite(repoDir, fixSite).catch((e) => ({ ok: false, details: [String(e.message || e)] }));
   results.push({ name: 'guide page up to date', ok: site.ok, details: site.details });
   await run('no em or en dash', () => scanFiles(repoDir, listFiles(repoDir)).map((h) => `${h.file}:${h.line}: ${h.char}`));
+  await run('no model version numbers', () => modelNumberProblems(repoDir));
   await run('privacy scan', () => {
     const script = path.join(repoDir, 'owner', 'privacy-scan.mjs');
     if (!fs.existsSync(script)) return ['owner/privacy-scan.mjs not found'];
