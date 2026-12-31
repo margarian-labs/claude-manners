@@ -31,41 +31,41 @@
 <header class="topbar">
   <div class="container topbar__row">
     <a class="wordmark" href="#top" aria-label="claude-manners, back to the top">claude-manners</a>
-    <nav class="topbar__links" aria-label="Page">
-      <a href="details.html">What&rsquo;s inside</a>
+    <nav class="topbar__links topbar__links--guide" aria-label="Page">
+      <a href="#find">Find an answer</a>
+      <a href="#packs">Packs</a>
+      <a href="#flags">Flags</a>
+      <a href="details.html">Every part</a>
       <a href="#install">Install</a>
-      <a href="https://github.com/margarian-labs/claude-manners">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
 
-<section class="hero" id="top" aria-labelledby="top-h">
+<section class="intro" id="top" aria-labelledby="top-h">
   <div class="container">
     <h1 id="top-h">Better habits for Claude Code.</h1>
-    <p class="hero__line">Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.</p>
-    <div class="hero__act">
+    <p class="intro__line">Watch a big task go through a plan, a second opinion, parallel workers, a review and its fixes.</p>
+    <div class="intro__act">
       <a class="btn btn--primary" href="#install">Install</a>
-      <a class="btn btn--secondary" href="details.html">See what&rsquo;s inside</a>
+      <a class="btn btn--secondary" href="#find">Find an answer</a>
     </div>
   </div>
 </section>
 
 <section class="film band" id="film" aria-labelledby="film-t">
   <div class="container">
-    <header class="film__head">
-      <h2 class="film__t" id="film-t">Big tasks, delegated right.</h2>
-      <p class="film__cap">When a big task fits, Claude makes a plan, gets a second opinion, hands each step to the model that fits, and checks every result.</p>
-    </header>
+    <h2 class="visually-hidden" id="film-t">A big task, step by step</h2>
+    <button class="btn btn--primary film__ask" type="button" data-film-play hidden>Play the animation</button>
     <ol class="film__still" aria-hidden="true">
       <li class="frame">
-        <p class="frame__say">You ask for a change. Claude offers to orchestrate it. One question first.</p>
+        <p class="frame__say">You ask for a change. Claude offers to orchestrate it. Clarify asks one question first.</p>
         <div class="fr">
           <div class="fs__bub fs__bub--you"><span class="fs__typed">Add dark mode to all settings screens</span></div>
           <div class="fs__bub fs__bub--claude">This touches about 12 files in 2 areas. Orchestrate it?</div>
           <span class="fs__chip fs__chip--on">Yes</span>
-          <div class="fs__row"><span class="fs__chip">Follow the system theme?</span><span class="fs__chip fs__chip--on">Yes</span></div>
+          <div class="fs__row fr__clar"><div class="fs__node fs__node--sm"><span class="fs__nodelbl">Clarify</span></div><span class="fs__chip">Follow the system theme?</span><span class="fs__chip fs__chip--on">Yes</span></div>
         </div>
       </li>
       <li class="frame">
@@ -131,9 +131,15 @@
         </div>
       </li>
       <li class="frame">
+        <p class="frame__say">Fresh reviewers read every change. Must-fixes go back, then get read again.</p>
+        <div class="fr">
+          <div class="fs__plancard"><span class="fs__pl fs__pl--h">Review</span><span class="fs__pl fs__pl--must"><span class="fs__plt">Must fix: toggle forgets your choice</span><svg class="fs__ftick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__pl fs__pl--must"><span class="fs__plt">Must fix: unread badge is invisible</span><svg class="fs__ftick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__pl"><span class="fs__plt">Later: shorter token names</span></span></div>
+        </div>
+      </li>
+      <li class="frame">
         <p class="frame__say">Reports go up. You hear done, and who worked on it.</p>
         <div class="fr">
-          <div class="fr__report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p><p class="fs__team">Who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 7 workers.</p></div>
+          <div class="fr__report"><p class="fs__done">Done, tests pass</p><p class="fs__sum">12 files changed. The review found 2 must-fixes, both fixed.</p><div class="fs__squad"><p class="fs__sqh"><span>The squad</span><span>15 agents</span></p><p class="fs__sq"><span>Planner</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--c"></i></span><b>1</b></p><p class="fs__sq"><span>Second opinion</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--c"></i></span><b>1</b></p><p class="fs__sq"><span>Sub-orchestrators</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--b"></i><i class="fs__sqi fs__sqi--b"></i></span><b>2</b></p><p class="fs__sq"><span>Workers</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i></span><b>9</b></p><p class="fs__sq"><span>Reviewers</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--r"></i><i class="fs__sqi fs__sqi--r"></i></span><b>2</b></p></div></div>
           <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
         </div>
       </li>
@@ -141,20 +147,23 @@
     <div class="film__live" hidden>
       <div class="film__stage" id="film-stage" aria-hidden="true">
         <div class="fs__narr" data-k="narr">
-          <p class="fs__n"><span class="fs__nc">1 / 14</span><span class="fs__nt">You ask for a change.</span></p>
-          <p class="fs__n"><span class="fs__nc">2 / 14</span><span class="fs__nt">Claude offers to orchestrate it.</span></p>
-          <p class="fs__n"><span class="fs__nc">3 / 14</span><span class="fs__nt">One question first.</span></p>
-          <p class="fs__n"><span class="fs__nc">4 / 14</span><span class="fs__nt">The lead asks a planner for a plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">5 / 14</span><span class="fs__nt">The planner writes the plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">6 / 14</span><span class="fs__nt">A second opinion checks it.</span></p>
-          <p class="fs__n"><span class="fs__nc">7 / 14</span><span class="fs__nt">The lead makes the changes.</span></p>
-          <p class="fs__n"><span class="fs__nc">8 / 14</span><span class="fs__nt">You see the plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">9 / 14</span><span class="fs__nt">The lead opens two sub-orchestrators.</span></p>
-          <p class="fs__n"><span class="fs__nc">10 / 14</span><span class="fs__nt">Each one opens three workers.</span></p>
-          <p class="fs__n"><span class="fs__nc">11 / 14</span><span class="fs__nt">The workers run at the same time.</span></p>
-          <p class="fs__n"><span class="fs__nc">12 / 14</span><span class="fs__nt">The sub-orchestrators keep each other in sync.</span></p>
-          <p class="fs__n"><span class="fs__nc">13 / 14</span><span class="fs__nt">One part goes back with a better brief.</span></p>
-          <p class="fs__n"><span class="fs__nc">14 / 14</span><span class="fs__nt">Reports go up. You hear done, and who worked on it.</span></p>
+          <p class="fs__n"><span class="fs__nc">1 / 17</span><span class="fs__nt">You ask for a change.</span></p>
+          <p class="fs__n"><span class="fs__nc">2 / 17</span><span class="fs__nt">Claude offers to orchestrate it.</span></p>
+          <p class="fs__n"><span class="fs__nc">3 / 17</span><span class="fs__nt">Clarify asks one question first.</span></p>
+          <p class="fs__n"><span class="fs__nc">4 / 17</span><span class="fs__nt">The lead asks a planner for a plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">5 / 17</span><span class="fs__nt">The planner writes the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">6 / 17</span><span class="fs__nt">A second opinion checks it.</span></p>
+          <p class="fs__n"><span class="fs__nc">7 / 17</span><span class="fs__nt">The lead makes the changes.</span></p>
+          <p class="fs__n"><span class="fs__nc">8 / 17</span><span class="fs__nt">You see the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">9 / 17</span><span class="fs__nt">The lead opens two sub-orchestrators.</span></p>
+          <p class="fs__n"><span class="fs__nc">10 / 17</span><span class="fs__nt">Each one opens three workers.</span></p>
+          <p class="fs__n"><span class="fs__nc">11 / 17</span><span class="fs__nt">The workers run at the same time.</span></p>
+          <p class="fs__n"><span class="fs__nc">12 / 17</span><span class="fs__nt">The sub-orchestrators keep each other in sync.</span></p>
+          <p class="fs__n"><span class="fs__nc">13 / 17</span><span class="fs__nt">One part goes back with a better brief.</span></p>
+          <p class="fs__n"><span class="fs__nc">14 / 17</span><span class="fs__nt">Fresh reviewers read every change.</span></p>
+          <p class="fs__n"><span class="fs__nc">15 / 17</span><span class="fs__nt">They sort what they find.</span></p>
+          <p class="fs__n"><span class="fs__nc">16 / 17</span><span class="fs__nt">Must-fixes go back, then get read again.</span></p>
+          <p class="fs__n"><span class="fs__nc">17 / 17</span><span class="fs__nt">Reports go up. You hear done, and who worked on it.</span></p>
         </div>
         <div class="fs__cam" data-k="cam">
           <div class="fs__you" data-k="you">
@@ -163,10 +172,6 @@
               <div class="fs__bub fs__bub--you" data-k="msg"><span class="fs__typed" data-k="typed">Add dark mode to all settings screens<span class="fs__caret" data-k="caret"></span></span></div>
               <div class="fs__bub fs__bub--claude" data-k="reply">This touches about 12 files in 2 areas. Orchestrate it?</div>
               <span class="fs__chip" data-k="yes1"><span>Yes</span><span class="fs__fill">Yes</span></span>
-              <div class="fs__row">
-                <span class="fs__chip" data-k="ask">Follow the system theme?</span>
-                <span class="fs__chip" data-k="yes2"><span>Yes</span><span class="fs__fill">Yes</span></span>
-              </div>
             </div>
             <div class="fs__yslot" data-k="slot"></div>
             <div class="fs__yfoot">
@@ -219,7 +224,7 @@
                 <span class="fs__ln"><span class="fs__lt fs__lt--del">- #333</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
-              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__bd fs__bd--x"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg></span><span class="fs__stw"><span class="fs__stamp">Must fix</span></span>
             </div>
           </div>
         </div>
@@ -242,7 +247,7 @@
                 <span class="fs__ln"><span class="fs__lt">+ on:change</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
-              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__bd fs__bd--x"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg></span><span class="fs__stw"><span class="fs__stamp">Must fix</span></span>
             </div>
             <div class="fs__w" data-k="w5">
               <span class="fs__wn">Tests</span><span class="fs__wl">Worker</span>
@@ -264,7 +269,12 @@
           <div class="fs__stream" data-k="st2">2 Theme</div>
           <div class="fs__msgb" data-k="bubA">Billing uses the new theme token</div>
           <div class="fs__msgb fs__msgb--re" data-k="bubB">OK, token is ready</div>
-          <div class="fs__report" data-k="report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p><p class="fs__team">Who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 7 workers.</p></div>
+          <div class="fs__node fs__node--sm fs__clar" data-k="clar"><span class="fs__nodelbl">Clarify</span><span class="fs__bd fs__bd--ok" data-k="cok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><div class="fs__ask" data-k="ask"><span>Follow the system theme?</span><span class="fs__chip" data-k="yes2"><span>Yes</span><span class="fs__fill">Yes</span></span></div></div>
+          <div class="fs__node fs__node--sm fs__rev" data-k="rev1"><span class="fs__nodelbl">Reviewer</span></div>
+          <div class="fs__node fs__node--sm fs__rev" data-k="rev2"><span class="fs__nodelbl">Reviewer</span></div>
+          <div class="fs__plancard fs__find" data-k="find"><span class="fs__pl fs__pl--h"><span class="fs__plt">Review</span><span class="fs__cover"></span></span><span class="fs__pl fs__pl--must"><span class="fs__plt">Must fix: toggle forgets your choice</span><svg class="fs__ftick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg><span class="fs__cover"></span></span><span class="fs__pl fs__pl--must"><span class="fs__plt">Must fix: unread badge is invisible</span><svg class="fs__ftick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg><span class="fs__cover"></span></span><span class="fs__pl"><span class="fs__plt">Later: shorter token names</span><span class="fs__cover"></span></span></div>
+          <svg class="fs__mag fs__mag--rev" data-k="mag1" viewBox="0 0 30 30" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M19 19 L27 27"/></svg><svg class="fs__mag fs__mag--rev" data-k="mag2" viewBox="0 0 30 30" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M19 19 L27 27"/></svg>
+          <div class="fs__report" data-k="report"><p class="fs__done">Done, tests pass</p><p class="fs__sum">12 files changed. The review found 2 must-fixes, both fixed.</p><div class="fs__squad"><p class="fs__sqh"><span>The squad</span><span>15 agents</span></p><p class="fs__sq"><span>Planner</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--c"></i></span><b>1</b></p><p class="fs__sq"><span>Second opinion</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--c"></i></span><b>1</b></p><p class="fs__sq"><span>Sub-orchestrators</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--b"></i><i class="fs__sqi fs__sqi--b"></i></span><b>2</b></p><p class="fs__sq"><span>Workers</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i></span><b>9</b></p><p class="fs__sq"><span>Reviewers</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--r"></i><i class="fs__sqi fs__sqi--r"></i></span><b>2</b></p></div></div>
         </div>
       </div>
       <div class="film__ctl">
@@ -275,7 +285,7 @@
     <ol class="visually-hidden">
       <li>You ask for a change. You type a request: add dark mode to all settings screens.</li>
       <li>Claude offers to orchestrate it. Claude says the task touches about 12 files in 2 areas and offers to orchestrate it. You say yes.</li>
-      <li>One question first. Claude asks one question first: follow the system theme? You say yes.</li>
+      <li>Clarify asks one question first: follow the system theme? You say yes, and Clarify leaves when the work starts.</li>
       <li>The lead asks a planner for a plan. Your request goes to the lead, the main orchestrator, which passes it on to a planner.</li>
       <li>The planner writes the plan. The planner writes the plan: one step for the settings screens (Profile, Billing, Notifications) and one for the theme (tokens, toggle, tests). It goes back to the lead.</li>
       <li>A second opinion checks it. The lead sends the plan to a second opinion, which reads it line by line and adds a note: test Billing on its own. The plan goes back to the lead.</li>
@@ -286,9 +296,43 @@
       <li>The workers run at the same time. The six workers write their changes at the same time, each at its own speed.</li>
       <li>The sub-orchestrators keep each other in sync. The two sub-orchestrators message each other. One says Billing uses the new theme token, and the other answers that the token is ready. The workers keep running.</li>
       <li>One part goes back with a better brief. The first sub-orchestrator sends the Billing part back with a better brief. Billing rewrites its lines faster and passes.</li>
-      <li>Reports go up. You hear done, and who worked on it. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, one part went back once. Then it lists who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators and 7 workers, as Billing ran twice. You can also start it yourself with -o.</li>
+      <li>Fresh reviewers read every change. Two reviewers who did not write the code read all six parts.</li>
+      <li>They sort what they find. Two problems must be fixed: the toggle forgets your choice, and the unread badge is invisible. One smaller point is kept for later.</li>
+      <li>Must-fixes go back, then get read again. The two parts are fixed, the reviewers read the fixes, and both problems are ticked off.</li>
+      <li>Reports go up. You hear done, and who worked on it. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, the review found 2 must-fixes and both are fixed. Then it lists who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 9 workers and 2 reviewers. Billing ran twice, and each fix had its own worker. You can also start it yourself with -o.</li>
     </ol>
     <a class="film__link" href="details.html#part-orchestration">How orchestration works</a>
+  </div>
+</section>
+
+<section class="band" id="find" aria-labelledby="find-h">
+  <div class="container">
+    <h2 id="find-h">What do you want to know?</h2>
+    <label class="visually-hidden" for="find-in">Search the guide</label>
+    <input class="find__in" id="find-in" type="search" placeholder="Search parts, flags and questions" autocomplete="off" hidden>
+    <p class="find__n" id="find-n" role="status">Common questions</p>
+    <ul class="find__list" id="find-list" role="list">
+      <li><a href="#film"><b>What does Claude do with a big task?</b><span>A planner, a second opinion, workers at the same time, then a review and its fixes.</span><i>Animation</i></a></li>
+      <li><a href="#workflows"><b>What is a workflow?</b><span>A script that runs the same steps over many items, after your yes.</span><i>Workflows</i></a></li>
+      <li><a href="#packs"><b>Which packs are there, and what do they cost?</b><span>Behavior, Code, UI/UX and Security, each at None, Minimum or Full.</span><i>Packs</i></a></li>
+      <li><a href="#small"><b>What is in every setup?</b><span>The base: clarify, second opinion, debugging, handoff, flags, status line.</span><i>The base</i></a></li>
+      <li><a href="details.html#choices"><b>What does one part do, and what does it add?</b><span>Every part with its use, its files and its token cost.</span><i>Every part</i></a></li>
+      <li><a href="#flags"><b>Which flags can I type?</b><span>Short codes at the start or end of a message, such as one that asks for a plan first.</span><i>Flags</i></a></li>
+      <li><a href="#yours"><b>What changes on my machine, and how do I undo it?</b><span>One rule file, one folder and the parts you chose. Removal puts back what it replaced.</span><i>Your machine</i></a></li>
+    </ul>
+    <!-- site:find -->
+  </div>
+</section>
+
+<section class="band" id="workflows" aria-labelledby="workflows-h">
+  <div class="container">
+    <h2 id="workflows-h">Workflows, for the same steps many times</h2>
+    <p class="packs__lead">A workflow is a script that starts the agents, keeps their results and returns one answer. <a href="details.html#faq">More about workflows</a></p>
+    <dl class="trio">
+      <div><dt>When it fits</dt><dd>The same steps over about 10 or more items, a loop until a check passes, or many sources compared.</dd></div>
+      <div><dt>Before it starts</dt><dd>You see the stages, models, efforts and a rough cost. Nothing runs without your yes.</dd></div>
+      <div><dt>What guards it</dt><dd>A script that leaves out a model or an effort does not start.</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -337,7 +381,7 @@
         <p>Your sessions message each other.</p>
       </article>
       <article class="small__card">
-        <h3><a href="details.html#flags">Flags</a></h3>
+        <h3><a href="#flags">Flags</a></h3>
         <div class="small__art" aria-hidden="true"><span class="sa__bar"><span class="sa__flag"><code>-p</code></span><span>plan the redesign</span></span></div>
         <p>One flag steers one message.</p>
       </article>
@@ -349,6 +393,26 @@
     </div>
     <!-- site:base -->
     <!-- site:extras -->
+  </div>
+</section>
+
+<section class="band" id="flags" aria-labelledby="flags-h">
+  <div class="container">
+    <h2 id="flags-h">Flags</h2>
+    <p class="packs__lead">Type one at the start or end of a message. Several work together.</p>
+    <!-- site:flags -->
+  </div>
+</section>
+
+<section class="band" id="yours" aria-labelledby="yours-h">
+  <div class="container">
+    <h2 id="yours-h">Your files stay yours</h2>
+    <p class="packs__lead">Installing and updating never edit your CLAUDE.md. You see what changes before it applies.</p>
+    <dl class="trio">
+      <div><dt>&ldquo;sync my setup&rdquo;</dt><dd>Updates it.</dd></div>
+      <div><dt>&ldquo;roll back my last sync&rdquo;</dt><dd>Undoes the last update.</dd></div>
+      <div><dt>&ldquo;remove claude-manners&rdquo;</dt><dd>Takes it all off and puts back what it replaced.</dd></div>
+    </dl>
   </div>
 </section>
 

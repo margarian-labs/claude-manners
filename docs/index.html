@@ -138,14 +138,19 @@ a:hover { text-decoration-thickness: 3px; }
 /* hero */
 .hero { padding-top: var(--space-2xl); }
 .hero__line { margin-top: var(--space-md); max-width: 32em; font-size: var(--text-lg); }
-.hero__act { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-sm); margin-top: var(--space-lg); }
+
+/* front page opening */
+.intro { padding-top: var(--space-lg); }
+.intro .container { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-lg); align-items: center; }
+.intro h1 { grid-column: 1 / -1; max-width: none; font-size: clamp(2.25rem, 4.6vw, 3.5rem); }
+.intro__line { color: var(--color-muted); }
+.intro__act { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 
 /* film */
-.film.band { margin-top: var(--space-2xl); }
-.film__cap { margin-top: var(--space-2xs); max-width: var(--measure); color: var(--color-muted); }
-.film__still { list-style: none; margin: var(--space-lg) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); counter-reset: f; align-items: start; }
+.film.band { margin-top: var(--space-md); }
+.film__ask { margin-bottom: var(--space-md); }
+.film__still { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); counter-reset: f; align-items: start; }
 .film--live .film__still { display: none; }
-.film__live { margin-top: var(--space-lg); }
 :root { --film-bar: 56px; }
 .film__live { position: relative; }
 .film__ctl { position: absolute; z-index: 10; top: var(--border-w); right: var(--space-xs); display: flex; align-items: center; gap: var(--space-2xs); height: var(--film-bar); }
@@ -240,6 +245,19 @@ a:hover { text-decoration-thickness: 3px; }
 .install__os { max-width: var(--measure); margin-top: var(--space-md); }
 
 
+/* find an answer */
+.find__in { width: 100%; max-width: 44rem; min-height: 56px; margin-top: var(--space-md); padding: 0 var(--space-sm); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-lg); }
+.find__in::placeholder { color: var(--color-muted); opacity: 1; }
+.find__n { min-height: 1.5em; margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
+.find__list { list-style: none; margin: var(--space-xs) 0 0; padding: 0; border-top: 1px solid var(--color-wash); }
+.find__list a { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) 9.5rem; gap: var(--space-2xs) var(--space-md); align-items: baseline; padding: var(--space-sm) var(--space-xs); border-bottom: 1px solid var(--color-wash); color: var(--color-ink); text-decoration: none; }
+.find__list a:hover { background: var(--color-code); }
+.find__list b { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+.find__list i { font-style: normal; font-size: var(--text-sm); color: var(--color-muted); text-align: right; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-md) 0 0; }
+.trio dt { font-weight: 700; }
+.trio dd { margin: var(--space-2xs) 0 0; color: var(--color-muted); }
+
 /* every detail */
 .details__grid { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: var(--gap-columns); align-items: start; margin-top: var(--space-xl); }
 .side { position: sticky; top: calc(64px + var(--space-md)); }
@@ -279,9 +297,12 @@ a:hover { text-decoration-thickness: 3px; }
 .kv--paths { --kv-col: 320px; }
 .kv--say { --kv-col: 320px; }
 .flags { list-style: none; margin: 0; padding: 0; }
-.sec .flag { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--gap-columns); align-items: baseline; max-width: none; padding: var(--space-xs) 0; border-top: 1px solid var(--color-wash); }
+.flags .flag { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--gap-columns); align-items: baseline; max-width: none; padding: var(--space-xs) 0; border-top: 1px solid var(--color-wash); }
 .flag:last-child { border-bottom: 1px solid var(--color-wash); }
+.flag > code { justify-self: start; }
 .flag__does { min-width: 0; text-wrap: pretty; }
+#flags .flags { margin-top: var(--space-md); }
+@media (min-width: 56rem) { #flags .flags { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-xl); } }
 
 .choices__bar { display: flex; }
 .cards { display: grid; gap: var(--space-sm); }
@@ -341,6 +362,10 @@ html:not(.js) .card__chev { display: none; }
 }
 @media (min-width: 72rem) { .small { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 56rem) {
+  .intro .container, .find__list a, .trio { grid-template-columns: minmax(0, 1fr); }
+  .intro__act { margin-top: var(--space-sm); }
+  .find__list i { text-align: left; }
+  .trio { gap: var(--space-md); }
   .details__grid { grid-template-columns: minmax(0, 1fr); margin-top: var(--space-md); }
   .side { display: none; }
   .jump { display: block; }
@@ -348,8 +373,9 @@ html:not(.js) .card__chev { display: none; }
 @media (max-width: 30rem) { .topbar__links a:nth-child(3) { display: none; } }
 @media (max-width: 22rem) { .topbar__links a:nth-child(2) { display: none; } }
 @media (max-width: 40rem) {
+  .topbar__links--guide a:not(:first-child):not(:last-child) { display: none; }
   .hero { padding-top: var(--space-xl); }
-  .kv > div, .facts > div, .sec .flag { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+  .kv > div, .facts > div, .flags .flag { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
   :root { --gap-columns: 16px; }
   code { white-space: normal; overflow-wrap: anywhere; }
   .facts > div { padding: var(--space-xs) 0 0; }
@@ -378,7 +404,7 @@ html:not(.js) .card__chev { display: none; }
 .fs__chip--on { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .fs__fill { position: absolute; inset: calc(-1 * var(--border-w)); display: flex; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--color-accent); color: var(--color-accent-ink); }
 .fs__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
-.fs__yslot { align-self: stretch; height: 196px; margin-top: auto; }
+.fs__yslot { align-self: stretch; height: 232px; margin-top: auto; }
 .fs__yfoot { display: grid; align-self: stretch; min-height: var(--space-xl); }
 .fs__yfoot > * { grid-area: 1 / 1; align-self: start; justify-self: start; }
 .fs__or { margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
@@ -438,9 +464,35 @@ html:not(.js) .card__chev { display: none; }
 .fs__stream { position: absolute; left: 0; top: 0; z-index: 6; padding: var(--space-2xs) var(--space-xs); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); font-size: 0.75rem; font-weight: 700; line-height: 1.3; white-space: nowrap; will-change: transform; }
 .fs__msgb { position: absolute; left: 0; top: 0; z-index: 6; width: max-content; max-width: 120px; padding: var(--space-2xs) var(--space-xs); border: var(--border-w) solid var(--color-accent); border-radius: var(--radius); background: var(--color-paper); font-size: 0.75rem; line-height: 1.3; will-change: transform; }
 .fs__msgb--re { background: var(--color-code); }
-.fs__report { position: absolute; left: 0; top: 0; z-index: 7; width: 240px; padding: var(--space-sm); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); box-shadow: 4px 4px 0 var(--color-line); will-change: transform; }
+.fs__report { position: absolute; left: 0; top: 0; z-index: 7; width: 256px; padding: 12px var(--space-sm); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); box-shadow: 4px 4px 0 var(--color-line); will-change: transform; }
 .fs__done { margin: 0; font-size: var(--text-md); font-weight: 700; line-height: 1.4; }
-.fs__team { margin: var(--space-2xs) 0 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
+.fs__clar { position: absolute; left: 0; top: 0; z-index: 6; will-change: transform; }
+.fs__clar::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 26px; border-left: var(--border-w) dashed var(--color-line); }
+.fs__clar .fs__bd { top: -4px; right: -4px; }
+.fs__ask { position: absolute; left: calc(100% + 12px); top: 50%; translate: 0 -50%; display: grid; justify-items: start; gap: var(--space-xs); width: max-content; max-width: 210px; padding: var(--space-xs) var(--space-sm); border: var(--border-w) solid var(--color-ink); border-radius: var(--radius); background: var(--color-paper); font-size: var(--text-sm); font-weight: 700; line-height: 1.35; }
+.fr__clar .fs__node { margin-right: var(--space-2xs); }
+.fs__sum { margin: 2px 0 0; font-size: 0.8125rem; line-height: 1.4; color: var(--color-muted); }
+.fs__squad { margin-top: 10px; padding-top: var(--space-xs); border-top: 1px solid var(--color-wash); }
+.fs__sqh, .fs__sq { display: grid; align-items: center; margin: 0; font-size: 0.8125rem; line-height: 1.3; }
+.fs__sqh { grid-template-columns: 1fr auto; margin-bottom: 2px; font-weight: 700; }
+.fs__sqh span:last-child { font-weight: 400; color: var(--color-muted); }
+.fs__sq { grid-template-columns: 1fr auto 12px; column-gap: var(--space-xs); min-height: 21px; }
+.fs__sq b { text-align: right; font-variant-numeric: tabular-nums; }
+.fs__sqm { display: flex; align-items: center; gap: 2px; }
+.fs__sqi { display: block; box-sizing: border-box; width: 11px; height: 11px; border: var(--border-w) solid var(--color-ink); background: var(--color-paper); }
+.fs__sqi--c { border-radius: 50%; }
+.fs__sqi--b { width: 17px; height: 9px; border-radius: 2px; }
+.fs__sqi--s { width: 7px; height: 11px; border: 0; border-radius: 1.5px; background: var(--color-ink); }
+.fs__sqi--r { border-radius: 50%; border-color: var(--color-accent); }
+@media (max-width: 45rem) { .fs__ask { max-width: 122px; padding: var(--space-xs); font-size: 0.75rem; } }
+@media (max-width: 22rem) { .fs__ask { left: calc(100% + 8px); max-width: 98px; } }
+.fs__rev, .fs__find, .fs__mag--rev { position: absolute; left: 0; top: 0; z-index: 5; will-change: transform; }
+.fs__find { width: 252px; z-index: 6; }
+.fs__mag--rev { z-index: 8; stroke: var(--color-accent); stroke-width: 2.5; }
+.fs__pl--must { width: 100%; padding-right: 20px; }
+.fs__ftick { position: absolute; right: 0; top: 2px; width: 14px; height: 12px; fill: none; stroke: var(--color-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.film__live .fs__ftick path { stroke-dasharray: 1 2; }
+@media (min-width: 60rem) { .film__still .frame:nth-child(6) { grid-row: span 2; } }
 
 @media (min-width: 67.5rem) {
   .fs__cam { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
@@ -527,41 +579,41 @@ html:not(.js) .card__chev { display: none; }
 <header class="topbar">
   <div class="container topbar__row">
     <a class="wordmark" href="#top" aria-label="claude-manners, back to the top">claude-manners</a>
-    <nav class="topbar__links" aria-label="Page">
-      <a href="details.html">What&rsquo;s inside</a>
+    <nav class="topbar__links topbar__links--guide" aria-label="Page">
+      <a href="#find">Find an answer</a>
+      <a href="#packs">Packs</a>
+      <a href="#flags">Flags</a>
+      <a href="details.html">Every part</a>
       <a href="#install">Install</a>
-      <a href="https://github.com/margarian-labs/claude-manners">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
 
-<section class="hero" id="top" aria-labelledby="top-h">
+<section class="intro" id="top" aria-labelledby="top-h">
   <div class="container">
     <h1 id="top-h">Better habits for Claude Code.</h1>
-    <p class="hero__line">Habits that help Claude work better, cheaper and more carefully. Pick only the parts you want.</p>
-    <div class="hero__act">
+    <p class="intro__line">Watch a big task go through a plan, a second opinion, parallel workers, a review and its fixes.</p>
+    <div class="intro__act">
       <a class="btn btn--primary" href="#install">Install</a>
-      <a class="btn btn--secondary" href="details.html">See what&rsquo;s inside</a>
+      <a class="btn btn--secondary" href="#find">Find an answer</a>
     </div>
   </div>
 </section>
 
 <section class="film band" id="film" aria-labelledby="film-t">
   <div class="container">
-    <header class="film__head">
-      <h2 class="film__t" id="film-t">Big tasks, delegated right.</h2>
-      <p class="film__cap">When a big task fits, Claude makes a plan, gets a second opinion, hands each step to the model that fits, and checks every result.</p>
-    </header>
+    <h2 class="visually-hidden" id="film-t">A big task, step by step</h2>
+    <button class="btn btn--primary film__ask" type="button" data-film-play hidden>Play the animation</button>
     <ol class="film__still" aria-hidden="true">
       <li class="frame">
-        <p class="frame__say">You ask for a change. Claude offers to orchestrate it. One question first.</p>
+        <p class="frame__say">You ask for a change. Claude offers to orchestrate it. Clarify asks one question first.</p>
         <div class="fr">
           <div class="fs__bub fs__bub--you"><span class="fs__typed">Add dark mode to all settings screens</span></div>
           <div class="fs__bub fs__bub--claude">This touches about 12 files in 2 areas. Orchestrate it?</div>
           <span class="fs__chip fs__chip--on">Yes</span>
-          <div class="fs__row"><span class="fs__chip">Follow the system theme?</span><span class="fs__chip fs__chip--on">Yes</span></div>
+          <div class="fs__row fr__clar"><div class="fs__node fs__node--sm"><span class="fs__nodelbl">Clarify</span></div><span class="fs__chip">Follow the system theme?</span><span class="fs__chip fs__chip--on">Yes</span></div>
         </div>
       </li>
       <li class="frame">
@@ -627,9 +679,15 @@ html:not(.js) .card__chev { display: none; }
         </div>
       </li>
       <li class="frame">
+        <p class="frame__say">Fresh reviewers read every change. Must-fixes go back, then get read again.</p>
+        <div class="fr">
+          <div class="fs__plancard"><span class="fs__pl fs__pl--h">Review</span><span class="fs__pl fs__pl--must"><span class="fs__plt">Must fix: toggle forgets your choice</span><svg class="fs__ftick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__pl fs__pl--must"><span class="fs__plt">Must fix: unread badge is invisible</span><svg class="fs__ftick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__pl"><span class="fs__plt">Later: shorter token names</span></span></div>
+        </div>
+      </li>
+      <li class="frame">
         <p class="frame__say">Reports go up. You hear done, and who worked on it.</p>
         <div class="fr">
-          <div class="fr__report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p><p class="fs__team">Who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 7 workers.</p></div>
+          <div class="fr__report"><p class="fs__done">Done, tests pass</p><p class="fs__sum">12 files changed. The review found 2 must-fixes, both fixed.</p><div class="fs__squad"><p class="fs__sqh"><span>The squad</span><span>15 agents</span></p><p class="fs__sq"><span>Planner</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--c"></i></span><b>1</b></p><p class="fs__sq"><span>Second opinion</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--c"></i></span><b>1</b></p><p class="fs__sq"><span>Sub-orchestrators</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--b"></i><i class="fs__sqi fs__sqi--b"></i></span><b>2</b></p><p class="fs__sq"><span>Workers</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i></span><b>9</b></p><p class="fs__sq"><span>Reviewers</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--r"></i><i class="fs__sqi fs__sqi--r"></i></span><b>2</b></p></div></div>
           <p class="fs__or">Or start it yourself with <code>-o</code>.</p>
         </div>
       </li>
@@ -637,20 +695,23 @@ html:not(.js) .card__chev { display: none; }
     <div class="film__live" hidden>
       <div class="film__stage" id="film-stage" aria-hidden="true">
         <div class="fs__narr" data-k="narr">
-          <p class="fs__n"><span class="fs__nc">1 / 14</span><span class="fs__nt">You ask for a change.</span></p>
-          <p class="fs__n"><span class="fs__nc">2 / 14</span><span class="fs__nt">Claude offers to orchestrate it.</span></p>
-          <p class="fs__n"><span class="fs__nc">3 / 14</span><span class="fs__nt">One question first.</span></p>
-          <p class="fs__n"><span class="fs__nc">4 / 14</span><span class="fs__nt">The lead asks a planner for a plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">5 / 14</span><span class="fs__nt">The planner writes the plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">6 / 14</span><span class="fs__nt">A second opinion checks it.</span></p>
-          <p class="fs__n"><span class="fs__nc">7 / 14</span><span class="fs__nt">The lead makes the changes.</span></p>
-          <p class="fs__n"><span class="fs__nc">8 / 14</span><span class="fs__nt">You see the plan.</span></p>
-          <p class="fs__n"><span class="fs__nc">9 / 14</span><span class="fs__nt">The lead opens two sub-orchestrators.</span></p>
-          <p class="fs__n"><span class="fs__nc">10 / 14</span><span class="fs__nt">Each one opens three workers.</span></p>
-          <p class="fs__n"><span class="fs__nc">11 / 14</span><span class="fs__nt">The workers run at the same time.</span></p>
-          <p class="fs__n"><span class="fs__nc">12 / 14</span><span class="fs__nt">The sub-orchestrators keep each other in sync.</span></p>
-          <p class="fs__n"><span class="fs__nc">13 / 14</span><span class="fs__nt">One part goes back with a better brief.</span></p>
-          <p class="fs__n"><span class="fs__nc">14 / 14</span><span class="fs__nt">Reports go up. You hear done, and who worked on it.</span></p>
+          <p class="fs__n"><span class="fs__nc">1 / 17</span><span class="fs__nt">You ask for a change.</span></p>
+          <p class="fs__n"><span class="fs__nc">2 / 17</span><span class="fs__nt">Claude offers to orchestrate it.</span></p>
+          <p class="fs__n"><span class="fs__nc">3 / 17</span><span class="fs__nt">Clarify asks one question first.</span></p>
+          <p class="fs__n"><span class="fs__nc">4 / 17</span><span class="fs__nt">The lead asks a planner for a plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">5 / 17</span><span class="fs__nt">The planner writes the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">6 / 17</span><span class="fs__nt">A second opinion checks it.</span></p>
+          <p class="fs__n"><span class="fs__nc">7 / 17</span><span class="fs__nt">The lead makes the changes.</span></p>
+          <p class="fs__n"><span class="fs__nc">8 / 17</span><span class="fs__nt">You see the plan.</span></p>
+          <p class="fs__n"><span class="fs__nc">9 / 17</span><span class="fs__nt">The lead opens two sub-orchestrators.</span></p>
+          <p class="fs__n"><span class="fs__nc">10 / 17</span><span class="fs__nt">Each one opens three workers.</span></p>
+          <p class="fs__n"><span class="fs__nc">11 / 17</span><span class="fs__nt">The workers run at the same time.</span></p>
+          <p class="fs__n"><span class="fs__nc">12 / 17</span><span class="fs__nt">The sub-orchestrators keep each other in sync.</span></p>
+          <p class="fs__n"><span class="fs__nc">13 / 17</span><span class="fs__nt">One part goes back with a better brief.</span></p>
+          <p class="fs__n"><span class="fs__nc">14 / 17</span><span class="fs__nt">Fresh reviewers read every change.</span></p>
+          <p class="fs__n"><span class="fs__nc">15 / 17</span><span class="fs__nt">They sort what they find.</span></p>
+          <p class="fs__n"><span class="fs__nc">16 / 17</span><span class="fs__nt">Must-fixes go back, then get read again.</span></p>
+          <p class="fs__n"><span class="fs__nc">17 / 17</span><span class="fs__nt">Reports go up. You hear done, and who worked on it.</span></p>
         </div>
         <div class="fs__cam" data-k="cam">
           <div class="fs__you" data-k="you">
@@ -659,10 +720,6 @@ html:not(.js) .card__chev { display: none; }
               <div class="fs__bub fs__bub--you" data-k="msg"><span class="fs__typed" data-k="typed">Add dark mode to all settings screens<span class="fs__caret" data-k="caret"></span></span></div>
               <div class="fs__bub fs__bub--claude" data-k="reply">This touches about 12 files in 2 areas. Orchestrate it?</div>
               <span class="fs__chip" data-k="yes1"><span>Yes</span><span class="fs__fill">Yes</span></span>
-              <div class="fs__row">
-                <span class="fs__chip" data-k="ask">Follow the system theme?</span>
-                <span class="fs__chip" data-k="yes2"><span>Yes</span><span class="fs__fill">Yes</span></span>
-              </div>
             </div>
             <div class="fs__yslot" data-k="slot"></div>
             <div class="fs__yfoot">
@@ -715,7 +772,7 @@ html:not(.js) .card__chev { display: none; }
                 <span class="fs__ln"><span class="fs__lt fs__lt--del">- #333</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
-              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__bd fs__bd--x"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg></span><span class="fs__stw"><span class="fs__stamp">Must fix</span></span>
             </div>
           </div>
         </div>
@@ -738,7 +795,7 @@ html:not(.js) .card__chev { display: none; }
                 <span class="fs__ln"><span class="fs__lt">+ on:change</span><span class="fs__cover"></span></span>
               </div>
               <span class="fs__rail"><span class="fs__railfill"></span></span>
-              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span>
+              <span class="fs__bd fs__bd--ok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><span class="fs__bd fs__bd--x"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M2 1.5 L14 12.5 M14 1.5 L2 12.5"/></svg></span><span class="fs__stw"><span class="fs__stamp">Must fix</span></span>
             </div>
             <div class="fs__w" data-k="w5">
               <span class="fs__wn">Tests</span><span class="fs__wl">Worker</span>
@@ -760,7 +817,12 @@ html:not(.js) .card__chev { display: none; }
           <div class="fs__stream" data-k="st2">2 Theme</div>
           <div class="fs__msgb" data-k="bubA">Billing uses the new theme token</div>
           <div class="fs__msgb fs__msgb--re" data-k="bubB">OK, token is ready</div>
-          <div class="fs__report" data-k="report"><p class="fs__done">Done: 12 files changed, tests pass. One part went back once.</p><p class="fs__team">Who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 7 workers.</p></div>
+          <div class="fs__node fs__node--sm fs__clar" data-k="clar"><span class="fs__nodelbl">Clarify</span><span class="fs__bd fs__bd--ok" data-k="cok"><svg viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg></span><div class="fs__ask" data-k="ask"><span>Follow the system theme?</span><span class="fs__chip" data-k="yes2"><span>Yes</span><span class="fs__fill">Yes</span></span></div></div>
+          <div class="fs__node fs__node--sm fs__rev" data-k="rev1"><span class="fs__nodelbl">Reviewer</span></div>
+          <div class="fs__node fs__node--sm fs__rev" data-k="rev2"><span class="fs__nodelbl">Reviewer</span></div>
+          <div class="fs__plancard fs__find" data-k="find"><span class="fs__pl fs__pl--h"><span class="fs__plt">Review</span><span class="fs__cover"></span></span><span class="fs__pl fs__pl--must"><span class="fs__plt">Must fix: toggle forgets your choice</span><svg class="fs__ftick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg><span class="fs__cover"></span></span><span class="fs__pl fs__pl--must"><span class="fs__plt">Must fix: unread badge is invisible</span><svg class="fs__ftick" viewBox="0 0 16 14" focusable="false"><path pathLength="1" d="M1.5 7.5 L6 12 L14.5 2"/></svg><span class="fs__cover"></span></span><span class="fs__pl"><span class="fs__plt">Later: shorter token names</span><span class="fs__cover"></span></span></div>
+          <svg class="fs__mag fs__mag--rev" data-k="mag1" viewBox="0 0 30 30" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M19 19 L27 27"/></svg><svg class="fs__mag fs__mag--rev" data-k="mag2" viewBox="0 0 30 30" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M19 19 L27 27"/></svg>
+          <div class="fs__report" data-k="report"><p class="fs__done">Done, tests pass</p><p class="fs__sum">12 files changed. The review found 2 must-fixes, both fixed.</p><div class="fs__squad"><p class="fs__sqh"><span>The squad</span><span>15 agents</span></p><p class="fs__sq"><span>Planner</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--c"></i></span><b>1</b></p><p class="fs__sq"><span>Second opinion</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--c"></i></span><b>1</b></p><p class="fs__sq"><span>Sub-orchestrators</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--b"></i><i class="fs__sqi fs__sqi--b"></i></span><b>2</b></p><p class="fs__sq"><span>Workers</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i><i class="fs__sqi fs__sqi--s"></i></span><b>9</b></p><p class="fs__sq"><span>Reviewers</span><span class="fs__sqm"><i class="fs__sqi fs__sqi--r"></i><i class="fs__sqi fs__sqi--r"></i></span><b>2</b></p></div></div>
         </div>
       </div>
       <div class="film__ctl">
@@ -771,7 +833,7 @@ html:not(.js) .card__chev { display: none; }
     <ol class="visually-hidden">
       <li>You ask for a change. You type a request: add dark mode to all settings screens.</li>
       <li>Claude offers to orchestrate it. Claude says the task touches about 12 files in 2 areas and offers to orchestrate it. You say yes.</li>
-      <li>One question first. Claude asks one question first: follow the system theme? You say yes.</li>
+      <li>Clarify asks one question first: follow the system theme? You say yes, and Clarify leaves when the work starts.</li>
       <li>The lead asks a planner for a plan. Your request goes to the lead, the main orchestrator, which passes it on to a planner.</li>
       <li>The planner writes the plan. The planner writes the plan: one step for the settings screens (Profile, Billing, Notifications) and one for the theme (tokens, toggle, tests). It goes back to the lead.</li>
       <li>A second opinion checks it. The lead sends the plan to a second opinion, which reads it line by line and adds a note: test Billing on its own. The plan goes back to the lead.</li>
@@ -782,9 +844,43 @@ html:not(.js) .card__chev { display: none; }
       <li>The workers run at the same time. The six workers write their changes at the same time, each at its own speed.</li>
       <li>The sub-orchestrators keep each other in sync. The two sub-orchestrators message each other. One says Billing uses the new theme token, and the other answers that the token is ready. The workers keep running.</li>
       <li>One part goes back with a better brief. The first sub-orchestrator sends the Billing part back with a better brief. Billing rewrites its lines faster and passes.</li>
-      <li>Reports go up. You hear done, and who worked on it. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, one part went back once. Then it lists who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators and 7 workers, as Billing ran twice. You can also start it yourself with -o.</li>
+      <li>Fresh reviewers read every change. Two reviewers who did not write the code read all six parts.</li>
+      <li>They sort what they find. Two problems must be fixed: the toggle forgets your choice, and the unread badge is invisible. One smaller point is kept for later.</li>
+      <li>Must-fixes go back, then get read again. The two parts are fixed, the reviewers read the fixes, and both problems are ticked off.</li>
+      <li>Reports go up. You hear done, and who worked on it. Each worker reports to its sub-orchestrator, each sub-orchestrator reports to the lead, and the lead tells you: done, 12 files changed, tests pass, the review found 2 must-fixes and both are fixed. Then it lists who worked on it: 1 planner, 1 second opinion, 2 sub-orchestrators, 9 workers and 2 reviewers. Billing ran twice, and each fix had its own worker. You can also start it yourself with -o.</li>
     </ol>
     <a class="film__link" href="details.html#part-orchestration">How orchestration works</a>
+  </div>
+</section>
+
+<section class="band" id="find" aria-labelledby="find-h">
+  <div class="container">
+    <h2 id="find-h">What do you want to know?</h2>
+    <label class="visually-hidden" for="find-in">Search the guide</label>
+    <input class="find__in" id="find-in" type="search" placeholder="Search parts, flags and questions" autocomplete="off" hidden>
+    <p class="find__n" id="find-n" role="status">Common questions</p>
+    <ul class="find__list" id="find-list" role="list">
+      <li><a href="#film"><b>What does Claude do with a big task?</b><span>A planner, a second opinion, workers at the same time, then a review and its fixes.</span><i>Animation</i></a></li>
+      <li><a href="#workflows"><b>What is a workflow?</b><span>A script that runs the same steps over many items, after your yes.</span><i>Workflows</i></a></li>
+      <li><a href="#packs"><b>Which packs are there, and what do they cost?</b><span>Behavior, Code, UI/UX and Security, each at None, Minimum or Full.</span><i>Packs</i></a></li>
+      <li><a href="#small"><b>What is in every setup?</b><span>The base: clarify, second opinion, debugging, handoff, flags, status line.</span><i>The base</i></a></li>
+      <li><a href="details.html#choices"><b>What does one part do, and what does it add?</b><span>Every part with its use, its files and its token cost.</span><i>Every part</i></a></li>
+      <li><a href="#flags"><b>Which flags can I type?</b><span>Short codes at the start or end of a message, such as one that asks for a plan first.</span><i>Flags</i></a></li>
+      <li><a href="#yours"><b>What changes on my machine, and how do I undo it?</b><span>One rule file, one folder and the parts you chose. Removal puts back what it replaced.</span><i>Your machine</i></a></li>
+    </ul>
+    <script type="application/json" id="find-data">[{"k":"Question","t":"What does orchestration cost?","d":"Each step runs on the model that fits it: Sonnet does most of the work, Haiku the mechanical steps, and Opus only small, tricky or risky parts. The lead's own context stays small. In total it reads more, because each worker reads its own context.","u":"details.html#faq"},{"k":"Question","t":"Do I have to type -o?","d":"No. When a task fits, Claude offers it once with the reason, and starts only after your yes. -o starts it straight away.","u":"details.html#faq"},{"k":"Question","t":"What about workflows?","d":"A workflow runs the same steps over many items with many agents. Claude suggests one when it fits, shows the stages, models, efforts and a rough cost, and starts only after your yes. A script that does not name a model and an effort for every agent is stopped.","u":"details.html#faq"},{"k":"Question","t":"Will it change my CLAUDE.md or my project files?","d":"Installing and updating never edit your CLAUDE.md. With the -m flag, Claude saves a rule there because you ask. A few parts write into a project, and only when you ask, for example Clarify's written design. Each card says so.","u":"details.html#faq"},{"k":"Question","t":"What if my project has its own rules?","d":"Your project's rules win.","u":"details.html#faq"},{"k":"Question","t":"Can I add a part later?","d":"Yes. Say \"sync my setup, add\" and the part's name.","u":"details.html#faq"},{"k":"Question","t":"Which systems does it run on?","d":"Windows, Linux and macOS. macOS is beta: automatic checks cover it, but it has not been tried on a real Mac yet.","u":"details.html#faq"},{"k":"Question","t":"How do I report a problem?","d":"Open an issue on GitHub with the bug or idea template.","u":"details.html#faq"},{"k":"Flag","t":"-d","d":"discussion only, no edits or state-changing commands.","u":"#flags"},{"k":"Flag","t":"-w","d":"search the web first and cite what was found.","u":"#flags"},{"k":"Flag","t":"-nc","d":"no commits until you say so.","u":"#flags"},{"k":"Flag","t":"-q","d":"Claude asks before acting if anything is unclear.","u":"#flags"},{"k":"Flag","t":"-rc","d":"extra rigor: verify end to end, re-run checks, say what could not be verified.","u":"#flags"},{"k":"Flag","t":"-a","d":"analyze deeply first: read files, trace logic, weigh options.","u":"#flags"},{"k":"Flag","t":"-p","d":"plan mode and a plan for approval, even for a small task.","u":"#flags"},{"k":"Flag","t":"-o","d":"orchestrate this task: clarify first, then plan, split and check. Comes with the Orchestration part.","u":"#flags"},{"k":"Flag","t":"-m","d":"keep it for good: a rule goes to CLAUDE.md, a fact to memory.","u":"#flags"},{"k":"Flag","t":"-pn","d":"get one push notification when the task is done or needs you.","u":"#flags"},{"k":"Flag","t":"-away","d":"leave and let Claude finish alone; “-back” ends it. Both come with the Away mode part.","u":"#flags"},{"k":"Always installed","u":"details.html#pack","t":"Core rules","d":"Honest answers, small changes, proof before done.","x":"Always. It is part of every setup and loads into every session. A project's own rules win where they differ."},{"k":"Always installed","u":"details.html#pack","t":"Compaction window","d":"Asks once if a saved setting delays compaction past 400K.","x":"You use a 1M-token model and want long sessions to stay cheaper."},{"k":"On by default","u":"details.html#always-on","t":"Update notice","d":"One line when a new version is out.","x":"You want to hear about new versions without checking the repo yourself."},{"k":"Optional","u":"details.html#always-on","t":"Send an idea, a bug or a fix to claude-manners","d":"One yes sends it as an issue or a suggested fix.","x":"Only when you ask. Claude never offers it on its own and never sends anything without your yes."},{"k":"Planning","u":"details.html#part-skill-clarify","t":"Clarify","d":"Every open choice settled before work starts.","x":"Before a large or vague task, when you say clarify or ask me everything, use -p or -o, or when plan mode starts."},{"k":"Planning","u":"details.html#part-habit-plan-mode","t":"Planner for big tasks","d":"Big tasks get a plan first. Nothing to type, nothing to approve.","x":"Every session. The planner runs when a task touches 3 or more files, or is unclear or risky. Plan mode opens only with -p, Shift+Tab or /plan."},{"k":"Planning","u":"details.html#part-orchestration","t":"Orchestration","d":"Big tasks cut into briefed parts, each on the right model, checked.","x":"When you use -o, or say yes when Claude suggests it for a task that fits. The planner and the second opinion also run for big tasks."},{"k":"Long sessions","u":"details.html#part-compact-recovery","t":"Compaction recovery","d":"Claude keeps your exact words after a compaction.","x":"Long sessions, when the conversation is compacted by itself or when you run /compact."},{"k":"Long sessions","u":"details.html#part-compact-summary","t":"Compaction summary template","d":"Compactions keep your instructions and next steps.","x":"Long sessions that get compacted, by itself or when you run /compact."},{"k":"Long sessions","u":"details.html#part-handoff","t":"Handoff","d":"Move a big session into a fresh one, nothing lost.","x":"A session has grown too big, or you want to move a job to a new session."},{"k":"Behavior","u":"details.html#part-style-short","t":"Short and direct answers","d":"Short answers, the answer first.","x":"Every reply. Depth is added only when you ask or the task needs it."},{"k":"Behavior","u":"details.html#part-tidy","t":"Tidy","d":"No stray files, worktrees or containers left behind.","x":"After any task that created files, worktrees or containers, or when you say tidy, clean up or leftovers."},{"k":"Behavior","u":"details.html#part-away-mode","t":"Away mode","d":"Add -away, leave, and come back to finished work.","x":"You must leave your desk in the middle of a task and still want it finished. Add a number, like -away 85, to stop at that weekly usage."},{"k":"Behavior","u":"details.html#part-bypass-mode","t":"Bypass mode","d":"No permission prompts while away, for containers or VMs.","x":"Only in a VM or container. Docs: \"Only use this mode in isolated environments like containers or VMs where Claude Code can't cause damage\"."},{"k":"Behavior","u":"details.html#part-skill-plain-writing","t":"Plain writing","d":"Text that reads like a careful person wrote it.","x":"You write or edit docs, READMEs, reports, PR descriptions, posts, emails, website copy or code review comments."},{"k":"Behavior","u":"details.html#part-style-no-dashes","t":"No em dash or en dash","d":"No long dashes that give away AI text.","x":"Every time Claude writes something for you: replies, files, code, commits or memory notes."},{"k":"Behavior","u":"details.html#part-habit-use-skills","t":"Use my skills","d":"Your installed skills get used without asking.","x":"Every session, before Claude starts work on a task."},{"k":"Behavior","u":"details.html#part-skill-research","t":"Research","d":"Answers from primary sources, each with its source.","x":"You ask for a topic to be researched, or for docs or API facts to be gathered."},{"k":"Code","u":"details.html#part-skill-code","t":"Code craft","d":"Code that fits your project, tested and checked before done.","x":"Claude writes, changes or fixes code in one of your projects."},{"k":"Code","u":"details.html#part-skill-code-full","t":"Code craft: full pack","d":"Safe refactoring, what to test, and a deep review offered once.","x":"You refactor, change code that many places use, have a test that fails now and then, or are about to open a pull request."},{"k":"Code","u":"details.html#part-skill-systematic-debugging","t":"Systematic debugging","d":"Finds a bug's cause before trying any fix.","x":"You hit a bug, a failing test or behaviour you did not expect."},{"k":"Code","u":"details.html#part-skill-test-driven-development","t":"Test-driven development","d":"A failing test first, then the code.","x":"You ask for TDD or test-first development. It does not run otherwise."},{"k":"Code","u":"details.html#part-skill-pr-description","t":"Pull request descriptions","d":"Pull requests anyone can follow.","x":"Claude writes or edits a PR description (gh pr create, gh pr edit, /ship)."},{"k":"Design","u":"details.html#part-skill-ui-craft","t":"UI craft","d":"Screens that don't look AI-generated.","x":"You build, improve or review an app screen, dashboard, form, website or HTML report."},{"k":"Design","u":"details.html#part-skill-ui-craft-full","t":"UI craft: full pack","d":"Guides for phones, sites, dashboards and a final design check.","x":"You build or review one of these kinds of screen and want rules made for it."},{"k":"Design","u":"details.html#part-skill-readable-pages","t":"Readable pages","d":"Reports and pages that lead with the answer.","x":"You ask for an HTML page, artifact, report, dashboard, markdown report or Claude Doc."},{"k":"Design","u":"details.html#part-skill-real-design","t":"Real Design","d":"Websites that look made, not generated.","x":"You ask for a new site or landing page: Claude asks first, then a page takes about 4 to 6 minutes. Also /real-design redesign or audit. Off unless chosen."},{"k":"Design","u":"details.html#part-skill-design-md","t":"Design MD","d":"A DESIGN.md in the style of a known brand.","x":"You call /design-md or ask for a brand style like Linear, Stripe or Notion. It is never offered on its own."},{"k":"Extra abilities","u":"details.html#part-plugin-playwright","t":"Playwright browser","d":"A real browser Claude can click through.","x":"When a task needs a page that plain text cannot show, a web app to click through, or a screenshot of a page."},{"k":"Extra abilities","u":"details.html#part-skill-video-analysis","t":"Video analysis","d":"Claude tells you what happens in a video.","x":"You have a bug recording, a phone capture or a talk, as a file or a public link, and want to know what happens in it."},{"k":"Extra abilities","u":"details.html#part-skill-liteparse","t":"OCR with LiteParse","d":"Scans and long PDFs read on your PC, with fewer tokens.","x":"You give Claude a scanned PDF, photos of documents, or many or long documents that it has to search."},{"k":"Terminal look","u":"details.html#part-status-line","t":"Status line","d":"Context size and usage limits under every prompt.","x":"When you want context size and usage limits in view all the time. The account tag shows only with Two accounts."},{"k":"Terminal look","u":"details.html#part-jq","t":"jq","d":"The status line shows exact token counts.","x":"You use the status line and want the exact token count, not the weaker fallback."},{"k":"Terminal look","u":"details.html#part-fullscreen","t":"Fullscreen","d":"Claude Code's cleaner fullscreen view.","x":"When you want the conversation to fill the whole terminal window instead of sitting in inline scrollback."},{"k":"Terminal look","u":"details.html#part-session-names","t":"Session names","d":"Short readable names for every session.","x":"When you run many sessions and want to find one by name, or need a session id to pass work to another session."},{"k":"Sessions and remote access","u":"details.html#part-inbound-sessions","t":"Notify sessions on this PC","d":"Sessions on this PC can message each other.","x":"When you run several sessions at once and want them to hand work or notices to each other, as a handoff does."},{"k":"Sessions and remote access","u":"details.html#part-remote-control","t":"Notify sessions on all my machines","d":"Reach your sessions from your other machines.","x":"When you work on more than one machine and want your sessions to message each other, or to follow a session from another device."},{"k":"Claude Code settings","u":"details.html#part-setting-utf8","t":"Readable text in any language","d":"No garbled text from Python on Windows.","x":"When Claude runs Python scripts on Windows that handle accented letters or non-Latin scripts, such as Armenian or Russian."},{"k":"Claude Code settings","u":"details.html#part-setting-no-cron","t":"No background schedules","d":"Nothing runs on a schedule behind your back.","x":"When you do not want a session to start tasks on a timer by itself."},{"k":"Claude Code settings","u":"details.html#part-setting-transcript-days","t":"Transcript retention","d":"Choose how many days old transcripts are kept.","x":"When you want to choose how long old sessions stay on disk."},{"k":"Claude Code settings","u":"details.html#part-setting-worktree-fresh","t":"Fresh worktree base","d":"New worktrees start from the latest remote branch.","x":"When you use git worktrees for parallel work and want each one to start from current upstream code."},{"k":"Claude Code settings","u":"details.html#part-skill-overrides","t":"Quiet skills","d":"Switch off built-in skills you never use.","x":"When you want fewer skill descriptions loaded into every session."},{"k":"Your setup","u":"details.html#part-two-accounts","t":"Two accounts","d":"Two Claude accounts at once, no signing out.","x":"You use more than one Claude account on this PC and want them signed in at the same time. Two accounts only. Windows, Linux, macOS (beta)."},{"k":"Your setup","u":"details.html#part-memohopper","t":"Memohopper memory","d":"Memory of decisions and tasks across sessions.","x":"You have, or want, a memohopper account and want your notes to carry from one session or project to the next."},{"k":"Security","u":"details.html#part-skill-security","t":"App security","d":"13 checks that find the worst holes before you launch.","x":"You write code for login, user data, payments or uploads, or want to know if an app is ready to launch."},{"k":"Security","u":"details.html#part-skill-security-full","t":"App security: full pack","d":"10 more checks, a deeper app check, and skills read before install.","x":"You check a bigger app, or are about to install a skill, plugin or MCP server from the internet."},{"k":"Security","u":"details.html#part-plugin-claude-security","t":"Claude Security scanner","d":"A team of agents scans your whole codebase for holes.","x":"You want a deep scan of a whole codebase. It takes long and uses many tokens, so it asks first."},{"k":"Security","u":"details.html#part-tool-skillspector","t":"SkillSpector","d":"A second look at a skill before you install it.","x":"You are about to install a skill or plugin from the internet."},{"k":"Always installed","u":"details.html#pack","t":"Sync engine","d":"Install, update, roll back or remove it all by asking.","x":"Always installed. You use it when you say sync my setup, roll back my setup or remove claude-manners."}]</script>
+  </div>
+</section>
+
+<section class="band" id="workflows" aria-labelledby="workflows-h">
+  <div class="container">
+    <h2 id="workflows-h">Workflows, for the same steps many times</h2>
+    <p class="packs__lead">A workflow is a script that starts the agents, keeps their results and returns one answer. <a href="details.html#faq">More about workflows</a></p>
+    <dl class="trio">
+      <div><dt>When it fits</dt><dd>The same steps over about 10 or more items, a loop until a check passes, or many sources compared.</dd></div>
+      <div><dt>Before it starts</dt><dd>You see the stages, models, efforts and a rough cost. Nothing runs without your yes.</dd></div>
+      <div><dt>What guards it</dt><dd>A script that leaves out a model or an effort does not start.</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -855,7 +951,7 @@ html:not(.js) .card__chev { display: none; }
         <p>Your sessions message each other.</p>
       </article>
       <article class="small__card">
-        <h3><a href="details.html#flags">Flags</a></h3>
+        <h3><a href="#flags">Flags</a></h3>
         <div class="small__art" aria-hidden="true"><span class="sa__bar"><span class="sa__flag"><code>-p</code></span><span>plan the redesign</span></span></div>
         <p>One flag steers one message.</p>
       </article>
@@ -867,6 +963,38 @@ html:not(.js) .card__chev { display: none; }
     </div>
     <p class="packs__also">Also included: <a href="details.html#always-on">Core rules</a>, <a href="details.html#always-on">Compaction window</a>, <a href="details.html#part-habit-plan-mode">Planner for big tasks</a>, <a href="details.html#part-compact-summary">Compaction summary template</a>, <a href="details.html#part-jq">jq</a>. All of it is about 3,904 tokens in every session (estimated).</p>
     <p class="packs__also">14 extras are up to you, one by one: <a href="details.html#choices">see what&rsquo;s inside</a>.</p>
+  </div>
+</section>
+
+<section class="band" id="flags" aria-labelledby="flags-h">
+  <div class="container">
+    <h2 id="flags-h">Flags</h2>
+    <p class="packs__lead">Type one at the start or end of a message. Several work together.</p>
+    <ul class="flags">
+<li class="flag" data-flag="-d"><code class="flag__name measured">-d</code><span class="flag__does">discussion only, no edits or state-changing commands.</span></li>
+<li class="flag" data-flag="-w"><code class="flag__name measured">-w</code><span class="flag__does">search the web first and cite what was found.</span></li>
+<li class="flag" data-flag="-nc"><code class="flag__name measured">-nc</code><span class="flag__does">no commits until you say so.</span></li>
+<li class="flag" data-flag="-q"><code class="flag__name measured">-q</code><span class="flag__does">Claude asks before acting if anything is unclear.</span></li>
+<li class="flag" data-flag="-rc"><code class="flag__name measured">-rc</code><span class="flag__does">extra rigor: verify end to end, re-run checks, say what could not be verified.</span></li>
+<li class="flag" data-flag="-a"><code class="flag__name measured">-a</code><span class="flag__does">analyze deeply first: read files, trace logic, weigh options.</span></li>
+<li class="flag" data-flag="-p"><code class="flag__name measured">-p</code><span class="flag__does">plan mode and a plan for approval, even for a small task.</span></li>
+<li class="flag" data-flag="-o"><code class="flag__name measured">-o</code><span class="flag__does">orchestrate this task: clarify first, then plan, split and check. Comes with the Orchestration part.</span></li>
+<li class="flag" data-flag="-m"><code class="flag__name measured">-m</code><span class="flag__does">keep it for good: a rule goes to CLAUDE.md, a fact to memory.</span></li>
+<li class="flag" data-flag="-pn"><code class="flag__name measured">-pn</code><span class="flag__does">get one push notification when the task is done or needs you.</span></li>
+<li class="flag" data-flag="-away"><code class="flag__name measured">-away</code><span class="flag__does">leave and let Claude finish alone; “-back” ends it. Both come with the Away mode part.</span></li>
+</ul>
+  </div>
+</section>
+
+<section class="band" id="yours" aria-labelledby="yours-h">
+  <div class="container">
+    <h2 id="yours-h">Your files stay yours</h2>
+    <p class="packs__lead">Installing and updating never edit your CLAUDE.md. You see what changes before it applies.</p>
+    <dl class="trio">
+      <div><dt>&ldquo;sync my setup&rdquo;</dt><dd>Updates it.</dd></div>
+      <div><dt>&ldquo;roll back my last sync&rdquo;</dt><dd>Undoes the last update.</dd></div>
+      <div><dt>&ldquo;remove claude-manners&rdquo;</dt><dd>Takes it all off and puts back what it replaced.</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -926,12 +1054,12 @@ if (toggleAll) {
 }
 syncAll();
 
-function openHash() {
+function openHash(behavior) {
   const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (!el) return;
   const card = el.closest('[data-card]');
   if (card) { setCard(card, true); syncAll(); }
-  el.scrollIntoView();
+  el.scrollIntoView({ behavior });
 }
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href^="#card-"], a[href^="#part-"]');
@@ -939,8 +1067,7 @@ document.addEventListener('click', (e) => {
   const card = target && target.closest('[data-card]');
   if (card) { setCard(card, true); syncAll(); }
 });
-addEventListener('hashchange', openHash);
-openHash();
+addEventListener('hashchange', () => openHash('auto'));
 
 const links = [...document.querySelectorAll('.side a')];
 const sections = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
@@ -980,6 +1107,57 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
     timer = setTimeout(() => { btn.textContent = 'Copy'; btn.setAttribute('aria-label', label); }, 1600);
   });
 });
+
+const findIn = document.getElementById('find-in');
+if (findIn) {
+  const list = document.getElementById('find-list');
+  const note = document.getElementById('find-n');
+  const common = [...list.children];
+  const textOf = (li, tag) => li.querySelector(tag).textContent;
+  const index = [
+    ...common.map((li) => ({ t: textOf(li, 'b'), d: textOf(li, 'span'), k: textOf(li, 'i'), u: li.firstElementChild.getAttribute('href') })),
+    ...JSON.parse(document.getElementById('find-data').textContent),
+  ];
+  const commonNote = note.textContent;
+  const shown = 12;
+  const short = (s) => (s.length > 150 ? `${s.slice(0, 147).trimEnd()}...` : s);
+  const row = (entry) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = entry.u;
+    [['b', entry.t], ['span', short(entry.d)], ['i', entry.k]].forEach(([tag, text]) => {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      a.append(node);
+    });
+    li.append(a);
+    return li;
+  };
+  const search = () => {
+    const words = findIn.value.toLowerCase().replace(/[\u2018\u2019]/g, "'").split(/\s+/).filter(Boolean);
+    if (!words.length) {
+      note.textContent = commonNote;
+      list.replaceChildren(...common);
+      return;
+    }
+    const inTitle = (entry) => {
+      const title = entry.t.toLowerCase();
+      return title === words.join(' ') ? Infinity : words.filter((w) => title.includes(w)).length;
+    };
+    const hits = index
+      .filter((entry) => { const all = `${entry.t} ${entry.d} ${entry.k} ${entry.x ?? ''}`.toLowerCase(); return words.every((w) => all.includes(w)); })
+      .map((entry) => ({ entry, rank: inTitle(entry) }))
+      .sort((a, b) => (a.rank === b.rank ? 0 : b.rank - a.rank))
+      .map(({ entry }) => entry);
+    if (!hits.length) note.textContent = 'Nothing found. Try a shorter word, such as plan, token or memory.';
+    else if (hits.length > shown) note.textContent = `First ${shown} of ${hits.length} matches`;
+    else note.textContent = hits.length === 1 ? '1 match' : `${hits.length} matches`;
+    list.replaceChildren(...hits.slice(0, shown).map(row));
+  };
+  findIn.hidden = false;
+  findIn.addEventListener('input', search);
+  if (findIn.value) search();
+}
 
 document.querySelectorAll('[data-tabs]').forEach((set) => {
   const panels = [...set.querySelectorAll('[data-tab]')];
@@ -1022,6 +1200,11 @@ document.querySelectorAll('[data-tabs]').forEach((set) => {
   const want = platform.includes('win') ? 'Windows' : platform.includes('mac') ? 'macOS (beta)' : 'Linux';
   select(Math.max(0, panels.findIndex((p) => p.getAttribute('data-tab') === want)), false);
 });
+
+let moved = false;
+['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach((type) => addEventListener(type, () => { moved = true; }, { once: true, passive: true }));
+openHash('instant');
+document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (!moved) openHash('instant'); })));
 })();
 (() => {
 const film = document.getElementById('film');
@@ -1038,7 +1221,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
   const key = (n) => q(`[data-k="${n}"]`);
   const cam = key('cam');
   const el = Object.fromEntries(['narr', 'chat', 'msg', 'typed', 'caret', 'reply', 'yes1', 'ask', 'yes2', 'slot', 'or',
-    'planner', 'lead', 'ring', 'second', 'parea', 'plan', 'mag', 'task', 'st1', 'st2', 'bubA', 'bubB', 'report', 'so1', 'so2']
+    'planner', 'lead', 'ring', 'second', 'parea', 'plan', 'mag', 'task', 'st1', 'st2', 'bubA', 'bubB', 'report', 'so1', 'so2', 'rev1', 'rev2', 'find', 'mag1', 'mag2', 'clar', 'cok']
     .map((n) => [n, key(n)]));
   const part = (w) => ({
     el: w,
@@ -1070,9 +1253,9 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
     && wk[1].x && wk[1].xPath && wk[1].stamp
     && sos.length === 2 && sos.every((s) => s.ok && s.okPath)
     && planLines.length === 5 && planCovers.every(Boolean)
-    && wires.length === 10 && packets.length === 9 && narr.length === 14;
+    && wires.length === 10 && packets.length === 9 && narr.length === 17 && [2, 4].every((i) => wk[i].x && wk[i].xPath && wk[i].stamp);
 
-  const B = [0, 2.5, 5, 7.5, 10.5, 14.5, 19, 21.5, 25, 28, 30.5, 34, 37.5, 41, 45.5];
+  const B = [0, 2.5, 5, 8.4, 11.4, 15.4, 19.9, 22.4, 25.9, 28.9, 31.4, 34.9, 38.4, 41.9, 46.4, 50.4, 55.9, 61.4];
   const HOLD = 3;
   const DIM = 0.35;
   const RUN = [6.4, 5.6, 4.6, 6.8, 5, 6.2];
@@ -1178,7 +1361,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const card = H(el.plan);
       const slot = box(el.slot);
       const msg = box(el.msg);
-      [el.task, el.st1, el.st2, el.bubA, el.bubB, el.report, ...packets].forEach(H);
+      [el.task, el.st1, el.st2, el.bubA, el.bubB, el.report, el.rev1, el.rev2, el.find, el.mag1, el.mag2, el.clar, ...packets].forEach(H);
 
       const wp = [];
       wp[0] = straight(P(lead.l - 8, lead.y), P(plr.r + 2, plr.y));
@@ -1225,6 +1408,16 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         return { x: pl.offsetLeft + Math.max(20, Math.min(pl.offsetWidth * 0.55, 80)) - 12, y: pl.offsetTop + pl.offsetHeight / 2 - 12 };
       });
       const leadC = P(lead.x, lead.y);
+      const clarAt = P(lead.x, lead.b + 34 + H(el.clar).h / 2);
+      const clarTick = el.cok.querySelector('path');
+      const squadRows = Array.from(el.report.querySelectorAll('.fs__sq'));
+      const revs = [el.rev1, el.rev2];
+      const mags = [el.mag1, el.mag2];
+      const tight = area.w < 420;
+      const revAt = [-1, 1].map((d) => P(lead.x + d * (tight ? area.w / 2 - 36 : 185), area.y));
+      const findAt = P(lead.x, area.y);
+      const findLines = Array.from(el.find.querySelectorAll('.fs__cover'));
+      const findTicks = Array.from(el.find.querySelectorAll('.fs__ftick path'));
 
       const t = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: 'power2.out' } });
       const chrome = [cam, el.narr];
@@ -1234,7 +1427,7 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const say = (n) => {
         const k = n - 1;
         t.fromTo(narr[k], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power1.out', immediateRender: false }, n === 1 ? 0.3 : at(n) + 0.05);
-        if (n < 14) t.to(narr[k], { opacity: 0, y: -6, duration: 0.3, ease: 'power1.in' }, at(n + 1));
+        if (n < 17) t.to(narr[k], { opacity: 0, y: -6, duration: 0.3, ease: 'power1.in' }, at(n + 1));
       };
       const press = (chip, start) => {
         const fill = chip.querySelector('.fs__fill');
@@ -1252,17 +1445,17 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       const flash = (start) => t.fromTo(el.ring, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: 'power1.out', immediateRender: false }, start);
 
       const items = [
-        { n: [el.chat], from: 1, on: [1, 2, 3] },
-        { n: [el.lead], from: 1, on: [4, 7, 9, 14] },
+        { n: [el.chat], from: 1, on: [1, 2] },
+        { n: [el.lead], from: 1, on: [3, 4, 7, 9, 17] },
         { n: [el.planner, wires[0]], from: 4, on: [4, 5] },
         { n: [el.second, wires[1]], from: 6, on: [6] },
         { n: [el.plan], from: 5, last: 9, on: [5, 6, 7, 8, 9] },
-        { n: [el.so1], from: 9, on: [9, 10, 12, 13, 14] },
-        { n: [el.so2], from: 9, on: [9, 10, 12, 14] },
-        { n: [wires[2], wires[3]], from: 9, on: [9, 14] },
+        { n: [el.so1], from: 9, on: [9, 10, 12, 13, 16, 17] },
+        { n: [el.so2], from: 9, on: [9, 10, 12, 16, 17] },
+        { n: [wires[2], wires[3]], from: 9, on: [9, 17] },
         { n: [dash], from: 12, on: [12] },
-        ...wk.map((w, i) => ({ n: [w.el], from: 10, on: i === 1 ? [10, 11, 13, 14] : [10, 11, 14] })),
-        ...wk.map((_, i) => ({ n: [wires[4 + i]], from: 10, on: i === 1 ? [10, 13, 14] : [10, 14] })),
+        ...wk.map((w, i) => ({ n: [w.el], from: 10, on: i === 1 ? [10, 11, 13, 14, 17] : i === 2 || i === 4 ? [10, 11, 14, 15, 16, 17] : [10, 11, 14, 17] })),
+        ...wk.map((_, i) => ({ n: [wires[4 + i]], from: 10, on: i === 1 ? [10, 13, 17] : i === 2 || i === 4 ? [10, 16, 17] : [10, 17] })),
       ];
 
       t.set(chrome, { opacity: 0 }, 0)
@@ -1296,21 +1489,29 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .set(wk.map((w) => w.rail), { scaleX: 0, transformOrigin: '0% 50%' }, 0)
         .set(allBadges, { opacity: 0, scale: 0.6 }, 0)
         .set(allMarks, { strokeDashoffset: 1 }, 0)
-        .set(wk[1].stamp, { opacity: 0 }, 0);
+        .set(wk.map((w) => w.stamp).filter(Boolean), { opacity: 0 }, 0)
+        .set(el.find, { opacity: 0, scale: 1, ...off(el.find, findAt) }, 0)
+        .set(el.clar, { opacity: 0, scale: 1, ...off(el.clar, clarAt) }, 0)
+        .set(el.cok, { opacity: 0, scale: 0.6 }, 0)
+        .set(clarTick, { strokeDashoffset: 1 }, 0)
+        .set(squadRows, { opacity: 0 }, 0)
+        .set(findLines, { scaleX: 1, transformOrigin: '100% 50%' }, 0)
+        .set(findTicks, { opacity: 0, strokeDashoffset: 1 }, 0);
+      revs.forEach((r, i) => t.set(r, { opacity: 0, scale: 1, ...off(r, revAt[i]) }, 0).set(mags[i], { opacity: 0, ...off(mags[i], revAt[i]) }, 0));
       items.forEach((it) => {
         if (it.from === 1) t.set(it.n, { opacity: it.on.includes(1) ? 1 : DIM }, 0);
         else t.set(it.n, { opacity: 0 }, 0);
       });
       t.to(chrome, { opacity: 1, duration: 0.3, ease: 'none' }, 0);
-      for (let b = 2; b <= 14; b++) {
+      for (let b = 2; b <= 17; b++) {
         const state = (it, n) => (it.on.includes(n) ? 1 : DIM);
-        const moving = items.filter((it) => it.from < b && b <= (it.last || 14) && state(it, b - 1) !== state(it, b));
+        const moving = items.filter((it) => it.from < b && b <= (it.last || 17) && state(it, b - 1) !== state(it, b));
         const hit = moving.filter((it) => state(it, b) === 1).flatMap((it) => it.n);
         const dim = moving.filter((it) => state(it, b) !== 1).flatMap((it) => it.n);
         if (hit.length) t.to(hit, { opacity: 1, duration: 0.4 }, at(b));
         if (dim.length) t.to(dim, { opacity: DIM, duration: 0.4 }, at(b));
       }
-      for (let n = 1; n <= 14; n++) say(n);
+      for (let n = 1; n <= 17; n++) say(n);
 
       const typeAt = 0.5;
       const step = 1.4 / chars.length;
@@ -1325,10 +1526,16 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .to(el.yes1, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at(2) + 1.1);
       press(el.yes1, at(2) + 1.6);
 
-      t.to(el.ask, { opacity: 1, x: 0, duration: 0.45 }, at(3) + 0.1)
-        .to(el.yes2, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at(3) + 0.8)
-        .set(el.caret, { opacity: 0 }, at(3) + 0.05);
-      press(el.yes2, at(3) + 1.3);
+      const b3 = at(3);
+      t.set(el.caret, { opacity: 0 }, b3 + 0.05);
+      pulse(el.lead, b3);
+      pop(el.clar, b3 + 0.2);
+      t.to(el.ask, { opacity: 1, x: 0, duration: 0.4 }, b3 + 0.6)
+        .to(el.yes2, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, b3 + 1.3);
+      press(el.yes2, b3 + 2);
+      t.to(el.cok, { opacity: 1, scale: 1, duration: 0.15, ease: 'none' }, b3 + 2.4)
+        .to(clarTick, { strokeDashoffset: 0, duration: 0.3, ease: 'power1.inOut' }, b3 + 2.4)
+        .to(el.clar, { opacity: 0, scale: 0.6, duration: 0.35, ease: 'power2.in' }, at(4) + 1.1);
 
       const b4 = at(4);
       t.to(el.task, { opacity: 1, scale: 1.04, y: off(el.task, P(msg.x, msg.y - 10)).y, duration: 0.3 }, b4)
@@ -1435,29 +1642,87 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
         .to([bill.x, bill.stamp], { opacity: 0, duration: 0.25 }, b13 + 2.45);
       tickOn(bill, b13 + 2.55);
 
-      const b14 = at(14);
+      const magTo = (i, p, start, dur = 0.45) => t.to(mags[i], { ...off(mags[i], P(p.x, p.y + 4)), duration: dur, ease: EIO }, start);
+      const redo = (w, start) => {
+        const text = w.el.querySelectorAll('.fs__lt');
+        t.to(text, { opacity: 0, duration: 0.2 }, start)
+          .set(w.covers, { scaleX: 1 }, start + 0.2)
+          .set(text, { opacity: 1 }, start + 0.2)
+          .set(w.rail, { scaleX: 0 }, start + 0.2)
+          .to(w.covers[0], { scaleX: 0, duration: 0.45, ease: 'none' }, start + 0.25)
+          .to(w.covers[1], { scaleX: 0, duration: 0.45, ease: 'none' }, start + 0.7)
+          .to(w.rail, { scaleX: 1, duration: 0.95, ease: 'none' }, start + 0.25);
+      };
+
+      const bRead = at(14);
+      revs.forEach((r, i) => {
+        pop(r, bRead + 0.1 + i * 0.15);
+        t.to(mags[i], { opacity: 1, duration: 0.2 }, bRead + 0.65);
+        [0, 1, 2].forEach((k) => {
+          magTo(i, wb[i * 3 + k], bRead + 0.8 + k * 0.95, 0.5);
+          pulse(wk[i * 3 + k].el, bRead + 1.35 + k * 0.95);
+        });
+        magTo(i, revAt[i], bRead + 3.7, 0.5);
+        t.to(mags[i], { opacity: 0, duration: 0.2 }, bRead + 4.15);
+      });
+
+      const bFind = at(15);
+      if (tight) t.to(revs, { opacity: 0, duration: 0.25 }, bFind);
+      t.fromTo(el.find, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.6)', immediateRender: false }, bFind + 0.1);
+      [[0, 0.5, 0.2], [1, 0.8, 0.6], [2, 1.6, 0.6], [3, 2.5, 0.5]].forEach(([k, s, d]) => t.to(findLines[k], { scaleX: 0, duration: d, ease: 'none' }, bFind + s));
+      const must = [wk[4], wk[2]];
+      must.forEach((w, i) => {
+        const s = bFind + 1.4 + i * 0.8;
+        t.to(w.x, { opacity: 1, scale: 1, duration: 0.15, ease: 'none' }, s)
+          .to(w.xPath, { strokeDashoffset: 0, duration: 0.25, ease: 'power1.inOut' }, s)
+          .fromTo(w.stamp, { opacity: 0, scale: 1.4, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.25, ease: 'power3.in', immediateRender: false }, s + 0.1);
+      });
+
+      const bFix = at(16);
+      [[1, 4, 7], [0, 2, 8]].forEach(([i, k, pk], j) => {
+        const w = wk[k];
+        pulse(sos[i].el, bFix + 0.1);
+        t.set(packets[pk], { opacity: 1 }, bFix + 0.2)
+          .to(packets[pk], { motionPath: flight(packets[pk], wp[4 + k]), duration: 0.55, ease: 'power1.inOut' }, bFix + 0.2)
+          .set(packets[pk], { opacity: 0 }, bFix + 0.75)
+          .to(w.stamp, { opacity: 0, duration: 0.2 }, bFix + 0.75);
+        redo(w, bFix + 0.85);
+        if (tight) t.set(mags[i], off(mags[i], P(wb[k].x, wb[k].t - 14)), bFix + 2.1);
+        t.to(mags[i], { opacity: 1, duration: 0.2 }, bFix + 2.15);
+        magTo(i, wb[k], bFix + 2.25, 0.5);
+        t.to(w.x, { opacity: 0, duration: 0.2 }, bFix + 3.05);
+        tickOn(w, bFix + 3.15);
+        t.set(findTicks[j], { opacity: 1 }, bFix + 3.3 + j * 0.3)
+          .to(findTicks[j], { strokeDashoffset: 0, duration: 0.35, ease: 'power1.inOut' }, bFix + 3.3 + j * 0.3)
+          .to(mags[i], { opacity: 0, duration: 0.25 }, bFix + 3.9);
+      });
+
+      const bEnd = at(17);
+      t.to([...revs, el.find], { opacity: 0, duration: 0.3 }, bEnd);
       wk.forEach((w, i) => {
-        const go = b14 + 0.15 + i * 0.12;
-        if (i !== 1) tickOn(w, go - 0.05);
+        const go = bEnd + 0.15 + i * 0.12;
+        if (![1, 2, 4].includes(i)) tickOn(w, go - 0.05);
         t.set(packets[i], { opacity: 1 }, go)
           .to(packets[i], { motionPath: flight(packets[i], reverse(wp[4 + i])), duration: 0.55, ease: 'power1.inOut' }, go)
           .set(packets[i], { opacity: 0 }, go + 0.55);
       });
       [0, 1].forEach((i) => {
-        const arrive = b14 + 0.15 + (i * 3 + 2) * 0.12 + 0.55;
+        const arrive = bEnd + 0.15 + (i * 3 + 2) * 0.12 + 0.55;
         tickOn(sos[i], arrive);
         const go = arrive + 0.15;
         t.set(packets[6 + i], { opacity: 1 }, go)
           .to(packets[6 + i], { motionPath: flight(packets[6 + i], reverse(wp[2 + i])), duration: 0.6, ease: 'power1.inOut' }, go)
           .set(packets[6 + i], { opacity: 0 }, go + 0.6);
       });
-      const reportAt = b14 + 2.15;
+      const reportAt = bEnd + 2.15;
       pulse(el.lead, reportAt - 0.05);
       t.to(el.report, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, reportAt)
         .to(el.report, { motionPath: arc(el.report, planAt.lead, slotC, 0.5), duration: 1.0, ease: EIO }, reportAt + 0.4)
-        .to(el.or, { opacity: 1, y: 0, duration: 0.4 }, reportAt + 1.5);
+        .to(el.or, { opacity: 1, y: 0, duration: 0.4 }, reportAt + 1.5)
+        .to(squadRows, { opacity: 1, duration: 0.2, ease: 'none', stagger: 0.22 }, reportAt + 1.35);
+      squadRows.forEach((r, i) => t.fromTo(r.querySelectorAll('.fs__sqi'), { scale: 0 }, { scale: 1, duration: 0.2, ease: 'back.out(2)', stagger: 0.04, immediateRender: false }, reportAt + 1.4 + i * 0.22));
 
-      const end = at(14) + (B[14] - B[13]) + HOLD;
+      const end = at(17) + (B[17] - B[16]) + HOLD;
       t.to(chrome, { opacity: 0, duration: 0.5, ease: 'none' }, end)
         .to([el.report, el.or], { opacity: 0, duration: 0.5, ease: 'none' }, end);
 
@@ -1553,6 +1818,26 @@ if (film && live && stage && window.gsap && window.MotionPathPlugin) {
       film.classList.add('film--live');
       return run();
     };
+    const ask = film.querySelector('[data-film-play]');
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      let chosen = null;
+      const play = () => {
+        ask.hidden = true;
+        carry.paused = false;
+        chosen = gsap.matchMedia();
+        chosen.add('(min-width: 721px)', start);
+        chosen.add('(max-width: 720px)', start);
+        live.scrollIntoView({ block: 'nearest' });
+        film.querySelector('[data-film-pause]').focus({ preventScroll: true });
+      };
+      ask.hidden = false;
+      ask.addEventListener('click', play);
+      return () => {
+        ask.hidden = true;
+        ask.removeEventListener('click', play);
+        if (chosen) chosen.revert();
+      };
+    });
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 721px)', start);
     mm.add('(prefers-reduced-motion: no-preference) and (max-width: 720px)', start);
   }

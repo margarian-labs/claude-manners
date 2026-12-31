@@ -16,12 +16,12 @@ if (toggleAll) {
 }
 syncAll();
 
-function openHash() {
+function openHash(behavior) {
   const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (!el) return;
   const card = el.closest('[data-card]');
   if (card) { setCard(card, true); syncAll(); }
-  el.scrollIntoView();
+  el.scrollIntoView({ behavior });
 }
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href^="#card-"], a[href^="#part-"]');
@@ -29,8 +29,7 @@ document.addEventListener('click', (e) => {
   const card = target && target.closest('[data-card]');
   if (card) { setCard(card, true); syncAll(); }
 });
-addEventListener('hashchange', openHash);
-openHash();
+addEventListener('hashchange', () => openHash('auto'));
 
 const links = [...document.querySelectorAll('.side a')];
 const sections = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
@@ -70,6 +69,57 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
     timer = setTimeout(() => { btn.textContent = 'Copy'; btn.setAttribute('aria-label', label); }, 1600);
   });
 });
+
+const findIn = document.getElementById('find-in');
+if (findIn) {
+  const list = document.getElementById('find-list');
+  const note = document.getElementById('find-n');
+  const common = [...list.children];
+  const textOf = (li, tag) => li.querySelector(tag).textContent;
+  const index = [
+    ...common.map((li) => ({ t: textOf(li, 'b'), d: textOf(li, 'span'), k: textOf(li, 'i'), u: li.firstElementChild.getAttribute('href') })),
+    ...JSON.parse(document.getElementById('find-data').textContent),
+  ];
+  const commonNote = note.textContent;
+  const shown = 12;
+  const short = (s) => (s.length > 150 ? `${s.slice(0, 147).trimEnd()}...` : s);
+  const row = (entry) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = entry.u;
+    [['b', entry.t], ['span', short(entry.d)], ['i', entry.k]].forEach(([tag, text]) => {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      a.append(node);
+    });
+    li.append(a);
+    return li;
+  };
+  const search = () => {
+    const words = findIn.value.toLowerCase().replace(/[\u2018\u2019]/g, "'").split(/\s+/).filter(Boolean);
+    if (!words.length) {
+      note.textContent = commonNote;
+      list.replaceChildren(...common);
+      return;
+    }
+    const inTitle = (entry) => {
+      const title = entry.t.toLowerCase();
+      return title === words.join(' ') ? Infinity : words.filter((w) => title.includes(w)).length;
+    };
+    const hits = index
+      .filter((entry) => { const all = `${entry.t} ${entry.d} ${entry.k} ${entry.x ?? ''}`.toLowerCase(); return words.every((w) => all.includes(w)); })
+      .map((entry) => ({ entry, rank: inTitle(entry) }))
+      .sort((a, b) => (a.rank === b.rank ? 0 : b.rank - a.rank))
+      .map(({ entry }) => entry);
+    if (!hits.length) note.textContent = 'Nothing found. Try a shorter word, such as plan, token or memory.';
+    else if (hits.length > shown) note.textContent = `First ${shown} of ${hits.length} matches`;
+    else note.textContent = hits.length === 1 ? '1 match' : `${hits.length} matches`;
+    list.replaceChildren(...hits.slice(0, shown).map(row));
+  };
+  findIn.hidden = false;
+  findIn.addEventListener('input', search);
+  if (findIn.value) search();
+}
 
 document.querySelectorAll('[data-tabs]').forEach((set) => {
   const panels = [...set.querySelectorAll('[data-tab]')];
@@ -112,3 +162,8 @@ document.querySelectorAll('[data-tabs]').forEach((set) => {
   const want = platform.includes('win') ? 'Windows' : platform.includes('mac') ? 'macOS (beta)' : 'Linux';
   select(Math.max(0, panels.findIndex((p) => p.getAttribute('data-tab') === want)), false);
 });
+
+let moved = false;
+['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach((type) => addEventListener(type, () => { moved = true; }, { once: true, passive: true }));
+openHash('instant');
+document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (!moved) openHash('instant'); })));
