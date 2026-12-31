@@ -225,6 +225,7 @@ test('team counts the agents by role, model and effort', () => {
     t4: { agentType: 'reviewer', model: 'claude-opus', effort: 'high' },
     t5: { agentType: 'Explore', model: 'haiku' },
     t6: { agentType: 'plan-critic', model: 'claude-sonnet', effort: 'high' },
+    t7: { agentType: 'opus-worker', model: 'claude-opus', effort: 'medium' },
   };
   for (const [id, meta] of Object.entries(agents)) {
     const ts = id === 't5' ? '2020-01-01T00:00:00Z' : '2030-01-01T00:00:00Z';
@@ -233,14 +234,15 @@ test('team counts the agents by role, model and effort', () => {
   }
   const all = tool(['team', '--session', sid3]);
   assert.equal(all.status, 0, all.stderr);
-  assert.match(all.stdout, /^team: 6 agents in this session/);
+  assert.match(all.stdout, /^team: 7 agents in this session/);
   assert.match(all.stdout, /  planner: 0\r?\n/);
   assert.match(all.stdout, /  haiku-worker: 2 \(haiku (medium|high) 1, haiku (medium|high) 1\)/);
   assert.match(all.stdout, /  reviewer: 2 \(sonnet high 1, opus high 1\)|  reviewer: 2 \(opus high 1, sonnet high 1\)/);
-  assert.match(all.stdout, /  Explore: 1 \(haiku 1\)/);
+  assert.match(all.stdout, /  Explore: 1 \(haiku [1]\)/);
   assert.match(all.stdout, /  plan-critic: 1 \(sonnet high 1\)/);
+  assert.match(all.stdout, /  opus-worker: 1 \(opus medium 1\)/);
   const later = tool(['team', '--session', sid3, '--since', '2025-01-01T00:00:00Z']);
-  assert.match(later.stdout, /^team: 5 agents since /);
+  assert.match(later.stdout, /^team: 6 agents since /);
   assert.doesNotMatch(later.stdout, /Explore/);
 });
 
@@ -251,7 +253,9 @@ test('team counts an agent from its first own message, not from an older queued 
   const lines = [{ type: 'data-flow-records' }, { type: 'attachment', attachment: { type: 'queued_command', text: 'x' }, timestamp: '2020-01-01T00:00:00Z' }, { type: 'user', message: { content: 'y'.repeat(9000) }, timestamp: '2030-01-01T00:00:00Z' }];
   fs.writeFileSync(path.join(sub5, 'agent-q1.jsonl'), lines.map((l) => JSON.stringify(l)).join('\n'));
   fs.writeFileSync(path.join(sub5, 'agent-q1.meta.json'), JSON.stringify({ agentType: 'reviewer', model: 'sonnet', effort: 'high' }));
-  assert.match(tool(['team', '--session', sid5, '--since', '2025-01-01T00:00:00Z']).stdout, /^team: 1 agents since /);
+  const { stdout } = tool(['team', '--session', sid5, '--since', '2025-01-01T00:00:00Z']);
+  assert.match(stdout, /^team: 1 agents since /);
+  assert.match(stdout, /  opus-worker: 0/);
 });
 
 test('team lists workflow agents with the model and effort of their replies', () => {

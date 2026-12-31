@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beforeProblems, changeRowProblems, doubleShipped, pitchProblems } from '../../owner/check.mjs';
+import { beforeProblems, changeRowProblems, doubleShipped, modelNumberProblems, pitchProblems } from '../../owner/check.mjs';
 
 const part = (id, question, dests, settings = []) => ({ id, question, files: dests.map((dest) => ({ dest })), settings });
 const qs = (kind) => new Map([['sessions', { id: 'sessions', kind }]]);
@@ -79,4 +79,54 @@ test('changeRowProblems: a missing file is accepted and a broken changes file gi
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+const join = (...pieces) => pieces.join('');
+const withFiles = (files, fn) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-check-'));
+  try {
+    for (const [rel, text] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      fs.writeFileSync(path.join(dir, rel), text);
+    }
+    fn(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+test('modelNumberProblems: a model name with a number is reported with its line', () => {
+  const samples = [
+    [join('Opus ', '9.9'), join('Opus ', '9')],
+    [join('claude-opus-', '9-9'), join('opus-', '9')],
+    [join('opus-', '9'), join('opus-', '9')],
+    [join('SONNET_', '9'), join('SONNET_', '9')],
+    [join('opus', '9'), join('opus', '9')],
+    [join('Claude ', '9.9 Sonnet'), join('Claude ', '9.9 Sonnet')],
+    [join('claude-', '9-haiku'), join('claude-', '9-haiku')],
+    [join('Claude ', '9 models'), join('Claude ', '9')],
+  ];
+  withFiles({ 'a.md': ['intro', ...samples.map(([line]) => line)].join('\n') }, (dir) => {
+    assert.deepEqual(modelNumberProblems(dir, ['a.md']), samples.map(([, match], i) => `a.md:${i + 2}: model name with a number (${match}), use the name only`));
+  });
+});
+
+test('modelNumberProblems: names without a version number pass', () => {
+  const lines = ['Opus', 'claude-opus', 'opus high 1', 'Opus (1M context)', 'Haiku about $0.04', 'claude>=2.1.339', 'octopus 3'];
+  withFiles({ 'a.md': lines.join('\n') }, (dir) => {
+    assert.deepEqual(modelNumberProblems(dir, ['a.md']), []);
+  });
+});
+
+test('modelNumberProblems: the vendor and brand folders are skipped', () => {
+  const bad = join('Opus ', '9.9');
+  const files = { 'docs/vendor/x.js': bad, 'payload/skills/design-md/brands/x.md': bad };
+  withFiles(files, (dir) => {
+    assert.deepEqual(modelNumberProblems(dir, Object.keys(files)), []);
+  });
+});
+
+test('modelNumberProblems: the repo is clean', () => {
+  const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  assert.deepEqual(modelNumberProblems(project), []);
 });

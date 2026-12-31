@@ -11,14 +11,14 @@
     "gain": "Big tasks run in parallel; you talk to one session. Each step goes to the model that fits it, and the lead checks each result. Uses more tokens in total.",
     "cost": {
       "tokens_always_on": {
-        "value": 865,
+        "value": 936,
         "how": "estimated chars/2.6"
       },
       "tokens_on_use": {
-        "value": 20596,
+        "value": 22804,
         "how": "estimated chars/2.6"
       },
-      "disk": "About 65 KB",
+      "disk": "About 120 KB",
       "installs": [
         "Node.js, for the reviewer hook and the workflow check"
       ],
@@ -47,6 +47,11 @@
     {
       "src": "payload/agents/sonnet-worker.md",
       "dest": "agents/sonnet-worker.md",
+      "mode": "managed"
+    },
+    {
+      "src": "payload/agents/opus-worker.md",
+      "dest": "agents/opus-worker.md",
       "mode": "managed"
     },
     {
@@ -116,7 +121,7 @@
       "key": "planner_agent_model",
       "type": "string",
       "default": "opus",
-      "ask": "Model for the planner, second-opinion and plan-critic agents (opus, sonnet, haiku or a full model id)",
+      "ask": "Model for the planner, second-opinion and plan-critic agents (opus, sonnet or haiku)",
       "target": {
         "file": "agents/planner.md",
         "frontmatter": "model"
@@ -126,7 +131,7 @@
       "key": "planner_agent_model",
       "type": "string",
       "default": "opus",
-      "ask": "Model for the planner, second-opinion and plan-critic agents (opus, sonnet, haiku or a full model id)",
+      "ask": "Model for the planner, second-opinion and plan-critic agents (opus, sonnet or haiku)",
       "target": {
         "file": "agents/second-opinion.md",
         "frontmatter": "model"
@@ -136,7 +141,7 @@
       "key": "planner_agent_model",
       "type": "string",
       "default": "opus",
-      "ask": "Model for the planner, second-opinion and plan-critic agents (opus, sonnet, haiku or a full model id)",
+      "ask": "Model for the planner, second-opinion and plan-critic agents (opus, sonnet or haiku)",
       "target": {
         "file": "agents/plan-critic.md",
         "frontmatter": "model"
@@ -151,6 +156,7 @@
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/orchestration/references/jobs.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/sub-orchestrator.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/sonnet-worker.md\"",
+    "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/opus-worker.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/haiku-worker.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/planner.md\"",
     "test -s \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents/second-opinion.md\"",
