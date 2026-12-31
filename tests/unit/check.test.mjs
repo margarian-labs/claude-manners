@@ -102,9 +102,21 @@ test('modelNumberProblems: a model name with a number is reported with its line'
     [join('opus-', '9'), join('opus-', '9')],
     [join('SONNET_', '9'), join('SONNET_', '9')],
     [join('opus', '9'), join('opus', '9')],
-    [join('Claude ', '9.9 Sonnet'), join('Claude ', '9.9 Sonnet')],
+    [join('Claude ', '9.9', ' Sonnet'), join('Claude ', '9.9', ' Sonnet')],
     [join('claude-', '9-haiku'), join('claude-', '9-haiku')],
     [join('Claude ', '9 models'), join('Claude ', '9')],
+    [join('claude-', '9.5'), join('claude-', '9')],
+    [join('Claude  v', '9'), join('Claude  v', '9')],
+    [join('9.5 ', 'Sonnet'), join('9.5 ', 'Sonnet')],
+    [join('Opus (', '9.x)'), join('Opus (', '9')],
+    [join('Sonnet version ', '9'), join('Sonnet version ', '9')],
+    [join('Sonnet v.', '9'), join('Sonnet v.', '9')],
+    [join('Opus **', '9**'), join('Opus **', '9')],
+    [join('`opus` ', '9'), join('opus` ', '9')],
+    [join('Opus&nbsp;', '9'), join('Opus&nbsp;', '9')],
+    [join('Claude version ', '9'), join('Claude version ', '9')],
+    [join('Claude **', '9**'), join('Claude **', '9')],
+    [join('Sonnet v. ', '9'), join('Sonnet v. ', '9')],
   ];
   withFiles({ 'a.md': ['intro', ...samples.map(([line]) => line)].join('\n') }, (dir) => {
     assert.deepEqual(modelNumberProblems(dir, ['a.md']), samples.map(([, match], i) => `a.md:${i + 2}: model name with a number (${match}), use the name only`));
@@ -112,7 +124,7 @@ test('modelNumberProblems: a model name with a number is reported with its line'
 });
 
 test('modelNumberProblems: names without a version number pass', () => {
-  const lines = ['Opus', 'claude-opus', 'opus high 1', 'Opus (1M context)', 'Haiku about $0.04', 'claude>=2.1.339', 'octopus 3'];
+  const lines = ['Opus', 'claude-opus', 'opus high 1', 'Opus (1M context)', 'Haiku about $0.04', 'claude>=2.1.339', 'octopus 3', 'command -v claude 2>/dev/null', 'claude 2>&1', 'Sonnet 1M context', '$0.04 Haiku', '$0.04-0.50 Haiku', '$1,000.50 Opus', 'Opus (3 agents)'];
   withFiles({ 'a.md': lines.join('\n') }, (dir) => {
     assert.deepEqual(modelNumberProblems(dir, ['a.md']), []);
   });

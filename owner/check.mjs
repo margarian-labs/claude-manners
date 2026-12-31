@@ -111,7 +111,14 @@ export function changesProblems(repoDir) {
   return out;
 }
 
-const MODEL_NUMBER = /(?<![a-z])(?:haiku|sonnet|opus|fable)[\s_-]?v?\d|(?<![a-z])claude[\s_-]?\d[\d.-]*[\s_-]?(?:haiku|sonnet|opus|fable)(?![a-z])|(?<![a-z])claude \d/i;
+const MODEL = '(?:haiku|sonnet|opus|fable)';
+const GAP = '(?:\\*\\*|`)?(?:\\s+|[_-]|&nbsp;)?(?:\\*\\*|`)?(?:version\\s+|\\(v?(?=\\d+\\.)|v\\.?\\s?)?';
+const MODEL_NUMBER = new RegExp([
+  `(?<![a-z])claude[\\s_-]?\\d[\\d.-]*[\\s_-]?${MODEL}(?![a-z])`,
+  `(?<![a-z])${MODEL}${GAP}\\d(?![\\d.]*[mk]\\b)`,
+  `(?<![$\\d.,-])\\d+\\.\\d+[\\s_-]?${MODEL}(?![a-z])`,
+  `(?<![a-z])claude${GAP}\\d(?![>&])`,
+].join('|'), 'i');
 const MODEL_NUMBER_SKIP = ['docs/vendor/', 'payload/skills/design-md/brands/'];
 
 export function modelNumberProblems(repoDir, files = listFiles(repoDir)) {
