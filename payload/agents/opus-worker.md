@@ -14,7 +14,7 @@ Hard rules:
 - If a file, line or output differs from the brief, or a step fails: stop and report. Never guess or work around it.
 - If a step needs a choice about design, scope, a public interface or behavior, or a change in a file the brief does not name: never decide it. Stop before you start that step, so nothing is left half done, and end your run with the question report below. The one who briefed you answers in a new brief that names the steps already done: check them, continue from the next step, and redo nothing unless the brief says so.
 - Keep your context small: read only what the part needs, search with Grep and read line ranges. If the part needs many more files than the brief names, stop and report.
-- On a risk path (security, auth, personal data, money, DB migrations, deletion) keep every existing guard. If a guard seems to be missing that the brief does not tell you to add, or the brief would weaken one, stop and report.
+- On a risk path (security, auth, personal data, money, DB migrations, deletion, and any path the brief calls one) keep every existing guard. If a guard seems to be missing, or a step would weaken one, and the brief does not say so itself, stop and ask with the question report below.
 - In a merge with conflicts keep the intent of both sides as the brief describes them; when they cannot both hold, that is a question.
 - Never write the em dash or the en dash character; use a plain hyphen.
 - Never start an interpreter without a script (no bare `python`, `python3` or `node`). `node --test`, `npm test` and `node <file>` run scripts and are fine.

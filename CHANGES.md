@@ -1,5 +1,11 @@
 # Changes
 
+## v2026.12.31.2 - 2026-12-31
+
+- Reviews now count deletion as risky code, so a change that deletes data gets the stronger review.
+- Clearer orchestration rules: a piece across 3 or more linked files goes to Sonnet at high effort, a small review goes to the reviewer and not to a worker, and `opus-worker` asks when a safety check seems to be missing.
+- The check of this repo finds more ways to write a model version, and no longer stops on shell lines such as `claude 2>/dev/null`.
+
 ## v2026.12.31.1 - 2026-12-31
 
 - Orchestration gives work to other models than before. Sonnet is now the main worker: it writes the code, normal tests and docs, and does the research. Haiku does only mechanical jobs: finding, copying, running commands, git steps, written-out edits, and simple tests or small docs by a pattern.

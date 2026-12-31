@@ -1,4 +1,10 @@
 {
+  "v2026.12.31.2": {
+    "orchestration": {
+      "before": "A change that deletes data could get the normal review.",
+      "after": "A change that deletes data gets the stronger review."
+    }
+  },
   "v2026.12.31.1": {
     "orchestration": {
       "before": "Haiku did most of the work, also code written from a spec.",
