@@ -1,5 +1,11 @@
 # Changes
 
+## v2026.12.31.3 - 2026-12-31
+
+- A small part that fails on Opus at low effort now gets one try at medium effort before it is redesigned.
+- When a worker asks a third question, it gets a better brief, not a stronger model.
+- The worker for Jira, GitLab and similar services chooses what goes into a summary. What it creates, changes or deletes there still comes only from the brief.
+
 ## v2026.12.31.2 - 2026-12-31
 
 - Reviews now count deletion as risky code, so a change that deletes data gets the stronger review.
@@ -11,8 +17,8 @@
 - Orchestration gives work to other models than before. Sonnet is now the main worker: it writes the code, normal tests and docs, and does the research. Haiku does only mechanical jobs: finding, copying, running commands, git steps, written-out edits, and simple tests or small docs by a pattern.
 - New agent `opus-worker` for small parts only: tricky code, merges with conflicts, risky code such as login, money or deletion, and parts Sonnet failed. It runs at low or medium effort, never higher.
 - Sonnet and Opus workers now make small choices themselves, such as helper names. They still stop and ask about design, scope, public interfaces and behavior.
-- A part that fails moves one step up: Haiku, Sonnet, Opus. If Opus fails too, the lead redesigns the part.
-- A stream of mostly risky work can get a lead on Opus at medium effort. Workflows follow the same split.
+- A part that fails moves one step up: Haiku, Sonnet, Opus. If Opus fails too, the main session redesigns the part.
+- A stream of mostly risky work can get a sub-orchestrator on Opus at medium effort. Workflows follow the same split.
 - The check of this repo now fails when a text names a model with a version number.
 
 ## v2026.12.29.1 - 2026-12-29

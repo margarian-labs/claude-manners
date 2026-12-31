@@ -1,4 +1,10 @@
 {
+  "v2026.12.31.3": {
+    "orchestration": {
+      "before": "A worker with a third question could move to a stronger model.",
+      "after": "A worker with a third question gets a better brief."
+    }
+  },
   "v2026.12.31.2": {
     "orchestration": {
       "before": "A change that deletes data could get the normal review.",
