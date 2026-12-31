@@ -44,7 +44,7 @@ Before you write the script, cut the work into stages, rate each one (SKILL.md s
 - One model and effort for stages of different kinds is a mistake: it wastes usage on the easy ones or loses quality on the hard ones.
 - Name both on every `agent()` call, also with `agentType`: the call wins over the agent's file. A hook stops a script that does not.
 - Name an `agentType` too. An agent without one starts with 35,000 tokens or more before it does anything; `haiku-worker` and `sonnet-worker` start with about 12,000, `reviewer` with about 7,000.
-- Items differ too: let the first stage rate them, and pick from one map (`LEVEL` below) with a fallback row, because an unknown level would run on the session's model. A failed or unsure item goes up one step (Haiku to Sonnet, Sonnet to Opus), once, never in a loop. The example stops at Sonnet and returns the rest as failed.
+- Items differ too: let the first stage rate them, and pick from one map (`LEVEL` below) with a fallback row, because an unknown level would run on the session's model. A failed or unsure item goes up one step (Haiku to Sonnet, Sonnet to Opus `medium`, Opus `low` to `medium`), once, never in a loop. The example stops at Sonnet and returns the rest as failed.
 - Plan for fewer than 5 agents unless the table shows why more are needed, and put the limit in the script.
 
 ## Prompts and quality

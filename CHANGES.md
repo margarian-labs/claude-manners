@@ -3,7 +3,7 @@
 ## v2026.12.31.3 - 2026-12-31
 
 - A small part that fails on Opus at low effort now gets one try at medium effort before it is redesigned.
-- When a worker asks a third question, it gets a better brief, not a stronger model.
+- When the same part raises a third question, it gets a better brief, not a stronger model.
 - The worker for Jira, GitLab and similar services chooses what goes into a summary. What it creates, changes or deletes there still comes only from the brief.
 
 ## v2026.12.31.2 - 2026-12-31
